@@ -128,6 +128,33 @@ def cmd_vmap(args) -> int:
     return 0 if ok else 1
 
 
+def cmd_extract_aghs3(args) -> int:
+    import fnmatch
+
+    addon_name = validate_addon_name(args.addon)
+    _, aghs_vpk = _load_aghs_modules()
+    items = list_installed_workshop_items(vpk_archive_cls=aghs_vpk.Archive)
+    match = next((it for it in items if it.workshop_id == args.workshop_id), None)
+    if match is None:
+        print(f"Workshop item {args.workshop_id} is not installed locally.", file=sys.stderr)
+        return 1
+    arc = aghs_vpk.Archive(match.vpk_path)
+    game_dst = ADDONS_ROOT / addon_name / "game"
+    extracted = 0
+    for rel_path in sorted(arc.entries):
+        if fnmatch.fnmatch(rel_path, args.pattern):
+            out_file = (game_dst / rel_path).resolve()
+            if not str(out_file).startswith(str(game_dst.resolve()) + "/"):
+                continue
+            out_file.parent.mkdir(parents=True, exist_ok=True)
+            out_file.write_bytes(arc.read(rel_path))
+            extracted += 1
+            if extracted >= args.limit:
+                break
+    print(f"[extract-aghs3] Extracted {extracted} file(s) matching '{args.pattern}' -> {game_dst}")
+    return 0
+
+
 def cmd_inspect(args) -> int:
     import json
 
@@ -327,6 +354,12 @@ def main(argv: list[str] | None = None) -> int:
         p_vc.add_argument("input_file")
         p_vc.add_argument("output_file", nargs="?")
 
+    p_ext = sub.add_parser("extract-aghs3", help="Selectively extract compiled `_c` icons/assets from local Workshop VPK 2483181385")
+    p_ext.add_argument("--pattern", required=True, help="Glob pattern inside VPK, e.g. 'panorama/images/spellicons/*_png.vtex_c'")
+    p_ext.add_argument("--addon", default="outworld_tavern", help="Target repo addon under `addons/`")
+    p_ext.add_argument("--workshop-id", default="2483181385")
+    p_ext.add_argument("--limit", type=int, default=200)
+
     p_tools = sub.add_parser("tools", help="Manage & launch Dota 2 Workshop Tools (Proton + native symlinks)")
     p_tools.add_argument("--dir", type=Path, help="Workshop tools directory (default: ~/.local/share/dota2-workshop-tools)")
     t_sub = p_tools.add_subparsers(dest="tools_cmd")
@@ -384,6 +417,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_smoke(args)
     if args.cmd == "vmap":
         return cmd_vmap(args)
+    if args.cmd == "extract-aghs3":
+        return cmd_extract_aghs3(args)
     if args.cmd == "tools":
         return cmd_tools(args, extra)
     parser.print_help()

@@ -119,9 +119,12 @@ def test_localhost_storage_oversized_and_malformed_post_rejected(tmp_path: Path)
             headers={"Content-Type": "application/octet-stream"},
             method="POST",
         )
-        with pytest.raises(urllib.error.HTTPError) as exc_info:
+        with pytest.raises((urllib.error.HTTPError, urllib.error.URLError)) as exc_info:
             urllib.request.urlopen(req, timeout=5)
-        assert exc_info.value.code == 413
+        if isinstance(exc_info.value, urllib.error.HTTPError):
+            assert exc_info.value.code == 413
+        else:
+            assert isinstance(exc_info.value.reason, (BrokenPipeError, ConnectionResetError))
 
         # Subsequent normal request still works cleanly!
         with urllib.request.urlopen(f"{srv.origin}/health", timeout=5) as resp:

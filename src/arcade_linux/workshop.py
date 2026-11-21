@@ -783,6 +783,14 @@ def smoke_test_addon(
             time.sleep(0.4)
 
         time.sleep(1.0)
+        if addon_name == "outworld_tavern":
+            vc.send("ot_self_test")
+            st_deadline = time.monotonic() + 8.0
+            while time.monotonic() < st_deadline and proc.poll() is None:
+                if any("SELF_TEST=" in ln for ln in _read_fresh_log()[-60:]):
+                    break
+                time.sleep(0.3)
+
         vc.send("script_reload")
 
         reload_deadline = time.monotonic() + 10.0
@@ -816,7 +824,11 @@ def smoke_test_addon(
 
         expected_mode = "UNLOCK_ALL" if unlock_all else "NORMAL"
         has_arena_banner = any("[LOCALHOST_ARENA]" in ln for ln in combined)
-        matched_mode_banner = any(f"MODE={expected_mode}" in ln for ln in combined)
+        has_tavern_banner = any("[OUTWORLD_TAVERN]" in ln for ln in combined)
+        matched_mode_banner = any(f"MODE={expected_mode}" in ln for ln in combined) or (
+            has_tavern_banner and any(f"MODE={'SANDBOX' if unlock_all else 'STANDARD'}" in ln for ln in combined)
+        )
+        self_test_passed = (not has_tavern_banner) or any("SELF_TEST=PASS" in ln for ln in combined)
         hot_reloaded = any("Hot-reloaded via script_reload!" in ln for ln in combined)
         clean_shutdown = any("ShutdownSource2Logging" in ln or "Source2Shutdown" in ln for ln in combined)
         script_errors = [
@@ -834,13 +846,14 @@ def smoke_test_addon(
             )
         ]
 
-        mode_ok = (matched_mode_banner and hot_reloaded) if has_arena_banner else True
+        mode_ok = (matched_mode_banner and hot_reloaded and self_test_passed) if (has_arena_banner or has_tavern_banner) else True
         ok = alive_before_quit and (rc == 0 or clean_shutdown) and len(script_errors) == 0 and mode_ok
         return ok, {
             "addon": addon_name,
             "map": target_map,
             "mode": expected_mode,
             "matched_mode_banner": matched_mode_banner,
+            "self_test_passed": self_test_passed,
             "hot_reloaded": hot_reloaded,
             "clean_shutdown": clean_shutdown,
             "exit_code": rc,
