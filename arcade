@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Unified CLI entrypoint for dota2-arcade-linux.
+# Automatically uses .venv/bin/python if present (for PySide6 GUI support),
+# otherwise falls back to system python3 (100% stdlib compatible for CLI commands!).
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+export PYTHONPATH="${REPO_ROOT}/src:${REPO_ROOT}/vendor/dota2-tools-linux:${REPO_ROOT}/vendor/aghs_launcher${PYTHONPATH:+:$PYTHONPATH}"
+
+if [[ -x "${REPO_ROOT}/.venv/bin/python" ]]; then
+    exec "${REPO_ROOT}/.venv/bin/python" -m arcade_linux.cli "$@"
+else
+    exec python3 -m arcade_linux.cli "$@"
+fi

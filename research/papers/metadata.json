@@ -1,0 +1,115 @@
+[
+ {
+  "id": "1912.06680v1",
+  "title": "Dota 2 with Large Scale Deep Reinforcement Learning",
+  "published": "2019-12-13",
+  "authors": [
+   " OpenAI",
+   " :",
+   "Christopher Berner",
+   "Greg Brockman",
+   "Brooke Chan",
+   "Vicki Cheung",
+   "Przemysław Dębiak",
+   "Christy Dennison",
+   "David Farhi",
+   "Quirin Fischer",
+   "Shariq Hashme",
+   "Chris Hesse",
+   "Rafal Józefowicz",
+   "Scott Gray",
+   "Catherine Olsson",
+   "Jakub Pachocki",
+   "Michael Petrov",
+   "Henrique P. d. O. Pinto",
+   "Jonathan Raiman",
+   "Tim Salimans",
+   "Jeremy Schlatter",
+   "Jonas Schneider",
+   "Szymon Sidor",
+   "Ilya Sutskever",
+   "Jie Tang",
+   "Filip Wolski",
+   "Susan Zhang"
+  ],
+  "summary": "On April 13th, 2019, OpenAI Five became the first AI system to defeat the world champions at an esports game. The game of Dota 2 presents novel challenges for AI systems such as long time horizons, imperfect information, and complex, continuous state-action spaces, all challenges which will become increasingly central to more capable AI systems. OpenAI Five leveraged existing reinforcement learning techniques, scaled to learn from batches of approximately 2 million frames every 2 seconds. We developed a distributed training system and tools for continual training which allowed us to train OpenAI Five for 10 months. By defeating the Dota 2 world champion (Team OG), OpenAI Five demonstrates that self-play reinforcement learning can achieve superhuman performance on a difficult task.",
+  "cats": [
+   "cs.LG",
+   "stat.ML"
+  ]
+ },
+ {
+  "id": "2103.02943v1",
+  "title": "The Dota 2 Bot Competition",
+  "published": "2021-03-04",
+  "authors": [
+   "Jose M. Font",
+   "Tobias Mahlmann"
+  ],
+  "summary": "Multiplayer Online Battle Area (MOBA) games are a recent huge success both in the video game industry and the international eSports scene. These games encourage team coordination and cooperation, short and long-term planning, within a real-time combined action and strategy gameplay. Artificial Intelligence and Computational Intelligence in Games research competitions offer a wide variety of challenges regarding the study and application of AI techniques to different game genres. These events are widely accepted by the AI/CI community as a sort of AI benchmarking that strongly influences many other research areas in the field. This paper presents and describes in detail the Dota 2 Bot competition and the Dota 2 AI framework that supports it. This challenge aims to join both, MOBAs and AI/CI game competitions, inviting participants to submit AI controllers for the successful MOBA \\textit{Defense of the Ancients 2} (Dota 2) to play in 1v1 matches, which aims for fostering research on AI techniques for real-time games. The Dota 2 AI framework makes use of the actual Dota 2 game modding capabilities to enable to connect external AI controllers to actual Dota 2 game matches using the original Free-to-Play game.se of the actual Dota 2 game modding capabilities to enable to connect external AI controllers to actual Dota 2 game matches using the original Free-to-Play game.",
+  "cats": [
+   "cs.AI"
+  ]
+ },
+ {
+  "id": "2412.13743v1",
+  "title": "User-Generated Content and Editors in Games: A Comprehensive Survey",
+  "published": "2024-12-18",
+  "authors": [
+   "Yuyue Liu",
+   "Haihan Duan",
+   "Wei Cai"
+  ],
+  "summary": "User-Generated Content (UGC) refers to any form of content, such as posts and images, created by users rather than by professionals. In recent years, UGC has become an essential part of the evolving video game industry, influencing both game culture and community dynamics. The ability for users to actively contribute to the games they engage with has shifted the landscape of gaming from a one-directional entertainment experience into a collaborative, user-driven ecosystem. Therefore, this growing trend highlights the urgent need for summarizing the current UGC development in game industry. Our conference paper has systematically classified the existing UGC in games and the UGC editors separately into four types. However, the previous survey lacks the depth and precision necessary to capture the wide-ranging and increasingly complex nature of UGC. To this end, as an extension of previous work, this paper presents a refined and expanded classification of UGC and UGC editors within video games, offering a more robust and comprehensive framework with representative cases that better reflects the diversity and nuances of contemporary user-generated contributions. Moreover, we provide our insights on the future of UGC, involving game culture, game genre and user creative tendencies, artificial intelligence, its potential ethical considerations, and relationship between games, users and communities.",
+  "cats": [
+   "cs.MM",
+   "cs.HC"
+  ]
+ },
+ {
+  "id": "1912.06721v1",
+  "title": "Long-Term Planning and Situational Awareness in OpenAI Five",
+  "published": "2019-12-13",
+  "authors": [
+   "Jonathan Raiman",
+   "Susan Zhang",
+   "Filip Wolski"
+  ],
+  "summary": "Understanding how knowledge about the world is represented within model-free deep reinforcement learning methods is a major challenge given the black box nature of its learning process within high-dimensional observation and action spaces. AlphaStar and OpenAI Five have shown that agents can be trained without any explicit hierarchical macro-actions to reach superhuman skill in games that require taking thousands of actions before reaching the final goal. Assessing the agent's plans and game understanding becomes challenging given the lack of hierarchy or explicit representations of macro-actions in these models, coupled with the incomprehensible nature of the internal representations. In this paper, we study the distributed representations learned by OpenAI Five to investigate how game knowledge is gradually obtained over the course of training. We also introduce a general technique for learning a model from the agent's hidden states to identify the formation of plans and subgoals. We show that the agent can learn situational similarity across actions, and find evidence of planning towards accomplishing subgoals minutes before they are executed. We perform a qualitative analysis of these predictions during the games against the DotA 2 world champions OG in April 2019.",
+  "cats": [
+   "cs.CL",
+   "cs.LG"
+  ]
+ },
+ {
+  "id": "2103.07528v1",
+  "title": "Building the perfect game -- an empirical study of game modifications",
+  "published": "2021-03-12",
+  "authors": [
+   "Daniel Lee",
+   "Dayi Lin",
+   "Cor-Paul Bezemer",
+   "Ahmed E. Hassan"
+  ],
+  "summary": "Game developers cannot always meet the growing and changing needs of the gaming community, due to the often already overloaded schedules of developers. So-called modders can potentially assist game developers with addressing gamers' needs. Modders are enthusiasts who provide modifications or completely new content for a game. By supporting modders, game developers can meet the rapidly growing and varying needs of their gamer base. Modders have the potential to play a role in extending the life expectancy of a game, thereby saving game developers time and money, and leading to a better overall gaming experience for their gamer base. In this paper, we empirically study the metadata of 9,521 mods of the 20 most-modded games on the Nexus Mods distribution platform. Our goal is to provide useful insights into the modding community of the Nexus Mods distribution platform from a quantitative perspective, and to provide researchers with a solid foundation for future exploration of game mods. In doing so, game developers can potentially reduce development time and cost due to the increased replayability of their games through mods. We find that providing official support for mods can be beneficial for the perceived quality of the mods of a game. In addition, mod users are willing to submit bug reports for a mod. However, they often fail to do this in a systematic manner using the bug reporting tool of the Nexus Mods platform, resulting in low-quality bug reports which are difficult to resolve. Based on our findings, we recommend that game developers who desire an active modding community for their own games provide the modding community with an officially-supported modding tool. In addition, we recommend that mod distribution platforms, such as Nexus Mods, improve their bug reporting system to receive higher quality bug reports.",
+  "cats": [
+   "cs.SE"
+  ]
+ },
+ {
+  "id": "2201.08724v1",
+  "title": "Sequential Item Recommendation in the MOBA Game Dota 2",
+  "published": "2022-01-17",
+  "authors": [
+   "Alexander Dallmann",
+   "Johannes Kohlmann",
+   "Daniel Zoller",
+   "Andreas Hotho"
+  ],
+  "summary": "Multiplayer Online Battle Arena (MOBA) games such as Dota 2 attract hundreds of thousands of players every year. Despite the large player base, it is still important to attract new players to prevent the community of a game from becoming inactive. Entering MOBA games is, however, often demanding, requiring the player to learn numerous skills at once. An important factor of success is buying the correct items which forms a complex task depending on various in-game factors such as already purchased items, the team composition, or available resources. A recommendation system can support players by reducing the mental effort required to choose a suitable item, helping, e.g., newer players or players returning to the game after a longer break, to focus on other aspects of the game. Since Sequential Item Recommendation (SIR) has proven to be effective in various domains (e.g. e-commerce, movie recommendation or playlist continuation), we explore the applicability of well-known SIR models in the context of purchase recommendations in Dota 2. To facilitate this research, we collect, analyze and publish Dota-350k, a new large dataset based on recent Dota 2 matches. We find that SIR models can be employed effectively for item recommendation in Dota 2. Our results show that models that consider the order of purchases are the most effective. In contrast to other domains, we find RNN-based models to outperform the more recent Transformer-based architectures on Dota-350k.",
+  "cats": [
+   "cs.LG",
+   "cs.IR"
+  ]
+ }
+]

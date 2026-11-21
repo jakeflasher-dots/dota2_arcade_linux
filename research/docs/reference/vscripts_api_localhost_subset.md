@@ -1,0 +1,82 @@
+# VScript (Lua) API subset relevant to localhost / unlocked custom games
+
+*Auto-extracted from `research/repos/dota-data/files/vscripts/api.json` (ModDota/dota-data commit 5a6b445 2026-04-26, Apache-2.0). Regenerate with `scratch/api_extract.py`. Format: `Class:Method(args)` [realm] — description.*
+
+Full API: `dota-data/files/vscripts/api.json` (machine-readable), `API/dump/script_help2.lua` (server) and `cl_script_help2.lua` (client), plus the TypeScript declarations in `TypeScriptDeclarations/packages/dota-lua-types`.
+
+Also important but not matched by the filter: `CustomNetTables:SetTableValue/GetTableValue`, `CustomGameEventManager:Send_ServerToPlayer/Send_ServerToAllClients/RegisterListener`, `ListenToGameEvent`, `GameRules:SetCustomGameTeamMaxPlayers`, `LinkLuaModifier`, `PrecacheResource/PrecacheUnitByNameSync`.
+
+- `CDOTA_Modifier_Lua:GetModifierPersistentInvisibility()` [both] — 
+- `CDOTA_PlayerResource:GetLabyrinthEventGameHeroUnlocks(playerId: PlayerID)` [server] — (nPlayerID).
+- `CDOTA_PlayerResource:GetSteamAccountID(playerId: PlayerID)` [server] — 
+- `CDOTABaseGameMode:GetDaynightCycleAdvanceRate()` [server] — Get the rate at which the day/night cycle advances (1.0 = default).
+- `CDOTABaseGameMode:GetFixedRespawnTime()` [server] — Gets the fixed respawn time.
+- `CDOTABaseGameMode:GetFogOfWarDisabled()` [server] — Turn the fog of war on or off.
+- `CDOTABaseGameMode:GetStashPurchasingDisabled()` [server] — Turn purchasing items to the stash off/on. If purchasing to the stash is off the player must be at a shop to purchase items.
+- `CDOTABaseGameMode:GetUseCustomHeroLevels()` [server] — Are custom-defined XP values for hero level ups in use?
+- `CDOTABaseGameMode:IsBuybackEnabled()` [server] — Enables or disables buyback completely.
+- `CDOTABaseGameMode:IsDaynightCycleDisabled()` [server] — Is the day/night cycle disabled?
+- `CDOTABaseGameMode:SetAllowNeutralItemDrops(enabled: bool)` [server] — If set to true, neutral items will be dropped on killing neutral monsters.  Otherwise nothing will be dropped.
+- `CDOTABaseGameMode:SetBotThinkingEnabled(enabled: bool)` [server] — Enables/Disables bots in custom games. Note: this will only work with default heroes in the dota map.
+- `CDOTABaseGameMode:SetBuybackEnabled(enabled: bool)` [server] — Enables or disables buyback completely.
+- `CDOTABaseGameMode:SetCanSellAnywhere(allow: bool)` [server] — Bool bAllow.
+- `CDOTABaseGameMode:SetCustomXPRequiredToReachNextLevel(table: {"kind": "table", "key": ["int"], "value": ["int"]})` [server] — Allows definition of a table of hero XP values. Requires `SetUseCustomHeroLevels` to be enabled.
+- `CDOTABaseGameMode:SetDaynightCycleAdvanceRate(rate: float)` [server] — Sets the rate at which the day/night cycle advances (1.0 = default).
+- `CDOTABaseGameMode:SetDaynightCycleDisabled(disable: bool)` [server] — Enable or disable the day/night cycle.
+- `CDOTABaseGameMode:SetFixedRespawnTime(fixedRespawnTime: float)` [server] — Set a fixed delay for all players to respawn after.
+- `CDOTABaseGameMode:SetFogOfWarDisabled(disabled: bool)` [server] — Turn the fog of war on or off.
+- `CDOTABaseGameMode:SetFreeCourierModeEnabled(enabled: bool)` [server] — If set to true, enable 7.23 free courier mode.
+- `CDOTABaseGameMode:SetGiveFreeTPOnDeath(give: bool)` [server] — Bool bGive.
+- `CDOTABaseGameMode:SetLoseGoldOnDeath(enabled: bool)` [server] — Use to disable gold loss on death.
+- `CDOTABaseGameMode:SetPauseEnabled(enabled: bool)` [server] — Set pausing enabled/disabled.
+- `CDOTABaseGameMode:SetRuneEnabled(rune: DOTA_RUNES, enabled: bool)` [server] — Set if a given type of rune is enabled.
+- `CDOTABaseGameMode:SetSelectionGoldPenaltyEnabled(enabled: bool)` [server] — Enable/disable gold penalty for late picking.
+- `CDOTABaseGameMode:SetStashPurchasingDisabled(disabled: bool)` [server] — Turn purchasing items to the stash off/on. If purchasing to the stash is off the player must be at a shop to purchase items.
+- `CDOTABaseGameMode:SetUnseenFogOfWarEnabled(enabled: bool)` [server] — Enable or disable unseen fog of war. When enabled parts of the map the player has never seen will be completely hidden by fog of war.
+- `CDOTABaseGameMode:SetUseCustomHeroLevels(enabled: bool)` [server] — Turn on custom-defined XP values for hero level ups.  The table should be defined before switching this on.
+- `CDOTABaseGameMode:SetUseTurboCouriers(enabled: bool)` [server] — Enables or disables turbo couriers.
+- `CDOTABaseGameMode:ShouldGiveFreeTPOnDeath()` [server] — 
+- `CDOTAGameRules:EnableCustomGameSetupAutoLaunch(enabled: bool)` [server] — Enabled (true) or disable (false) auto launch for custom game setup.
+- `CDOTAGameRules:FinishCustomGameSetup()` [server] — Indicate that the custom game setup phase is complete, and advance to the game.
+- `CDOTAGameRules:IsCheatMode()` [both] — Are cheats enabled on the server.
+- `CDOTAGameRules:IsHeroRespawnEnabled()` [server] — Returns whether hero respawn is enabled.
+- `CDOTAGameRules:LockCustomGameSetupTeamAssignment(locked: bool)` [server] — Lock (true) or unlock (false) team assignemnt. If team assignment is locked players cannot change teams.
+- `CDOTAGameRules:PlayerHasCustomGameHostPrivileges(player: CDOTAPlayerController)` [server] — Whether a player has custom game host privileges (shuffle teams, etc.).
+- `CDOTAGameRules:ResetToCustomGameSetup()` [server] — Restart at custom game setup.
+- `CDOTAGameRules:ResetToHeroSelection()` [server] — Restart the game at hero selection.
+- `CDOTAGameRules:Script_GetMatchID()` [server] — Get the MatchID for this game.
+- `CDOTAGameRules:SetCustomGameSetupAutoLaunchDelay(delay: float)` [server] — Set the amount of time to wait for auto launch.
+- `CDOTAGameRules:SetCustomGameSetupRemainingTime(remainingTime: float)` [server] — Set the amount of remaining time, in seconds, for custom game setup. 0 = finish immediately, -1 = wait forever.
+- `CDOTAGameRules:SetCustomGameSetupTimeout(timeout: float)` [server] — Setup (pre-gameplay) phase timeout. 0 = instant, -1 = forever (until FinishCustomGameSetup is called).
+- `CDOTAGameRules:SetGoldPerTick(amount: int)` [server] — Set the auto gold increase per timed interval.
+- `CDOTAGameRules:SetHeroRespawnEnabled(enabled: bool)` [server] — Control if the normal DOTA hero respawn rules apply.
+- `CDOTAGameRules:SetHeroSelectionTime(selectionTime: float)` [server] — Sets the amount of time players have to pick their hero.
+- `CDOTAGameRules:SetPreGameTime(time: float)` [server] — Sets the amount of time players have between picking their hero and game start.
+- `CDOTAGameRules:SetSafeToLeave(safeToLeave: bool)` [server] — Mark this game as safe to leave.
+- `CDOTAGameRules:SetSameHeroSelectionEnabled(enabled: bool)` [server] — When true, players can repeatedly pick the same hero.
+- `CDOTAGameRules:SetShowcaseTime(time: float)` [server] — Sets the amount of time players have between the strategy phase and entering the pre-game phase.
+- `CDOTAGameRules:SetStartingGold(amount: int)` [server] — Set the starting gold amount.
+- `CDOTAGameRules:SetStrategyTime(time: float)` [server] — Sets the amount of time players have between the hero selection and entering the showcase phase.
+- `CDOTAGameRules:SetUseUniversalShopMode(useUniversalShopMode: bool)` [server] — When true, all items are available at as long as any shop is in range.
+- `CDOTAPlayerController:MakeRandomHeroSelection()` [server] — Randoms this player's hero.
+- `CScriptHeroList:GetAllHeroes()` [server] — Returns all the heroes in the world.
+- `CScriptHTTPRequest:Send(callback: {"kind": "function", "returns": ["nil"], "args": [{"name": "response", "types": ["CScriptHTTPResponse"]}]})` [both] — Send a HTTP request.
+- `CScriptHTTPRequest:SetHTTPRequestAbsoluteTimeoutMS(milliseconds: uint)` [both] — Set the total timeout on the request.
+- `CScriptHTTPRequest:SetHTTPRequestGetOrPostParameter(name: string, value: string)` [both] — Set a POST or GET parameter on the request.
+- `CScriptHTTPRequest:SetHTTPRequestHeaderValue(name: string, value: string)` [both] — Set a header value on the request.
+- `CScriptHTTPRequest:SetHTTPRequestNetworkActivityTimeout(seconds: uint)` [both] — Set the network timeout on the request - this timer is reset when any data is received.
+- `CScriptHTTPRequest:SetHTTPRequestRawPostBody(contentType: string, body: string)` [both] — Set the literal body of a post - invalid after setting a post parameter.
+- `CreateHTTPRequest(method: string, url: string)` [both] — Create an HTTP request.
+- `CreateHTTPRequestScriptVM(method: string, url: string)` [both] — Create an HTTP request.
+- `GetDedicatedServerKey(version: string)` [server] — 
+- `GetDedicatedServerKeyV2(version: string)` [server] — 
+- `GetDedicatedServerKeyV3(version: string)` [server] — 
+- `GetSystemDate()` [server] — Get the current real world date.
+- `GetSystemTime()` [server] — Get the current real world time.
+- `GetSystemTimeMS()` [server] — Get system time in milliseconds.
+- `IsDedicatedServer()` [both] — Returns true if this server is a dedicated server.
+- `IsInToolsMode()` [both] — Returns true if this is lua running within tools mode.
+- `LoadKeyValues(filePath: string)` [both] — Creates a table from the specified keyvalues text file.
+- `LoadKeyValuesFromString(kvString: string)` [both] — Creates a table from the specified keyvalues string.
+- `SendToConsole(arg1: string)` [both] — Send a string to the console as a client command.
+- `SendToServerConsole(arg1: string)` [server] — Send a string to the console as a server command.
