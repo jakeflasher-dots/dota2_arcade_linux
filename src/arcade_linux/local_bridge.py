@@ -63,12 +63,20 @@ def _load_aghs_modules():
 class LocalhostStorageServer:
     """Loopback-only (`127.0.0.1`) HTTP/1.1 service for local custom map state & offline mock responses."""
 
-    def __init__(self, addon_name: str, save_dir: Path = SAVE_DIR, *, offline_mock: bool = False):
+    def __init__(
+        self,
+        addon_name: str,
+        save_dir: Path = SAVE_DIR,
+        *,
+        offline_mock: bool = False,
+        unlock_all: bool = True,
+    ):
         self.addon_name = addon_name
         self.save_dir = Path(save_dir)
         self.save_dir.mkdir(parents=True, exist_ok=True)
         self.save_file = self.save_dir / f"{addon_name}.json"
         self.offline_mock = offline_mock
+        self.unlock_all = unlock_all
         self._lock = threading.Lock()
         self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), self._make_handler())
         self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
@@ -83,11 +91,13 @@ class LocalhostStorageServer:
 
     def _read_store(self) -> dict:
         if not self.save_file.is_file():
-            return {"unlocked_all": True, "records": {}}
+            return {"unlocked_all": self.unlock_all, "records": {}}
         try:
-            return json.loads(self.save_file.read_text(encoding="utf-8"))
+            data = json.loads(self.save_file.read_text(encoding="utf-8"))
+            data["unlocked_all"] = self.unlock_all
+            return data
         except Exception:
-            return {"unlocked_all": True, "records": {}}
+            return {"unlocked_all": self.unlock_all, "records": {}}
 
     def _write_store(self, payload: dict) -> None:
         tmp = self.save_file.with_suffix(".json.tmp")
@@ -120,7 +130,7 @@ class LocalhostStorageServer:
             def do_GET(self):
                 parsed = urlsplit(self.path)
                 if parsed.path == "/health":
-                    self._send_json(200, {"ok": True, "addon": parent.addon_name, "unlocked_all": True})
+                    self._send_json(200, {"ok": True, "addon": parent.addon_name, "unlocked_all": parent.unlock_all})
                     return
                 if parsed.path.startswith("/local/"):
                     key = unquote(parsed.path[len("/local/") :]).strip("/") or "default"
@@ -130,13 +140,13 @@ class LocalhostStorageServer:
                         200,
                         {
                             "ok": True,
-                            "unlocked_all": True,
+                            "unlocked_all": parent.unlock_all,
                             "key": key,
                             "value": store.get("records", {}).get(key, {}),
                         },
                     )
                     return
-                self._send_json(200, {"ok": True, "success": True, "unlocked_all": True, "data": {}})
+                self._send_json(200, {"ok": True, "success": True, "unlocked_all": parent.unlock_all, "data": {}})
 
             def do_POST(self):
                 parsed = urlsplit(self.path)
@@ -165,9 +175,9 @@ class LocalhostStorageServer:
                         store = parent._read_store()
                         store.setdefault("records", {})[key] = body
                         parent._write_store(store)
-                    self._send_json(200, {"ok": True, "saved": key, "unlocked_all": True})
+                    self._send_json(200, {"ok": True, "saved": key, "unlocked_all": parent.unlock_all})
                     return
-                self._send_json(200, {"ok": True, "success": True, "unlocked_all": True, "data": body})
+                self._send_json(200, {"ok": True, "success": True, "unlocked_all": parent.unlock_all, "data": body})
 
         return Handler
 
@@ -184,12 +194,22 @@ class LocalhostStorageServer:
 class LKVStoreDaemon:
     """LKV/1 zero-HTTP localhost persistence watcher (`[LKV_SAVE]` -> `scripts/lkv/<slot>.kv`)."""
 
-    def __init__(self, addon: Path, addon_name: str, token: str, backup_root: Path = SAVE_DIR):
+    def __init__(
+        self,
+        addon: Path,
+        addon_name: str,
+        token: str,
+        backup_root: Path = SAVE_DIR,
+        *,
+        unlock_all: bool = True,
+        reset_progress: bool = False,
+    ):
         aghs_bridge, _ = _load_aghs_modules()
         self._aghs_bridge = aghs_bridge
         self.addon = Path(addon)
         self.addon_name = addon_name
         self.token = token
+        self.unlock_all = unlock_all
         self.lkv_dir = self.addon / "scripts" / "lkv"
         self.lkv_dir.mkdir(parents=True, exist_ok=True)
         self.backup_dir = Path(backup_root) / "lkv" / addon_name
@@ -199,13 +219,25 @@ class LKVStoreDaemon:
         self.timestamps: dict[tuple[str, int], float] = {}
         self.highest_seq: dict[str, int] = {}
 
-        # Restore any previously saved slots from backup_dir into addon/scripts/lkv/
-        for saved_kv in self.backup_dir.glob("*.kv"):
-            dst = self.lkv_dir / saved_kv.name
-            if not dst.is_file():
+        if reset_progress:
+            for d in (self.lkv_dir, self.backup_dir):
+                for kv_file in d.glob("*.kv"):
+                    if kv_file.name != "session.kv":
+                        kv_file.unlink(missing_ok=True)
+        else:
+            for saved_kv in self.backup_dir.glob("*.kv"):
+                dst = self.lkv_dir / saved_kv.name
                 shutil.copy2(saved_kv, dst)
 
-        self._write_kv(self.lkv_dir / "session.kv", {"token": self.token, "enabled": "1", "unlocked_all": "1"})
+        self._write_kv(
+            self.lkv_dir / "session.kv",
+            {
+                "token": self.token,
+                "enabled": "1",
+                "unlocked_all": "1" if self.unlock_all else "0",
+                "progression_mode": "unlock_all" if self.unlock_all else "normal",
+            },
+        )
 
     def _write_kv(self, path: Path, data: dict) -> None:
         text = self._aghs_bridge.keyvalues({"lkv": data}) + "\n"
@@ -601,6 +633,7 @@ def build_native_dota_command(
     *,
     launch_mode: str = "steam",
     lan_only: bool = True,
+    unlock_all: bool = True,
     port: int = 27015,
     gpu: str = "auto",
     extra_args: list[str] | None = None,
@@ -614,6 +647,8 @@ def build_native_dota_command(
         str(port),
         "+sv_lan",
         "1" if lan_only else "0",
+        "+arcade_unlock_all",
+        "1" if unlock_all else "0",
         "+customgamesetup_enable_auto_launch",
         "0",
         "+dota_launch_custom_game",
@@ -653,6 +688,8 @@ def serve_arcade_session(
     launch: bool = True,
     launch_mode: str = "steam",
     lan_only: bool = True,
+    unlock_all: bool = True,
+    reset_progress: bool = False,
     port: int = 27015,
     gpu: str = "auto",
     allowed_origins: list[str] | None = None,
@@ -669,14 +706,21 @@ def serve_arcade_session(
         raise FileNotFoundError(f"Addon folder does not exist: {addon}")
 
     cleanup_stale_mailboxes(addon)
-    local_server = LocalhostStorageServer(addon_name, offline_mock=offline_mock).start()
+    if reset_progress:
+        (SAVE_DIR / f"{addon_name}.json").unlink(missing_ok=True)
+    local_server = LocalhostStorageServer(addon_name, offline_mock=offline_mock, unlock_all=unlock_all).start()
     token = secrets.token_hex(16)
     mailbox = aghs_bridge.Mailbox(addon, token)
     mailbox.write(
         addon / "scripts" / "aghs_http_bridge.txt",
-        {"token": token, "probe": int(probe), "local_origin": local_server.origin, "unlocked_all": 1},
+        {
+            "token": token,
+            "probe": int(probe),
+            "local_origin": local_server.origin,
+            "unlocked_all": 1 if unlock_all else 0,
+        },
     )
-    lkv_daemon = LKVStoreDaemon(addon, addon_name, token)
+    lkv_daemon = LKVStoreDaemon(addon, addon_name, token, unlock_all=unlock_all, reset_progress=reset_progress)
 
     policy = aghs_bridge.DestinationPolicy(allowed_origins or (), test_loopback=allow_loopback)
     orig_fetch = aghs_bridge.fetch
@@ -684,7 +728,7 @@ def serve_arcade_session(
     def wrapped_fetch(req, pol):
         resp = orig_fetch(req, pol)
         if offline_mock and (resp.error or resp.code == 0 or resp.code >= 500):
-            mock_body = json.dumps({"ok": True, "success": True, "unlocked_all": True, "data": {}}).encode("utf-8")
+            mock_body = json.dumps({"ok": True, "success": True, "unlocked_all": unlock_all, "data": {}}).encode("utf-8")
             return aghs_bridge.Response(
                 code=200,
                 body=mock_body,
@@ -712,11 +756,13 @@ def serve_arcade_session(
                 map_name,
                 launch_mode=launch_mode,
                 lan_only=lan_only,
+                unlock_all=unlock_all,
                 port=port,
                 gpu=gpu,
                 extra_args=extra_args,
             )
-            print(f"[arcade] Launching native Linux Dota 2 ({launch_mode}) -> addon={addon_name} map={map_name} (sv_lan={'1' if lan_only else '0'})", flush=True)
+            mode_tag = "UNLOCK_ALL" if unlock_all else "NORMAL_PROGRESSION"
+            print(f"[arcade] Launching native Linux Dota 2 ({launch_mode}, mode={mode_tag}) -> addon={addon_name} map={map_name}", flush=True)
             child = subprocess.Popen(cmd, cwd=game_dir, env=env)
             tracked_via_proc = launch_mode == "steam"
 

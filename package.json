@@ -1,0 +1,17 @@
+{
+  "name": "dota2-arcade-linux-workspace",
+  "private": true,
+  "description": "Shared TypeScriptToLua (LuaJIT) + Panorama TypeScript (esbuild) toolchain for agentic Dota 2 custom Arcade maps",
+  "scripts": {
+    "build:arena:vscripts": "tstl --project addons/localhost_arena/src/vscripts/tsconfig.json",
+    "build:arena:panorama": "tsc --noEmit --project addons/localhost_arena/src/panorama/tsconfig.json && esbuild addons/localhost_arena/src/panorama/hud_arena.ts --bundle --target=es2020 --format=iife --outfile=addons/localhost_arena/content/panorama/scripts/custom_game/hud_arena.js",
+    "build:arena": "pnpm run build:arena:vscripts && pnpm run build:arena:panorama"
+  },
+  "devDependencies": {
+    "@moddota/dota-lua-types": "^4.38.2",
+    "@moddota/panorama-types": "^1.39.2",
+    "esbuild": "^0.25.12",
+    "typescript": "6.0.2",
+    "typescript-to-lua": "^1.37.2"
+  }
+}

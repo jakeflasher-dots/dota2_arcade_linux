@@ -24,12 +24,15 @@ from .steam_locator import (
 from .workshop import (
     ADDONS_ROOT,
     RUNTIME_NAMES,
+    build_custom_addon,
     compile_resource,
+    dmxconvert_vmap,
     ensure_workshop_tools_installed,
     launch_workshop_tools,
     load_dota2tools,
     pull_repo_addon,
     resolve_runtime_entry,
+    smoke_test_addon,
     sync_repo_addon,
 )
 
@@ -86,16 +89,43 @@ def cmd_doctor(_args) -> int:
     return 0
 
 
-def cmd_workshop_list(_args) -> int:
-    _, aghs_vpk = _load_aghs_modules()
-    items = list_installed_workshop_items(vpk_archive_cls=aghs_vpk.Archive)
-    if not items:
-        print("No downloaded Workshop VPKs found in Steam libraries.")
-        return 0
-    for item in items:
-        maps_str = ", ".join(item.maps) if item.maps else "(unknown)"
-        print(f"{item.workshop_id:12s}  {item.size_bytes >> 20:5d} MiB  maps=[{maps_str}]  {item.title}")
+def cmd_build(args) -> int:
+    build_custom_addon(
+        args.addon_name,
+        compile_maps=not args.skip_maps,
+        include_vis=args.vis,
+        full_lighting=args.full_lighting,
+    )
     return 0
+
+
+def cmd_smoke(args) -> int:
+    import json
+
+    ok, report = smoke_test_addon(
+        args.addon_name,
+        map_name=args.map,
+        unlock_all=not args.normal,
+        build_first=not args.no_build,
+        timeout=args.timeout,
+    )
+    print(json.dumps(report, indent=2))
+    return 0 if ok else 1
+
+
+def cmd_vmap(args) -> int:
+    inp = Path(args.input_file)
+    if args.vmap_cmd == "unpack":
+        out = Path(args.output_file) if args.output_file else inp.with_name(f"{inp.stem}.kv2.vmap")
+        ok, msg = dmxconvert_vmap(inp, out, output_encoding="keyvalues2")
+    else:
+        stem = inp.name[: -len(".kv2.vmap")] if inp.name.endswith(".kv2.vmap") else inp.stem
+        out = Path(args.output_file) if args.output_file else inp.with_name(f"{stem}.vmap")
+        ok, msg = dmxconvert_vmap(inp, out, output_encoding="binary")
+    print(msg)
+    if ok:
+        print(f"[vmap] Wrote {out}")
+    return 0 if ok else 1
 
 
 def cmd_inspect(args) -> int:
@@ -124,6 +154,7 @@ def cmd_inspect(args) -> int:
 
 def cmd_play(args, extra: list[str]) -> int:
     game_dir = locate_native_game_dir(args.game_dir)
+    unlock_all = not args.normal
     if args.workshop_id:
         addon_slug = args.addon or f"ws_{args.workshop_id}"
         with AddonLock(game_dir / "dota_addons" / addon_slug):
@@ -143,6 +174,8 @@ def cmd_play(args, extra: list[str]) -> int:
                 launch=not args.bridge_only,
                 launch_mode=args.launch_mode,
                 lan_only=not args.internet,
+                unlock_all=unlock_all,
+                reset_progress=args.reset_progress,
                 port=args.port,
                 gpu=args.gpu,
                 allowed_origins=args.allow_origin,
@@ -168,6 +201,8 @@ def cmd_play(args, extra: list[str]) -> int:
             launch=not args.bridge_only,
             launch_mode=args.launch_mode,
             lan_only=not args.internet,
+            unlock_all=unlock_all,
+            reset_progress=args.reset_progress,
             port=args.port,
             gpu=args.gpu,
             allowed_origins=args.allow_origin,
@@ -263,12 +298,34 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--port", type=int, default=27015)
     p_play.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
     p_play.add_argument("--launch-mode", choices=["steam", "direct"], default="steam", help="Launch via `steam -applaunch 570` (default) or direct Sniper `dota.sh`")
+    p_play.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Play in Normal Progression mode (disable unlock-all & sandbox cheats; earn & save unlocks locally)")
+    p_play.add_argument("--reset-progress", action="store_true", help="Reset saved local progression for this addon before starting")
     p_play.add_argument("--internet", action="store_true", help="Set sv_lan 0 instead of pure localhost sv_lan 1")
     p_play.add_argument("--prepare-only", action="store_true", help="Only build/patch the local addon without launching Dota")
     p_play.add_argument("--bridge-only", action="store_true", help="Run only the local HTTP/storage bridge without launching Dota")
     p_play.add_argument("--offline-mock", action="store_true", help="Return mock 200 OK JSON if remote Arcade backend is dead/offline")
     p_play.add_argument("--allow-origin", action="append", help="Restrict outbound HTTP bridge to specific origin(s)")
     p_play.add_argument("--probe", action="store_true", help="Run AHB/1 HTTP callback self-test on map activation")
+
+    p_build = sub.add_parser("build", help="Full agentic build: TSTL LuaJIT + esbuild Panorama TS + KV check + resourcecompiler + Btrfs sync")
+    p_build.add_argument("addon_name", nargs="?", default="localhost_arena", help="Repo addon name under `addons/`")
+    p_build.add_argument("--skip-maps", action="store_true", help="Skip `.vmap` -> `.vpk` map compilation")
+    p_build.add_argument("--vis", action="store_true", help="Include visibility (`-vis`) stage during map compile")
+    p_build.add_argument("--full-lighting", action="store_true", help="Include VRad baked lighting during map compile")
+
+    p_smoke = sub.add_parser("smoke", help="Automated agentic verification: build addon, boot `-tools -vconsole`, verify zero script errors, and exit")
+    p_smoke.add_argument("addon_name", nargs="?", default="localhost_arena")
+    p_smoke.add_argument("--map", "-m", help="Map name to boot (default: addon name)")
+    p_smoke.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Smoke-test Normal Progression mode instead of Unlock-All")
+    p_smoke.add_argument("--no-build", action="store_true", help="Skip running `arcade build` before smoke test")
+    p_smoke.add_argument("--timeout", type=int, default=90)
+
+    p_vmap = sub.add_parser("vmap", help="Programmatic headless `.vmap` <-> KeyValues2 text conversion (`dmxconvert.exe`)")
+    v_sub = p_vmap.add_subparsers(dest="vmap_cmd", required=True)
+    for vc_name, vc_help in (("unpack", "Convert binary `.vmap` -> editable `.kv2.vmap` text"), ("pack", "Convert `.kv2.vmap` text -> binary `.vmap`")):
+        p_vc = v_sub.add_parser(vc_name, help=vc_help)
+        p_vc.add_argument("input_file")
+        p_vc.add_argument("output_file", nargs="?")
 
     p_tools = sub.add_parser("tools", help="Manage & launch Dota 2 Workshop Tools (Proton + native symlinks)")
     p_tools.add_argument("--dir", type=Path, help="Workshop tools directory (default: ~/.local/share/dota2-workshop-tools)")
@@ -312,11 +369,21 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd in (None, "doctor"):
         return cmd_doctor(args)
     if args.cmd == "list-workshop":
-        return cmd_workshop_list(args)
+        _, aghs_vpk = _load_aghs_modules()
+        items = list_installed_workshop_items(vpk_archive_cls=aghs_vpk.Archive)
+        for item in items:
+            print(f"{item.workshop_id:12s}  {item.size_bytes >> 20:5d} MiB  maps=[{', '.join(item.maps)}]  {item.title}")
+        return 0
     if args.cmd == "inspect":
         return cmd_inspect(args)
     if args.cmd == "play":
         return cmd_play(args, extra)
+    if args.cmd == "build":
+        return cmd_build(args)
+    if args.cmd == "smoke":
+        return cmd_smoke(args)
+    if args.cmd == "vmap":
+        return cmd_vmap(args)
     if args.cmd == "tools":
         return cmd_tools(args, extra)
     parser.print_help()

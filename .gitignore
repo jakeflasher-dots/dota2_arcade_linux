@@ -1,5 +1,6 @@
-# Python & Virtualenv
+# Python, Virtualenv & Node Toolchain
 .venv/
+node_modules/
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -24,6 +25,8 @@ save_data/
 addons/*/content/maps/*_*_*.dmx
 addons/*/game/**/*.vpk.lock
 addons/*/game/**/readonly_tools_asset_info.bin
+addons/*/game/tools_asset_info.bin
+addons/*/game/tools_thumbnail_cache.sqlite3*
 addons/*/game/scripts/ahb_*/
 addons/*/game/scripts/aghs_http_bridge.txt
 addons/*/game/scripts/lkv/

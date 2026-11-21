@@ -18,7 +18,11 @@ from arcade_linux.local_bridge import (
     write_patched_vpk_aligned,
 )
 from arcade_linux.steam_locator import extract_addoninfo_maps, validate_addon_name
-from arcade_linux.workshop import copy_reflink_or_copy2
+from arcade_linux.workshop import copy_reflink_or_copy2, validate_addon_kv_files
+
+
+def test_validate_addon_kv_files():
+    assert validate_addon_kv_files("localhost_arena") == []
 
 
 def test_extract_addoninfo_maps_kv1_and_kv3():
@@ -152,10 +156,13 @@ def test_localhost_storage_server_and_lkv_daemon(tmp_path: Path):
     finally:
         srv.close()
 
-    # Test LKV/1 console save -> KeyValues file persistence:
+    # Test LKV/1 console save -> KeyValues file persistence (both unlock_all=True and normal mode unlock_all=False):
     addon = tmp_path / "my_addon"
     tok = "b" * 32
-    lkv = LKVStoreDaemon(addon, "my_addon", tok, backup_root=tmp_path)
+    lkv = LKVStoreDaemon(addon, "my_addon", tok, backup_root=tmp_path, unlock_all=False)
+    sess_txt = (addon / "scripts" / "lkv" / "session.kv").read_text(encoding="utf-8")
+    assert '"unlocked_all" "0"' in sess_txt
+    assert '"progression_mode" "normal"' in sess_txt
     wire = "best_wave\x1f99\x1ehero\x1fjuggernaut".encode("utf-8").hex()
     lkv.accept(f"[LKV_SAVE] {tok}:profile:1:1/1:{wire}".encode("ascii"))
     slot_file = addon / "scripts" / "lkv" / "profile.kv"
@@ -165,6 +172,14 @@ def test_localhost_storage_server_and_lkv_daemon(tmp_path: Path):
     assert '"hero" "juggernaut"' in txt
     lkv.close()
     assert not (addon / "scripts" / "lkv" / "session.kv").exists()
+
+    srv_normal = LocalhostStorageServer("normal_addon", save_dir=tmp_path, unlock_all=False).start()
+    try:
+        with urllib.request.urlopen(f"{srv_normal.origin}/health", timeout=5) as resp:
+            h = json.loads(resp.read().decode("utf-8"))
+            assert h["unlocked_all"] is False
+    finally:
+        srv_normal.close()
 
 
 def test_ahb_lua_bridge_against_localhost_storage(tmp_path: Path):

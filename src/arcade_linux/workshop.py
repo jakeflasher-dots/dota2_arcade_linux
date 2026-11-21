@@ -562,3 +562,294 @@ def pull_repo_addon(addon_name: str, *, tools_dir: Path | None = None) -> tuple[
 
 # Backwards-compatible alias:
 link_repo_addon = sync_repo_addon
+
+
+def dmxconvert_vmap(input_file: Path, output_file: Path, *, output_encoding: str, tools_dir: Path | None = None) -> tuple[bool, str]:
+    """Convert `.vmap` between `binary` and `keyvalues2` text via `dmxconvert.exe` for headless agentic map editing."""
+    if output_encoding not in ("keyvalues2", "binary"):
+        raise ValueError("output_encoding must be 'keyvalues2' or 'binary'")
+    dt_core, _, _, _ = load_dota2tools()
+    tools = dt_core.Tools(tools_dir)
+    if not tools.installed:
+        raise RuntimeError("Workshop Tools are not installed yet. Run `./arcade tools setup` first.")
+
+    in_p = Path(input_file).expanduser().resolve()
+    out_p = Path(output_file).expanduser().resolve()
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+
+    script = dt_core.proton_script(tools)
+    pdir = Path(script).parent
+    files_dir = pdir / "files" if (pdir / "files").is_dir() else pdir / "dist"
+    prefix = tools.meta / "rc_prefix"
+    wine = files_dir / "bin" / "wine"
+
+    env = apply_gpu_env(dict(os.environ, WINEPREFIX=str(prefix / "pfx"), WINEDEBUG="-all"), gpu="host", headless=True, for_proton=True)
+    env.pop("DISPLAY", None)
+    env.pop("WAYLAND_DISPLAY", None)
+
+    proc = subprocess.run(
+        [str(wine), "dmxconvert.exe", "-i", dt_core.winpath(in_p), "-o", dt_core.winpath(out_p), "-oe", output_encoding],
+        cwd=tools.win64,
+        env=env,
+        capture_output=True,
+        text=True,
+        errors="replace",
+        timeout=60,
+    )
+    out = (proc.stdout + proc.stderr).strip()
+    return proc.returncode == 0 and out_p.is_file(), out
+
+
+def validate_addon_kv_files(addon_name: str) -> list[str]:
+    """Validate KV1 / KV3 syntax across `addons/<addon_name>/game/` (`addoninfo.txt`, `scripts/npc/*.txt`)."""
+    addon_name = validate_addon_name(addon_name)
+    dt_core, _, _, _ = load_dota2tools()
+    game_root = ADDONS_ROOT / addon_name / "game"
+    errors: list[str] = []
+    if not (game_root / "addoninfo.txt").is_file():
+        errors.append(f"Missing {game_root / 'addoninfo.txt'}")
+    for kv_file in [game_root / "addoninfo.txt", *sorted((game_root / "scripts" / "npc").glob("*.txt"))]:
+        if not kv_file.is_file():
+            continue
+        txt = kv_file.read_text(encoding="utf-8", errors="replace")
+        if txt.lstrip().startswith("<!-- kv3"):
+            continue
+        # Check balanced braces and quotes in KV1 files:
+        try:
+            dt_core.vdf_text(txt)
+        except Exception as exc:
+            errors.append(f"{kv_file.relative_to(REPO_ROOT)}: KV1 parse error ({exc})")
+    return errors
+
+
+def build_custom_addon(
+    addon_name: str,
+    *,
+    compile_maps: bool = True,
+    include_vis: bool = False,
+    full_lighting: bool = False,
+    tools_dir: Path | None = None,
+) -> None:
+    """Full agentic build pipeline for `addons/<addon_name>`:
+    1. TypeScriptToLua (`src/vscripts/tsconfig.json` -> `game/scripts/vscripts/*.lua`)
+    2. Panorama TypeScript (`src/panorama/tsconfig.json` + `esbuild` -> `content/panorama/scripts/custom_game/*.js`)
+    3. KV1/KV3 schema & syntax check (`addoninfo.txt`, `scripts/npc/*.txt`)
+    4. Optional `.kv2.vmap` -> binary `.vmap` pack via `dmxconvert.exe`
+    5. `resourcecompiler.exe` compilation of Panorama `.xml/.css/.js` and `.vmap` maps
+    6. Btrfs CoW `sync_repo_addon` into Dota 2's `{game,content}/dota_addons/<addon_name>`
+    """
+    addon_name = validate_addon_name(addon_name)
+    addon_dir = ADDONS_ROOT / addon_name
+    if not addon_dir.is_dir():
+        raise FileNotFoundError(f"Addon not found: {addon_dir}")
+
+    vscripts_tsconfig = addon_dir / "src" / "vscripts" / "tsconfig.json"
+    if vscripts_tsconfig.is_file():
+        print(f"[build:{addon_name}] Compiling VScript TypeScript -> LuaJIT (`tstl`)...", flush=True)
+        res = subprocess.run(["pnpm", "exec", "tstl", "--project", str(vscripts_tsconfig)], cwd=REPO_ROOT)
+        if res.returncode != 0:
+            raise RuntimeError("VScript TypeScriptToLua compilation failed.")
+
+    pano_tsconfig = addon_dir / "src" / "panorama" / "tsconfig.json"
+    if pano_tsconfig.is_file():
+        print(f"[build:{addon_name}] Typechecking & bundling Panorama TypeScript (`tsc` + `esbuild`)...", flush=True)
+        res = subprocess.run(["pnpm", "exec", "tsc", "--noEmit", "--project", str(pano_tsconfig)], cwd=REPO_ROOT)
+        if res.returncode != 0:
+            raise RuntimeError("Panorama TypeScript typecheck failed.")
+        for entry_ts in sorted((addon_dir / "src" / "panorama").glob("*.ts")):
+            if entry_ts.name.endswith(".d.ts"):
+                continue
+            out_js = addon_dir / "content" / "panorama" / "scripts" / "custom_game" / f"{entry_ts.stem}.js"
+            out_js.parent.mkdir(parents=True, exist_ok=True)
+            eb = subprocess.run(
+                [
+                    "pnpm",
+                    "exec",
+                    "esbuild",
+                    str(entry_ts),
+                    "--bundle",
+                    "--target=es2020",
+                    "--format=iife",
+                    f"--outfile={out_js}",
+                ],
+                cwd=REPO_ROOT,
+            )
+            if eb.returncode != 0:
+                raise RuntimeError(f"esbuild failed on {entry_ts}")
+
+    kv_errors = validate_addon_kv_files(addon_name)
+    if kv_errors:
+        raise RuntimeError("KV validation failed:\n  " + "\n  ".join(kv_errors))
+
+    # Pack any `.kv2.vmap` text maps that are newer than their `.vmap` binary counterpart:
+    maps_dir = addon_dir / "content" / "maps"
+    if maps_dir.is_dir():
+        for kv2_map in sorted(maps_dir.glob("*.kv2.vmap")):
+            stem = kv2_map.name[: -len(".kv2.vmap")]
+            bin_map = maps_dir / f"{stem}.vmap"
+            if not bin_map.is_file() or kv2_map.stat().st_mtime_ns > bin_map.stat().st_mtime_ns:
+                print(f"[build:{addon_name}] Packing {kv2_map.name} -> {bin_map.name} via dmxconvert...", flush=True)
+                ok, out = dmxconvert_vmap(kv2_map, bin_map, output_encoding="binary", tools_dir=tools_dir)
+                if not ok:
+                    raise RuntimeError(f"dmxconvert failed on {kv2_map}:\n{out}")
+
+    # Compile Panorama UI assets:
+    pano_content = addon_dir / "content" / "panorama"
+    if pano_content.is_dir():
+        pano_sources = [
+            *sorted(pano_content.rglob("*.xml")),
+            *sorted(pano_content.rglob("*.css")),
+            *sorted(pano_content.rglob("*.js")),
+        ]
+        for src in pano_sources:
+            ok, out = compile_resource(src, tools_dir=tools_dir)
+            if not ok:
+                raise RuntimeError(f"resourcecompiler failed on {src}:\n{out}")
+
+    if compile_maps and maps_dir.is_dir():
+        for vmap in sorted(maps_dir.glob("*.vmap")):
+            if vmap.name.endswith(".kv2.vmap"):
+                continue
+            print(f"[build:{addon_name}] Fast-compiling map {vmap.name}...", flush=True)
+            ok, out = compile_resource(vmap, tools_dir=tools_dir, include_vis=include_vis, full_lighting=full_lighting)
+            if not ok:
+                raise RuntimeError(f"Map compile failed on {vmap}:\n{out}")
+
+    sync_repo_addon(addon_name, tools_dir=tools_dir)
+    print(f"[build:{addon_name}] Build & Btrfs sync complete!", flush=True)
+
+
+def smoke_test_addon(
+    addon_name: str,
+    *,
+    map_name: str | None = None,
+    unlock_all: bool = True,
+    build_first: bool = True,
+    timeout: int = 90,
+    tools_dir: Path | None = None,
+) -> tuple[bool, dict]:
+    """Automated agentic VConsole `:29000` smoke verification for `addons/<addon_name>`."""
+    addon_name = validate_addon_name(addon_name)
+    if build_first:
+        build_custom_addon(addon_name, compile_maps=True, tools_dir=tools_dir)
+    else:
+        sync_repo_addon(addon_name, tools_dir=tools_dir)
+
+    import secrets
+    from .local_bridge import LKVStoreDaemon
+
+    dt_core, _, _, dt_vconsole = load_dota2tools()
+    tools = dt_core.Tools(tools_dir)
+    con_log = tools.root / "game" / "dota" / "console.log"
+    con_log.parent.mkdir(parents=True, exist_ok=True)
+    con_log.write_bytes(b"")
+
+    addon_game_dir = tools.root / "game" / "dota_addons" / addon_name
+    lkv_daemon = LKVStoreDaemon(addon_game_dir, addon_name, secrets.token_hex(16), unlock_all=unlock_all)
+
+    target_map = map_name or addon_name
+    extra = ["-dev", "-novid", "-condebug", "+arcade_unlock_all", "1" if unlock_all else "0"]
+
+    proc = launch_workshop_tools(
+        tools_dir=tools_dir,
+        addon=addon_name,
+        map_name=target_map,
+        cfg_launcher=False,
+        gpu="nvidia",
+        renderer="dx11",
+        ui_scale=1.5,
+        vconsole=True,
+        no_update=True,
+        extra_args=extra,
+    )
+
+    vc = dt_vconsole.VConsole(29000)
+    try:
+        if not vc.connect(timeout=timeout, alive=lambda: proc.poll() is None):
+            proc.terminate()
+            return False, {"error": "VConsole failed to connect on 127.0.0.1:29000"}
+
+        def _read_fresh_log() -> list[str]:
+            if not con_log.is_file():
+                return []
+            return con_log.read_bytes()[-524288:].decode("utf-8", errors="replace").splitlines()
+
+        # Wait until client & server both reach CUSTOM_GAME_SETUP / DOTA_INGAME (safe point for VConsole commands):
+        ready_re = re.compile(r"C:Gamerules: entering state 'DOTA_GAMERULES_STATE_CUSTOM_GAME_SETUP'|SIGNONSTATE_FULL")
+        deadline = time.monotonic() + 65.0
+        while time.monotonic() < deadline and proc.poll() is None:
+            if any(ready_re.search(ln) for ln in _read_fresh_log()):
+                break
+            time.sleep(0.4)
+
+        time.sleep(1.0)
+        vc.send("script_reload")
+
+        reload_deadline = time.monotonic() + 10.0
+        while time.monotonic() < reload_deadline and proc.poll() is None:
+            if any("Hot-reloaded via script_reload!" in ln or "Initializing script VM..." in ln for ln in _read_fresh_log()[-60:]):
+                if any("Hot-reloaded via script_reload!" in ln for ln in _read_fresh_log()):
+                    break
+            time.sleep(0.3)
+        time.sleep(0.5)
+
+        alive_before_quit = proc.poll() is None
+        vc.send("quit")
+        # Wait for Source2 clean shutdown BEFORE closing VConsole socket (closing early causes Wine VConComm error):
+        quit_deadline = time.monotonic() + 15.0
+        while time.monotonic() < quit_deadline and proc.poll() is None:
+            if any("ShutdownSource2Logging" in ln or "Source2Shutdown" in ln for ln in _read_fresh_log()[-40:]):
+                break
+            time.sleep(0.3)
+
+        try:
+            rc = proc.wait(timeout=18)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            rc = proc.wait(timeout=5)
+        vc.close()
+
+        with vc.lock:
+            lines = list(vc.lines)
+        log_tail = _read_fresh_log()
+        combined = lines + log_tail
+
+        expected_mode = "UNLOCK_ALL" if unlock_all else "NORMAL"
+        has_arena_banner = any("[LOCALHOST_ARENA]" in ln for ln in combined)
+        matched_mode_banner = any(f"MODE={expected_mode}" in ln for ln in combined)
+        hot_reloaded = any("Hot-reloaded via script_reload!" in ln for ln in combined)
+        clean_shutdown = any("ShutdownSource2Logging" in ln or "Source2Shutdown" in ln for ln in combined)
+        script_errors = [
+            ln
+            for ln in combined
+            if any(
+                err_tok in ln
+                for err_tok in (
+                    "Script Runtime Error",
+                    "Lua error",
+                    "PANORAMA_SCRIPT_ERROR",
+                    "Failed to mount world vpk",
+                    "NETWORK_DISCONNECT_CLIENT_NO_MAP",
+                )
+            )
+        ]
+
+        mode_ok = (matched_mode_banner and hot_reloaded) if has_arena_banner else True
+        ok = alive_before_quit and (rc == 0 or clean_shutdown) and len(script_errors) == 0 and mode_ok
+        return ok, {
+            "addon": addon_name,
+            "map": target_map,
+            "mode": expected_mode,
+            "matched_mode_banner": matched_mode_banner,
+            "hot_reloaded": hot_reloaded,
+            "clean_shutdown": clean_shutdown,
+            "exit_code": rc,
+            "vconsole_lines": len(lines),
+            "console_log_lines": len(log_tail),
+            "script_errors": script_errors,
+        }
+    finally:
+        lkv_daemon.close()
+        vc.close()
+        if proc.poll() is None:
+            proc.terminate()
