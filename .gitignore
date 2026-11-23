@@ -6,23 +6,26 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# Cloned external research repositories (~660 MB) & large PDF preprints
-# (Kept locally in research/repos/ & research/papers/ for offline reference;
+# Cloned external research repositories (~660 MB), unpacked Workshop VPKs & large PDF preprints
+# (Kept locally in research/repos/, research/unpacked/ & research/papers/ for offline reference;
 #  lightweight runtime modules are self-contained under vendor/)
 research/repos/
+research/unpacked/
 research/papers/*.pdf
 
 # Runtime state, logs, temporary VPK builds, and session mailboxes
 *.vpk.building
 *.partial
+*.raw.log
 .ahb-operation.lock
 settings.local.json
 runtime/
 logs/
 save_data/
 
-# Source 2 transient/lock artifacts inside custom addons
+# Source 2 transient/lock/intermediate artifacts inside custom addons
 addons/*/content/maps/*_*_*.dmx
+addons/*/content/maps/*.kv2.vmap
 addons/*/game/**/*.vpk.lock
 addons/*/game/**/readonly_tools_asset_info.bin
 addons/*/game/tools_asset_info.bin
@@ -30,3 +33,4 @@ addons/*/game/tools_thumbnail_cache.sqlite3*
 addons/*/game/scripts/ahb_*/
 addons/*/game/scripts/aghs_http_bridge.txt
 addons/*/game/scripts/lkv/
+**/scripts/lkv/

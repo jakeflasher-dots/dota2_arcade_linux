@@ -297,6 +297,8 @@ def launch_workshop_tools(
             ensure_workshop_tools_installed(tools.root)
 
     extra = list(extra_args or [])
+    if not cfg_launcher and "-language" not in extra:
+        extra.extend(["-language", "schinese"])
     if renderer == "vulkan" and "-vulkan" not in extra and "-dx11" not in extra:
         extra.append("-vulkan")
     elif renderer == "dx11" and not cfg_launcher and "-dx11" not in extra and "-vulkan" not in extra:
@@ -619,6 +621,34 @@ def validate_addon_kv_files(addon_name: str) -> list[str]:
             dt_core.vdf_text(txt)
         except Exception as exc:
             errors.append(f"{kv_file.relative_to(REPO_ROOT)}: KV1 parse error ({exc})")
+
+    # Verify every CustomNetTables:SetTableValue("<table_name>", ...) is declared in game/scripts/custom_net_tables.txt
+    # AND ensure no non-runtime Lua file calls `debug.getinfo` (stripped in retail non-tools Dota 2!):
+    used_tables: set[str] = set()
+    vscripts_dir = game_root / "scripts" / "vscripts"
+    if vscripts_dir.is_dir():
+        for lua_f in vscripts_dir.rglob("*.lua"):
+            ltxt = lua_f.read_text(encoding="utf-8", errors="replace")
+            for m in re.finditer(r'SetTableValue\(\s*"([^"]+)"', ltxt):
+                used_tables.add(m.group(1))
+            for m in re.finditer(r'\bCustomNetTables\s*,\s*"([^"]+)"', ltxt):
+                used_tables.add(m.group(1))
+            code_only = "\n".join(
+                ln.split("--", 1)[0] for ln in ltxt.splitlines() if not ln.lstrip().startswith("--")
+            )
+            if lua_f.name != "lualib_bundle.lua" and "debug.getinfo" in code_only:
+                errors.append(
+                    f"{lua_f.relative_to(REPO_ROOT)}: uses debug.getinfo, which is nil in retail non-tools Dota 2"
+                )
+    if used_tables:
+        cnt_file = game_root / "scripts" / "custom_net_tables.txt"
+        if not cnt_file.is_file():
+            errors.append(f"Missing {cnt_file.relative_to(REPO_ROOT)} for CustomNetTables {sorted(used_tables)}")
+        else:
+            cnt_txt = cnt_file.read_text(encoding="utf-8", errors="replace")
+            for tbl in sorted(used_tables):
+                if f'"{tbl}"' not in cnt_txt:
+                    errors.append(f"CustomNetTable '{tbl}' missing from {cnt_file.relative_to(REPO_ROOT)}")
     return errors
 
 
@@ -693,10 +723,11 @@ def build_custom_addon(
                 if not ok:
                     raise RuntimeError(f"dmxconvert failed on {kv2_map}:\n{out}")
 
-    # Compile Panorama UI assets:
+    # Compile Panorama UI assets (including custom_game minimap/HUD .vtex -> .vtex_c):
     pano_content = addon_dir / "content" / "panorama"
     if pano_content.is_dir():
         pano_sources = [
+            *sorted(pano_content.rglob("*.vtex")),
             *sorted(pano_content.rglob("*.xml")),
             *sorted(pano_content.rglob("*.css")),
             *sorted(pano_content.rglob("*.js")),
@@ -705,6 +736,12 @@ def build_custom_addon(
             ok, out = compile_resource(src, tools_dir=tools_dir)
             if not ok:
                 raise RuntimeError(f"resourcecompiler failed on {src}:\n{out}")
+
+    if maps_dir.is_dir():
+        for vtex_src in sorted(maps_dir.rglob("*.vtex")):
+            ok, out = compile_resource(vtex_src, tools_dir=tools_dir)
+            if not ok:
+                raise RuntimeError(f"resourcecompiler failed on {vtex_src}:\n{out}")
 
     if compile_maps and maps_dir.is_dir():
         for vmap in sorted(maps_dir.glob("*.vmap")):
@@ -719,37 +756,220 @@ def build_custom_addon(
     print(f"[build:{addon_name}] Build & Btrfs sync complete!", flush=True)
 
 
+def sync_repo_addon_native(addon_name: str, *, game_dir: Path | None = None) -> tuple[Path, Path]:
+    """Sync `addons/<addon_name>/{game,content}` directly into native Linux Dota 2 `{game,content}/dota_addons/<addon_name>`."""
+    from .steam_locator import locate_native_game_dir
+
+    addon_name = validate_addon_name(addon_name)
+    native_game = locate_native_game_dir(game_dir)
+    native_root = native_game.parent
+
+    repo_game = (ADDONS_ROOT / addon_name / "game").resolve()
+    repo_content = (ADDONS_ROOT / addon_name / "content").resolve()
+    if not repo_game.is_dir():
+        raise FileNotFoundError(f"Repo addon game folder missing: {repo_game}")
+    repo_content.mkdir(parents=True, exist_ok=True)
+
+    dst_game = native_root / "game" / "dota_addons" / addon_name
+    dst_content = native_root / "content" / "dota_addons" / addon_name
+    dst_game.parent.mkdir(parents=True, exist_ok=True)
+    dst_content.parent.mkdir(parents=True, exist_ok=True)
+    _sync_tree_reflink(repo_game, dst_game)
+    _sync_tree_reflink(repo_content, dst_content)
+    return dst_game, dst_content
+
+
 def smoke_test_addon(
     addon_name: str,
     *,
     map_name: str | None = None,
     unlock_all: bool = True,
     build_first: bool = True,
+    native: bool = False,
     timeout: int = 90,
     tools_dir: Path | None = None,
 ) -> tuple[bool, dict]:
-    """Automated agentic VConsole `:29000` smoke verification for `addons/<addon_name>`."""
+    """Automated agentic smoke verification for `addons/<addon_name>` (Workshop Tools VConsole `:29000` or Native Linux Dota 2)."""
+    import secrets
+    import signal
+    from .local_bridge import (
+        LKVStoreDaemon,
+        build_native_dota_command,
+        cleanup_stale_mailboxes,
+        find_native_dota_pids,
+        restore_user_dota_configs,
+        snapshot_user_dota_configs,
+    )
+    from .steam_locator import locate_native_game_dir
+
     addon_name = validate_addon_name(addon_name)
     if build_first:
         build_custom_addon(addon_name, compile_maps=True, tools_dir=tools_dir)
+    elif native:
+        sync_repo_addon_native(addon_name)
     else:
         sync_repo_addon(addon_name, tools_dir=tools_dir)
 
-    import secrets
-    from .local_bridge import LKVStoreDaemon
+    target_map = map_name or addon_name
+    expected_mode = "UNLOCK_ALL" if unlock_all else "NORMAL"
+    error_tokens = (
+        "Script Runtime Error",
+        "Error running script named",
+        "[LOAD_ERROR]",
+        "Unknown custom nettable",
+        "Lua error",
+        "PANORAMA_SCRIPT_ERROR",
+        "Failed to mount world vpk",
+        "NETWORK_DISCONNECT_CLIENT_NO_MAP",
+    )
+
+    if native:
+        native_game = locate_native_game_dir()
+        cfg_snapshots = snapshot_user_dota_configs(native_game)
+        con_log = native_game / "dota" / "console.log"
+        con_log.parent.mkdir(parents=True, exist_ok=True)
+        con_log.write_bytes(b"")
+        addon_game_dir = native_game / "dota_addons" / addon_name
+        cleanup_stale_mailboxes(addon_game_dir)
+        lkv_daemon = LKVStoreDaemon(
+            addon_game_dir,
+            addon_name,
+            secrets.token_hex(16),
+            unlock_all=unlock_all,
+            smoke_test=True,
+        )
+        cmd, env = build_native_dota_command(
+            native_game,
+            addon_name,
+            target_map,
+            launch_mode="direct",
+            unlock_all=unlock_all,
+            extra_args=["-dev", "+arcade_smoke", "1"],
+        )
+        proc = subprocess.Popen(
+            cmd,
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        try:
+            def _read_native_log() -> list[str]:
+                if not con_log.is_file():
+                    return []
+                return con_log.read_bytes()[-524288:].decode("utf-8", errors="replace").splitlines()
+
+            deadline = time.monotonic() + float(timeout)
+            while time.monotonic() < deadline and proc.poll() is None:
+                cur_lines = _read_native_log()
+                if any(tok in ln for ln in cur_lines for tok in error_tokens):
+                    break
+                if addon_name == "outworld_tavern":
+                    if (
+                        any("[OUTWORLD_TAVERN] Initialized!" in ln for ln in cur_lines)
+                        and any("SELF_TEST=PASS" in ln for ln in cur_lines)
+                        and any("[OT_HUD] SHOP_READY" in ln for ln in cur_lines)
+                        and any("[OT_HUD] DOORS_READY" in ln for ln in cur_lines)
+                    ):
+                        break
+                elif addon_name == "localhost_arena":
+                    if any("[LOCALHOST_ARENA] Initialized!" in ln for ln in cur_lines) and any(
+                        "DOTA_GAMERULES_STATE_CUSTOM_GAME_SETUP" in ln for ln in cur_lines
+                    ):
+                        break
+                elif any("DOTA_GAMERULES_STATE_CUSTOM_GAME_SETUP" in ln for ln in cur_lines):
+                    break
+                time.sleep(0.4)
+
+            alive_before_quit = proc.poll() is None
+            log_tail = _read_native_log()
+
+            # Cleanly terminate the native Sniper + Dota 2 process group:
+            try:
+                os.killpg(proc.pid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+            try:
+                rc = proc.wait(timeout=12)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                rc = proc.wait(timeout=5)
+            for stray_pid in find_native_dota_pids():
+                try:
+                    os.kill(stray_pid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
+            wait_dead = time.monotonic() + 10.0
+            while time.monotonic() < wait_dead and find_native_dota_pids():
+                time.sleep(0.25)
+            for stray_pid in find_native_dota_pids():
+                try:
+                    os.kill(stray_pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+            has_arena_banner = any("[LOCALHOST_ARENA]" in ln for ln in log_tail)
+            has_tavern_banner = any("[OUTWORLD_TAVERN]" in ln for ln in log_tail)
+            matched_mode_banner = any(f"MODE={expected_mode}" in ln for ln in log_tail) or (
+                has_tavern_banner and any(f"MODE={'SANDBOX' if unlock_all else 'STANDARD'}" in ln for ln in log_tail)
+            )
+            self_test_passed = (not has_tavern_banner) or any("SELF_TEST=PASS" in ln for ln in log_tail)
+            hud_shop_ready = (addon_name != "outworld_tavern") or any("[OT_HUD] SHOP_READY" in ln for ln in log_tail)
+            hud_doors_ready = (addon_name != "outworld_tavern") or any("[OT_HUD] DOORS_READY" in ln for ln in log_tail)
+            script_errors = [ln for ln in log_tail if any(tok in ln for tok in error_tokens)]
+            ok = (
+                alive_before_quit
+                and len(script_errors) == 0
+                and matched_mode_banner
+                and self_test_passed
+                and hud_shop_ready
+                and hud_doors_ready
+            )
+            return ok, {
+                "addon": addon_name,
+                "runtime": "native_linux",
+                "map": target_map,
+                "mode": expected_mode,
+                "matched_mode_banner": matched_mode_banner,
+                "self_test_passed": self_test_passed,
+                "hud_shop_ready": hud_shop_ready,
+                "hud_doors_ready": hud_doors_ready,
+                "exit_code": rc,
+                "console_log_lines": len(log_tail),
+                "script_errors": script_errors,
+            }
+        finally:
+            lkv_daemon.close()
+            cleanup_stale_mailboxes(addon_game_dir)
+            if proc.poll() is None:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    proc.kill()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
+            for stray_pid in find_native_dota_pids():
+                try:
+                    os.kill(stray_pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            restore_user_dota_configs(cfg_snapshots)
 
     dt_core, _, _, dt_vconsole = load_dota2tools()
     tools = dt_core.Tools(tools_dir)
+    cfg_snapshots = snapshot_user_dota_configs(tools.native / "game") if getattr(tools, "native", None) else {}
     con_log = tools.root / "game" / "dota" / "console.log"
     con_log.parent.mkdir(parents=True, exist_ok=True)
     con_log.write_bytes(b"")
-
     addon_game_dir = tools.root / "game" / "dota_addons" / addon_name
+    cleanup_stale_mailboxes(addon_game_dir)
     lkv_daemon = LKVStoreDaemon(addon_game_dir, addon_name, secrets.token_hex(16), unlock_all=unlock_all)
-
-    target_map = map_name or addon_name
     extra = ["-dev", "-novid", "-condebug", "+arcade_unlock_all", "1" if unlock_all else "0"]
-
     proc = launch_workshop_tools(
         tools_dir=tools_dir,
         addon=addon_name,
@@ -838,6 +1058,8 @@ def smoke_test_addon(
                 err_tok in ln
                 for err_tok in (
                     "Script Runtime Error",
+                    "Error running script named",
+                    "Unknown custom nettable",
                     "Lua error",
                     "PANORAMA_SCRIPT_ERROR",
                     "Failed to mount world vpk",
@@ -863,6 +1085,12 @@ def smoke_test_addon(
         }
     finally:
         lkv_daemon.close()
+        cleanup_stale_mailboxes(addon_game_dir)
         vc.close()
         if proc.poll() is None:
             proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+        restore_user_dota_configs(cfg_snapshots)

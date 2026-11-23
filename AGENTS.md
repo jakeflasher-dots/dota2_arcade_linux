@@ -1,64 +1,43 @@
-# AGENTS.md — Agentic Dota 2 Custom Arcade Studio (Antigravity + Codex)
+# AGENTS.md — Agile Agentic Dota 2 Custom Arcade Studio (Antigravity + Codex)
 
-This repository is operated as a **100% agentic Dota 2 custom Arcade development studio** on **CachyOS Linux + Hyprland + NVIDIA RTX 5060**:
-- **Human Role (Creative Director & Playtester)**: Never needs to manually open Hammer, Workshop Tools, or compiler CLIs. Inspects and plays the real custom Arcade game on native Linux Dota 2 and gives creative/gameplay feedback.
-- **Agent Roles (`Antigravity` + `codex exec --yolo -m gpt-6.2-astra -c model_reasoning_effort="xhigh"`)**: Own all architecture, TypeScript/VScript/Panorama/KV/VMAP authoring, asset compilation, and automated VConsole `:29000` smoke verification.
-
----
-
-## 1. Standard Toolchain & Performance Rules
-
-### A. Server Gameplay (`addons/<addon>/src/vscripts/` -> `tstl` `luaTarget: "JIT"`)
-- **Language**: Strict TypeScript compiled via **TypeScriptToLua (`tstl`)** targeting Dota 2's **LuaJIT (Lua 5.1 ABI)**.
-- **Zero-Allocation Hot-Loop Rules** (combat thinkers, projectile ticks, damage/order filters, modifiers):
-  - Use plain `for (let i = 0; i < n; i++)` numeric loops; **never** use `.map()`, `.filter()`, `.reduce()`, spread `...`, `Object.keys()`, or per-tick arrow closures in >=10 Hz thinkers or filters (they invoke `lualib` helpers and allocate GC tables).
-  - Annotate engine free-function callbacks with `this: void` (or `@noSelf` / `@noSelfInFile`) where appropriate.
-  - Register all Lua abilities/modifiers once at module load via `@registerAbility()` / `@registerModifier()` (`LinkLuaModifier`).
-  - Keep `@reloadable` classes idempotent (`listenersRegistered` guard) so `script_reload` over VConsole `:29000` never duplicates event listeners or thinkers.
-  - **Never hand-edit generated `.lua` files** in `game/scripts/vscripts/` (except standalone pure-Lua runtime bridges like `lkv_store.lua`).
-
-### B. Client Panorama UI (`addons/<addon>/src/panorama/` -> `tsc` + `esbuild` + native XML/CSS)
-- **Language**: Strict TypeScript (`@moddota/panorama-types`) bundled per panel via `esbuild` (`--target=es2020 --format=iife`) paired with native Panorama XML & CSS (`content/panorama/`).
-- **Frame-Time Performance**: Prefer native Panorama panels + CSS transitions over React VDOM (`react-panorama-x`) for HUDs, combat bars, floating numbers, and bullet/wave indicators to guarantee zero V8 GC spikes during heavy fights.
-- **Shared Contract**: Declare all `CustomNetTables` and `CustomGameEvents` in `addons/<addon>/src/shared/contracts.d.ts` (`CustomNetTableDeclarations` & `CustomGameEventDeclarations`). Remember booleans cross Dota's wire boundary as `0 | 1` and arrays cross as `"1".."N"` objects.
-
-### C. Dual Progression Architecture (`unlock-all` vs `--normal`)
-Every custom Arcade addon MUST support both play modes cleanly via `lkv_store.lua` (`Store.is_unlock_all()`) and `+arcade_unlock_all 1|0` — **100% on `localhost` with zero external HTTP dependencies**:
-1. **Unlock-All Mode (Default — `./arcade play --addon <name>`)**: `Store.is_unlock_all() == true`. All heroes, tiers, relics, and sandbox testing conveniences are unlocked from `t=0`.
-2. **Normal Progression Mode (`./arcade play --addon <name> --normal`)**: `Store.is_unlock_all() == false`. Sandbox cheats (`-gold`, `-lvlmax`, free HUD gold buttons) are disabled, and players earn currencies, relics, tiers, and achievements organically across matches, persisted locally in `save_data/lkv/<addon>/` (`--reset-progress` resets the local save).
-
-### D. Programmatic Headless 3D Map Authoring (`.vmap` <-> `.kv2.vmap`)
-Agents edit 3D maps without opening Hammer GUI:
-1. Unpack binary `.vmap` -> KeyValues2 DMX text:
-   ```bash
-   ./arcade vmap unpack addons/<name>/content/maps/<map>.vmap
-   ```
-2. Edit/generate `CMapWorld.children` entities (`info_player_start_goodguys`, `npc_dota_scripted_spawner`, `path_track`, `env_global_light`, `ent_dota_game_events`, props, tile-grid arrays) preserving existing element UUIDs and generating fresh UUIDv4 + unique `nodeID`s for new nodes.
-3. Pack & Fast-Compile (`~6.3s` via `dmxconvert.exe` + `resourcecompiler.exe` on XWayland `DISPLAY=:0`):
-   ```bash
-   ./arcade build <name>
-   ```
-   *(Note: Never strip `DISPLAY` on `.vmap` compiles, and omit `-vis` / `-bakelighting` during Fast Compile unless `--vis` or `--full-lighting` is explicitly requested.)*
+This repository is operated as an **agile, high-FPS, 100% agentic Dota 2 custom Arcade studio** on **CachyOS Linux + Hyprland + NVIDIA RTX 5060**:
+- **Human Role (Creative Director)**: Guides core mechanics, rules, and game feel; never needs to manually open Hammer, Workshop Tools, or compiler CLIs.
+- **Agent Roles (`Antigravity` + `codex exec`)**: Author clean TypeScript/VScript/Panorama/KV/VMAP frameworks, optimize Native Linux performance (`120+ FPS` engine headroom, `60 FPS` default direct-launch cap with automatic `machine_convars.vcfg` & `video.txt` snapshot/restore), and **personally launch and playtest the real Native Linux Dota 2 client (`-language schinese`)** to verify every feature visually and interactively.
 
 ---
 
-## 2. Mandatory Agentic Verification Pipeline
+## 1. Agile Real-Client Playtesting Doctrine (Zero Ceremonial Test Suites)
 
-Before handing any change back to the human for playtesting, agents MUST run:
+- **No Static Mock Suites or Checksum Ceremony**: Do **not** build, maintain, or trust offline battle-simulation harnesses (`pytest` mocks), regex asset scanners, or SHA256/MD5 hash-checking scripts. Static scripts only test static assumptions against static assumptions and miss real Source 2 C++, Vulkan, Panorama layout, and LuaJIT runtime behavior.
+- **Fast Compile -> Live In-Game Playtesting**: Use `./arcade build outworld_tavern --skip-maps` for pure VScript/Panorama iterations and `.venv/bin/python addons/outworld_tavern/scripts/gen_outworld_vmap.py && ./arcade build outworld_tavern && .venv/bin/python addons/outworld_tavern/scripts/gen_outworld_vmap.py --verify-gnv` when map/XML/CSS resources change. Launch the **real Native Linux Dota 2 client (`-language schinese`)** and exercise every mechanic live.
+- **Live `console.log` + `grim` Screenshots Are Ground Truth**: Verify every UI state, layout boundary, tooltip, item projection, Last Stand timefreeze, 3-lane Hero-Chassis Milestone Gauntlet, and V8 mountain sightline by checking live `console.log` (`0` runtime errors, `0` `PANORAMA_SCRIPT_ERROR`, `0` `invalid order`) and inspecting real full-window `grim` screenshots. Never disturb an active manual user session without checking `console.log` activity first.
 
-```bash
-# 1. Python & bridge unit/integration tests:
-.venv/bin/pytest -v
+---
 
-# 2. Full TypeScriptToLua + Panorama esbuild + KV validation + ResourceCompiler + Btrfs real-dir sync:
-./arcade build <addon_name>
+## 2. Core Game Mode & Design Guardrails (`outworld_tavern`)
 
-# 3. Live VConsole (:29000) Smoke Verification (boots -tools, runs script_reload, asserts 0 runtime errors, exits cleanly):
-./arcade smoke <addon_name>
-./arcade smoke <addon_name> --normal
-```
+1. **100% `SANDBOX`-Only Active Mode**: Develop, default, and playtest exclusively in **`SANDBOX` mode** (`+arcade_unlock_all 1`). Leave `STANDARD` mode strictly as an inert placeholder while core mechanics evolve — **never** execute or test `--normal` / `STANDARD` runs.
+2. **Pure Dota 2 Combat — Zero `TRAP` Rooms**: Never design or include `TRAP` rooms or gimmick trap modes. Encounters belong strictly to authentic Dota 2 combat archetypes (`NORMAL`, `ELITE`, `BONUS`, `TRIAL`, `ANOMALY`).
+3. **Simplified Chinese Playable Target**: Default all launches to `-language schinese` with crisp Chinese typography (`>= 14px–36px`), non-conflicting function-key shortcuts (`F5–F8`), elaborative hover tooltips, and `100%` unobstructed native Dota 2 bottom HUD (`y >= 760`: crisp un-silenced Commander 3D portrait, OMG abilities, `+` skill/talent level-ups, 6+3 inventory, bottom-left `214px` tactical minimap, and unified-gold native `F4` shop).
 
-### Collaboration Protocol (`Antigravity` + `Codex`)
-- Never run two concurrent `./arcade build`, `./arcade smoke`, or `resourcecompiler.exe` writers at the same time (they share `rc_prefix`, `dota_addons/<name>`, and TCP `:29000`).
-- Remember Wine/Proton 11 treats per-addon POSIX symlinks in `dota_addons/` as `FILE_ATTRIBUTE_REPARSE_POINT` and skips mounting them; always sync via `./arcade build` or `./arcade tools sync-addon <name>` (real directories backed by zero-space Btrfs `FICLONE` reflinks).
-- Consult `codex exec --yolo -m gpt-6.2-astra -c model_reasoning_effort="xhigh"` whenever architectural trade-offs, complex gameplay mechanics, or subtle Source 2 behaviors arise; surface any genuine design choices concisely to the human Creative Director.
+---
+
+## 3. Native Linux Performance & Source 2 Engineering Rules
+
+### A. V8 Hollow Single-Shell Sightline-Safe Terrain & Lighting (`gen_outworld_vmap.py` + `v7_landform_erosion.py`)
+- **Single Hollow Walkable Shell**: Emit a single top-surface `CDmePolygonMesh` (`physicsType="default"`, hollow underneath, `Z >= 96u`) with **zero interior `cliff_skirt` overhang meshes** and **zero protruding 3D `cliff_walls` / `stone_bridge01a` rubble props** inside `[-4864, +4864]`. Visual shell Z must match `.gnv` `m_flGroundHeight` (`>= 99.9%` agreement, `0` blocked interior cells).
+- **Asymmetric Camera-Sightline Envelope**: Keep cardinal slope `<= 0.515`, diagonal slope `<= 0.672 < 0.68`, and Northward back-slope `<= 0.398 < tan(38°)` while preserving `~35%` `Z = 256..553u` scenic mountains (`高地视野` + `高地miss`) and `>= 2.5x` widened 3 cobblestone lanes (`1100–1560u`) so units climbing or descending any mountain face remain **100% unoccluded** in isometric view.
+- **Pure Dota 2 Lighting & Zero Off-Screen Particle Burn**: Use `env_global_light` + non-overlapping `ent_dota_lightinfo` spheres + `env_deferred_light` (never CS2/Alyx `CLightComponent` entities). Spawn active-biome wildlife/weather VFX only on the active combat sector and place `ent_dota_shop` (`shoptype = "0"`) across Home + all 8 sectors (`0.0s` backpack swap).
+
+### B. Server VScript (`src/vscripts/` -> `tstl` `luaTarget: "JIT"`)
+- **Retail Precache-VM Safety**: Keep `addon_game_mode.ts` `Precache(context)` pure string/data only and lazy-load `GameMode` inside `Activate()` via `pcall(require, "GameMode")`. Stream non-showcase Commanders via `HeroPrecacheQueue` (`hero_birth_generated.ts` covers all 128 heroes).
+- **Cross-Landform Pathing Lifecycle (`modifier_ot_free_terrain_pathing`)**: Apply `MODIFIER_STATE_FLYING_FOR_PATHING_PURPOSES_ONLY` to combat units during `COMBAT` / `MILESTONE_COMBAT` (preserving ground elevation for `高地视野` & `高地miss` and unit hull collision for `聚团卡位` — never `modifier_phased`), and explicitly strip it from persistent Commander/Board/Bench/Companion entities when restoring to `PREP`.
+- **Unified Gold & Hero-Chassis Milestone Gauntlets**: Sync `this.gold` with `PlayerResource.SetGold` (`SetModifyGoldFilter` zeroes automatic C++ combat kill/assist gold while allowing `F4` shop `PURCHASE_ITEM` / `SELL_ITEM`). Spawn Milestone (`R3/R7/R10`) Neutral Guardians across all 3 lanes on disguised `CDOTA_BaseNPC_Hero` chassis with all native kill-streak/multikill banners, First Blood headers, and announcer lines disabled.
+- **Zero-Allocation Hot Loops**: Use pre-allocated scratch arrays in `auto_ai.ts`, check effective mana via `ab.GetManaCost(-1)` before issuing orders, keep Retinue units (`ot_retinue_*`) inventory-less via `O(1)` stat modifiers, and cap concurrent wave creeps (`<= 18`) with deferred corpse cleanup.
+
+### C. Client Panorama UI (`src/panorama/` + `content/panorama/`)
+- **Static DOM Pools & `s2r://` Textures**: Pre-allocate panels statically in `hud_tavern.xml` and `hud_omg_forge.xml` (no `id` on root `<Panel>`, zero runtime `$.CreatePanel` churn), keep native `#KillStreak` / `#KillCam` / `#combat_events` / `#FightRecap` collapsed, and keep center HUD panels strictly at `y < 756`.
+
+### D. Collaboration Protocol (`Antigravity` + `Codex`)
+- Never run two concurrent `./arcade build`, `resourcecompiler.exe`, or Dota 2 client instances simultaneously.
+- Consult `codex exec -s read-only` for adversarial code, math, and lifecycle audits before landing major milestones.

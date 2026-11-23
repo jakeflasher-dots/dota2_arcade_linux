@@ -20,6 +20,7 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import signal
 import struct
 import subprocess
 import sys
@@ -203,6 +204,8 @@ class LKVStoreDaemon:
         *,
         unlock_all: bool = True,
         reset_progress: bool = False,
+        smoke_test: bool = False,
+        demo_stage: int = 0,
     ):
         aghs_bridge, _ = _load_aghs_modules()
         self._aghs_bridge = aghs_bridge
@@ -210,6 +213,8 @@ class LKVStoreDaemon:
         self.addon_name = addon_name
         self.token = token
         self.unlock_all = unlock_all
+        self.smoke_test = smoke_test
+        self.demo_stage = demo_stage
         self.lkv_dir = self.addon / "scripts" / "lkv"
         self.lkv_dir.mkdir(parents=True, exist_ok=True)
         self.backup_dir = Path(backup_root) / "lkv" / addon_name
@@ -236,6 +241,8 @@ class LKVStoreDaemon:
                 "enabled": "1",
                 "unlocked_all": "1" if self.unlock_all else "0",
                 "progression_mode": "unlock_all" if self.unlock_all else "normal",
+                "smoke_test": "1" if self.smoke_test else "0",
+                "demo_stage": str(int(self.demo_stage)),
             },
         )
 
@@ -510,8 +517,82 @@ def write_patched_vpk_aligned(archive, target: Path, replacements: dict[str, byt
     return archive.write_patched(target, replacements), False
 
 
+TEMP_CONFIG_OVERRIDE_FLAGS = frozenset({
+    "-windowed",
+    "-w",
+    "-h",
+    "-fullscreen",
+    "-noborder",
+    "+ot_live_mailbox",
+    "+arcade_smoke",
+    "+fps_max",
+    "-fps_max",
+    "+fps_max_ui",
+    "-fps_max_ui",
+})
+
+
+def _has_temporary_config_overrides(extra_args: list[str] | None) -> bool:
+    if not extra_args:
+        return False
+    for raw in extra_args:
+        flag = raw.split("=", 1)[0].strip()
+        if flag in TEMP_CONFIG_OVERRIDE_FLAGS:
+            return True
+    return False
+
+
+def snapshot_user_dota_configs(game_dir: Path) -> dict[Path, bytes]:
+    """Snapshot `<steam_root>/userdata/*/570/local/cfg/{machine_convars.vcfg,video.txt}` in memory."""
+    candidate_roots = [
+        Path(game_dir).parents[2].parent,
+        Path.home() / ".local" / "share" / "Steam",
+        Path.home() / ".steam" / "steam",
+    ]
+    try:
+        candidate_roots.extend(steam_libraries())
+    except Exception:
+        pass
+
+    seen_roots: set[Path] = set()
+    snapshots: dict[Path, bytes] = {}
+    for root in candidate_roots:
+        try:
+            resolved_root = root.resolve()
+        except OSError:
+            continue
+        if resolved_root in seen_roots or not (resolved_root / "userdata").is_dir():
+            continue
+        seen_roots.add(resolved_root)
+        for cfg_name in ("machine_convars.vcfg", "video.txt"):
+            for cfg_path in sorted((resolved_root / "userdata").glob(f"*/570/local/cfg/{cfg_name}")):
+                if cfg_path.is_file() and not cfg_path.is_symlink():
+                    try:
+                        snapshots[cfg_path] = cfg_path.read_bytes()
+                    except OSError:
+                        continue
+    return snapshots
+
+
+def restore_user_dota_configs(snapshots: dict[Path, bytes] | None) -> None:
+    """Atomically restore snapshotted `machine_convars.vcfg` and `video.txt` files after Dota 2 exits."""
+    if not snapshots:
+        return
+    for cfg_path, raw_bytes in snapshots.items():
+        tmp = cfg_path.with_name(f".{cfg_path.name}.arcade_restore.{os.getpid()}.tmp")
+        try:
+            cfg_path.parent.mkdir(parents=True, exist_ok=True)
+            mode = cfg_path.stat().st_mode if cfg_path.exists() else None
+            tmp.write_bytes(raw_bytes)
+            if mode is not None:
+                os.chmod(tmp, mode & 0o777)
+            os.replace(tmp, cfg_path)
+        except OSError:
+            tmp.unlink(missing_ok=True)
+
+
 def cleanup_stale_mailboxes(addon: Path) -> None:
-    """Remove leftover `scripts/ahb_*` session mailboxes from previous runs."""
+    """Remove leftover `scripts/ahb_*` session mailboxes and stale `playtest_cmd.kv` from previous runs."""
     scripts = Path(addon) / "scripts"
     if not scripts.is_dir():
         return
@@ -519,6 +600,7 @@ def cleanup_stale_mailboxes(addon: Path) -> None:
         if item.is_dir() and item.name.startswith("ahb_") and len(item.name) == 36:
             shutil.rmtree(item, ignore_errors=True)
     (scripts / "aghs_http_bridge.txt").unlink(missing_ok=True)
+    (scripts / "lkv" / "playtest_cmd.kv").unlink(missing_ok=True)
 
 
 def prepare_workshop_addon(
@@ -636,27 +718,34 @@ def build_native_dota_command(
     unlock_all: bool = True,
     port: int = 27015,
     gpu: str = "auto",
+    language: str = "schinese",
+    fps_max: int = 60,
     extra_args: list[str] | None = None,
 ) -> tuple[list[str], dict[str, str]]:
     """Construct command + environment to launch native Linux Dota 2 (`steam -applaunch 570` or direct Sniper)."""
+    extra_list = list(extra_args or [])
     game_args = [
         "-console",
         "-condebug",
         "-novid",
+    ]
+    if language and "-language" not in extra_list:
+        game_args.extend(["-language", language])
+    game_args.extend([
         "-port",
         str(port),
         "+sv_lan",
         "1" if lan_only else "0",
         "+arcade_unlock_all",
         "1" if unlock_all else "0",
-        "+customgamesetup_enable_auto_launch",
-        "0",
         "+dota_launch_custom_game",
         addon_name,
         map_name,
-    ]
-    if extra_args:
-        game_args.extend(extra_args)
+    ])
+    if fps_max > 0 and "+fps_max" not in extra_list and "-fps_max" not in extra_list:
+        game_args.extend(["+fps_max", str(fps_max), "+fps_max_ui", str(fps_max)])
+    if extra_list:
+        game_args.extend(extra_list)
 
     steam_root = game_dir.parents[2].parent
     env = dict(
@@ -667,6 +756,8 @@ def build_native_dota_command(
         STEAM_COMPAT_MOUNTS=f"{game_dir.parent}:{REPO_ROOT}",
     )
     env = apply_gpu_env(env, gpu=gpu, headless=False)
+    if launch_mode != "steam":
+        env["LD_PRELOAD"] = ""
 
     if launch_mode == "steam":
         cmd = ["steam", "-applaunch", "570"] + game_args
@@ -692,6 +783,8 @@ def serve_arcade_session(
     reset_progress: bool = False,
     port: int = 27015,
     gpu: str = "auto",
+    language: str = "schinese",
+    fps_max: int = 60,
     allowed_origins: list[str] | None = None,
     allow_loopback: bool = True,
     offline_mock: bool = False,
@@ -745,11 +838,21 @@ def serve_arcade_session(
     reader = aghs_bridge.LogReader(console_log)
     child: subprocess.Popen | None = None
     tracked_via_proc = False
+    config_snapshots: dict[Path, bytes] = {}
+    prev_sigterm = signal.getsignal(signal.SIGTERM)
+
+    def _handle_sigterm(_signum, _frame):
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, _handle_sigterm)
 
     try:
         if launch:
             if is_dota_running():
                 raise RuntimeError("Dota 2 is already running. Quit Dota first or pass --bridge-only.")
+            # Always snapshot user's pre-launch `machine_convars.vcfg` & `video.txt` so launcher-injected
+            # `+fps_max`, `-language`, or `-windowed` flags never overwrite the user's saved Dota 2 settings:
+            config_snapshots = snapshot_user_dota_configs(game_dir)
             cmd, env = build_native_dota_command(
                 game_dir,
                 addon_name,
@@ -759,10 +862,12 @@ def serve_arcade_session(
                 unlock_all=unlock_all,
                 port=port,
                 gpu=gpu,
+                language=language,
+                fps_max=fps_max,
                 extra_args=extra_args,
             )
             mode_tag = "UNLOCK_ALL" if unlock_all else "NORMAL_PROGRESSION"
-            print(f"[arcade] Launching native Linux Dota 2 ({launch_mode}, mode={mode_tag}) -> addon={addon_name} map={map_name}", flush=True)
+            print(f"[arcade] Launching native Linux Dota 2 ({launch_mode}, mode={mode_tag}, fps_max={fps_max}) -> addon={addon_name} map={map_name}", flush=True)
             child = subprocess.Popen(cmd, cwd=game_dir, env=env)
             tracked_via_proc = launch_mode == "steam"
 
@@ -770,7 +875,7 @@ def serve_arcade_session(
         print(f"[arcade] Watching {console_log}", flush=True)
         print(
             f"[arcade] Console shortcut: sv_lan {'1' if lan_only else '0'}; "
-            f"customgamesetup_enable_auto_launch 0; dota_launch_custom_game {addon_name} {map_name}",
+            f"dota_launch_custom_game {addon_name} {map_name}",
             flush=True,
         )
 
@@ -803,8 +908,17 @@ def serve_arcade_session(
         print("\n[arcade] Stopping bridge.", flush=True)
         return 0
     finally:
+        signal.signal(signal.SIGTERM, prev_sigterm)
+        if child is not None and child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=4.0)
+            except subprocess.TimeoutExpired:
+                child.kill()
         aghs_bridge.fetch = orig_fetch
         dispatcher.close()
         lkv_daemon.close()
         local_server.close()
         cleanup_stale_mailboxes(addon)
+        if config_snapshots:
+            restore_user_dota_configs(config_snapshots)

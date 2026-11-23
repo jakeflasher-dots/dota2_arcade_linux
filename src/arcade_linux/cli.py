@@ -107,6 +107,7 @@ def cmd_smoke(args) -> int:
         map_name=args.map,
         unlock_all=not args.normal,
         build_first=not args.no_build,
+        native=args.native,
         timeout=args.timeout,
     )
     print(json.dumps(report, indent=2))
@@ -205,6 +206,8 @@ def cmd_play(args, extra: list[str]) -> int:
                 reset_progress=args.reset_progress,
                 port=args.port,
                 gpu=args.gpu,
+                language=args.language,
+                fps_max=args.fps_max,
                 allowed_origins=args.allow_origin,
                 allow_loopback=True,
                 offline_mock=args.offline_mock,
@@ -232,6 +235,8 @@ def cmd_play(args, extra: list[str]) -> int:
             reset_progress=args.reset_progress,
             port=args.port,
             gpu=args.gpu,
+            language=args.language,
+            fps_max=args.fps_max,
             allowed_origins=args.allow_origin,
             allow_loopback=True,
             offline_mock=args.offline_mock,
@@ -324,6 +329,8 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--source", type=Path, help="Explicit Workshop .vpk path")
     p_play.add_argument("--port", type=int, default=27015)
     p_play.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
+    p_play.add_argument("--language", default="schinese", help="Dota 2 UI/localization language for playtesting (default: schinese)")
+    p_play.add_argument("--fps-max", type=int, default=60, help="Frame rate cap (+fps_max & +fps_max_ui) for native Linux Dota 2 (default: 60; 0 disables override)")
     p_play.add_argument("--launch-mode", choices=["steam", "direct"], default="steam", help="Launch via `steam -applaunch 570` (default) or direct Sniper `dota.sh`")
     p_play.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Play in Normal Progression mode (disable unlock-all & sandbox cheats; earn & save unlocks locally)")
     p_play.add_argument("--reset-progress", action="store_true", help="Reset saved local progression for this addon before starting")
@@ -345,6 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     p_smoke.add_argument("--map", "-m", help="Map name to boot (default: addon name)")
     p_smoke.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Smoke-test Normal Progression mode instead of Unlock-All")
     p_smoke.add_argument("--no-build", action="store_true", help="Skip running `arcade build` before smoke test")
+    p_smoke.add_argument("--native", action="store_true", help="Smoke-test directly on native Linux Dota 2 instead of Proton Workshop Tools")
     p_smoke.add_argument("--timeout", type=int, default=90)
 
     p_vmap = sub.add_parser("vmap", help="Programmatic headless `.vmap` <-> KeyValues2 text conversion (`dmxconvert.exe`)")
