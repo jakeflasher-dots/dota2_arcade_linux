@@ -13,7 +13,7 @@ A unified **CachyOS + Hyprland + NVIDIA/AMD** toolkit and **100% agentic custom 
 # Play Outworld Tavern on Native Linux Dota 2 (Simplified Chinese, Sandbox Mode, 60 FPS default):
 ./arcade play --addon outworld_tavern --launch-mode direct --language schinese
 
-# Regenerate 8-biome PCG battlefields + Panorama minimaps, compile addon, and verify .gnv navmesh:
+# Regenerate 11-terrain PCG battlefields + Panorama minimaps, compile addon, and verify all 11 .gnv navmeshes:
 .venv/bin/python addons/outworld_tavern/scripts/gen_outworld_vmap.py
 ./arcade build outworld_tavern
 .venv/bin/python addons/outworld_tavern/scripts/gen_outworld_vmap.py --verify-gnv
@@ -27,13 +27,14 @@ A unified **CachyOS + Hyprland + NVIDIA/AMD** toolkit and **100% agentic custom 
 - **Unified Gold Economy <-> Native `F4` Shop + 9-Slot Commander Armory**:
   - Single unified gold pool (`50,000` Sandbox starting gold) synced bidirectionally with Dota 2's native `F4` Shop (`PlayerResource.SetGold` + reliable/unreliable reconciliation).
   - Buy/sell/combine any native Dota 2 item via `F4` into the **9-slot Commander Armory** (`0.0s` backpack swap across all `ent_dota_shop` islands) and project active/passive item stats + active proxy item AI (`Blink`, `BKB`, `Force Staff`, `Hex`, `Dagon`, `Shiva's`, `Refresher`) onto recruited Squad Heroes (`0` per-retinue `CDOTA_Item` bloat).
-- **V8 Hollow Single-Shell Sightline-Safe 8-Biome PCG Battlefields**:
+- **11-Terrain Parametric Nested Landforms (`10` HoMM Faction Biomes + `1` Final `Amon-Challenge` Sovereign Boss Arena)**:
   - **Home Tavern Hub (`(0, 0, 128)`)**: South-facing `(0, -1, 0)` 3-Door Encounter Portals, `3x2` Board slots, visible `0.78x` 3D 8-slot South Bench, and native Shopkeeper.
-  - **8 Procedural `9728 x 9728` Multi-Tier Battlefields (`WOODLAND_SHRINE`, `DEEPSEA_REEF`, `FROSTSPIRE_GLACIER`, `CRYSTAL_CAVERN`, `KEEN_IRONWORKS`, `RISTUL_COLOSSEUM`, `SANCTUM_DIVINE`, `OUTWORLD_ABYSS`)**:
-    - **Hollow Single-Shell Mesh**: Emits a single top-surface `CDmePolygonMesh` (`physicsType="default"`, hollow underneath, zero interior cliff skirts or overhanging 3D rock boxes) matching `.gnv` `m_flGroundHeight` to `99.9%` (`0.0u` foot clipping, `100%` interior cell traversability).
-    - **Asymmetric Eikonal Sightline Envelope**: Bounds cardinal slope `<= 0.515` and North back-slope `<= 0.398 < tan(38°)` while keeping `~35%` of each sector as scenic `Z = 256..553u` multi-tier mountains — units stay **100% unoccluded on top of mountains** from the isometric camera on every slope!
-    - **Wide 3-Lane Macro-Routing + Cross-Landform Combat (`地形穿越`)**: `>= 2.5x` widened cobblestone lanes (`1100–1560u` primary boulevard + `1180u` NW/SE flank loops), rubble-free stone parapet bridges over ankle-deep (`14u`) sparkling rivers, stratified 3-tier woodland flora & wildlife, and `modifier_ot_free_terrain_pathing` (`FLYING_FOR_PATHING_PURPOSES_ONLY`) enabling smooth cross-mountain movement while preserving **highground FOW (`高地视野`)**, **25% uphill ranged miss (`高地miss`)**, and **unit-to-unit hull body-blocking (`聚团卡位`)**.
-  - **Interactive Panorama Tactical Minimap (`214x238px` bottom-left)**: Baked `256x256` hypsometric relief minimaps (`home_png` + `biome_0..7_png`) with live Commander, Ally, Enemy, Boss, Portal, and Camera-viewport markers plus click/drag camera panning.
+  - **11 Procedural `9,728 × 9,728` Multi-Tier Battlefields (`3` Static Sectors + `8` Modular `DOTA_SpawnMapAtPosition` Submaps `ot_biome_3..10` across `5` `Z=0` Ring Slots inside `±16,384u`)**:
+    - **10 HoMM Faction Terrains**: `#0 WOODLAND_SHRINE` (*翠微灵森*), `#1 DEEPSEA_REEF` (*北溟霜湾*), `#3 CRYSTAL_CAVERN` (*九渊影庭*), `#4 KEEN_IRONWORKS` (*蜃楼机枢*), `#5 RISTUL_COLOSSEUM` (*劫火魔渊*), `#6 SANCTUM_DIVINE` (*钧天圣堂*), `#7 OUTWORLD_ABYSS` (*太虚星垣*), `#8 PRIMEVAL_MARSH` (*瘴泽蛊巢*), `#9 NECROPOLIS_CRYPT` (*幽都诡园*), and `#10 STRONGHOLD_BADLANDS` (*大荒战庭*).
+    - **Unique Round 13 `Amon-Challenge` Sovereign Boss Terrain**: `#2 FROSTSPIRE_GLACIER` (*凛渊终焉冰封王座 / Frozen Eclipse Throne*) featuring `616u` black-ice & violet-aurora eclipse spires, Twin Crypt Colossi, and a Grand Central Frozen Throne.
+    - **Asymmetric Ambush Battlefield + Grand Central Temple Arena**: Every battlefield features an `(0, 0)` Grand Central Temple Arena + NW Elevated Acropolis (`(-860, +860, Z=256)`), a wide SW->Center cobblestone main boulevard (`1100–1560u`), **`0.5X`-width (`590u`) NW & SE flanking side-lanes & bridges** strictly in the Left-Bottom (`u <= 0`) triangle, and a **roadless Right-Top (`u > 0`) Asymmetric Ambush Wilderness** of multi-tier nested `高地 (256u) -> 高台 (384u) -> 高山 (536..616u)` landforms, unpaved mountain passes, 3D staircases, ankle-deep streams, waterfalls, dense woods, wildflowers, and `ambient_creatures`.
+    - **Cross-Landform Combat (`地形穿越`)**: `modifier_ot_free_terrain_pathing` (`FLYING_FOR_PATHING_PURPOSES_ONLY`) enables smooth cross-mountain traversal while preserving **highground FOW (`高地视野`)**, **25% uphill ranged miss (`高地miss`)**, and **unit-to-unit hull body-blocking (`聚团卡位`)**.
+  - **Interactive Panorama Tactical Minimap (`214x238px` bottom-left) + CHC QoL Suite**: Baked `256x256` hypsometric relief minimaps (`home_png` + `biome_0..10_png`) synced to dynamic stage origins, `#OtDps0..6` per-spell damage breakdown tooltips, F4 Shop right-column auto-tuck, F7 Myriad Forge synergy badges, and `[近镜/标镜/远镜]` camera zoom presets.
 - **3-Lane Hero-Chassis Milestone Gauntlets (`R3 / R7 / R10`) + Triple-Grid Timewarped Bazaar**:
   - Neutral Guardians spawn across all **3 lanes** on genuine `CDOTA_BaseNPC_Hero` chassis disguised with Neutral Guardian `.vmdl` models (`isHero=true`, `isRealHero=true`), making `100%` of hero-only spells (`Duel` `决斗`, `Reaper's Scythe`, `Sunder`, `Culling Blade`, etc.) work natively while suppressing all C++ hero kill-streak/multikill banners, First Blood headers, announcer lines, and combat-event toasts.
   - Earned Timewarped Score carries `+15%` compound interest across milestones and funds the `3x3` Unit + Item + OMG Shard Bazaar.
@@ -72,9 +73,9 @@ dota2-arcade-linux/
 ├── addons/
 │   ├── outworld_tavern/           # Flagship 13-Round OMG + Auto-Battler Tactical RPG ("幽冥酒馆：虚空试炼")
 │   │   ├── scripts/
-│   │   │   ├── gen_outworld_vmap.py    # Hollow single-shell 8-biome .kv2.vmap + minimap + layout generator
-│   │   │   ├── landform_erosion.py     # Stream-power + asymmetric Eikonal sightline-safe landform & road engine
-│   │   │   ├── ecotone_kits.py         # Stratified 3-tier woodland flora, flower hedges, riparian & surface kits
+│   │   │   ├── gen_outworld_vmap.py    # 11-terrain (.kv2.vmap + ot_biome_3..10 submaps) + minimap + layout generator
+│   │   │   ├── landform_erosion.py     # Nested 高地/高台/高山 + asymmetric ambush routing & modular cliff/stair engine
+│   │   │   ├── ecotone_kits.py         # 11-biome stratified woodland flora, flower hedges, riparian & wildlife kits
 │   │   │   └── gen_tavern_kv.py        # pak01-verified unit/item KV & 128-hero birth-kit generator
 │   │   ├── src/shared/contracts.d.ts   # Shared VScript <-> Panorama NetTable & Custom Event contracts
 │   │   ├── src/vscripts/               # TSTL LuaJIT server: GameMode, omg_engine, armory_engine, neutral_trial, amon_director, auto_ai

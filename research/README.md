@@ -14,12 +14,16 @@ Curated engineering reports, Workshop VPK reverse-engineering references, and ge
 - [`08_omg_3670933539_ability_draft_and_integration_blueprint.md`](reports/08_omg_3670933539_ability_draft_and_integration_blueprint.md) — Ability-draft mechanics and integration blueprint for `outworld_tavern`'s Myriad Forge (`[F7]`) and dual Commander stances.
 - [`18_sc_tavern_amon_qol_and_ui_insights.md`](reports/18_sc_tavern_amon_qol_and_ui_insights.md) — QoL, conditional vitality bar visibility, and adaptive scaling UX studies.
 - [`19_dota_gladiator_3147450491_deep_study.md`](reports/19_dota_gladiator_3147450491_deep_study.md) — Arena combat pacing, shop flow, and visual clarity teardown (`3147450491`).
+- [`22_chc_2141071809_qol_and_ui_study.md`](reports/22_chc_2141071809_qol_and_ui_study.md) — **Custom Hero Clash** (`2141071809.vpk`) QoL & Panorama HUD teardown: per-spell DPS tooltips, camera zoom presets, F4 shop layout hygiene, and ability synergy badges.
 
-### 2. Geomorphological PCG Terrain, Ecotones & Game-Theoretic Scaling
+### 2. Geomorphological PCG Terrain, Central Arenas, Ecotones & Game-Theoretic Scaling
 - [`12_v6_amon_challenge_and_game_theoretic_projection.md`](reports/12_v6_amon_challenge_and_game_theoretic_projection.md) — Amon Director game-theoretic threat prior + empirical clear-time projection math (`amon_director.ts`).
 - [`17_aghs3_encounter_and_trap_terrain_anatomy.md`](reports/17_aghs3_encounter_and_trap_terrain_anatomy.md) — Deep anatomy of Aghs3 (`2483181385`) encounter & terrain elevation hierarchy, staircases, bridges, and sightline framing.
-- [`18_sota_realistic_terrain_and_battlefield_pcg.md`](reports/18_sota_realistic_terrain_and_battlefield_pcg.md) — SOTA terrain PCG synthesis (`landform_erosion.py`: stream-power erosion, talus stabilization, anisotropic road routing, and asymmetric Eikonal Lipschitz sightline-safe hollow single-shell mountains).
+- [`18_sota_realistic_terrain_and_battlefield_pcg.md`](reports/18_sota_realistic_terrain_and_battlefield_pcg.md) — SOTA terrain PCG synthesis (`landform_erosion.py`: stream-power erosion, talus stabilization, anisotropic road routing, and zero-basin hollow single-shell mountains).
 - [`20_vivid_trees_flowers_grass_wildlife_catalog.md`](reports/20_vivid_trees_flowers_grass_wildlife_catalog.md) — Verified `pak01_dir.vpk` 3-tier woodland canopies, flower hedges, riparian shore kits, and ambient wildlife VFX (`ecotone_kits.py`).
+- [`21_chc_2141071809_landform_and_environment_study.md`](reports/21_chc_2141071809_landform_and_environment_study.md) — **Custom Hero Clash** (`2141071809.vpk`) landform & environment anatomy: crisp `128u` nested `高地 -> 高台 -> 高山` cliff steps, modular cliff walls, waterfalls, and foliage strata.
+- [`23_dota2_aram_2821688198_central_arena_and_architecture_study.md`](reports/23_dota2_aram_2821688198_central_arena_and_architecture_study.md) — **Dota 2 ARAM** (`2821688198.vpk`) monumental central arena architecture: `(0, 0)` temple plazas, camera-safe colonnades (`prop_dynamic_client_fadeout`), NW elevated acropolises, and ceremonial twin stairs.
+- [`24_official_dota2_742_and_terrains_master_study.md`](reports/24_official_dota2_742_and_terrains_master_study.md) — Official Valve Dota 2 `7.42` + Seasonal/Immortal Terrains master study: blend shader strata, riparian/waterfall composition, and worldnode static-prop aggregation budgets.
 
 ## Local Unpacked Caches & Scripts
 - [`scripts/`](scripts/) — Reusable Source 2 VPK / `RED2` / `BinaryKV3` / `EntityLump` extraction tools.
