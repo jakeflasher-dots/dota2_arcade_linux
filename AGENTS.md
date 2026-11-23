@@ -24,8 +24,8 @@ This repository is operated as an **agile, high-FPS, 100% agentic Dota 2 custom 
 
 ## 3. Native Linux Performance & Source 2 Engineering Rules
 
-### A. V8 Hollow Single-Shell Sightline-Safe Terrain & Lighting (`gen_outworld_vmap.py` + `v7_landform_erosion.py`)
-- **Single Hollow Walkable Shell**: Emit a single top-surface `CDmePolygonMesh` (`physicsType="default"`, hollow underneath, `Z >= 96u`) with **zero interior `cliff_skirt` overhang meshes** and **zero protruding 3D `cliff_walls` / `stone_bridge01a` rubble props** inside `[-4864, +4864]`. Visual shell Z must match `.gnv` `m_flGroundHeight` (`>= 99.9%` agreement, `0` blocked interior cells).
+### A. Hollow Single-Shell Sightline-Safe Terrain & Lighting (`gen_outworld_vmap.py` + `landform_erosion.py`)
+- **Single Hollow Walkable Shell**: Emit a single top-surface `CDmePolygonMesh` (`physicsType="default"`, hollow underneath, `Z >= 96u`) with **zero interior `cliff_skirt` / AO-ribbon overhang meshes** and **zero protruding 3D `cliff_walls` / `stone_bridge01a` rubble props** inside `[-4864, +4864]`. Visual shell Z must match `.gnv` `m_flGroundHeight` (`>= 99.9%` agreement, `0` blocked interior cells).
 - **Asymmetric Camera-Sightline Envelope**: Keep cardinal slope `<= 0.515`, diagonal slope `<= 0.672 < 0.68`, and Northward back-slope `<= 0.398 < tan(38°)` while preserving `~35%` `Z = 256..553u` scenic mountains (`高地视野` + `高地miss`) and `>= 2.5x` widened 3 cobblestone lanes (`1100–1560u`) so units climbing or descending any mountain face remain **100% unoccluded** in isometric view.
 - **Pure Dota 2 Lighting & Zero Off-Screen Particle Burn**: Use `env_global_light` + non-overlapping `ent_dota_lightinfo` spheres + `env_deferred_light` (never CS2/Alyx `CLightComponent` entities). Spawn active-biome wildlife/weather VFX only on the active combat sector and place `ent_dota_shop` (`shoptype = "0"`) across Home + all 8 sectors (`0.0s` backpack swap).
 

@@ -17,9 +17,8 @@ Quick navigation to technical documentation, Source 2 binary format decoders, un
 2. [`02_localhost_arcade_and_bridge_analysis.md`](../reports/02_localhost_arcade_and_bridge_analysis.md) — Localhost listen-server hosting & `AHB/1` + `LKV/1` bridge analysis.
 3. [`03_cachyos_hyprland_workshop_tools_audit.md`](../reports/03_cachyos_hyprland_workshop_tools_audit.md) — Linux / CachyOS + Hyprland Workshop Tools audit.
 4. [`12_v6_amon_challenge_and_game_theoretic_projection.md`](../reports/12_v6_amon_challenge_and_game_theoretic_projection.md) — Game-theoretic threat prior & online empirical clear-time projection.
-5. [`15_algorithmic_randomized_landform_and_ecotone_pcg.md`](../reports/15_algorithmic_randomized_landform_and_ecotone_pcg.md) — Stream-power erosion, stratified uplift, and curved cobblestone road routing.
-6. [`18_sota_realistic_terrain_and_battlefield_pcg.md`](../reports/18_sota_realistic_terrain_and_battlefield_pcg.md) — SOTA terrain PCG synthesis & Eikonal Lipschitz sightline-safe hollow single-shell mountain architecture.
-7. [`20_vivid_trees_flowers_grass_wildlife_catalog.md`](../reports/20_vivid_trees_flowers_grass_wildlife_catalog.md) — `pak01_dir.vpk` 3-tier woodland flora, flower hedges, riparian shore kits, and ambient wildlife VFX.
+5. [`18_sota_realistic_terrain_and_battlefield_pcg.md`](../reports/18_sota_realistic_terrain_and_battlefield_pcg.md) — SOTA terrain PCG synthesis & Eikonal Lipschitz sightline-safe hollow single-shell mountain architecture (`landform_erosion.py`).
+6. [`20_vivid_trees_flowers_grass_wildlife_catalog.md`](../reports/20_vivid_trees_flowers_grass_wildlife_catalog.md) — `pak01_dir.vpk` 3-tier woodland flora, flower hedges, riparian shore kits, and ambient wildlife VFX (`ecotone_kits.py`).
 
 ## Unpack & Decode Scripts (`research/scripts/`)
 

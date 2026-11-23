@@ -13,13 +13,13 @@ A unified **CachyOS + Hyprland + NVIDIA/AMD** toolkit and **100% agentic custom 
 # Play Outworld Tavern on Native Linux Dota 2 (Simplified Chinese, Sandbox Mode, 60 FPS default):
 ./arcade play --addon outworld_tavern --launch-mode direct --language schinese
 
-# Regenerate V8 8-biome PCG battlefields + Panorama minimaps, compile addon, and verify .gnv navmesh:
+# Regenerate 8-biome PCG battlefields + Panorama minimaps, compile addon, and verify .gnv navmesh:
 .venv/bin/python addons/outworld_tavern/scripts/gen_outworld_vmap.py
 ./arcade build outworld_tavern
 .venv/bin/python addons/outworld_tavern/scripts/gen_outworld_vmap.py --verify-gnv
 ```
 
-### Core Systems & V8 Architecture Highlights
+### Core Systems & Architecture Highlights
 
 - **Full 128-Hero Commander Roster + OMG Myriad Forge (`万象熔炉 [F7]`)**:
   - Pick any Dota 2 hero (8 showcase Commanders synchronously precached + full 128-hero roster asynchronously streamed via `HeroPrecacheQueue` with deterministic birth-kit normalization in `hero_birth_generated.ts`).
@@ -72,9 +72,9 @@ dota2-arcade-linux/
 ├── addons/
 │   ├── outworld_tavern/           # Flagship 13-Round OMG + Auto-Battler Tactical RPG ("幽冥酒馆：虚空试炼")
 │   │   ├── scripts/
-│   │   │   ├── gen_outworld_vmap.py    # V8 Hollow Single-Shell 8-biome .kv2.vmap + minimap + layout generator
-│   │   │   ├── v7_landform_erosion.py  # Stream-power + asymmetric Eikonal sightline-safe landform & road engine
-│   │   │   ├── v7_ecotone_kits.py      # Stratified 3-tier woodland flora, flower hedges, riparian & surface kits
+│   │   │   ├── gen_outworld_vmap.py    # Hollow single-shell 8-biome .kv2.vmap + minimap + layout generator
+│   │   │   ├── landform_erosion.py     # Stream-power + asymmetric Eikonal sightline-safe landform & road engine
+│   │   │   ├── ecotone_kits.py         # Stratified 3-tier woodland flora, flower hedges, riparian & surface kits
 │   │   │   └── gen_tavern_kv.py        # pak01-verified unit/item KV & 128-hero birth-kit generator
 │   │   ├── src/shared/contracts.d.ts   # Shared VScript <-> Panorama NetTable & Custom Event contracts
 │   │   ├── src/vscripts/               # TSTL LuaJIT server: GameMode, omg_engine, armory_engine, neutral_trial, amon_director, auto_ai
