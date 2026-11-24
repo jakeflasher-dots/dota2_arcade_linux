@@ -6,8 +6,8 @@ Supports:
    (near-zero extra disk space and <50ms build time on CachyOS Btrfs!) with the AHB/1 HTTP adapter.
 2. Static VPK playability inspection (`inspect_workshop_vpk`) to tell before launching whether a Workshop
    map works natively on localhost, needs AHB/1 HTTP forwarding, or is author-locked via `GetDedicatedServerKey*`.
-3. Local custom Arcade addons (e.g. `localhost_arena`) where EVERYTHING is unlocked from the start (`UNLOCK_ALL = true`)
-   with optional 100%-localhost persistence via both LKV/1 (`[LKV_SAVE]` -> `LoadKeyValues`) and loopback HTTP.
+3. Local custom Arcade addons (e.g. `outworld_tavern`) in 100%-localhost Sandbox mode (`UNLOCK_ALL = true`)
+   with optional persistence via both LKV/1 (`[LKV_SAVE]` -> `LoadKeyValues`) and loopback HTTP.
 """
 from __future__ import annotations
 
@@ -43,9 +43,192 @@ from .steam_locator import (
 REPO_ROOT = Path(__file__).resolve().parents[2]
 AGHS_DIR = REPO_ROOT / "vendor" / "aghs_launcher"
 SAVE_DIR = REPO_ROOT / "save_data"
+SNIPER_BIN_DIR = REPO_ROOT / ".cache" / "sniper_bin"
 
 OWNER_FILE = ".ahb-owner.json"
 LOCK_FILE = ".ahb-operation.lock"
+
+_HELD_ADDON_LOCKS: dict[Path, list] = {}
+_HELD_ADDON_LOCKS_MU = threading.Lock()
+
+LSOF_SHIM_SOURCE = '''#!/usr/bin/env python3
+"""Pure-Python `/proc/net/tcp*` shim for `lsof -P -F upnR -i TCP@<host>:<port>` inside SteamLinuxRuntime_sniper.
+
+Valve's `steamclient.so` invokes `lsof -P -F upnR -i TCP@127.0.0.1:<port>` via `/bin/sh -c` when verifying
+loopback IPC across `pressure-vessel`'s PID namespace, where `/usr/bin/lsof` is not installed.
+"""
+import os
+import socket
+import struct
+import sys
+
+
+def _parse_addr(hex_ip: str, hex_port: str, is_v6: bool) -> tuple[str, int]:
+    port = int(hex_port, 16)
+    if not is_v6:
+        raw = struct.pack("<I", int(hex_ip, 16))
+        ip = socket.inet_ntop(socket.AF_INET, raw)
+    else:
+        b = bytes.fromhex(hex_ip)
+        raw = b"".join(b[i : i + 4][::-1] for i in range(0, 16, 4))
+        ip = socket.inet_ntop(socket.AF_INET6, raw)
+        if ip.startswith("::ffff:"):
+            ip = ip[7:]
+    return ip, port
+
+
+def _fmt_host(ip: str) -> str:
+    if ip in ("127.0.0.1", "::1"):
+        return "localhost"
+    return ip
+
+
+def _scan_proc_inodes(target_inodes: set[str]) -> dict[str, tuple[int, int]]:
+    found: dict[str, tuple[int, int]] = {}
+    if not target_inodes:
+        return found
+    for entry in os.listdir("/proc"):
+        if not entry.isdigit():
+            continue
+        pid = int(entry)
+        fd_dir = f"/proc/{pid}/fd"
+        try:
+            fds = os.listdir(fd_dir)
+        except OSError:
+            continue
+        matched_inodes = []
+        for fd in fds:
+            try:
+                lnk = os.readlink(f"{fd_dir}/{fd}")
+            except OSError:
+                continue
+            if lnk.startswith("socket:[") and lnk.endswith("]"):
+                ino = lnk[8:-1]
+                if ino in target_inodes:
+                    matched_inodes.append(ino)
+        if matched_inodes:
+            ppid = 0
+            try:
+                with open(f"/proc/{pid}/stat", "r", encoding="utf-8", errors="replace") as sf:
+                    st = sf.read()
+                rparen = st.rfind(")")
+                if rparen != -1:
+                    ppid = int(st[rparen + 2 :].split()[1])
+            except Exception:
+                ppid = 0
+            for ino in matched_inodes:
+                found[ino] = (pid, ppid)
+    return found
+
+
+def main() -> int:
+    target_port: int | None = None
+    target_ip: str | None = None
+    args = sys.argv[1:]
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a == "-i" and i + 1 < len(args):
+            spec = args[i + 1]
+            i += 2
+        elif a.startswith("-i") and len(a) > 2:
+            spec = a[2:]
+            i += 1
+        else:
+            i += 1
+            continue
+        if "@" in spec:
+            spec = spec.split("@", 1)[1]
+        if ":" in spec:
+            host_part, port_part = spec.rsplit(":", 1)
+            if host_part:
+                target_ip = "127.0.0.1" if host_part == "localhost" else host_part
+            try:
+                target_port = int(port_part)
+            except ValueError:
+                pass
+
+    rows: list[tuple[str, int, str, int, int, int, str]] = []
+    for path, is_v6 in (("/proc/net/tcp", False), ("/proc/net/tcp6", True)):
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as f:
+                lines = f.read().splitlines()[1:]
+        except OSError:
+            continue
+        for ln in lines:
+            parts = ln.split()
+            if len(parts) < 10:
+                continue
+            lip, lport = _parse_addr(*parts[1].split(":"), is_v6)
+            rip, rport = _parse_addr(*parts[2].split(":"), is_v6)
+            state = int(parts[3], 16)
+            uid = int(parts[7])
+            inode = parts[9]
+            if target_port is not None and lport != target_port and rport != target_port:
+                continue
+            if target_ip is not None:
+                ips = {lip, rip}
+                if target_ip == "127.0.0.1":
+                    if not (ips & {"127.0.0.1", "::1"}):
+                        continue
+                elif target_ip not in ips:
+                    continue
+            rows.append((lip, lport, rip, rport, state, uid, inode))
+
+    if not rows:
+        return 1
+
+    inode_map = _scan_proc_inodes({r[6] for r in rows if r[6] != "0"})
+    out_lines: list[str] = []
+    synth_pid = 900000
+    for lip, lport, rip, rport, state, uid, inode in rows:
+        if inode in inode_map:
+            pid, ppid = inode_map[inode]
+        else:
+            # Peer socket lives in host PID namespace outside bwrap; preserve exact uid & TCP tuple.
+            synth_pid += 1
+            pid, ppid = synth_pid, 1
+        if state == 0x0A or rport == 0:
+            name_field = f"{_fmt_host(lip)}:{lport}"
+        else:
+            name_field = f"{_fmt_host(lip)}:{lport}->{_fmt_host(rip)}:{rport}"
+        out_lines.append(f"p{pid}\\nR{ppid}\\nu{uid}\\nn{name_field}")
+
+    sys.stdout.write("\\n".join(out_lines) + "\\n")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
+
+
+def _write_executable_if_changed(path: Path, content: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = content.encode("utf-8")
+    if path.is_file():
+        try:
+            if path.read_bytes() == raw and (path.stat().st_mode & 0o777) == 0o755:
+                return path
+        except OSError:
+            pass
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_bytes(raw)
+    os.chmod(tmp, 0o755)
+    os.replace(tmp, path)
+    return path
+
+
+def ensure_sniper_lsof_shim() -> tuple[Path, Path]:
+    """Ensure `<repo_root>/.cache/sniper_bin/lsof` (`0o755`) and container `PATH` wrapper exist."""
+    lsof_path = _write_executable_if_changed(SNIPER_BIN_DIR / "lsof", LSOF_SHIM_SOURCE)
+    exec_wrapper = _write_executable_if_changed(
+        SNIPER_BIN_DIR / "dota_sniper_exec.sh",
+        f'#!/bin/sh\nexport PATH="{SNIPER_BIN_DIR}:$PATH"\nexec "$ARCADE_DOTA_SH" "$@"\n',
+    )
+    return lsof_path.parent, exec_wrapper
 
 # Linux FICLONERANGE ioctl: struct file_clone_range { __s64 src_fd, __u64 src_offset, __u64 src_length, __u64 dest_offset }
 FICLONERANGE = 0x4020940D
@@ -204,8 +387,6 @@ class LKVStoreDaemon:
         *,
         unlock_all: bool = True,
         reset_progress: bool = False,
-        smoke_test: bool = False,
-        demo_stage: int = 0,
     ):
         aghs_bridge, _ = _load_aghs_modules()
         self._aghs_bridge = aghs_bridge
@@ -213,8 +394,6 @@ class LKVStoreDaemon:
         self.addon_name = addon_name
         self.token = token
         self.unlock_all = unlock_all
-        self.smoke_test = smoke_test
-        self.demo_stage = demo_stage
         self.lkv_dir = self.addon / "scripts" / "lkv"
         self.lkv_dir.mkdir(parents=True, exist_ok=True)
         self.backup_dir = Path(backup_root) / "lkv" / addon_name
@@ -241,8 +420,6 @@ class LKVStoreDaemon:
                 "enabled": "1",
                 "unlocked_all": "1" if self.unlock_all else "0",
                 "progression_mode": "unlock_all" if self.unlock_all else "normal",
-                "smoke_test": "1" if self.smoke_test else "0",
-                "demo_stage": str(int(self.demo_stage)),
             },
         )
 
@@ -303,28 +480,57 @@ class LKVStoreDaemon:
 
 
 class AddonLock:
-    """POSIX flock guard on a target addon folder."""
+    """Re-entrant per-process POSIX flock guard on a target addon folder or addon name."""
 
-    def __init__(self, addon: Path):
-        self.path = Path(addon) / LOCK_FILE
-        self.file = None
+    def __init__(self, addon: Path | str, *, game_dir: Path | None = None):
+        if isinstance(addon, str) and "/" not in addon and os.sep not in addon:
+            slug = validate_addon_name(addon)
+            try:
+                base_dir = locate_native_game_dir(game_dir) / "dota_addons" / slug
+            except Exception:
+                base_dir = REPO_ROOT / ".cache" / "locks" / slug
+        else:
+            base_dir = Path(addon)
+        self.path = base_dir / LOCK_FILE
+        self._resolved: Path | None = None
 
     def __enter__(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.file = self.path.open("a+b")
-        try:
-            fcntl.flock(self.file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            self.file.close()
-            raise RuntimeError(f"Another prepare/bridge process holds lock on {self.path.parent}") from None
+        resolved = self.path.resolve()
+        with _HELD_ADDON_LOCKS_MU:
+            existing = _HELD_ADDON_LOCKS.get(resolved)
+            if existing is not None:
+                existing[1] += 1
+                self._resolved = resolved
+                return self
+            fh = resolved.open("a+b")
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                fh.close()
+                raise RuntimeError(f"Another build/prepare/bridge process holds lock on {self.path.parent}") from None
+            _HELD_ADDON_LOCKS[resolved] = [fh, 1]
+            self._resolved = resolved
         return self
 
     def __exit__(self, *args):
-        if self.file:
+        resolved = self._resolved
+        if resolved is None:
+            return
+        self._resolved = None
+        with _HELD_ADDON_LOCKS_MU:
+            existing = _HELD_ADDON_LOCKS.get(resolved)
+            if existing is None:
+                return
+            existing[1] -= 1
+            if existing[1] > 0:
+                return
+            _HELD_ADDON_LOCKS.pop(resolved, None)
+            fh = existing[0]
             try:
-                fcntl.flock(self.file.fileno(), fcntl.LOCK_UN)
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
             finally:
-                self.file.close()
+                fh.close()
 
 
 def detect_default_map(archive) -> str:
@@ -517,31 +723,6 @@ def write_patched_vpk_aligned(archive, target: Path, replacements: dict[str, byt
     return archive.write_patched(target, replacements), False
 
 
-TEMP_CONFIG_OVERRIDE_FLAGS = frozenset({
-    "-windowed",
-    "-w",
-    "-h",
-    "-fullscreen",
-    "-noborder",
-    "+ot_live_mailbox",
-    "+arcade_smoke",
-    "+fps_max",
-    "-fps_max",
-    "+fps_max_ui",
-    "-fps_max_ui",
-})
-
-
-def _has_temporary_config_overrides(extra_args: list[str] | None) -> bool:
-    if not extra_args:
-        return False
-    for raw in extra_args:
-        flag = raw.split("=", 1)[0].strip()
-        if flag in TEMP_CONFIG_OVERRIDE_FLAGS:
-            return True
-    return False
-
-
 def snapshot_user_dota_configs(game_dir: Path) -> dict[Path, bytes]:
     """Snapshot `<steam_root>/userdata/*/570/local/cfg/{machine_convars.vcfg,video.txt}` in memory."""
     candidate_roots = [
@@ -692,19 +873,78 @@ def find_sniper_entrypoint() -> Path:
     )
 
 
+def _read_proc_cmdline(pid: int) -> str:
+    try:
+        return Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def _cmdline_matches_dota_addon(cmdline: str, expected_addon: str | None = None) -> bool:
+    if "linuxsteamrt64/dota2" not in cmdline or "pgrep" in cmdline:
+        return False
+    if expected_addon is None:
+        return True
+    padded = f" {cmdline} "
+    return f" +dota_launch_custom_game {expected_addon} " in padded
+
+
+def _pid_belongs_to_launched_session(pid: int, addon_name: str, child_pgid: int | None = None) -> bool:
+    if pid <= 1 or pid == os.getpid():
+        return False
+    cmdline = _read_proc_cmdline(pid)
+    if not cmdline:
+        return False
+    if _cmdline_matches_dota_addon(cmdline, expected_addon=addon_name):
+        return True
+    if child_pgid is not None and child_pgid > 1:
+        try:
+            if os.getpgid(pid) == child_pgid and "linuxsteamrt64/dota2" in cmdline:
+                return True
+        except OSError:
+            pass
+    return False
+
+
+def _terminate_verified_session_pids(addon_name: str, child_pgid: int | None = None, timeout_sec: float = 4.0) -> None:
+    """Terminate ONLY Dota 2 processes verified via `/proc/<pid>/cmdline` to belong to this `addon_name` session."""
+    candidates = [
+        pid
+        for pid in find_native_dota_pids(expected_addon=addon_name)
+        if _pid_belongs_to_launched_session(pid, addon_name, child_pgid)
+    ]
+    if not candidates:
+        return
+    for pid in candidates:
+        if _pid_belongs_to_launched_session(pid, addon_name, child_pgid):
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except OSError:
+                pass
+    deadline = time.monotonic() + timeout_sec
+    while time.monotonic() < deadline:
+        alive = [pid for pid in candidates if _pid_belongs_to_launched_session(pid, addon_name, child_pgid)]
+        if not alive:
+            return
+        time.sleep(0.1)
+    for pid in candidates:
+        if _pid_belongs_to_launched_session(pid, addon_name, child_pgid):
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except OSError:
+                pass
+
+
 def find_native_dota_pids(expected_addon: str | None = None) -> list[int]:
     """Scan `/proc` for active native Linux `dota2` game processes (optionally matching `+dota_launch_custom_game <addon>`)."""
     pids: list[int] = []
     for entry in Path("/proc").iterdir():
         if not entry.name.isdigit():
             continue
-        try:
-            cmdline = (entry / "cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", errors="replace")
-            if "linuxsteamrt64/dota2" in cmdline and "pgrep" not in cmdline:
-                if expected_addon is None or f"+dota_launch_custom_game {expected_addon}" in cmdline:
-                    pids.append(int(entry.name))
-        except OSError:
-            continue
+        pid = int(entry.name)
+        cmdline = _read_proc_cmdline(pid)
+        if cmdline and _cmdline_matches_dota_addon(cmdline, expected_addon=expected_addon):
+            pids.append(pid)
     return pids
 
 
@@ -719,7 +959,7 @@ def build_native_dota_command(
     port: int = 27015,
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int = 60,
+    fps_max: int | None = 60,
     extra_args: list[str] | None = None,
 ) -> tuple[list[str], dict[str, str]]:
     """Construct command + environment to launch native Linux Dota 2 (`steam -applaunch 570` or direct Sniper)."""
@@ -742,8 +982,9 @@ def build_native_dota_command(
         addon_name,
         map_name,
     ])
-    if fps_max > 0 and "+fps_max" not in extra_list and "-fps_max" not in extra_list:
-        game_args.extend(["+fps_max", str(fps_max), "+fps_max_ui", str(fps_max)])
+    if fps_max is not None and "+fps_max" not in extra_list and "-fps_max" not in extra_list:
+        fps_val = "0" if fps_max <= 0 else str(fps_max)
+        game_args.extend(["+fps_max", fps_val, "+fps_max_ui", fps_val])
     if extra_list:
         game_args.extend(extra_list)
 
@@ -758,6 +999,13 @@ def build_native_dota_command(
     env = apply_gpu_env(env, gpu=gpu, headless=False)
     if launch_mode != "steam":
         env["LD_PRELOAD"] = ""
+        sniper_bin, sniper_exec_sh = ensure_sniper_lsof_shim()
+        cur_path = env.get("PATH", "/usr/bin:/bin")
+        env["PATH"] = ":".join([str(sniper_bin), *[p for p in cur_path.split(":") if p and p != str(sniper_bin)]])
+        cur_mounts = env.get("STEAM_COMPAT_MOUNTS", "")
+        env["STEAM_COMPAT_MOUNTS"] = ":".join(
+            dict.fromkeys(p for p in (*cur_mounts.split(":"), str(sniper_bin)) if p)
+        )
 
     if launch_mode == "steam":
         cmd = ["steam", "-applaunch", "570"] + game_args
@@ -767,7 +1015,8 @@ def build_native_dota_command(
     dota_sh = game_dir / "dota.sh"
     if not dota_sh.is_file():
         raise FileNotFoundError(f"Native Linux launcher not found: {dota_sh}")
-    cmd = [str(sniper), "--verb=waitforexitandrun", "--", str(dota_sh), "-steam"] + game_args
+    env["ARCADE_DOTA_SH"] = str(dota_sh)
+    cmd = [str(sniper), "--verb=waitforexitandrun", "--", str(sniper_exec_sh), "-steam"] + game_args
     return cmd, env
 
 
@@ -784,7 +1033,7 @@ def serve_arcade_session(
     port: int = 27015,
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int = 60,
+    fps_max: int | None = 60,
     allowed_origins: list[str] | None = None,
     allow_loopback: bool = True,
     offline_mock: bool = False,
@@ -837,6 +1086,7 @@ def serve_arcade_session(
     console_log = game_dir / "dota" / "console.log"
     reader = aghs_bridge.LogReader(console_log)
     child: subprocess.Popen | None = None
+    child_pgid: int | None = None
     tracked_via_proc = False
     config_snapshots: dict[Path, bytes] = {}
     prev_sigterm = signal.getsignal(signal.SIGTERM)
@@ -868,7 +1118,10 @@ def serve_arcade_session(
             )
             mode_tag = "UNLOCK_ALL" if unlock_all else "NORMAL_PROGRESSION"
             print(f"[arcade] Launching native Linux Dota 2 ({launch_mode}, mode={mode_tag}, fps_max={fps_max}) -> addon={addon_name} map={map_name}", flush=True)
-            child = subprocess.Popen(cmd, cwd=game_dir, env=env)
+            use_own_session = launch_mode != "steam"
+            child = subprocess.Popen(cmd, cwd=game_dir, env=env, start_new_session=use_own_session)
+            if use_own_session:
+                child_pgid = child.pid
             tracked_via_proc = launch_mode == "steam"
 
         print(f"[arcade] Localhost HTTP & LKV/1 storage active ({local_server.origin})", flush=True)
@@ -887,7 +1140,7 @@ def serve_arcade_session(
                 if child.poll() is not None:
                     break
             elif tracked_via_proc:
-                pids = find_native_dota_pids(expected_addon=addon_name) or find_native_dota_pids()
+                pids = find_native_dota_pids(expected_addon=addon_name)
                 if pids:
                     saw_dota_pid = True
                 elif saw_dota_pid:
@@ -898,7 +1151,7 @@ def serve_arcade_session(
             for line in reader.read():
                 dispatcher.accept(line)
                 lkv_daemon.accept(line)
-                if b"[AGHS_HTTP_PROBE]" in line or b"[LOCALHOST_ARENA]" in line:
+                if b"[AGHS_HTTP_PROBE]" in line or b"[OUTWORLD_TAVERN]" in line:
                     print(line.decode("utf-8", errors="replace").rstrip(), flush=True)
             dispatcher.drain()
             time.sleep(0.05)
@@ -910,11 +1163,25 @@ def serve_arcade_session(
     finally:
         signal.signal(signal.SIGTERM, prev_sigterm)
         if child is not None and child.poll() is None:
-            child.terminate()
+            if child_pgid is not None and child_pgid > 1:
+                try:
+                    os.killpg(child_pgid, signal.SIGTERM)
+                except OSError:
+                    child.terminate()
+            else:
+                child.terminate()
             try:
                 child.wait(timeout=4.0)
             except subprocess.TimeoutExpired:
-                child.kill()
+                if child_pgid is not None and child_pgid > 1:
+                    try:
+                        os.killpg(child_pgid, signal.SIGKILL)
+                    except OSError:
+                        child.kill()
+                else:
+                    child.kill()
+        if launch:
+            _terminate_verified_session_pids(addon_name, child_pgid=child_pgid, timeout_sec=4.0)
         aghs_bridge.fetch = orig_fetch
         dispatcher.close()
         lkv_daemon.close()

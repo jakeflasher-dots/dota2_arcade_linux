@@ -3,11 +3,8 @@
   "private": true,
   "description": "Shared TypeScriptToLua (LuaJIT) + Panorama TypeScript (esbuild) toolchain for agentic Dota 2 custom Arcade maps",
   "scripts": {
-    "build:arena:vscripts": "tstl --project addons/localhost_arena/src/vscripts/tsconfig.json",
-    "build:arena:panorama": "tsc --noEmit --project addons/localhost_arena/src/panorama/tsconfig.json && esbuild addons/localhost_arena/src/panorama/hud_arena.ts --bundle --target=es2020 --format=iife --outfile=addons/localhost_arena/content/panorama/scripts/custom_game/hud_arena.js",
-    "build:arena": "pnpm run build:arena:vscripts && pnpm run build:arena:panorama",
     "build:tavern:vscripts": "tstl --project addons/outworld_tavern/src/vscripts/tsconfig.json",
-    "build:tavern:panorama": "tsc --noEmit --project addons/outworld_tavern/src/panorama/tsconfig.json && esbuild addons/outworld_tavern/src/panorama/hud_tavern.ts --bundle --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/hud_tavern.js",
+    "build:tavern:panorama": "tsc --noEmit --project addons/outworld_tavern/src/panorama/tsconfig.json && esbuild addons/outworld_tavern/src/panorama/hud_tavern.ts --bundle --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/hud_tavern.js && esbuild addons/outworld_tavern/src/panorama/hud_omg_forge.ts --bundle --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/hud_omg_forge.js",
     "build:tavern": "pnpm run build:tavern:vscripts && pnpm run build:tavern:panorama"
   },
   "devDependencies": {

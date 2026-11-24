@@ -1,4 +1,4 @@
-"""Cross-platform (Linux-first) Steam, native Dota 2, Workshop VPK, and process discovery."""
+"""Linux Steam, native Dota 2, Workshop VPK, and process discovery."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,8 +8,6 @@ import re
 import subprocess
 
 APP_ID = "570"
-WORKSHOP_DLC_ID = "313250"
-WORKSHOP_DEPOT_ID = "381450"
 SAFE_ADDON_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
 
 
@@ -71,7 +69,7 @@ def extract_addoninfo_maps(text: str) -> list[str]:
 
 
 def steam_roots() -> list[Path]:
-    """Discover Steam root directories on Linux (and Windows fallback)."""
+    """Discover Steam root directories on Linux."""
     candidates: list[Path] = []
     if env_steam := os.environ.get("STEAM_DIR"):
         candidates.append(Path(env_steam).expanduser())

@@ -12,12 +12,6 @@ gui = [
     "PySide6>=6.7",
 ]
 
-[dependency-groups]
-dev = [
-    "pytest>=8.0",
-    "lupa>=2.6,<3",
-]
-
 [project.scripts]
 arcade = "arcade_linux.cli:main"
 
@@ -27,7 +21,3 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/arcade_linux"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src", "vendor/dota2-tools-linux", "vendor/aghs_launcher"]

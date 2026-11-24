@@ -14,6 +14,7 @@ from .local_bridge import (
     serve_arcade_session,
 )
 from .steam_locator import (
+    extract_addoninfo_maps,
     is_dota_running,
     is_steam_running,
     list_installed_workshop_items,
@@ -32,7 +33,6 @@ from .workshop import (
     load_dota2tools,
     pull_repo_addon,
     resolve_runtime_entry,
-    smoke_test_addon,
     sync_repo_addon,
 )
 
@@ -90,28 +90,18 @@ def cmd_doctor(_args) -> int:
 
 
 def cmd_build(args) -> int:
-    build_custom_addon(
-        args.addon_name,
-        compile_maps=not args.skip_maps,
-        include_vis=args.vis,
-        full_lighting=args.full_lighting,
-    )
+    addon_slug = validate_addon_name(args.addon_name)
+    with AddonLock(addon_slug):
+        build_custom_addon(
+            addon_slug,
+            compile_maps=not args.skip_maps,
+            skip_vscripts=args.skip_vscripts,
+            skip_panorama=args.skip_panorama,
+            clean=args.clean,
+            include_vis=args.vis,
+            full_lighting=args.full_lighting,
+        )
     return 0
-
-
-def cmd_smoke(args) -> int:
-    import json
-
-    ok, report = smoke_test_addon(
-        args.addon_name,
-        map_name=args.map,
-        unlock_all=not args.normal,
-        build_first=not args.no_build,
-        native=args.native,
-        timeout=args.timeout,
-    )
-    print(json.dumps(report, indent=2))
-    return 0 if ok else 1
 
 
 def cmd_vmap(args) -> int:
@@ -127,33 +117,6 @@ def cmd_vmap(args) -> int:
     if ok:
         print(f"[vmap] Wrote {out}")
     return 0 if ok else 1
-
-
-def cmd_extract_aghs3(args) -> int:
-    import fnmatch
-
-    addon_name = validate_addon_name(args.addon)
-    _, aghs_vpk = _load_aghs_modules()
-    items = list_installed_workshop_items(vpk_archive_cls=aghs_vpk.Archive)
-    match = next((it for it in items if it.workshop_id == args.workshop_id), None)
-    if match is None:
-        print(f"Workshop item {args.workshop_id} is not installed locally.", file=sys.stderr)
-        return 1
-    arc = aghs_vpk.Archive(match.vpk_path)
-    game_dst = ADDONS_ROOT / addon_name / "game"
-    extracted = 0
-    for rel_path in sorted(arc.entries):
-        if fnmatch.fnmatch(rel_path, args.pattern):
-            out_file = (game_dst / rel_path).resolve()
-            if not str(out_file).startswith(str(game_dst.resolve()) + "/"):
-                continue
-            out_file.parent.mkdir(parents=True, exist_ok=True)
-            out_file.write_bytes(arc.read(rel_path))
-            extracted += 1
-            if extracted >= args.limit:
-                break
-    print(f"[extract-aghs3] Extracted {extracted} file(s) matching '{args.pattern}' -> {game_dst}")
-    return 0
 
 
 def cmd_inspect(args) -> int:
@@ -219,11 +182,32 @@ def cmd_play(args, extra: list[str]) -> int:
         raise SystemExit("Pass either --workshop-id ID (for subscribed Workshop maps) or --addon NAME (for custom addons).")
 
     addon_slug = validate_addon_name(args.addon)
-    if (ADDONS_ROOT / addon_slug / "game").is_dir():
-        sync_repo_addon(addon_slug)
-
-    map_name = args.map or addon_slug
     with AddonLock(game_dir / "dota_addons" / addon_slug):
+        if (ADDONS_ROOT / addon_slug / "game").is_dir():
+            if args.bridge_only or args.no_build:
+                sync_repo_addon(addon_slug)
+            else:
+                build_custom_addon(
+                    addon_slug,
+                    compile_maps=not args.skip_maps,
+                    skip_vscripts=args.skip_vscripts,
+                    skip_panorama=args.skip_panorama,
+                )
+
+        map_name = args.map
+        if not map_name:
+            info_p = ADDONS_ROOT / addon_slug / "game" / "addoninfo.txt"
+            if not info_p.is_file():
+                info_p = game_dir / "dota_addons" / addon_slug / "addoninfo.txt"
+            if info_p.is_file():
+                maps = extract_addoninfo_maps(info_p.read_text(encoding="utf-8", errors="replace"))
+                if maps:
+                    map_name = maps[0]
+            map_name = map_name or addon_slug
+
+        if args.prepare_only:
+            return 0
+
         return serve_arcade_session(
             game_dir,
             addon_slug,
@@ -279,7 +263,7 @@ def cmd_tools(args, extra: list[str]) -> int:
         )
         print(out)
         return 0 if ok else 1
-    if sub in ("sync-addon", "link-addon"):
+    if sub == "sync-addon":
         dst_game, dst_content = sync_repo_addon(args.addon_name, tools_dir=args.dir)
         print(f"Synced custom addon '{args.addon_name}' (Btrfs CoW real directories):\n  game    -> {dst_game}\n  content -> {dst_content}")
         return 0
@@ -340,20 +324,19 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--offline-mock", action="store_true", help="Return mock 200 OK JSON if remote Arcade backend is dead/offline")
     p_play.add_argument("--allow-origin", action="append", help="Restrict outbound HTTP bridge to specific origin(s)")
     p_play.add_argument("--probe", action="store_true", help="Run AHB/1 HTTP callback self-test on map activation")
+    p_play.add_argument("--skip-maps", action="store_true", help="Skip `.vmap` -> `.vpk` map compilation when building custom addon")
+    p_play.add_argument("--skip-vscripts", action="store_true", help="Skip VScript TypeScriptToLua (`tstl`) compilation when building custom addon")
+    p_play.add_argument("--skip-panorama", action="store_true", help="Skip Panorama `tsc`/`esbuild` & `.xml/.css/.js` compilation when building custom addon")
+    p_play.add_argument("--no-build", action="store_true", help="Skip running `build_custom_addon` before launching custom addon (sync only)")
 
-    p_build = sub.add_parser("build", help="Full agentic build: TSTL LuaJIT + esbuild Panorama TS + KV check + resourcecompiler + Btrfs sync")
-    p_build.add_argument("addon_name", nargs="?", default="localhost_arena", help="Repo addon name under `addons/`")
+    p_build = sub.add_parser("build", help="Full agentic build: TSTL LuaJIT + esbuild Panorama TS + resourcecompiler + Btrfs sync")
+    p_build.add_argument("addon_name", nargs="?", default="outworld_tavern", help="Repo addon name under `addons/`")
     p_build.add_argument("--skip-maps", action="store_true", help="Skip `.vmap` -> `.vpk` map compilation")
+    p_build.add_argument("--skip-vscripts", action="store_true", help="Skip VScript TypeScriptToLua (`tstl`) compilation")
+    p_build.add_argument("--skip-panorama", action="store_true", help="Skip Panorama `tsc`/`esbuild` & `.xml/.css/.js` compilation")
+    p_build.add_argument("--clean", action="store_true", help="Force clean rebuild of all compiled resources")
     p_build.add_argument("--vis", action="store_true", help="Include visibility (`-vis`) stage during map compile")
     p_build.add_argument("--full-lighting", action="store_true", help="Include VRad baked lighting during map compile")
-
-    p_smoke = sub.add_parser("smoke", help="Automated agentic verification: build addon, boot `-tools -vconsole`, verify zero script errors, and exit")
-    p_smoke.add_argument("addon_name", nargs="?", default="localhost_arena")
-    p_smoke.add_argument("--map", "-m", help="Map name to boot (default: addon name)")
-    p_smoke.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Smoke-test Normal Progression mode instead of Unlock-All")
-    p_smoke.add_argument("--no-build", action="store_true", help="Skip running `arcade build` before smoke test")
-    p_smoke.add_argument("--native", action="store_true", help="Smoke-test directly on native Linux Dota 2 instead of Proton Workshop Tools")
-    p_smoke.add_argument("--timeout", type=int, default=90)
 
     p_vmap = sub.add_parser("vmap", help="Programmatic headless `.vmap` <-> KeyValues2 text conversion (`dmxconvert.exe`)")
     v_sub = p_vmap.add_subparsers(dest="vmap_cmd", required=True)
@@ -361,12 +344,6 @@ def main(argv: list[str] | None = None) -> int:
         p_vc = v_sub.add_parser(vc_name, help=vc_help)
         p_vc.add_argument("input_file")
         p_vc.add_argument("output_file", nargs="?")
-
-    p_ext = sub.add_parser("extract-aghs3", help="Selectively extract compiled `_c` icons/assets from local Workshop VPK 2483181385")
-    p_ext.add_argument("--pattern", required=True, help="Glob pattern inside VPK, e.g. 'panorama/images/spellicons/*_png.vtex_c'")
-    p_ext.add_argument("--addon", default="outworld_tavern", help="Target repo addon under `addons/`")
-    p_ext.add_argument("--workshop-id", default="2483181385")
-    p_ext.add_argument("--limit", type=int, default=200)
 
     p_tools = sub.add_parser("tools", help="Manage & launch Dota 2 Workshop Tools (Proton + native symlinks)")
     p_tools.add_argument("--dir", type=Path, help="Workshop tools directory (default: ~/.local/share/dota2-workshop-tools)")
@@ -395,7 +372,6 @@ def main(argv: list[str] | None = None) -> int:
 
     for sync_cmd, help_txt in (
         ("sync-addon", "Sync `addons/<name>` into Dota 2's game & content dota_addons folders (Btrfs CoW real dirs)"),
-        ("link-addon", "Alias for `sync-addon`"),
         ("pull-addon", "Pull Hammer / Workshop Tools edits from `dota_addons/<name>` back into repo `addons/<name>`"),
     ):
         p_s = t_sub.add_parser(sync_cmd, help=help_txt)
@@ -421,12 +397,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_play(args, extra)
     if args.cmd == "build":
         return cmd_build(args)
-    if args.cmd == "smoke":
-        return cmd_smoke(args)
     if args.cmd == "vmap":
         return cmd_vmap(args)
-    if args.cmd == "extract-aghs3":
-        return cmd_extract_aghs3(args)
     if args.cmd == "tools":
         return cmd_tools(args, extra)
     parser.print_help()

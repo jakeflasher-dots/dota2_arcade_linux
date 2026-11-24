@@ -1,17 +1,16 @@
-# Python, Virtualenv & Node Toolchain
+# Python, Virtualenv, Caches & Node Toolchain
 .venv/
+.cache/
 node_modules/
 __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
 
-# Cloned external research repositories (~660 MB), unpacked Workshop VPKs & large PDF preprints
-# (Kept locally in research/repos/, research/unpacked/ & research/papers/ for offline reference;
-#  lightweight runtime modules are self-contained under vendor/)
-research/repos/
-research/unpacked/
-research/papers/*.pdf
+# Standalone local research archives, raw asset sandboxes & sibling prototypes (kept on disk, untracked in git)
+research/
+assets/
+addons/homm_troop_sandbox/
 
 # Runtime state, logs, temporary VPK builds, and session mailboxes
 *.vpk.building
