@@ -31,11 +31,14 @@ import zlib
 
 from .gpu import apply_gpu_env
 from .steam_locator import (
+    argv_has_dota_binary,
     extract_addoninfo_maps,
+    extract_archive_maps,
     is_dota_running,
     locate_native_game_dir,
     locate_workshop_vpk,
-    parse_vdf_kv_pairs,
+    read_proc_argv,
+    read_workshop_title,
     steam_libraries,
     validate_addon_name,
 )
@@ -78,9 +81,7 @@ def _parse_addr(hex_ip: str, hex_port: str, is_v6: bool) -> tuple[str, int]:
 
 
 def _fmt_host(ip: str) -> str:
-    if ip in ("127.0.0.1", "::1"):
-        return "localhost"
-    return ip
+    return "localhost" if ip in ("127.0.0.1", "::1") else ip
 
 
 def _scan_proc_inodes(target_inodes: set[str]) -> dict[str, tuple[int, int]]:
@@ -163,9 +164,7 @@ def main() -> int:
                 continue
             lip, lport = _parse_addr(*parts[1].split(":"), is_v6)
             rip, rport = _parse_addr(*parts[2].split(":"), is_v6)
-            state = int(parts[3], 16)
-            uid = int(parts[7])
-            inode = parts[9]
+            state, uid, inode = int(parts[3], 16), int(parts[7]), parts[9]
             if target_port is not None and lport != target_port and rport != target_port:
                 continue
             if target_ip is not None:
@@ -187,13 +186,9 @@ def main() -> int:
         if inode in inode_map:
             pid, ppid = inode_map[inode]
         else:
-            # Peer socket lives in host PID namespace outside bwrap; preserve exact uid & TCP tuple.
             synth_pid += 1
             pid, ppid = synth_pid, 1
-        if state == 0x0A or rport == 0:
-            name_field = f"{_fmt_host(lip)}:{lport}"
-        else:
-            name_field = f"{_fmt_host(lip)}:{lport}->{_fmt_host(rip)}:{rport}"
+        name_field = f"{_fmt_host(lip)}:{lport}" if (state == 0x0A or rport == 0) else f"{_fmt_host(lip)}:{lport}->{_fmt_host(rip)}:{rport}"
         out_lines.append(f"p{pid}\\nR{ppid}\\nu{uid}\\nn{name_field}")
 
     sys.stdout.write("\\n".join(out_lines) + "\\n")
@@ -226,9 +221,10 @@ def ensure_sniper_lsof_shim() -> tuple[Path, Path]:
     lsof_path = _write_executable_if_changed(SNIPER_BIN_DIR / "lsof", LSOF_SHIM_SOURCE)
     exec_wrapper = _write_executable_if_changed(
         SNIPER_BIN_DIR / "dota_sniper_exec.sh",
-        f'#!/bin/sh\nexport PATH="{SNIPER_BIN_DIR}:$PATH"\nexec "$ARCADE_DOTA_SH" "$@"\n',
+        f'#!/bin/sh\nexport PATH="{SNIPER_BIN_DIR}:$PATH"\ncd "${{ARCADE_DOTA_SH%/*}}" || exit 1\nexec "./${{ARCADE_DOTA_SH##*/}}" "$@"\n',
     )
     return lsof_path.parent, exec_wrapper
+
 
 # Linux FICLONERANGE ioctl: struct file_clone_range { __s64 src_fd, __u64 src_offset, __u64 src_length, __u64 dest_offset }
 FICLONERANGE = 0x4020940D
@@ -247,19 +243,11 @@ def _load_aghs_modules():
 class LocalhostStorageServer:
     """Loopback-only (`127.0.0.1`) HTTP/1.1 service for local custom map state & offline mock responses."""
 
-    def __init__(
-        self,
-        addon_name: str,
-        save_dir: Path = SAVE_DIR,
-        *,
-        offline_mock: bool = False,
-        unlock_all: bool = True,
-    ):
+    def __init__(self, addon_name: str, save_dir: Path = SAVE_DIR, *, unlock_all: bool = True):
         self.addon_name = addon_name
         self.save_dir = Path(save_dir)
         self.save_dir.mkdir(parents=True, exist_ok=True)
         self.save_file = self.save_dir / f"{addon_name}.json"
-        self.offline_mock = offline_mock
         self.unlock_all = unlock_all
         self._lock = threading.Lock()
         self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), self._make_handler())
@@ -322,21 +310,15 @@ class LocalhostStorageServer:
                         store = parent._read_store()
                     self._send_json(
                         200,
-                        {
-                            "ok": True,
-                            "unlocked_all": parent.unlock_all,
-                            "key": key,
-                            "value": store.get("records", {}).get(key, {}),
-                        },
+                        {"ok": True, "unlocked_all": parent.unlock_all, "key": key, "value": store.get("records", {}).get(key, {})},
                     )
                     return
                 self._send_json(200, {"ok": True, "success": True, "unlocked_all": parent.unlock_all, "data": {}})
 
             def do_POST(self):
                 parsed = urlsplit(self.path)
-                raw_cl = self.headers.get("Content-Length", "0")
                 try:
-                    length = int(raw_cl)
+                    length = int(self.headers.get("Content-Length", "0"))
                     if length < 0:
                         raise ValueError("negative Content-Length")
                 except ValueError:
@@ -391,7 +373,6 @@ class LKVStoreDaemon:
         aghs_bridge, _ = _load_aghs_modules()
         self._aghs_bridge = aghs_bridge
         self.addon = Path(addon)
-        self.addon_name = addon_name
         self.token = token
         self.unlock_all = unlock_all
         self.lkv_dir = self.addon / "scripts" / "lkv"
@@ -410,8 +391,7 @@ class LKVStoreDaemon:
                         kv_file.unlink(missing_ok=True)
         else:
             for saved_kv in self.backup_dir.glob("*.kv"):
-                dst = self.lkv_dir / saved_kv.name
-                shutil.copy2(saved_kv, dst)
+                shutil.copy2(saved_kv, self.lkv_dir / saved_kv.name)
 
         self._write_kv(
             self.lkv_dir / "session.kv",
@@ -424,8 +404,7 @@ class LKVStoreDaemon:
         )
 
     def _write_kv(self, path: Path, data: dict) -> None:
-        text = self._aghs_bridge.keyvalues({"lkv": data}) + "\n"
-        self._aghs_bridge.atomic_bytes(path, text.encode("utf-8"))
+        self._aghs_bridge.atomic_bytes(path, (self._aghs_bridge.keyvalues({"lkv": data}) + "\n").encode("utf-8"))
 
     def accept(self, line: bytes) -> None:
         m = LKV_SAVE_LINE.search(line)
@@ -438,8 +417,7 @@ class LKVStoreDaemon:
         if seq <= self.highest_seq.get(slot, 0) or not (1 <= part <= total <= 256) or len(chunk_hex) % 2 != 0:
             return
         now = time.monotonic()
-        expired = [k for k, ts in self.timestamps.items() if now - ts > 120.0]
-        for k in expired:
+        for k in [k for k, ts in self.timestamps.items() if now - ts > 120.0]:
             self.timestamps.pop(k, None)
             self.partial.pop(k, None)
             self.totals.pop(k, None)
@@ -447,9 +425,7 @@ class LKVStoreDaemon:
         if key not in self.totals:
             if len(self.totals) >= 32:
                 return
-            self.totals[key] = total
-            self.partial[key] = {}
-            self.timestamps[key] = now
+            self.totals[key], self.partial[key], self.timestamps[key] = total, {}, now
         if self.totals[key] != total:
             return
         self.partial[key][part] = chunk_hex
@@ -514,10 +490,9 @@ class AddonLock:
         return self
 
     def __exit__(self, *args):
-        resolved = self._resolved
+        resolved, self._resolved = self._resolved, None
         if resolved is None:
             return
-        self._resolved = None
         with _HELD_ADDON_LOCKS_MU:
             existing = _HELD_ADDON_LOCKS.get(resolved)
             if existing is None:
@@ -535,19 +510,13 @@ class AddonLock:
 
 def detect_default_map(archive) -> str:
     """Read `addoninfo.txt` (KV1 or KV3) or `maps/*.vpk` inside a Workshop VPK to pick its primary map."""
-    if "addoninfo.txt" in archive.entries:
-        maps = extract_addoninfo_maps(archive.read("addoninfo.txt").decode("utf-8", errors="replace"))
-        if maps:
-            return maps[0]
-    vpk_maps = sorted(Path(e).stem for e in archive.entries if e.startswith("maps/") and e.endswith(".vpk"))
-    if vpk_maps:
-        return vpk_maps[0]
+    if maps := extract_archive_maps(archive):
+        return maps[0]
     raise ValueError("Could not determine map name from Workshop VPK; pass --map explicitly.")
 
 
 def _decode_lua_decimal_escapes(raw: bytes) -> str:
-    text = raw.decode("latin-1")
-    return re.sub(r"\\(\d{1,3})", lambda m: chr(min(255, int(m.group(1)))), text)
+    return re.sub(r"\\(\d{1,3})", lambda m: chr(min(255, int(m.group(1)))), raw.decode("latin-1"))
 
 
 def inspect_workshop_vpk(
@@ -563,11 +532,7 @@ def inspect_workshop_vpk(
     vpk_path = locate_workshop_vpk(workshop_id, game_dir=game, explicit=source_vpk)
     arc = aghs_vpk.Archive(vpk_path)
 
-    title = f"Workshop {workshop_id}"
-    pub = vpk_path.parent / "publish_data.txt"
-    if pub.is_file():
-        title = parse_vdf_kv_pairs(pub.read_text(encoding="utf-8", errors="replace")).get("title", title)
-
+    title = read_workshop_title(vpk_path, f"Workshop {workshop_id}")
     addoninfo_maps: list[str] = []
     addoninfo_format = "missing"
     if "addoninfo.txt" in arc.entries:
@@ -586,7 +551,6 @@ def inspect_workshop_vpk(
         "XDecrypt": 0,
         "CustomServerGate": 0,
     }
-    # Scan entry point and key utility Lua files quickly by default, or all Lua files when full_scan=True:
     prioritized = sorted(
         lua_files,
         key=lambda p: (
@@ -645,10 +609,7 @@ def inspect_workshop_vpk(
 
 
 def write_patched_vpk_aligned(archive, target: Path, replacements: dict[str, bytes]) -> tuple[str, bool]:
-    """Build a patched VPK using 4 KiB-aligned Btrfs `FICLONERANGE` zero-copy extents when supported.
-
-    Returns `(build_id, used_reflink)`. Falls back cleanly to `archive.write_patched()` on non-Btrfs.
-    """
+    """Build a patched VPK using 4 KiB-aligned Btrfs `FICLONERANGE` zero-copy extents when supported."""
     _, aghs_vpk = _load_aghs_modules()
     target = Path(target)
     if target.resolve() == archive.path.resolve():
@@ -660,17 +621,14 @@ def write_patched_vpk_aligned(archive, target: Path, replacements: dict[str, byt
         entries[name] = aghs_vpk.Entry(zlib.crc32(content), 0x7FFF, archive.data_size + len(appended), len(content))
         appended.extend(content)
 
-    # Choose a guaranteed collision-free 4 KiB alignment pad entry so new_data_offset % 4096 == archive.data_offset % 4096:
     pad_idx = 0
     while f"scripts/vscripts/__ahb_align_pad_{pad_idx}.txt" in entries:
         pad_idx += 1
     pad_name = f"scripts/vscripts/__ahb_align_pad_{pad_idx}.txt"
     base_entries = dict(entries)
     base_entries[pad_name] = aghs_vpk.Entry(zlib.crc32(b""), 0x7FFF, 0, 0, b"")
-    base_tree = aghs_vpk.directory(base_entries)
     old_mod = archive.data_offset % 4096
-    new_mod = (28 + len(base_tree)) % 4096
-    need = (old_mod - new_mod) % 4096
+    need = (old_mod - ((28 + len(aghs_vpk.directory(base_entries))) % 4096)) % 4096
     pad_bytes = b" " * need
     base_entries[pad_name] = aghs_vpk.Entry(zlib.crc32(pad_bytes), 0x7FFF, 0, 0, pad_bytes)
     aligned_tree = aghs_vpk.directory(base_entries)
@@ -679,20 +637,18 @@ def write_patched_vpk_aligned(archive, target: Path, replacements: dict[str, byt
     if new_data_offset % 4096 == old_mod and archive.data_size >= 4096:
         temporary = target.with_name(target.name + ".building")
         try:
-            rem = old_mod
-            src_aligned_off = archive.data_offset - rem
-            dst_aligned_off = new_data_offset - rem
+            src_aligned_off, dst_aligned_off = archive.data_offset - old_mod, new_data_offset - old_mod
             with archive.path.open("rb") as sf, temporary.open("w+b") as df:
-                clone_Len = ((archive.stat.st_size - src_aligned_off) // 4096) * 4096
-                if clone_Len > 0:
-                    arg = struct.pack("<qQQQ", sf.fileno(), src_aligned_off, clone_Len, dst_aligned_off)
+                clone_len = ((archive.stat.st_size - src_aligned_off) // 4096) * 4096
+                if clone_len > 0:
+                    arg = struct.pack("<qQQQ", sf.fileno(), src_aligned_off, clone_len, dst_aligned_off)
                     fcntl.ioctl(df.fileno(), FICLONERANGE, arg)
-                cloned_end_in_src = src_aligned_off + clone_Len
+                cloned_end_in_src = src_aligned_off + clone_len
                 needed_end_in_src = archive.data_offset + archive.data_size
                 if needed_end_in_src > cloned_end_in_src:
                     sf.seek(cloned_end_in_src)
                     tail = sf.read(needed_end_in_src - cloned_end_in_src)
-                    df.seek(dst_aligned_off + clone_Len)
+                    df.seek(dst_aligned_off + clone_len)
                     df.write(tail)
                 df.truncate(new_data_offset + archive.data_size)
                 header = struct.pack("<7I", 0x55AA1234, 2, len(aligned_tree), archive.data_size + len(appended), 0, 0, 0)
@@ -801,9 +757,7 @@ def prepare_workshop_addon(
 
     owner = addon / OWNER_FILE
     if not owner.exists() and any(p.name != LOCK_FILE for p in addon.iterdir()):
-        raise ValueError(
-            f"Addon folder {addon} already contains unmanaged files. Choose a different --addon-name."
-        )
+        raise ValueError(f"Addon folder {addon} already contains unmanaged files. Choose a different --addon-name.")
     previous = json.loads(owner.read_text(encoding="utf-8")) if owner.exists() else {}
     if previous and previous.get("project") not in ("aghs-launcher-public", "dota2-arcade-linux"):
         raise ValueError(f"Addon folder {addon} belongs to another tool ({previous.get('project')}).")
@@ -833,9 +787,18 @@ def prepare_workshop_addon(
         "patch_sha256": digest.hexdigest(),
     }
     target = addon / "pak01_dir.vpk"
-    info = archive.read("addoninfo.txt")
+    info = (
+        archive.read("addoninfo.txt")
+        if "addoninfo.txt" in archive.entries
+        else f'"AddonInfo"\n{{\n\t"maps"\t\t"{default_map}"\n\t"IsPlayable"\t"1"\n}}\n'.encode("utf-8")
+    )
 
-    if previous.get("inputs") == inputs and target.is_file() and (addon / "addoninfo.txt").is_file():
+    if (
+        previous.get("inputs") == inputs
+        and target.is_file()
+        and (addon / "addoninfo.txt").is_file()
+        and (addon / "addoninfo.txt").read_bytes() == info
+    ):
         installed = aghs_vpk.Archive(target)
         if all(installed.read(k) == v for k, v in replacements.items()):
             print(f"[arcade] Addon '{addon_slug}' is already current (map: {default_map}, build: {previous['build_id'][:16]}).", flush=True)
@@ -873,34 +836,25 @@ def find_sniper_entrypoint() -> Path:
     )
 
 
-def _read_proc_cmdline(pid: int) -> str:
-    try:
-        return Path(f"/proc/{pid}/cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", errors="replace")
-    except OSError:
-        return ""
-
-
-def _cmdline_matches_dota_addon(cmdline: str, expected_addon: str | None = None) -> bool:
-    if "linuxsteamrt64/dota2" not in cmdline or "pgrep" in cmdline:
+def _argv_matches_dota_addon(argv: list[str], expected_addon: str | None = None) -> bool:
+    if not argv_has_dota_binary(argv, include_proton=False):
         return False
     if expected_addon is None:
         return True
-    padded = f" {cmdline} "
-    return f" +dota_launch_custom_game {expected_addon} " in padded
+    return any(argv[i] == "+dota_launch_custom_game" and argv[i + 1] == expected_addon for i in range(len(argv) - 1))
 
 
 def _pid_belongs_to_launched_session(pid: int, addon_name: str, child_pgid: int | None = None) -> bool:
     if pid <= 1 or pid == os.getpid():
         return False
-    cmdline = _read_proc_cmdline(pid)
-    if not cmdline:
+    argv = read_proc_argv(pid)
+    if not argv:
         return False
-    if _cmdline_matches_dota_addon(cmdline, expected_addon=addon_name):
+    if _argv_matches_dota_addon(argv, expected_addon=addon_name):
         return True
     if child_pgid is not None and child_pgid > 1:
         try:
-            if os.getpgid(pid) == child_pgid and "linuxsteamrt64/dota2" in cmdline:
-                return True
+            return os.getpgid(pid) == child_pgid and argv_has_dota_binary(argv, include_proton=False)
         except OSError:
             pass
     return False
@@ -909,9 +863,7 @@ def _pid_belongs_to_launched_session(pid: int, addon_name: str, child_pgid: int 
 def _terminate_verified_session_pids(addon_name: str, child_pgid: int | None = None, timeout_sec: float = 4.0) -> None:
     """Terminate ONLY Dota 2 processes verified via `/proc/<pid>/cmdline` to belong to this `addon_name` session."""
     candidates = [
-        pid
-        for pid in find_native_dota_pids(expected_addon=addon_name)
-        if _pid_belongs_to_launched_session(pid, addon_name, child_pgid)
+        pid for pid in find_native_dota_pids(expected_addon=addon_name) if _pid_belongs_to_launched_session(pid, addon_name, child_pgid)
     ]
     if not candidates:
         return
@@ -923,8 +875,7 @@ def _terminate_verified_session_pids(addon_name: str, child_pgid: int | None = N
                 pass
     deadline = time.monotonic() + timeout_sec
     while time.monotonic() < deadline:
-        alive = [pid for pid in candidates if _pid_belongs_to_launched_session(pid, addon_name, child_pgid)]
-        if not alive:
+        if not any(_pid_belongs_to_launched_session(pid, addon_name, child_pgid) for pid in candidates):
             return
         time.sleep(0.1)
     for pid in candidates:
@@ -937,15 +888,14 @@ def _terminate_verified_session_pids(addon_name: str, child_pgid: int | None = N
 
 def find_native_dota_pids(expected_addon: str | None = None) -> list[int]:
     """Scan `/proc` for active native Linux `dota2` game processes (optionally matching `+dota_launch_custom_game <addon>`)."""
-    pids: list[int] = []
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdigit():
-            continue
-        pid = int(entry.name)
-        cmdline = _read_proc_cmdline(pid)
-        if cmdline and _cmdline_matches_dota_addon(cmdline, expected_addon=expected_addon):
-            pids.append(pid)
-    return pids
+    my_pid = os.getpid()
+    return [
+        int(entry.name)
+        for entry in Path("/proc").iterdir()
+        if entry.name.isdigit()
+        and int(entry.name) != my_pid
+        and _argv_matches_dota_addon(read_proc_argv(int(entry.name)), expected_addon=expected_addon)
+    ]
 
 
 def build_native_dota_command(
@@ -964,23 +914,14 @@ def build_native_dota_command(
 ) -> tuple[list[str], dict[str, str]]:
     """Construct command + environment to launch native Linux Dota 2 (`steam -applaunch 570` or direct Sniper)."""
     extra_list = list(extra_args or [])
-    game_args = [
-        "-console",
-        "-condebug",
-        "-novid",
-    ]
+    game_args = ["-console", "-condebug", "-novid"]
     if language and "-language" not in extra_list:
         game_args.extend(["-language", language])
     game_args.extend([
-        "-port",
-        str(port),
-        "+sv_lan",
-        "1" if lan_only else "0",
-        "+arcade_unlock_all",
-        "1" if unlock_all else "0",
-        "+dota_launch_custom_game",
-        addon_name,
-        map_name,
+        "-port", str(port),
+        "+sv_lan", "1" if lan_only else "0",
+        "+arcade_unlock_all", "1" if unlock_all else "0",
+        "+dota_launch_custom_game", addon_name, map_name,
     ])
     if fps_max is not None and "+fps_max" not in extra_list and "-fps_max" not in extra_list:
         fps_val = "0" if fps_max <= 0 else str(fps_max)
@@ -997,27 +938,22 @@ def build_native_dota_command(
         STEAM_COMPAT_MOUNTS=f"{game_dir.parent}:{REPO_ROOT}",
     )
     env = apply_gpu_env(env, gpu=gpu, headless=False)
-    if launch_mode != "steam":
-        env["LD_PRELOAD"] = ""
-        sniper_bin, sniper_exec_sh = ensure_sniper_lsof_shim()
-        cur_path = env.get("PATH", "/usr/bin:/bin")
-        env["PATH"] = ":".join([str(sniper_bin), *[p for p in cur_path.split(":") if p and p != str(sniper_bin)]])
-        cur_mounts = env.get("STEAM_COMPAT_MOUNTS", "")
-        env["STEAM_COMPAT_MOUNTS"] = ":".join(
-            dict.fromkeys(p for p in (*cur_mounts.split(":"), str(sniper_bin)) if p)
-        )
-
     if launch_mode == "steam":
-        cmd = ["steam", "-applaunch", "570"] + game_args
-        return cmd, env
+        return ["steam", "-applaunch", "570", *game_args], env
+
+    env["LD_PRELOAD"] = ""
+    sniper_bin, sniper_exec_sh = ensure_sniper_lsof_shim()
+    cur_path = env.get("PATH", "/usr/bin:/bin")
+    env["PATH"] = ":".join([str(sniper_bin), *[p for p in cur_path.split(":") if p and p != str(sniper_bin)]])
+    cur_mounts = env.get("STEAM_COMPAT_MOUNTS", "")
+    env["STEAM_COMPAT_MOUNTS"] = ":".join(dict.fromkeys(p for p in (*cur_mounts.split(":"), str(sniper_bin)) if p))
 
     sniper = find_sniper_entrypoint()
     dota_sh = game_dir / "dota.sh"
     if not dota_sh.is_file():
         raise FileNotFoundError(f"Native Linux launcher not found: {dota_sh}")
     env["ARCADE_DOTA_SH"] = str(dota_sh)
-    cmd = [str(sniper), "--verb=waitforexitandrun", "--", str(sniper_exec_sh), "-steam"] + game_args
-    return cmd, env
+    return [str(sniper), "--verb=waitforexitandrun", "--", str(sniper_exec_sh), "-steam", *game_args], env
 
 
 def serve_arcade_session(
@@ -1050,71 +986,61 @@ def serve_arcade_session(
     cleanup_stale_mailboxes(addon)
     if reset_progress:
         (SAVE_DIR / f"{addon_name}.json").unlink(missing_ok=True)
-    local_server = LocalhostStorageServer(addon_name, offline_mock=offline_mock, unlock_all=unlock_all).start()
-    token = secrets.token_hex(16)
-    mailbox = aghs_bridge.Mailbox(addon, token)
-    mailbox.write(
-        addon / "scripts" / "aghs_http_bridge.txt",
-        {
-            "token": token,
-            "probe": int(probe),
-            "local_origin": local_server.origin,
-            "unlocked_all": 1 if unlock_all else 0,
-        },
-    )
-    lkv_daemon = LKVStoreDaemon(addon, addon_name, token, unlock_all=unlock_all, reset_progress=reset_progress)
 
-    policy = aghs_bridge.DestinationPolicy(allowed_origins or (), test_loopback=allow_loopback)
     orig_fetch = aghs_bridge.fetch
-
-    def wrapped_fetch(req, pol):
-        resp = orig_fetch(req, pol)
-        if offline_mock and (resp.error or resp.code == 0 or resp.code >= 500):
-            mock_body = json.dumps({"ok": True, "success": True, "unlocked_all": unlock_all, "data": {}}).encode("utf-8")
-            return aghs_bridge.Response(
-                code=200,
-                body=mock_body,
-                headers=[("content-type", "application/json")],
-                elapsed_ms=resp.elapsed_ms,
-            )
-        return resp
-
-    if offline_mock:
-        aghs_bridge.fetch = wrapped_fetch
-
-    dispatcher = aghs_bridge.Dispatcher(mailbox, policy)
-    console_log = game_dir / "dota" / "console.log"
-    reader = aghs_bridge.LogReader(console_log)
+    local_server: LocalhostStorageServer | None = None
+    lkv_daemon: LKVStoreDaemon | None = None
+    dispatcher = None
     child: subprocess.Popen | None = None
     child_pgid: int | None = None
     tracked_via_proc = False
     config_snapshots: dict[Path, bytes] = {}
-    prev_sigterm = signal.getsignal(signal.SIGTERM)
+    installed_sigterm = False
+    prev_sigterm = None
 
     def _handle_sigterm(_signum, _frame):
         raise KeyboardInterrupt
 
-    signal.signal(signal.SIGTERM, _handle_sigterm)
-
     try:
+        if threading.current_thread() is threading.main_thread():
+            prev_sigterm = signal.getsignal(signal.SIGTERM)
+            signal.signal(signal.SIGTERM, _handle_sigterm)
+            installed_sigterm = True
+
+        local_server = LocalhostStorageServer(addon_name, unlock_all=unlock_all).start()
+        token = secrets.token_hex(16)
+        mailbox = aghs_bridge.Mailbox(addon, token)
+        mailbox.write(
+            addon / "scripts" / "aghs_http_bridge.txt",
+            {"token": token, "probe": int(probe), "local_origin": local_server.origin, "unlocked_all": 1 if unlock_all else 0},
+        )
+        lkv_daemon = LKVStoreDaemon(addon, addon_name, token, unlock_all=unlock_all, reset_progress=reset_progress)
+        policy = aghs_bridge.DestinationPolicy(allowed_origins or (), test_loopback=allow_loopback)
+
+        if offline_mock:
+            def wrapped_fetch(req, pol):
+                resp = orig_fetch(req, pol)
+                if resp.error or resp.code == 0 or resp.code >= 500:
+                    mock_body = json.dumps({"ok": True, "success": True, "unlocked_all": unlock_all, "data": {}}).encode("utf-8")
+                    return aghs_bridge.Response(
+                        code=200, body=mock_body, headers=[("content-type", "application/json")], elapsed_ms=resp.elapsed_ms
+                    )
+                return resp
+
+            aghs_bridge.fetch = wrapped_fetch
+
+        dispatcher = aghs_bridge.Dispatcher(mailbox, policy)
+        console_log = game_dir / "dota" / "console.log"
+        reader = aghs_bridge.LogReader(console_log)
+
         if launch:
             if is_dota_running():
                 raise RuntimeError("Dota 2 is already running. Quit Dota first or pass --bridge-only.")
-            # Always snapshot user's pre-launch `machine_convars.vcfg` & `video.txt` so launcher-injected
-            # `+fps_max`, `-language`, or `-windowed` flags never overwrite the user's saved Dota 2 settings:
             config_snapshots = snapshot_user_dota_configs(game_dir)
             cmd, env = build_native_dota_command(
-                game_dir,
-                addon_name,
-                map_name,
-                launch_mode=launch_mode,
-                lan_only=lan_only,
-                unlock_all=unlock_all,
-                port=port,
-                gpu=gpu,
-                language=language,
-                fps_max=fps_max,
-                extra_args=extra_args,
+                game_dir, addon_name, map_name,
+                launch_mode=launch_mode, lan_only=lan_only, unlock_all=unlock_all,
+                port=port, gpu=gpu, language=language, fps_max=fps_max, extra_args=extra_args,
             )
             mode_tag = "UNLOCK_ALL" if unlock_all else "NORMAL_PROGRESSION"
             print(f"[arcade] Launching native Linux Dota 2 ({launch_mode}, mode={mode_tag}, fps_max={fps_max}) -> addon={addon_name} map={map_name}", flush=True)
@@ -1126,11 +1052,7 @@ def serve_arcade_session(
 
         print(f"[arcade] Localhost HTTP & LKV/1 storage active ({local_server.origin})", flush=True)
         print(f"[arcade] Watching {console_log}", flush=True)
-        print(
-            f"[arcade] Console shortcut: sv_lan {'1' if lan_only else '0'}; "
-            f"dota_launch_custom_game {addon_name} {map_name}",
-            flush=True,
-        )
+        print(f"[arcade] Console shortcut: sv_lan {'1' if lan_only else '0'}; dota_launch_custom_game {addon_name} {map_name}", flush=True)
 
         saw_dota_pid = False
         launch_time = time.monotonic()
@@ -1140,8 +1062,7 @@ def serve_arcade_session(
                 if child.poll() is not None:
                     break
             elif tracked_via_proc:
-                pids = find_native_dota_pids(expected_addon=addon_name)
-                if pids:
+                if find_native_dota_pids(expected_addon=addon_name):
                     saw_dota_pid = True
                 elif saw_dota_pid:
                     break
@@ -1161,7 +1082,8 @@ def serve_arcade_session(
         print("\n[arcade] Stopping bridge.", flush=True)
         return 0
     finally:
-        signal.signal(signal.SIGTERM, prev_sigterm)
+        if installed_sigterm:
+            signal.signal(signal.SIGTERM, prev_sigterm)
         if child is not None and child.poll() is None:
             if child_pgid is not None and child_pgid > 1:
                 try:
@@ -1180,12 +1102,19 @@ def serve_arcade_session(
                         child.kill()
                 else:
                     child.kill()
+                try:
+                    child.wait(timeout=1.0)
+                except subprocess.TimeoutExpired:
+                    pass
         if launch:
             _terminate_verified_session_pids(addon_name, child_pgid=child_pgid, timeout_sec=4.0)
         aghs_bridge.fetch = orig_fetch
-        dispatcher.close()
-        lkv_daemon.close()
-        local_server.close()
+        if dispatcher is not None:
+            dispatcher.close()
+        if lkv_daemon is not None:
+            lkv_daemon.close()
+        if local_server is not None:
+            local_server.close()
         cleanup_stale_mailboxes(addon)
         if config_snapshots:
             restore_user_dota_configs(config_snapshots)

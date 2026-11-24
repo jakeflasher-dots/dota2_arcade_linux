@@ -56,7 +56,7 @@ def cmd_doctor(_args) -> int:
         print(f"  native_dota_game    : ERROR ({exc})")
 
     print("\n=== Dota 2 Workshop Tools (Hybrid Proton + Native Links) ===")
-    dt_core, dt_proton, _, _ = load_dota2tools()
+    dt_core, _, _ = load_dota2tools()
     tools = dt_core.Tools()
     tgt, state, current = tools.status()
     print(f"  tools_dir           : {tools.root}")
@@ -64,7 +64,7 @@ def cmd_doctor(_args) -> int:
     print(f"  native_buildid      : {tgt['buildid']} (up_to_date={current})")
     print(f"  tools_buildid       : {state.get('buildid', 'not installed')}")
     script = dt_core.proton_script(tools)
-    rt_appid, rt_ep = resolve_runtime_entry(tools.steam, script, dt_proton)
+    rt_appid, rt_ep = resolve_runtime_entry(tools.steam, script)
     print(f"  selected_proton     : {script}")
     print(f"  matched_runtime     : {RUNTIME_NAMES.get(rt_appid, rt_appid)} ({'installed' if rt_ep else 'MISSING'})")
     for d, m in tgt["manifests"].items():
@@ -90,17 +90,15 @@ def cmd_doctor(_args) -> int:
 
 
 def cmd_build(args) -> int:
-    addon_slug = validate_addon_name(args.addon_name)
-    with AddonLock(addon_slug):
-        build_custom_addon(
-            addon_slug,
-            compile_maps=not args.skip_maps,
-            skip_vscripts=args.skip_vscripts,
-            skip_panorama=args.skip_panorama,
-            clean=args.clean,
-            include_vis=args.vis,
-            full_lighting=args.full_lighting,
-        )
+    build_custom_addon(
+        validate_addon_name(args.addon_name),
+        compile_maps=not args.skip_maps,
+        skip_vscripts=args.skip_vscripts,
+        skip_panorama=args.skip_panorama,
+        clean=args.clean,
+        include_vis=args.vis,
+        full_lighting=args.full_lighting,
+    )
     return 0
 
 
@@ -144,11 +142,15 @@ def cmd_inspect(args) -> int:
 
 
 def cmd_play(args, extra: list[str]) -> int:
+    if not args.workshop_id and not args.addon:
+        raise SystemExit("Pass either --workshop-id ID (for subscribed Workshop maps) or --addon NAME (for custom addons).")
+
     game_dir = locate_native_game_dir(args.game_dir)
     unlock_all = not args.normal
-    if args.workshop_id:
-        addon_slug = args.addon or f"ws_{args.workshop_id}"
-        with AddonLock(game_dir / "dota_addons" / addon_slug):
+    addon_slug = validate_addon_name(args.addon or f"ws_{args.workshop_id}")
+
+    with AddonLock(game_dir / "dota_addons" / addon_slug):
+        if args.workshop_id:
             _, default_map, _ = prepare_workshop_addon(
                 args.workshop_id,
                 addon_slug,
@@ -156,54 +158,28 @@ def cmd_play(args, extra: list[str]) -> int:
                 source_vpk=args.source,
             )
             map_name = args.map or default_map
-            if args.prepare_only:
-                return 0
-            return serve_arcade_session(
-                game_dir,
-                addon_slug,
-                map_name,
-                launch=not args.bridge_only,
-                launch_mode=args.launch_mode,
-                lan_only=not args.internet,
-                unlock_all=unlock_all,
-                reset_progress=args.reset_progress,
-                port=args.port,
-                gpu=args.gpu,
-                language=args.language,
-                fps_max=args.fps_max,
-                allowed_origins=args.allow_origin,
-                allow_loopback=True,
-                offline_mock=args.offline_mock,
-                probe=args.probe,
-                extra_args=extra,
-            )
+        else:
+            if (ADDONS_ROOT / addon_slug / "game").is_dir():
+                if args.bridge_only or args.no_build:
+                    sync_repo_addon(addon_slug, skip_maps=args.skip_maps)
+                else:
+                    build_custom_addon(
+                        addon_slug,
+                        compile_maps=not args.skip_maps,
+                        skip_vscripts=args.skip_vscripts,
+                        skip_panorama=args.skip_panorama,
+                    )
 
-    if not args.addon:
-        raise SystemExit("Pass either --workshop-id ID (for subscribed Workshop maps) or --addon NAME (for custom addons).")
-
-    addon_slug = validate_addon_name(args.addon)
-    with AddonLock(game_dir / "dota_addons" / addon_slug):
-        if (ADDONS_ROOT / addon_slug / "game").is_dir():
-            if args.bridge_only or args.no_build:
-                sync_repo_addon(addon_slug)
-            else:
-                build_custom_addon(
-                    addon_slug,
-                    compile_maps=not args.skip_maps,
-                    skip_vscripts=args.skip_vscripts,
-                    skip_panorama=args.skip_panorama,
-                )
-
-        map_name = args.map
-        if not map_name:
-            info_p = ADDONS_ROOT / addon_slug / "game" / "addoninfo.txt"
-            if not info_p.is_file():
-                info_p = game_dir / "dota_addons" / addon_slug / "addoninfo.txt"
-            if info_p.is_file():
-                maps = extract_addoninfo_maps(info_p.read_text(encoding="utf-8", errors="replace"))
-                if maps:
-                    map_name = maps[0]
-            map_name = map_name or addon_slug
+            map_name = args.map
+            if not map_name:
+                info_p = ADDONS_ROOT / addon_slug / "game" / "addoninfo.txt"
+                if not info_p.is_file():
+                    info_p = game_dir / "dota_addons" / addon_slug / "addoninfo.txt"
+                if info_p.is_file():
+                    maps = extract_addoninfo_maps(info_p.read_text(encoding="utf-8", errors="replace"))
+                    if maps:
+                        map_name = maps[0]
+                map_name = map_name or addon_slug
 
         if args.prepare_only:
             return 0
@@ -236,11 +212,12 @@ def cmd_tools(args, extra: list[str]) -> int:
         print(f"[workshop] Ready at {root}")
         return 0
     if sub == "launch":
-        if args.addon and (ADDONS_ROOT / args.addon / "game").is_dir():
-            sync_repo_addon(args.addon, tools_dir=args.dir)
+        addon_slug = validate_addon_name(args.addon) if args.addon else ""
+        if addon_slug and (ADDONS_ROOT / addon_slug / "game").is_dir():
+            sync_repo_addon(addon_slug, tools_dir=args.dir)
         proc = launch_workshop_tools(
             tools_dir=args.dir,
-            addon=args.addon or "",
+            addon=addon_slug,
             map_name=args.map or "",
             cfg_launcher=args.cfg,
             gpu=args.gpu,
@@ -273,7 +250,7 @@ def cmd_tools(args, extra: list[str]) -> int:
         return 0
 
     # Delegate remaining subcommands (`gui`, `status`, `proton`, `vconsole`, `new-addon`, `render`, `builds`) to dota2tools CLI:
-    _, _, dt_cli, _ = load_dota2tools()
+    _, _, dt_cli = load_dota2tools()
     forwarded = []
     if args.dir:
         forwarded += ["--dir", str(args.dir)]

@@ -5,6 +5,7 @@ laptops running CachyOS + Hyprland (`xwayland.force_zero_scaling = true`).
 """
 from __future__ import annotations
 
+import functools
 import os
 from pathlib import Path
 import shutil
@@ -29,6 +30,7 @@ PROTON_ENV_SCRUB = (
 )
 
 
+@functools.lru_cache(maxsize=1)
 def detect_gpus() -> dict[str, bool]:
     """Detect available NVIDIA and AMD Vulkan ICDs / drivers on the host."""
     has_nvidia = NVIDIA_ICD.is_file() and (
@@ -120,6 +122,6 @@ def hyprland_summary() -> dict[str, str]:
             first = res.stdout.splitlines()[0] if res.stdout else ""
             if first:
                 info["hyprland_version"] = first.strip()
-        except OSError:
+        except (OSError, subprocess.SubprocessError):
             pass
     return info

@@ -15,6 +15,8 @@ Wraps `leamare/dota2-tools-linux` (`dota2tools`) and fixes all CachyOS / Proton 
 from __future__ import annotations
 
 import fcntl
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -24,11 +26,12 @@ import sys
 import time
 
 from .gpu import apply_gpu_env, is_hyprland
-from .steam_locator import is_steam_running, validate_addon_name
+from .steam_locator import is_steam_running, steam_libraries, validate_addon_name
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DOTA2TOOLS_REPO = REPO_ROOT / "vendor" / "dota2-tools-linux"
 ADDONS_ROOT = REPO_ROOT / "addons"
+BUILD_STAMPS_DIR = REPO_ROOT / ".cache" / "build_stamps"
 
 FICLONE = 0x40049409
 
@@ -60,30 +63,25 @@ def copy_reflink_or_copy2(src: str | os.PathLike, dst: str | os.PathLike) -> str
         return shutil.copy2(src_p, dst_p)
 
 
-def required_runtime_appid(proton_script: str | Path, vdf_parser=None) -> int | None:
+def required_runtime_appid(proton_script: str | Path) -> int | None:
     """Read `<proton_dir>/toolmanifest.vdf` `require_tool_appid` (e.g. 4183110 for SLR4, 1628350 for Sniper)."""
     manifest_file = Path(proton_script).parent / "toolmanifest.vdf"
     if not manifest_file.is_file():
         return SNIPER_APPID
     try:
-        text = manifest_file.read_text(encoding="utf-8", errors="replace")
-        if vdf_parser is not None:
-            man = vdf_parser(text).get("manifest", {})
-            if "require_tool_appid" in man:
-                return int(man["require_tool_appid"])
-        m = re.search(r'"require_tool_appid"\s+"(\d+)"', text)
+        m = re.search(r'"require_tool_appid"\s+"(\d+)"', manifest_file.read_text(encoding="utf-8", errors="replace"))
         return int(m.group(1)) if m else None
     except Exception:
         return SNIPER_APPID
 
 
-def resolve_runtime_entry(steam_root: Path, proton_script: str | Path, dt_proton) -> tuple[int | None, Path | None]:
+def resolve_runtime_entry(steam_root: Path, proton_script: str | Path) -> tuple[int | None, Path | None]:
     """Find the `_v2-entry-point` matching `proton_script`'s `toolmanifest.vdf`."""
-    rt_appid = required_runtime_appid(proton_script, vdf_parser=dt_proton.core.vdf_text)
+    rt_appid = required_runtime_appid(proton_script)
     if rt_appid is None:
         return None, None
     folder = RUNTIME_DIRS.get(rt_appid, "SteamLinuxRuntime_sniper")
-    for lib in dt_proton.libraries(steam_root):
+    for lib in steam_libraries(steam_root):
         ep = lib / "steamapps" / "common" / folder / "_v2-entry-point"
         if ep.is_file():
             return rt_appid, ep
@@ -97,10 +95,17 @@ def load_dota2tools():
     from dota2tools import core as dt_core  # type: ignore
     from dota2tools import proton as dt_proton  # type: ignore
     from dota2tools import terminal as dt_terminal  # type: ignore
-    from dota2tools import vconsole as dt_vconsole  # type: ignore
 
     _install_runtime_and_hyprland_patches(dt_core, dt_proton, dt_terminal)
-    return dt_core, dt_proton, dt_cli, dt_vconsole
+    return dt_core, dt_proton, dt_cli
+
+
+def _load_tools(tools_dir: Path | None = None, *, require_installed: bool = False):
+    dt_core, dt_proton, _ = load_dota2tools()
+    tools = dt_core.Tools(tools_dir or os.environ.get("DOTA2_TOOLS_DIR"))
+    if require_installed and not tools.installed:
+        raise RuntimeError("Workshop Tools are not installed yet. Run `./arcade tools setup` first.")
+    return tools, dt_core, dt_proton
 
 
 def _install_runtime_and_hyprland_patches(dt_core, dt_proton, dt_terminal) -> None:
@@ -117,14 +122,13 @@ def _install_runtime_and_hyprland_patches(dt_core, dt_proton, dt_terminal) -> No
         if not Path(script).exists():
             out.append((f"Proton not found: {script}", None if dt_proton.default_proton(tools.steam) else dt_proton.RECOMMENDED))
         elif s.get("container", True):
-            rt_appid, ep = resolve_runtime_entry(tools.steam, script, dt_proton)
+            rt_appid, ep = resolve_runtime_entry(tools.steam, script)
             if rt_appid and ep is None:
                 out.append((f"{RUNTIME_NAMES.get(rt_appid, rt_appid)} is not installed", rt_appid))
         return out
 
     def patched_launch_command(tools, exe="dota2.exe", args=(), *, gpu="auto", ui_scale=1.5):
-        s = tools.settings
-        steam = tools.steam
+        s, steam = tools.settings, tools.steam
         prefix = tools.meta / "prefix"
         prefix.mkdir(parents=True, exist_ok=True)
         shader_cache = tools.meta / "shadercache"
@@ -147,20 +151,14 @@ def _install_runtime_and_hyprland_patches(dt_core, dt_proton, dt_terminal) -> No
             SteamGameId=str(dt_core.APP),
             STEAM_COMPAT_MOUNTS=mounts,
         )
-        env = apply_gpu_env(
-            base_env,
-            gpu=gpu,
-            headless=False,
-            for_proton=True,
-            ui_scale=ui_scale if is_hyprland() else None,
-        )
+        env = apply_gpu_env(base_env, gpu=gpu, headless=False, for_proton=True, ui_scale=ui_scale if is_hyprland() else None)
 
         script = dt_core.proton_script(tools)
-        cmd = [script, "waitforexitandrun", str(bindir / exe)] + list(args)
+        cmd = [script, "waitforexitandrun", str(bindir / exe), *args]
         if s.get("container", True):
-            _, ep = resolve_runtime_entry(steam, script, dt_proton)
+            _, ep = resolve_runtime_entry(steam, script)
             if ep is not None:
-                cmd = [str(ep), "--verb=waitforexitandrun", "--"] + cmd
+                cmd = [str(ep), "--verb=waitforexitandrun", "--", *cmd]
         return cmd, env, str(bindir)
 
     dt_proton.problems = patched_problems
@@ -235,8 +233,7 @@ def trigger_steam_client_depot_download(
 
 def ensure_workshop_tools_installed(tools_dir: Path | None = None, *, proton_name: str | None = None) -> Path:
     """Install or update `~/.local/share/dota2-workshop-tools` automatically without switching Dota 2 builds."""
-    dt_core, dt_proton, _, _ = load_dota2tools()
-    tools = dt_core.Tools(tools_dir)
+    tools, dt_core, dt_proton = _load_tools(tools_dir)
     if proton_name:
         found = dt_proton.by_name(tools.steam, proton_name)
         if not found:
@@ -258,8 +255,7 @@ def ensure_workshop_tools_installed(tools_dir: Path | None = None, *, proton_nam
     except dt_core.NeedsClient as exc:
         manifest = tgt["manifests"]["381450"]
         print(f"[workshop] Depots 373302 & 373303 ready; completing Workshop Tools DLC depot 381450 ({manifest})...", flush=True)
-        ok = trigger_steam_client_depot_download(tools.steam, "381450", manifest, wait=True)
-        if not ok:
+        if not trigger_steam_client_depot_download(tools.steam, "381450", manifest, wait=True):
             raise RuntimeError(f"Timed out waiting for Steam depot 381450 download: {exc}") from None
         tools.save(tools.meta / "client_381450.json", {"manifest": str(manifest)})
         dt_core.update(tools, use_client=True)
@@ -282,18 +278,12 @@ def launch_workshop_tools(
     extra_args: list[str] | None = None,
 ) -> subprocess.Popen:
     """Launch Dota 2 Workshop Tools (`dota2cfg.exe` or `dota2.exe -tools`) via Proton + matching SLR runtime."""
-    dt_core, dt_proton, _, _ = load_dota2tools()
-    tools = dt_core.Tools(tools_dir)
-    if not tools.installed:
-        raise RuntimeError("Workshop Tools are not installed yet. Run `./arcade tools setup` first.")
-
-    probs = dt_proton.problems(tools)
-    if probs:
+    tools, dt_core, dt_proton = _load_tools(tools_dir, require_installed=True)
+    if probs := dt_proton.problems(tools):
         raise RuntimeError("; ".join(t for t, _ in probs))
 
     if not no_update and tools.settings.get("auto_update", True):
-        _, _, current = tools.status()
-        if not current:
+        if not tools.status()[2]:
             ensure_workshop_tools_installed(tools.root)
 
     extra = list(extra_args or [])
@@ -305,19 +295,13 @@ def launch_workshop_tools(
         extra.append("-dx11")
 
     exe, game_argv = dt_core.game_command(
-        tools,
-        cfg=cfg_launcher,
-        addon=addon,
-        map_name=map_name,
-        vconsole=vconsole,
-        extra=" ".join(extra),
+        tools, cfg=cfg_launcher, addon=addon, map_name=map_name, vconsole=vconsole, extra=" ".join(extra)
     )
     cmd, env, cwd = dt_core.launch_command(tools, exe, game_argv, gpu=gpu, ui_scale=ui_scale)
-
     if not cfg_launcher and vconsole_terminal:
         dt_core.open_vconsole(tools)
 
-    rt_appid, ep = resolve_runtime_entry(tools.steam, dt_core.proton_script(tools), dt_proton)
+    rt_appid, ep = resolve_runtime_entry(tools.steam, dt_core.proton_script(tools))
     rt_label = RUNTIME_NAMES.get(rt_appid, "host") if ep else "host"
     print(f"[workshop] Starting {exe} {' '.join(game_argv)} | runtime={rt_label} | gpu={gpu} | ui_scale={ui_scale}", flush=True)
     return subprocess.Popen(cmd, env=env, cwd=cwd)
@@ -384,27 +368,25 @@ def _prepare_rc_environment(
     elif not have_ver:
         ver_stamp.write_text(want_ver + "\n", encoding="utf-8")
 
-    wine = files_dir / "bin" / "wine"
     env.update(
         WINEPREFIX=str(prefix / "pfx"),
         WINEDEBUG="-all",
         WINEDLLOVERRIDES="dxgi,d3d11,d3d10core,d3d9,d3d12,d3d12core=n,b",
     )
-    return wine, prefix, env
+    return files_dir / "bin" / "wine", prefix, env
 
 
 def _filter_rc_output(proc: subprocess.CompletedProcess[str]) -> tuple[bool, str]:
     raw_lines = (proc.stdout + proc.stderr).splitlines()
-    compiled_count = 0
-    zero_failed = False
+    compiled_count = failed_count = 0
+    saw_summary = False
     for ln in raw_lines:
         if " compiled" in ln and " failed" in ln:
-            m = re.search(r"(\d+)\s+compiled,\s+(\d+)\s+failed", ln)
-            if m:
+            if m := re.search(r"(\d+)\s+compiled,\s+(\d+)\s+failed", ln):
+                saw_summary = True
                 compiled_count += int(m.group(1))
-                if int(m.group(2)) == 0:
-                    zero_failed = True
-    ok = proc.returncode == 0 and zero_failed and compiled_count > 0
+                failed_count += int(m.group(2))
+    ok = proc.returncode == 0 and saw_summary and failed_count == 0 and compiled_count > 0
     filtered = [
         ln
         for ln in raw_lines
@@ -414,6 +396,24 @@ def _filter_rc_output(proc: subprocess.CompletedProcess[str]) -> tuple[bool, str
         and "ntsync" not in ln
     ]
     return ok, "\n".join(filtered)
+
+
+def _run_rc(wine: Path, tools, env: dict[str, str], args: list[str], *, timeout: int, detail: str) -> tuple[bool, str]:
+    try:
+        proc = subprocess.run(
+            [str(wine), "resourcecompiler.exe", *args],
+            cwd=tools.win64,
+            env=env,
+            capture_output=True,
+            text=True,
+            errors="replace",
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as exc:
+        out_so_far = ((exc.stdout or "") + "\n" + (exc.stderr or "")).strip()
+        tail = "\n".join(out_so_far.splitlines()[-25:])
+        return False, f"[workshop] resourcecompiler.exe timed out after {timeout}s ({detail}).\n{tail}"
+    return _filter_rc_output(proc)
 
 
 def compile_resources_batch(
@@ -426,11 +426,7 @@ def compile_resources_batch(
     """Batch-compile multiple pre-synced Source 2 content files in a SINGLE `resourcecompiler.exe` invocation."""
     if not content_files:
         return True, ""
-    dt_core, _, _, _ = load_dota2tools()
-    tools = dt_core.Tools(tools_dir)
-    if not tools.installed:
-        raise RuntimeError("Workshop Tools are not installed yet. Run `./arcade tools setup` first.")
-
+    tools, dt_core, _ = _load_tools(tools_dir, require_installed=True)
     wine, prefix, env = _prepare_rc_environment(tools, dt_core, gpu=gpu, is_vmap=False)
     args = ["-f", "-nop4", "-game", dt_core.winpath(tools.root / "game" / "dota")]
     filelist_path: Path | None = None
@@ -439,30 +435,12 @@ def compile_resources_batch(
             args.extend(["-i", dt_core.winpath(content_files[0])])
         else:
             filelist_path = prefix / f"rc_batch_{os.getpid()}_{time.monotonic_ns()}.txt"
-            filelist_path.write_text(
-                "\r\n".join(dt_core.winpath(f) for f in content_files) + "\r\n",
-                encoding="utf-8",
-            )
+            filelist_path.write_text("\r\n".join(dt_core.winpath(f) for f in content_files) + "\r\n", encoding="utf-8")
             args.extend(["-filelist", dt_core.winpath(filelist_path)])
-
-        proc = subprocess.run(
-            [str(wine), "resourcecompiler.exe"] + args,
-            cwd=tools.win64,
-            env=env,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired as exc:
-        out_so_far = ((exc.stdout or "") + "\n" + (exc.stderr or "")).strip()
-        tail = "\n".join(out_so_far.splitlines()[-25:])
-        return False, f"[workshop] resourcecompiler.exe batch timed out after {timeout}s (count={len(content_files)}).\n{tail}"
+        return _run_rc(wine, tools, env, args, timeout=timeout, detail=f"count={len(content_files)}")
     finally:
         if filelist_path is not None:
             filelist_path.unlink(missing_ok=True)
-
-    return _filter_rc_output(proc)
 
 
 def compile_resource(
@@ -476,17 +454,12 @@ def compile_resource(
     sync_addon: bool = True,
 ) -> tuple[bool, str]:
     """Compile a Source 2 asset (`.vmap`, `.xml`, `.css`, `.js`, `.vpcf`, `.vmat`) using `resourcecompiler.exe`."""
-    dt_core, _, _, _ = load_dota2tools()
-    tools = dt_core.Tools(tools_dir)
-    if not tools.installed:
-        raise RuntimeError("Workshop Tools are not installed yet. Run `./arcade tools setup` first.")
+    tools, dt_core, _ = _load_tools(tools_dir, require_installed=True)
 
-    # Preserve logical path under `<tools.root>/content/dota_addons/<addon>/...` and optionally sync repo sources first:
     raw_abs = Path(os.path.abspath(os.path.expanduser(str(content_file))))
     synced_addon: str | None = None
     try:
-        rel_repo = raw_abs.relative_to(ADDONS_ROOT)
-        parts = rel_repo.parts  # (<addon_name>, 'content', ...)
+        parts = raw_abs.relative_to(ADDONS_ROOT).parts
         if len(parts) >= 3 and parts[1] == "content":
             addon_slug = validate_addon_name(parts[0])
             if sync_addon:
@@ -511,28 +484,9 @@ def compile_resource(
             args.append("-vis")
         if full_lighting:
             args.extend(["-bakelighting", "-lightmapVRadQuality", "1", "-lightmapMaxResolution", "1024"])
-    args.extend([
-        "-game",
-        dt_core.winpath(tools.root / "game" / "dota"),
-        "-i",
-        dt_core.winpath(content_file),
-    ])
-    try:
-        proc = subprocess.run(
-            [str(wine), "resourcecompiler.exe"] + args,
-            cwd=tools.win64,
-            env=env,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired as exc:
-        out_so_far = ((exc.stdout or "") + "\n" + (exc.stderr or "")).strip()
-        tail = "\n".join(out_so_far.splitlines()[-25:])
-        return False, f"[workshop] resourcecompiler.exe timed out after {timeout}s (flags={' '.join(args)}).\n{tail}"
+    args.extend(["-game", dt_core.winpath(tools.root / "game" / "dota"), "-i", dt_core.winpath(content_file)])
 
-    ok, filtered_out = _filter_rc_output(proc)
+    ok, filtered_out = _run_rc(wine, tools, env, args, timeout=timeout, detail=f"flags={' '.join(args)}")
     if ok and synced_addon:
         pull_repo_addon(synced_addon, tools_dir=tools_dir)
     return ok, filtered_out
@@ -540,6 +494,7 @@ def compile_resource(
 
 ADDON_TRANSIENT_PATTERNS = (
     "readonly_tools_asset_info.bin",
+    "tools_asset_info.bin",
     ".ahb-operation.lock",
     "aghs_http_bridge.txt",
 )
@@ -547,38 +502,57 @@ ADDON_TRANSIENT_PATTERNS = (
 
 def _is_transient_addon_path(rel_parts: tuple[str, ...]) -> bool:
     name = rel_parts[-1]
-    if name in ADDON_TRANSIENT_PATTERNS or name.endswith((".vpk.lock", ".building", ".partial")):
+    if (
+        name in ADDON_TRANSIENT_PATTERNS
+        or name.startswith("tools_thumbnail_cache.sqlite3")
+        or name.endswith((".vpk.lock", ".building", ".partial"))
+    ):
         return True
     if len(rel_parts) >= 2 and rel_parts[0] == "maps" and re.fullmatch(r"\d+_\d+_[0-9a-f]+\.dmx", name):
         return True
-    if len(rel_parts) >= 2 and rel_parts[0] == "scripts" and (rel_parts[1] == "lkv" or rel_parts[1].startswith("ahb_")):
-        return True
-    return False
+    return len(rel_parts) >= 2 and rel_parts[0] == "scripts" and (rel_parts[1] == "lkv" or rel_parts[1].startswith("ahb_"))
 
 
-def _sync_tree_reflink(src_root: Path, dst_root: Path) -> int:
+def _sync_tree_reflink(
+    src_root: Path,
+    dst_root: Path,
+    *,
+    file_filter=None,
+    skip_top_dirs: frozenset[str] = frozenset(),
+    create_empty_dirs: bool = True,
+) -> int:
     """Sync files from `src_root` -> `dst_root` as real directories (no reparse-point symlinks for Wine!)."""
+    if not src_root.is_dir():
+        return 0
     if dst_root.is_symlink():
         dst_root.unlink()
     dst_root.mkdir(parents=True, exist_ok=True)
     updated = 0
     for dirpath, dirnames, filenames in os.walk(src_root):
         rel_dir = Path(dirpath).relative_to(src_root)
+        is_top = not rel_dir.parts
         dirnames[:] = [
-            d for d in dirnames if not _is_transient_addon_path((*rel_dir.parts, d) if rel_dir.parts else (d,))
+            d
+            for d in dirnames
+            if not (is_top and d in skip_top_dirs)
+            and not _is_transient_addon_path((*rel_dir.parts, d) if rel_dir.parts else (d,))
         ]
         target_dir = dst_root / rel_dir
-        target_dir.mkdir(parents=True, exist_ok=True)
+        if create_empty_dirs:
+            target_dir.mkdir(parents=True, exist_ok=True)
         for fname in filenames:
+            if file_filter is not None and not file_filter(fname):
+                continue
             rel_parts = (*rel_dir.parts, fname) if rel_dir.parts else (fname,)
             if _is_transient_addon_path(rel_parts):
                 continue
-            s_file = Path(dirpath) / fname
-            d_file = target_dir / fname
+            s_file, d_file = Path(dirpath) / fname, target_dir / fname
             if d_file.is_file() and not d_file.is_symlink():
                 ss, ds = s_file.stat(), d_file.stat()
                 if ss.st_size == ds.st_size and ss.st_mtime_ns == ds.st_mtime_ns:
                     continue
+            if not create_empty_dirs:
+                target_dir.mkdir(parents=True, exist_ok=True)
             if d_file.is_symlink() or d_file.exists():
                 d_file.unlink()
             copy_reflink_or_copy2(s_file, d_file)
@@ -600,48 +574,31 @@ def _clean_addon_dir_preserving_lock(target_dir: Path) -> None:
 
 def _pull_compiled_game_outputs(src_game: Path, dst_game: Path) -> int:
     """Pull compiled `*_c` and `.vpk` outputs from `src_game` into `dst_game` via Btrfs reflinks."""
-    if not src_game.is_dir():
-        return 0
-    dst_game.mkdir(parents=True, exist_ok=True)
-    updated = 0
-    for dirpath, dirnames, filenames in os.walk(src_game):
-        rel_dir = Path(dirpath).relative_to(src_game)
-        dirnames[:] = [
-            d for d in dirnames if not _is_transient_addon_path((*rel_dir.parts, d) if rel_dir.parts else (d,))
-        ]
-        for fname in filenames:
-            if not (fname.endswith("_c") or fname.endswith(".vpk")):
-                continue
-            rel_parts = (*rel_dir.parts, fname) if rel_dir.parts else (fname,)
-            if _is_transient_addon_path(rel_parts):
-                continue
-            s_file = Path(dirpath) / fname
-            d_file = dst_game / rel_dir / fname
-            if d_file.is_file() and not d_file.is_symlink():
-                ss, ds = s_file.stat(), d_file.stat()
-                if ss.st_size == ds.st_size and ss.st_mtime_ns == ds.st_mtime_ns:
-                    continue
-            d_file.parent.mkdir(parents=True, exist_ok=True)
-            if d_file.is_symlink() or d_file.exists():
-                d_file.unlink()
-            copy_reflink_or_copy2(s_file, d_file)
-            updated += 1
-    return updated
+    return _sync_tree_reflink(
+        src_game, dst_game, file_filter=lambda fname: fname.endswith(("_c", ".vpk")), create_empty_dirs=False
+    )
 
 
-def sync_repo_addon(addon_name: str, *, tools_dir: Path | None = None, clean: bool = False) -> tuple[Path, Path]:
+def _not_kv2_vmap(fname: str) -> bool:
+    return not fname.endswith(".kv2.vmap")
+
+
+def sync_repo_addon(
+    addon_name: str,
+    *,
+    tools_dir: Path | None = None,
+    clean: bool = False,
+    skip_maps: bool = False,
+) -> tuple[Path, Path]:
     """Sync `addons/<addon_name>/{game,content}` -> Dota 2's `{game,content}/dota_addons/<addon_name>` as real dirs.
 
     IMPORTANT (verified live on Wine/Proton 11): Per-addon POSIX symlinks inside `dota_addons/` carry
     `FILE_ATTRIBUTE_REPARSE_POINT` under Wine, causing Source 2's `CAddonSystem` / `AssetSystem` in
     `dota2.exe -tools` to skip mounting the addon! Real directories populated with Btrfs `FICLONE`
     reflinks take ~0 extra disk space and mount 100% cleanly in both Workshop Tools and native Linux Dota 2.
-    When `clean=False` (default), already-compiled `*_c` / `.vpk` outputs in Steam `game/dota_addons/<name>`
-    are preserved so incremental mtime checks work across builds.
     """
     addon_name = validate_addon_name(addon_name)
-    dt_core, _, _, _ = load_dota2tools()
-    tools = dt_core.Tools(tools_dir)
+    tools, _, _ = _load_tools(tools_dir)
     native = tools.native
 
     repo_game = (ADDONS_ROOT / addon_name / "game").resolve()
@@ -655,18 +612,19 @@ def sync_repo_addon(addon_name: str, *, tools_dir: Path | None = None, clean: bo
     native_game_addons.mkdir(parents=True, exist_ok=True)
     native_content_addons.mkdir(parents=True, exist_ok=True)
 
-    dst_game = native_game_addons / addon_name
-    dst_content = native_content_addons / addon_name
+    dst_game, dst_content = native_game_addons / addon_name, native_content_addons / addon_name
     if clean:
         _clean_addon_dir_preserving_lock(dst_game)
         _clean_addon_dir_preserving_lock(dst_content)
+
+    content_skip_dirs = frozenset({"maps"}) if (skip_maps and not clean) else frozenset()
     _sync_tree_reflink(repo_game, dst_game)
-    _sync_tree_reflink(repo_content, dst_content)
+    _sync_tree_reflink(repo_content, dst_content, file_filter=_not_kv2_vmap, skip_top_dirs=content_skip_dirs)
 
     if tools.root.is_dir():
-        for kind, nat_dir, dst_sub in (
-            ("game", native_game_addons, dst_game),
-            ("content", native_content_addons, dst_content),
+        for kind, nat_dir, dst_sub, f_filt, skip_d in (
+            ("game", native_game_addons, dst_game, None, frozenset()),
+            ("content", native_content_addons, dst_content, _not_kv2_vmap, content_skip_dirs),
         ):
             t_dir = tools.root / kind / "dota_addons"
             if not t_dir.exists() and not t_dir.is_symlink():
@@ -681,7 +639,7 @@ def sync_repo_addon(addon_name: str, *, tools_dir: Path | None = None, clean: bo
                 if not same_target:
                     if clean:
                         _clean_addon_dir_preserving_lock(t_sub)
-                    _sync_tree_reflink(dst_sub, t_sub)
+                    _sync_tree_reflink(dst_sub, t_sub, file_filter=f_filt, skip_top_dirs=skip_d)
 
     return dst_game, dst_content
 
@@ -689,43 +647,25 @@ def sync_repo_addon(addon_name: str, *, tools_dir: Path | None = None, clean: bo
 def pull_repo_addon(addon_name: str, *, tools_dir: Path | None = None) -> tuple[int, int]:
     """Pull edits saved by Hammer / Particle Editor / ResourceCompiler from `dota_addons/<name>` back to repo `addons/<name>`."""
     addon_name = validate_addon_name(addon_name)
-    dt_core, _, _, _ = load_dota2tools()
-    tools = dt_core.Tools(tools_dir)
+    tools, _, _ = _load_tools(tools_dir)
     native = tools.native
-
-    src_game = native / "game" / "dota_addons" / addon_name
-    src_content = native / "content" / "dota_addons" / addon_name
     repo_game = (ADDONS_ROOT / addon_name / "game").resolve()
     repo_content = (ADDONS_ROOT / addon_name / "content").resolve()
-
-    g_count = _sync_tree_reflink(src_game, repo_game) if src_game.is_dir() else 0
-    c_count = _sync_tree_reflink(src_content, repo_content) if src_content.is_dir() else 0
-    return g_count, c_count
+    return (
+        _sync_tree_reflink(native / "game" / "dota_addons" / addon_name, repo_game),
+        _sync_tree_reflink(native / "content" / "dota_addons" / addon_name, repo_content),
+    )
 
 
 def dmxconvert_vmap(input_file: Path, output_file: Path, *, output_encoding: str, tools_dir: Path | None = None) -> tuple[bool, str]:
     """Convert `.vmap` between `binary` and `keyvalues2` text via `dmxconvert.exe` for headless agentic map editing."""
     if output_encoding not in ("keyvalues2", "binary"):
         raise ValueError("output_encoding must be 'keyvalues2' or 'binary'")
-    dt_core, _, _, _ = load_dota2tools()
-    tools = dt_core.Tools(tools_dir)
-    if not tools.installed:
-        raise RuntimeError("Workshop Tools are not installed yet. Run `./arcade tools setup` first.")
-
-    in_p = Path(input_file).expanduser().resolve()
-    out_p = Path(output_file).expanduser().resolve()
+    tools, dt_core, _ = _load_tools(tools_dir, require_installed=True)
+    in_p, out_p = Path(input_file).expanduser().resolve(), Path(output_file).expanduser().resolve()
     out_p.parent.mkdir(parents=True, exist_ok=True)
 
-    script = dt_core.proton_script(tools)
-    pdir = Path(script).parent
-    files_dir = pdir / "files" if (pdir / "files").is_dir() else pdir / "dist"
-    prefix = tools.meta / "rc_prefix"
-    wine = files_dir / "bin" / "wine"
-
-    env = apply_gpu_env(dict(os.environ, WINEPREFIX=str(prefix / "pfx"), WINEDEBUG="-all"), gpu="host", headless=True, for_proton=True)
-    env.pop("DISPLAY", None)
-    env.pop("WAYLAND_DISPLAY", None)
-
+    wine, _, env = _prepare_rc_environment(tools, dt_core, gpu="host", is_vmap=False)
     proc = subprocess.run(
         [str(wine), "dmxconvert.exe", "-i", dt_core.winpath(in_p), "-o", dt_core.winpath(out_p), "-oe", output_encoding],
         cwd=tools.win64,
@@ -735,56 +675,52 @@ def dmxconvert_vmap(input_file: Path, output_file: Path, *, output_encoding: str
         errors="replace",
         timeout=60,
     )
-    out = (proc.stdout + proc.stderr).strip()
-    return proc.returncode == 0 and out_p.is_file(), out
+    return proc.returncode == 0 and out_p.is_file(), (proc.stdout + proc.stderr).strip()
 
 
 def _is_source_dirty(src_file: Path, compiled_file: Path, *, clean: bool = False) -> bool:
-    if clean or not compiled_file.is_file():
-        return True
-    return src_file.stat().st_mtime_ns > compiled_file.stat().st_mtime_ns
+    return clean or not compiled_file.is_file() or src_file.stat().st_mtime_ns > compiled_file.stat().st_mtime_ns
 
 
 def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool = False) -> list[Path]:
     """Return dirty Panorama source files under `src_pano` in dependency order (`.vtex` -> `.css` -> `.js` -> `.xml`)."""
     if not src_pano.is_dir():
         return []
+    ext_map = {".vtex": ".vtex_c", ".css": ".vcss_c", ".js": ".vjs_c", ".xml": ".vxml_c"}
+    img_exts = {".png", ".jpg", ".psd", ".tga"}
     dirty_set: set[Path] = set()
-    ext_map = {
-        ".vtex": ".vtex_c",
-        ".css": ".vcss_c",
-        ".js": ".vjs_c",
-        ".xml": ".vxml_c",
-    }
-    for src_ext, out_ext in ext_map.items():
-        for sf in sorted(src_pano.rglob(f"*{src_ext}")):
-            rel = sf.relative_to(src_pano)
-            of = out_pano / rel.with_suffix(out_ext)
-            if _is_source_dirty(sf, of, clean=clean):
-                dirty_set.add(sf)
+    css_xml_files: list[Path] = []
+    raw_images: list[Path] = []
 
-    # Check raw image textures (`.png/.jpg/.psd/.tga` -> `<stem>_<ext>.vtex_c`):
+    for dirpath, _, filenames in os.walk(src_pano):
+        dp = Path(dirpath)
+        for fname in filenames:
+            sf = dp / fname
+            suf = sf.suffix.lower()
+            if suf in ext_map:
+                if suf in (".css", ".xml"):
+                    css_xml_files.append(sf)
+                if _is_source_dirty(sf, out_pano / sf.relative_to(src_pano).with_suffix(ext_map[suf]), clean=clean):
+                    dirty_set.add(sf)
+            elif suf in img_exts:
+                raw_images.append(sf)
+
     raw_img_dirty_without_vtex = False
-    for img_ext in (".png", ".jpg", ".psd", ".tga"):
-        tag = img_ext[1:]
-        for img_f in sorted(src_pano.rglob(f"*{img_ext}")):
-            rel = img_f.relative_to(src_pano)
-            compiled_vtex = out_pano / rel.parent / f"{rel.stem}_{tag}.vtex_c"
-            if _is_source_dirty(img_f, compiled_vtex, clean=clean):
-                wrapper_vtex = src_pano / rel.parent / f"{rel.stem}_{tag}.vtex"
-                if wrapper_vtex.is_file():
-                    dirty_set.add(wrapper_vtex)
-                else:
-                    raw_img_dirty_without_vtex = True
+    for img_f in raw_images:
+        tag = img_f.suffix.lower()[1:]
+        rel = img_f.relative_to(src_pano)
+        if _is_source_dirty(img_f, out_pano / rel.parent / f"{rel.stem}_{tag}.vtex_c", clean=clean):
+            wrapper_vtex = src_pano / rel.parent / f"{rel.stem}_{tag}.vtex"
+            if wrapper_vtex.is_file():
+                dirty_set.add(wrapper_vtex)
+            else:
+                raw_img_dirty_without_vtex = True
 
-    # Panorama compiles raw `file://{images}/...` textures when compiling the referencing `.css` / `.xml` files:
     if raw_img_dirty_without_vtex:
-        for sf in (*sorted(src_pano.rglob("*.css")), *sorted(src_pano.rglob("*.xml"))):
-            dirty_set.add(sf)
+        dirty_set.update(css_xml_files)
 
     def _pano_sort_key(p: Path) -> tuple[int, str]:
-        suf = p.suffix.lower()
-        name_l = p.name.lower()
+        suf, name_l = p.suffix.lower(), p.name.lower()
         if suf == ".vtex":
             prio = 0
         elif suf == ".css" and "precache" in name_l:
@@ -802,6 +738,51 @@ def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool
     return sorted(dirty_set, key=_pano_sort_key)
 
 
+def _node_bin_cmd(tool: str) -> list[str]:
+    local_bin = REPO_ROOT / "node_modules" / ".bin" / tool
+    return [str(local_bin)] if local_bin.is_file() else ["pnpm", "exec", tool]
+
+
+def _hash_build_inputs(paths: list[Path]) -> str:
+    """Compute collision-free `blake2b` digest over sorted relative file paths and contents."""
+    seen: set[Path] = set()
+    entries: list[tuple[str, Path]] = []
+    for target in paths:
+        if not target.exists():
+            continue
+        candidates = [target] if target.is_file() else [p for p in target.rglob("*") if p.is_file()]
+        for fp in candidates:
+            resolved = fp.resolve()
+            if resolved not in seen:
+                seen.add(resolved)
+                entries.append((fp.relative_to(REPO_ROOT).as_posix(), fp))
+    h = hashlib.blake2b(digest_size=32)
+    for rel_posix, fp in sorted(entries, key=lambda item: item[0]):
+        data = fp.read_bytes()
+        h.update(f"{rel_posix}:{len(data)}\0".encode("utf-8") + data + b"\0")
+    return h.hexdigest()
+
+
+def _load_build_stamp(addon_name: str) -> dict:
+    stamp_file = BUILD_STAMPS_DIR / f"{addon_name}.json"
+    try:
+        data = json.loads(stamp_file.read_text(encoding="utf-8")) if stamp_file.is_file() else {}
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_build_stamp(addon_name: str, stamp: dict) -> None:
+    BUILD_STAMPS_DIR.mkdir(parents=True, exist_ok=True)
+    stamp_file = BUILD_STAMPS_DIR / f"{addon_name}.json"
+    tmp = stamp_file.with_name(f".{stamp_file.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps(stamp, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        os.replace(tmp, stamp_file)
+    except OSError:
+        tmp.unlink(missing_ok=True)
+
+
 def build_custom_addon(
     addon_name: str,
     *,
@@ -813,14 +794,7 @@ def build_custom_addon(
     full_lighting: bool = False,
     tools_dir: Path | None = None,
 ) -> None:
-    """Single-sync incremental build pipeline for `addons/<addon_name>`:
-    1. TypeScriptToLua (`src/vscripts/tsconfig.json` -> `game/scripts/vscripts/*.lua`) unless `skip_vscripts`
-    2. Panorama TypeScript (`tsc --noEmit` + byte-diff write-if-changed `esbuild`) unless `skip_panorama`
-    3. `.kv2.vmap` -> binary `.vmap` pack via `dmxconvert.exe` (when `compile_maps`)
-    4. Single Btrfs CoW `sync_repo_addon` into Steam `{game,content}/dota_addons/<addon_name>`
-    5. Incremental mtime check + single batched `resourcecompiler.exe` per dirty class (Panorama, Particles, Maps)
-    6. Single pull of compiled `*_c` & `.vpk` outputs back into `addons/<addon_name>/game/`
-    """
+    """Single-sync incremental build pipeline for `addons/<addon_name>`."""
     from .local_bridge import AddonLock
 
     addon_name = validate_addon_name(addon_name)
@@ -829,95 +803,117 @@ def build_custom_addon(
         raise FileNotFoundError(f"Addon not found: {addon_dir}")
 
     with AddonLock(addon_name):
+        tools, _, _ = _load_tools(tools_dir)
+        steam_dst_game = tools.native / "game" / "dota_addons" / addon_name
+        stamp = {} if clean else _load_build_stamp(addon_name)
+
         homm_kv_gen = addon_dir / "scripts" / "gen_homm_kv.py"
         if homm_kv_gen.is_file():
-            gen_flags = ["--data"]
-            if not skip_panorama:
-                gen_flags.append("--browser")
+            gen_flags = ["--data"] + ([] if skip_panorama else ["--browser"])
             py_exe = REPO_ROOT / ".venv" / "bin" / "python"
             py_cmd = str(py_exe) if py_exe.is_file() else sys.executable
-            gen_res = subprocess.run([py_cmd, str(homm_kv_gen), *gen_flags], cwd=REPO_ROOT)
-            if gen_res.returncode != 0:
+            if subprocess.run([py_cmd, str(homm_kv_gen), *gen_flags], cwd=REPO_ROOT).returncode != 0:
                 raise RuntimeError(f"gen_homm_kv.py failed (flags={gen_flags}).")
 
-        vscripts_tsconfig = addon_dir / "src" / "vscripts" / "tsconfig.json"
+        vscripts_src = addon_dir / "src" / "vscripts"
+        vscripts_tsconfig = vscripts_src / "tsconfig.json"
         if not skip_vscripts and vscripts_tsconfig.is_file():
-            print(f"[build:{addon_name}] Compiling VScript TypeScript -> LuaJIT (`tstl`)...", flush=True)
-            res = subprocess.run(["pnpm", "exec", "tstl", "--project", str(vscripts_tsconfig)], cwd=REPO_ROOT)
-            if res.returncode != 0:
-                raise RuntimeError("VScript TypeScriptToLua compilation failed.")
+            vscripts_out_dir = addon_dir / "game" / "scripts" / "vscripts"
+            expected_luas = [
+                vscripts_out_dir / f.relative_to(vscripts_src).with_suffix(".lua")
+                for f in sorted(vscripts_src.rglob("*.ts"))
+                if not f.name.endswith(".d.ts")
+            ]
+            saved_luas = stamp.get("vscripts_outputs")
+            vscripts_digest = _hash_build_inputs(
+                [vscripts_src, addon_dir / "src" / "shared", REPO_ROOT / "package.json", REPO_ROOT / "pnpm-lock.yaml"]
+            )
+            vscripts_up_to_date = (
+                not clean
+                and steam_dst_game.is_dir()
+                and stamp.get("vscripts_blake2b") == vscripts_digest
+                and bool(saved_luas)
+                and all(p.is_file() for p in expected_luas)
+                and all((vscripts_out_dir / rel).is_file() for rel in saved_luas)
+            )
+            if not vscripts_up_to_date:
+                print(f"[build:{addon_name}] Compiling VScript TypeScript -> LuaJIT (`tstl`)...", flush=True)
+                if subprocess.run([*_node_bin_cmd("tstl"), "--project", str(vscripts_tsconfig)], cwd=REPO_ROOT).returncode != 0:
+                    raise RuntimeError("VScript TypeScriptToLua compilation failed.")
+                stamp["vscripts_blake2b"] = vscripts_digest
+                stamp["vscripts_outputs"] = sorted(
+                    p.relative_to(vscripts_out_dir).as_posix() for p in vscripts_out_dir.rglob("*.lua")
+                )
+                _save_build_stamp(addon_name, stamp)
 
-        pano_tsconfig = addon_dir / "src" / "panorama" / "tsconfig.json"
+        pano_src = addon_dir / "src" / "panorama"
+        pano_tsconfig = pano_src / "tsconfig.json"
         if not skip_panorama and pano_tsconfig.is_file():
-            print(f"[build:{addon_name}] Typechecking & bundling Panorama TypeScript (`tsc` + `esbuild`)...", flush=True)
-            res = subprocess.run(["pnpm", "exec", "tsc", "--noEmit", "--project", str(pano_tsconfig)], cwd=REPO_ROOT)
-            if res.returncode != 0:
-                raise RuntimeError("Panorama TypeScript typecheck failed.")
-            for entry_ts in sorted((addon_dir / "src" / "panorama").glob("*.ts")):
-                if entry_ts.name.endswith(".d.ts"):
-                    continue
-                out_js = addon_dir / "content" / "panorama" / "scripts" / "custom_game" / f"{entry_ts.stem}.js"
-                out_js.parent.mkdir(parents=True, exist_ok=True)
-                tmp_js = out_js.with_name(f".{entry_ts.stem}.{os.getpid()}.esbuild.tmp")
-                try:
-                    eb = subprocess.run(
-                        [
-                            "pnpm",
-                            "exec",
-                            "esbuild",
-                            str(entry_ts),
-                            "--bundle",
-                            "--target=es2020",
-                            "--format=iife",
-                            f"--outfile={tmp_js}",
-                        ],
-                        cwd=REPO_ROOT,
-                    )
-                    if eb.returncode != 0:
-                        raise RuntimeError(f"esbuild failed on {entry_ts}")
-                    new_bytes = tmp_js.read_bytes()
-                    if out_js.is_file() and out_js.read_bytes() == new_bytes:
+            entry_ts_list = [p for p in sorted(pano_src.glob("*.ts")) if not p.name.endswith(".d.ts")]
+            out_js_dir = addon_dir / "content" / "panorama" / "scripts" / "custom_game"
+            expected_js = [out_js_dir / f"{p.stem}.js" for p in entry_ts_list]
+            pano_digest = _hash_build_inputs([
+                pano_src,
+                addon_dir / "src" / "shared",
+                addon_dir / "src" / "vscripts" / "data" / "omg_catalog.ts",
+                addon_dir / "src" / "vscripts" / "data",
+                REPO_ROOT / "package.json",
+                REPO_ROOT / "pnpm-lock.yaml",
+            ])
+            pano_up_to_date = (
+                not clean
+                and steam_dst_game.is_dir()
+                and stamp.get("panorama_blake2b") == pano_digest
+                and all(p.is_file() for p in expected_js)
+            )
+            if not pano_up_to_date:
+                print(f"[build:{addon_name}] Typechecking & bundling Panorama TypeScript (`tsc` + `esbuild`)...", flush=True)
+                if subprocess.run([*_node_bin_cmd("tsc"), "--noEmit", "--project", str(pano_tsconfig)], cwd=REPO_ROOT).returncode != 0:
+                    raise RuntimeError("Panorama TypeScript typecheck failed.")
+                esbuild_cmd = _node_bin_cmd("esbuild")
+                out_js_dir.mkdir(parents=True, exist_ok=True)
+                for entry_ts in entry_ts_list:
+                    out_js = out_js_dir / f"{entry_ts.stem}.js"
+                    tmp_js = out_js.with_name(f".{entry_ts.stem}.{os.getpid()}.esbuild.tmp")
+                    try:
+                        eb_cmd = [*esbuild_cmd, str(entry_ts), "--bundle", "--target=es2020", "--format=iife", f"--outfile={tmp_js}"]
+                        if subprocess.run(eb_cmd, cwd=REPO_ROOT).returncode != 0:
+                            raise RuntimeError(f"esbuild failed on {entry_ts}")
+                        new_bytes = tmp_js.read_bytes()
+                        if out_js.is_file() and out_js.read_bytes() == new_bytes:
+                            tmp_js.unlink(missing_ok=True)
+                        else:
+                            os.replace(tmp_js, out_js)
+                    finally:
                         tmp_js.unlink(missing_ok=True)
-                    else:
-                        os.replace(tmp_js, out_js)
-                finally:
-                    tmp_js.unlink(missing_ok=True)
+                stamp["panorama_blake2b"] = pano_digest
+                _save_build_stamp(addon_name, stamp)
 
-        # Pack any `.kv2.vmap` text maps that are newer than their `.vmap` binary counterpart:
         maps_dir = addon_dir / "content" / "maps"
         if compile_maps and maps_dir.is_dir():
             for kv2_map in sorted(maps_dir.glob("*.kv2.vmap")):
-                stem = kv2_map.name[: -len(".kv2.vmap")]
-                bin_map = maps_dir / f"{stem}.vmap"
-                if clean or not bin_map.is_file() or kv2_map.stat().st_mtime_ns > bin_map.stat().st_mtime_ns:
+                bin_map = maps_dir / f"{kv2_map.name[:-len('.kv2.vmap')]}.vmap"
+                if _is_source_dirty(kv2_map, bin_map, clean=clean):
                     print(f"[build:{addon_name}] Packing {kv2_map.name} -> {bin_map.name} via dmxconvert...", flush=True)
                     ok, out = dmxconvert_vmap(kv2_map, bin_map, output_encoding="binary", tools_dir=tools_dir)
                     if not ok:
                         raise RuntimeError(f"dmxconvert failed on {kv2_map}:\n{out}")
 
-        # Single sync of `game/` and `content/` into Steam `dota_addons/<addon_name>` (preserving `*_c` & `.vpk`):
-        dst_game, _dst_content = sync_repo_addon(addon_name, tools_dir=tools_dir, clean=clean)
-        dt_core, _, _, _ = load_dota2tools()
-        tools = dt_core.Tools(tools_dir)
+        dst_game, _dst_content = sync_repo_addon(addon_name, tools_dir=tools_dir, clean=clean, skip_maps=not compile_maps)
         tools_content_addon = tools.root / "content" / "dota_addons" / addon_name
         tools_game_addon = tools.root / "game" / "dota_addons" / addon_name
+        rc_compiled_any = False
 
-        # 1. Batched Panorama compilation (`not skip_panorama`):
         if not skip_panorama:
-            dirty_pano = _collect_dirty_panorama_files(
-                tools_content_addon / "panorama",
-                tools_game_addon / "panorama",
-                clean=clean,
-            )
+            dirty_pano = _collect_dirty_panorama_files(tools_content_addon / "panorama", tools_game_addon / "panorama", clean=clean)
             if dirty_pano:
                 print(f"[build:{addon_name}] Compiling {len(dirty_pano)} Panorama asset(s) in 1 batch...", flush=True)
                 ok, out = compile_resources_batch(dirty_pano, tools_dir=tools_dir)
                 if not ok:
                     raise RuntimeError(f"Batched Panorama resourcecompiler failed:\n{out}")
+                rc_compiled_any = True
 
-        # 2. Batched Particle compilation (`content/particles/**/*.vpcf` -> `game/particles/**/*.vpcf_c`):
-        src_particles = tools_content_addon / "particles"
-        out_particles = tools_game_addon / "particles"
+        src_particles, out_particles = tools_content_addon / "particles", tools_game_addon / "particles"
         if src_particles.is_dir():
             dirty_vpcf = [
                 vf
@@ -929,10 +925,9 @@ def build_custom_addon(
                 ok, out = compile_resources_batch(dirty_vpcf, tools_dir=tools_dir)
                 if not ok:
                     raise RuntimeError(f"Batched Particle resourcecompiler failed:\n{out}")
+                rc_compiled_any = True
 
-        # 3. Map `.vtex` & `.vmap` compilation (`compile_maps`):
-        src_maps = tools_content_addon / "maps"
-        out_maps = tools_game_addon / "maps"
+        src_maps, out_maps = tools_content_addon / "maps", tools_game_addon / "maps"
         if compile_maps and src_maps.is_dir():
             dirty_map_vtex = [
                 vt
@@ -943,35 +938,28 @@ def build_custom_addon(
                 ok, out = compile_resources_batch(dirty_map_vtex, tools_dir=tools_dir)
                 if not ok:
                     raise RuntimeError(f"Map .vtex resourcecompiler failed:\n{out}")
+                rc_compiled_any = True
 
             for vmap in sorted(src_maps.glob("*.vmap")):
                 if vmap.name.endswith(".kv2.vmap"):
                     continue
-                out_vpk = out_maps / f"{vmap.stem}.vpk"
-                if (
-                    clean
-                    or include_vis
-                    or full_lighting
-                    or _is_source_dirty(vmap, out_vpk, clean=clean)
-                ):
+                if clean or include_vis or full_lighting or _is_source_dirty(vmap, out_maps / f"{vmap.stem}.vpk", clean=clean):
                     print(f"[build:{addon_name}] Fast-compiling map {vmap.name}...", flush=True)
                     ok, out = compile_resource(
-                        vmap,
-                        tools_dir=tools_dir,
-                        include_vis=include_vis,
-                        full_lighting=full_lighting,
-                        sync_addon=False,
+                        vmap, tools_dir=tools_dir, include_vis=include_vis, full_lighting=full_lighting, sync_addon=False
                     )
                     if not ok:
                         raise RuntimeError(f"Map compile failed on {vmap}:\n{out}")
+                    rc_compiled_any = True
 
-        # Pull compiled `*_c` & `.vpk` outputs back into native `dst_game` (if distinct) and `addons/<name>/game/` once:
-        if tools_game_addon.is_dir():
-            try:
-                same_game = tools_game_addon.resolve() == dst_game.resolve()
-            except OSError:
-                same_game = False
-            if not same_game:
-                _pull_compiled_game_outputs(tools_game_addon, dst_game)
-        pulled = _pull_compiled_game_outputs(dst_game, addon_dir / "game")
+        pulled = 0
+        if rc_compiled_any or clean:
+            if tools_game_addon.is_dir():
+                try:
+                    same_game = tools_game_addon.resolve() == dst_game.resolve()
+                except OSError:
+                    same_game = False
+                if not same_game:
+                    _pull_compiled_game_outputs(tools_game_addon, dst_game)
+            pulled = _pull_compiled_game_outputs(dst_game, addon_dir / "game")
         print(f"[build:{addon_name}] Build & Btrfs sync complete! (pulled {pulled} updated compiled artifact(s))", flush=True)

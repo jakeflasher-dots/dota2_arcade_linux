@@ -9,6 +9,9 @@ import subprocess
 
 APP_ID = "570"
 SAFE_ADDON_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_]{0,63}$")
+_NON_GAME_ARGV0 = frozenset(
+    {"grep", "egrep", "fgrep", "rg", "pgrep", "pkill", "python", "python3", "bash", "sh", "zsh", "fish"}
+)
 
 
 def validate_addon_name(name: str) -> str:
@@ -47,39 +50,45 @@ def extract_addoninfo_maps(text: str) -> list[str]:
         if name and name not in seen:
             seen.append(name)
 
-    # 1. KV3 `map_options = [ { map = "aghanim3" ... } ]`
     for m in re.finditer(r'\bmap\s*=\s*"([^"]+)"', text):
         add(m.group(1))
-
-    # 2. KV3 `maps = [ "ex", "main" ]`
     for block in re.finditer(r'\bmaps\s*=\s*\[(.*?)\]', text, flags=re.DOTALL):
         for item in re.finditer(r'"([^"]+)"', block.group(1)):
             add(item.group(1))
-
-    # 3. KV1 `"maps" "rank fun mid"` or `maps "template_map"`
     for m in re.finditer(r'(?im)^\s*"?maps"?\s+"([^"]+)"', text):
         for part in m.group(1).split():
             add(part)
-
-    # 4. DefaultMap fallback
     for m in re.finditer(r'(?im)^\s*"?DefaultMap"?\s*(?:=|\s+)\s*"([^"]+)"', text):
         add(m.group(1))
-
     return seen
+
+
+def read_workshop_title(vpk_path: Path, default: str = "") -> str:
+    """Read Workshop item title from sibling `publish_data.txt` if present."""
+    pub = vpk_path.parent / "publish_data.txt"
+    if pub.is_file():
+        if title := parse_vdf_kv_pairs(pub.read_text(encoding="utf-8", errors="replace")).get("title", ""):
+            return title
+    return default
+
+
+def extract_archive_maps(archive) -> list[str]:
+    """Extract playable map names from a Workshop `vpk.Archive` (`addoninfo.txt` or `maps/*.vpk` fallback)."""
+    if "addoninfo.txt" in archive.entries:
+        if maps := extract_addoninfo_maps(archive.read("addoninfo.txt").decode("utf-8", errors="replace")):
+            return maps
+    return sorted(Path(e).stem for e in archive.entries if e.startswith("maps/") and e.endswith(".vpk"))
 
 
 def steam_roots() -> list[Path]:
     """Discover Steam root directories on Linux."""
-    candidates: list[Path] = []
-    if env_steam := os.environ.get("STEAM_DIR"):
-        candidates.append(Path(env_steam).expanduser())
     home = Path.home()
-    candidates.extend([
+    candidates = ([Path(env_s).expanduser()] if (env_s := os.environ.get("STEAM_DIR")) else []) + [
         home / ".local" / "share" / "Steam",
         home / ".steam" / "steam",
         home / ".steam" / "root",
         home / ".var" / "app" / "com.valvesoftware.Steam" / ".local" / "share" / "Steam",
-    ])
+    ]
     resolved: list[Path] = []
     seen: set[Path] = set()
     for path in candidates:
@@ -106,9 +115,8 @@ def steam_libraries(steam_root: Path | None = None) -> list[Path]:
         if vdf.is_file():
             text = vdf.read_text(encoding="utf-8", errors="replace")
             for raw in re.findall(r'"path"\s*"((?:\\.|[^"\\])*)"', text):
-                lib = Path(raw.replace("\\\\", "\\"))
                 try:
-                    real = lib.resolve()
+                    real = Path(raw.replace("\\\\", "\\")).resolve()
                 except OSError:
                     continue
                 if real not in seen and (real / "steamapps").is_dir():
@@ -140,17 +148,10 @@ def locate_workshop_vpk(workshop_id: str, game_dir: Path | None = None, explicit
         if not src.is_file():
             raise FileNotFoundError(f"Explicit Workshop VPK does not exist: {src}")
         return src
-    steamapps_dirs: list[Path] = []
-    if game_dir:
-        # game_dir = .../steamapps/common/dota 2 beta/game -> parents[2] is .../steamapps
-        if len(game_dir.parents) >= 3:
-            steamapps_dirs.append(game_dir.parents[2])
-    steamapps_dirs.extend(lib / "steamapps" for lib in steam_libraries())
-    seen: set[Path] = set()
-    for sa in steamapps_dirs:
-        if sa in seen:
-            continue
-        seen.add(sa)
+    steamapps_dirs = ([game_dir.parents[2]] if game_dir and len(game_dir.parents) >= 3 else []) + [
+        lib / "steamapps" for lib in steam_libraries()
+    ]
+    for sa in dict.fromkeys(steamapps_dirs):
         candidate = sa / "workshop" / "content" / APP_ID / str(workshop_id) / f"{workshop_id}.vpk"
         if candidate.is_file():
             return candidate.resolve()
@@ -174,22 +175,10 @@ def list_installed_workshop_items(vpk_archive_cls=None) -> list[WorkshopItem]:
             if not vpk_file.is_file():
                 continue
             seen_ids.add(sub.name)
-            title = ""
-            pub = sub / "publish_data.txt"
-            if pub.is_file():
-                kv = parse_vdf_kv_pairs(pub.read_text(encoding="utf-8", errors="replace"))
-                title = kv.get("title", "")
             maps: list[str] = []
             if vpk_archive_cls is not None:
                 try:
-                    arc = vpk_archive_cls(vpk_file)
-                    if "addoninfo.txt" in arc.entries:
-                        info_txt = arc.read("addoninfo.txt").decode("utf-8", errors="replace")
-                        maps = extract_addoninfo_maps(info_txt)
-                    if not maps:
-                        maps = sorted(
-                            Path(e).stem for e in arc.entries if e.startswith("maps/") and e.endswith(".vpk")
-                        )
+                    maps = extract_archive_maps(vpk_archive_cls(vpk_file))
                 except Exception:
                     pass
             items.append(
@@ -197,21 +186,39 @@ def list_installed_workshop_items(vpk_archive_cls=None) -> list[WorkshopItem]:
                     workshop_id=sub.name,
                     vpk_path=vpk_file,
                     size_bytes=vpk_file.stat().st_size,
-                    title=title or f"Workshop {sub.name}",
+                    title=read_workshop_title(vpk_file, f"Workshop {sub.name}"),
                     maps=maps,
                 )
             )
     return items
 
 
+def read_proc_argv(pid: int) -> list[str]:
+    """Read NUL-delimited `/proc/<pid>/cmdline` argv tokens without shell/substring ambiguity."""
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes().rstrip(b"\x00")
+    except OSError:
+        return []
+    return [part.decode("utf-8", errors="replace") for part in raw.split(b"\x00")] if raw else []
+
+
+def argv_has_dota_binary(argv: list[str], *, include_proton: bool = False) -> bool:
+    """Return True if NUL-split `argv` belongs to a native `dota2` (or Proton `dota2.exe`) process/wrapper."""
+    if not argv or argv[0].replace("\\", "/").rsplit("/", 1)[-1].lower() in _NON_GAME_ARGV0:
+        return False
+    suffixes = ("/linuxsteamrt64/dota2", "/win64/dota2.exe") if include_proton else ("/linuxsteamrt64/dota2",)
+    return any(tok.replace("\\", "/").endswith(suffixes) for tok in argv)
+
+
 def is_dota_running() -> bool:
     """Check whether native Linux `dota2` or Proton `dota2.exe` is currently running."""
-    res = subprocess.run(
-        ["pgrep", "-f", r"(linuxsteamrt64/dota2|win64/dota2\.exe)"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+    my_pid = os.getpid()
+    return any(
+        entry.name.isdigit()
+        and int(entry.name) != my_pid
+        and argv_has_dota_binary(read_proc_argv(int(entry.name)), include_proton=True)
+        for entry in Path("/proc").iterdir()
     )
-    return res.returncode == 0
 
 
 def is_steam_running() -> bool:
