@@ -809,11 +809,28 @@ def build_custom_addon(
 
         homm_kv_gen = addon_dir / "scripts" / "gen_homm_kv.py"
         if homm_kv_gen.is_file():
-            gen_flags = ["--data"] + ([] if skip_panorama else ["--browser"])
-            py_exe = REPO_ROOT / ".venv" / "bin" / "python"
-            py_cmd = str(py_exe) if py_exe.is_file() else sys.executable
-            if subprocess.run([py_cmd, str(homm_kv_gen), *gen_flags], cwd=REPO_ROOT).returncode != 0:
-                raise RuntimeError(f"gen_homm_kv.py failed (flags={gen_flags}).")
+            homm_kv_outputs = [
+                addon_dir / "game" / "scripts" / "npc" / "homm" / "npc_units_homm.kv",
+                addon_dir / "game" / "scripts" / "vscripts" / "homm" / "data" / "roster_specs.lua",
+                addon_dir / "src" / "panorama" / "data" / "homm_browser_catalog_generated.ts",
+            ]
+            required_homm_outputs = homm_kv_outputs[:2] if skip_panorama else homm_kv_outputs
+            homm_kv_digest = _hash_build_inputs([homm_kv_gen, addon_dir / "data"])
+            homm_kv_up_to_date = (
+                not clean
+                and stamp.get("homm_kv_blake2b") == homm_kv_digest
+                and all(p.is_file() for p in required_homm_outputs)
+            )
+            if not homm_kv_up_to_date:
+                gen_flags = ["--data"] + ([] if skip_panorama else ["--browser"])
+                print(f"[build:{addon_name}] Regenerating HoMM KV & data specs (`gen_homm_kv.py`)...", flush=True)
+                py_exe = REPO_ROOT / ".venv" / "bin" / "python"
+                py_cmd = str(py_exe) if py_exe.is_file() else sys.executable
+                if subprocess.run([py_cmd, str(homm_kv_gen), *gen_flags], cwd=REPO_ROOT).returncode != 0:
+                    raise RuntimeError(f"gen_homm_kv.py failed (flags={gen_flags}).")
+                if all(p.is_file() for p in homm_kv_outputs):
+                    stamp["homm_kv_blake2b"] = homm_kv_digest
+                    _save_build_stamp(addon_name, stamp)
 
         vscripts_src = addon_dir / "src" / "vscripts"
         vscripts_tsconfig = vscripts_src / "tsconfig.json"
@@ -855,7 +872,6 @@ def build_custom_addon(
             pano_digest = _hash_build_inputs([
                 pano_src,
                 addon_dir / "src" / "shared",
-                addon_dir / "src" / "vscripts" / "data" / "omg_catalog.ts",
                 addon_dir / "src" / "vscripts" / "data",
                 REPO_ROOT / "package.json",
                 REPO_ROOT / "pnpm-lock.yaml",

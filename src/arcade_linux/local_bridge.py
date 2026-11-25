@@ -1072,7 +1072,7 @@ def serve_arcade_session(
             for line in reader.read():
                 dispatcher.accept(line)
                 lkv_daemon.accept(line)
-                if b"[AGHS_HTTP_PROBE]" in line or b"[OUTWORLD_TAVERN]" in line:
+                if b"[AGHS_HTTP_PROBE]" in line or b"[OUTWORLD_TAVERN]" in line or b"[HOMM_" in line:
                     print(line.decode("utf-8", errors="replace").rstrip(), flush=True)
             dispatcher.drain()
             time.sleep(0.05)

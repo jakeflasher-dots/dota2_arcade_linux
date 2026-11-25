@@ -4,17 +4,20 @@ Native **CachyOS + Hyprland + NVIDIA/AMD** toolkit and custom Dota 2 Arcade stud
 1. **Hybrid Proton Workshop Tools + Native Linux Dota 2** — runs `resourcecompiler.exe`, `dmxconvert.exe`, and Hammer via Proton (`SteamLinuxRuntime_4` / `sniper` auto-matched) alongside native Linux Dota 2 via Btrfs `FICLONE` reflinks.
 2. **Localhost Arcade Launcher & Bridge (`./arcade`)** — launches local custom addons and subscribed Steam Workshop maps (`AHB/1` HTTP + `LKV/1` KeyValues bridge) with `-language schinese`, `60 FPS` default cap, and automatic `machine_convars.vcfg` / `video.txt` snapshot & restore.
 3. **`outworld_tavern` (*幽冥酒馆：虚空试炼 / Outworld Tavern: Sovereign's Trial*)** — 13-round Sandbox Roguelite OMG + `3×3` Squad Auto-Battler Tactical RPG built with TypeScriptToLua (`luaTarget: "JIT"`) and Panorama TypeScript (`esbuild`).
+4. **`homm_troop_sandbox` (*魔法门英雄无敌：十阵营百兵团沙盒 / HoMM 10-Faction Troop & Ability Sandbox*)** — standalone 10-faction (`853`-entry, `512`-spell) wargame troop, boss & tactical AI sandbox (`-bench200` / `-bench300`) generated from `addons/homm_troop_sandbox/data/*.jsonl`.
 
 ## Quick Start
 
 ```bash
-# Play Outworld Tavern on Native Linux Dota 2 (Simplified Chinese, Sandbox, 60 FPS cap):
+# Play Outworld Tavern or HoMM Troop Sandbox on Native Linux Dota 2 (Simplified Chinese, 60 FPS cap):
 ./arcade play --addon outworld_tavern --launch-mode direct --language schinese
+./arcade play --addon homm_troop_sandbox --launch-mode direct --language schinese
 
-# Fast incremental VScript + Panorama build:
+# Fast incremental VScript + Panorama builds:
 ./arcade build outworld_tavern --skip-maps
+./arcade build homm_troop_sandbox --skip-maps
 
-# Regenerate KV tables or 11-biome .vmap terrains and full-compile:
+# Regenerate Outworld Tavern KV tables or 11-biome .vmap terrains and full-compile:
 .venv/bin/python addons/outworld_tavern/scripts/gen_tavern_kv.py
 .venv/bin/python addons/outworld_tavern/scripts/gen_outworld_vmap.py && ./arcade build outworld_tavern
 
@@ -34,11 +37,13 @@ Native **CachyOS + Hyprland + NVIDIA/AMD** toolkit and custom Dota 2 Arcade stud
 
 ```text
 dota2-arcade-linux/
-├── AGENTS.md                  # Engineering & live-client verification invariants
-├── arcade                     # Unified CLI: doctor, build, play, vmap, inspect, list-workshop, tools
-├── package.json               # Node toolchain: typescript, typescript-to-lua, @moddota/*-types, esbuild
-├── src/arcade_linux/          # Native Linux launcher, config snapshot/restore, AHB/LKV bridge, Workshop builder
-├── hyprland/                  # Optional Hyprland window rules for Proton Workshop Tools
-├── vendor/                    # Vendored dota2-tools-linux & aghs_launcher runtime modules
-└── addons/outworld_tavern/    # "幽冥酒馆：虚空试炼" (scripts/, src/{shared,vscripts,panorama}/, content/, game/)
+├── AGENTS.md                     # Engineering & live-client verification invariants
+├── arcade                        # Unified CLI: doctor, build, play, vmap, inspect, list-workshop, tools
+├── package.json                  # Node toolchain: typescript, typescript-to-lua, @moddota/*-types, esbuild
+├── src/arcade_linux/             # Native Linux launcher, config snapshot/restore, AHB/LKV bridge, Workshop builder
+├── hyprland/                     # Optional Hyprland window rules for Proton Workshop Tools
+├── vendor/                       # Vendored dota2-tools-linux & aghs_launcher runtime modules
+└── addons/
+    ├── outworld_tavern/          # "幽冥酒馆：虚空试炼" (scripts/, src/{shared,vscripts,panorama}/, content/, game/)
+    └── homm_troop_sandbox/       # HoMM 10-Faction Troop & Ability Sandbox (data/, scripts/, src/, content/, game/)
 ```
