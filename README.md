@@ -29,7 +29,7 @@ Native **CachyOS + Hyprland + NVIDIA/AMD** toolkit and custom Dota 2 Arcade stud
 
 ## `outworld_tavern` Architecture
 
-- **128-Hero Roster, OMG War-Room (`[F7]`) & Constellation (`[N]`)**: Async `HeroPrecacheQueue`, 0-gold OMG ability/innate drafting & `@both` Shard upgrades, `103`-node `AttributeTalentEngine`, and Frontline (`披挂亲征`) vs. Standby (`坐镇压阵`) stances with Instant Commander Last Stand.
+- **127-Hero Roster, Two-Stage OMG War-Room (`[F7]`) & Constellation (`[N]`)**: Async `HeroPrecacheQueue`, Stage 1 `1->3` Birth-Skill Mutation Awakening (`844` `YCoCg-DXT5` `spellicons/ot_crpg/` AI mutated icons + full `5–6`-button native kit preservation), Stage 2 paid Cross-Hero OMG Pool + stepwise `+1 Basic / +1 Ultimate / +1 Innate` freeform slots, `@both` Shard upgrades, `103`-node `AttributeTalentEngine`, and Instant Commander Last Stand.
 - **Unified `F4` Shop & `100`-Slot Squad Armory (`[F9]`)**: Bidirectional `PlayerResource` gold sync, `SquadArmoryManager` `10 × (6 + 1[TP·时空] + 3)` matrix (`主帅` + `3×3` Board) + `30`-slot War-Chest, and zero-allocation proxy item AI.
 - **11-Biome Submaps (`1` Static + `10` Modular `DOTA_SpawnMapAtPosition`)**: Home Tavern + `11` `6,144 × 6,144u` (`7` `Z=0` ring slots, `7,680u` stride) battlegrounds (`landform_erosion.py`, `ecotone_kits.py`, `handcrafted_*.py`), `FLYING_FOR_PATHING_PURPOSES_ONLY` traversal, `214px` minimap, `3`-lane creature Milestone Gauntlets + Triple-Grid Bazaar (`R3/R7/R10`), and Kalman/KKT `AmonDirector` (`R1–R13`).
 
