@@ -1,22 +1,24 @@
 # dota2-arcade-linux
 
-Native **CachyOS + Hyprland + NVIDIA/AMD** toolkit and custom Dota 2 Arcade studio:
-1. **Hybrid Proton Workshop Tools + Native Linux Dota 2** — runs `resourcecompiler.exe`, `dmxconvert.exe`, and Hammer via Proton (`SteamLinuxRuntime_4` / `sniper` auto-matched) alongside native Linux Dota 2 via Btrfs `FICLONE` reflinks.
-2. **Localhost Arcade Launcher & Bridge (`./arcade`)** — launches local custom addons and subscribed Steam Workshop maps (`AHB/1` HTTP + `LKV/1` KeyValues bridge) with `-language schinese`, `60 FPS` default cap, and automatic `machine_convars.vcfg` / `video.txt` snapshot & restore.
-3. **`outworld_tavern` (*幽冥酒馆：虚空试炼 / Outworld Tavern: Sovereign's Trial*)** — 16-round 10-Faction Sandbox Roguelite OMG + `3×3` Squad Auto-Battler Tactical RPG built with TypeScriptToLua (`luaTarget: "JIT"`) and Panorama TypeScript (`esbuild`).
+CachyOS + Hyprland + NVIDIA/AMD toolkit and custom Dota 2 Arcade studio:
+1. **Proton `dx11` (`DXVK`) Primary Baseline + Hybrid Workshop Tools + Native Linux Fallback** — launches `win64/dota2.exe` (`-dx11` $\rightarrow$ DXVK) or native Linux Dota 2 alongside Proton `resourcecompiler.exe`, `dmxconvert.exe`, and Hammer via Btrfs `FICLONE` reflinks.
+2. **Localhost Arcade Launcher, Bridge & Automated Skinchanger (`./arcade`)** — runs local custom addons (`100% SANDBOX` default) and subscribed Steam Workshop maps (`AHB/1` HTTP + `LKV/1` KeyValues bridge) with `-language schinese`, `60 FPS` default cap, automatic `machine_convars.vcfg` / `video.txt` snapshot & restore, and post-quit Hero Demo cosmetic replacement (`./arcade demo-logger`).
+3. **`outworld_tavern` (*幽冥酒馆：虚空试炼 / Outworld Tavern: Sovereign's Trial*)** — 16-round 10-Faction Sandbox Roguelite OMG + `3×3` Squad Auto-Battler Tactical RPG built with TypeScriptToLua (`luaTarget: "JIT"`) and 4-layer Panorama TypeScript (`esbuild`).
 
 ## Quick Start
 
 ```bash
-# Play Outworld Tavern on Native Linux Dota 2 (Simplified Chinese, 60 FPS cap):
-./arcade play --addon outworld_tavern --launch-mode direct --language schinese
+# Play Outworld Tavern (Proton dx11 primary baseline, Simplified Chinese, 60 FPS cap; pass `--runtime native` for native Linux):
+./arcade play --addon outworld_tavern --language schinese
 
-# Fast incremental VScript + Panorama builds:
+# Fast incremental KV + VScript LuaJIT + Panorama build & Btrfs sync:
 ./arcade build outworld_tavern --skip-maps
 
-# Launch Native Dota 2 Armory & Hero Demo ("试玩英雄") and auto-log customized cosmetic mixtures to JSONL on exit
-# (includes `~` console shortcuts `bot_store` / `bot_axe` / `bot_lc` / `bot_oracle` / `bot_morph` / `bot_bb` for Automaton Personas):
-./arcade demo-logger -o save_data/hero_demo_loadouts.jsonl
+# Launch Dota 2 Armory & Hero Demo ("试玩英雄"), capture customized loadouts (`-o` & `-m` required; overwrites `-o` by default),
+# and transactionally sync VPK/wargame specs + rebuild `outworld_tavern` when Dota 2 quits:
+./arcade demo-logger -o save_data/hero_demo_loadouts.jsonl -m auto
+./arcade demo-logger -o save_data/hero_demo_loadouts.jsonl -m pair
+./arcade demo-logger -o save_data/hero_demo_loadouts.jsonl -m pair --apply-only --uids CM100 AH079 AC056 EB001 - --dry-run
 
 # Regenerate Outworld Tavern unit/ability KV tables or 11-biome .vmap terrains and full-compile:
 .venv/bin/python addons/outworld_tavern/scripts/gen_tavern_kv.py
@@ -28,22 +30,61 @@ Native **CachyOS + Hyprland + NVIDIA/AMD** toolkit and custom Dota 2 Arcade stud
 ./arcade play --workshop-id 2483181385 --map aghanim3
 ```
 
+## Automated Hero Demo Skinchanger (`./arcade demo-logger`)
+
+Every unit and commander in `outworld_tavern` displays its compact UID directly in the in-game `#unitname` header (e.g. `CM100 马格纳斯`, `AH079 牤角狂潮`, `AC056 星蝶假面巫女`, `EB001 苍穹太岁年兽`, `EH010 霜卫裂冰剑魄`). Both `-o / --output <path.jsonl>` and `-m / --mode {auto,pair}` are mandatory on every run:
+
+- **Mode 1 (`--mode auto` — Hero-Ordered)**: Groups `--output` loadouts by `hero_npc` in appearance order:
+  - **1st skin** $\rightarrow$ `CM*` Commander (`commanders.jsonl`)
+  - **2nd skin** $\rightarrow$ `AH*` Recruitable Ally Captain (`troops.jsonl`), falling back to `EH*[0]` when the hero has `0` `AH*` captains
+  - **3rd skin** $\rightarrow$ first unassigned `EH*` Enemy Captain (`troops.jsonl`; errors transactionally if none remains)
+  - **4th+ skin** $\rightarrow$ explicit validation error (`0` partial writes)
+- **Mode 2 (`--mode pair` — Explicit UID Pairing)**: Prints `#1..#N` logged loadouts on normal Dota 2 exit (or immediately under `--apply-only`) and pairs them 1-by-1 with `--uids` or interactive TTY input (`CM001..127` / `CMD_<short>`, `AH001..110`, `EH001..053`, `EB001..011` including `EB001` `451.5u` hero-boss promotion, `AC001..180`, `EC001..078`, `-`/`SKIP` to skip, `q` to cancel).
+- **GSI Fidelity, VPK Sync & Atomic Rollback**: Resolves `items_game.txt` `"type": "model_skin"` rig material groups, suppresses `prop_null.vmdl` refits, captures Tiny `model_player3` (`tiny_04`), inspects `.vmdl_c` / `.vpcf_c` via `/usr/bin/source2viewer-cli` (with pure-Python `VpkArchive` fallback) to sync `model_meshgroups.jsonl`, `econ_itemdefs.jsonl`, `econ_vfx.jsonl`, UID-keyed `wearable_activity_modifiers.json`, and `wargame_unit_specs.jsonl`, enforces `SM01..20` summon / `EC*` `gauntlet_role` / `UNIT_BENCH200_POOLS` guards, snapshots `save_data/backups_<YYYYMMDD_HHMMSS>/`, and auto-rolls back if `./arcade build outworld_tavern --skip-maps` fails (`Ctrl+C` flushes `--output` safely without mutating `data/units/`).
+
+## Upgrading the Node Toolchain (`pnpm`)
+
+`typescript` stays pinned to the **exact** version that `typescript-to-lua` requires as a peer (currently `6.0.2`). TypeScript 7.x is the Go-native compiler and has **no in-process JS compiler API**, so TSTL cannot run on it — ignore `7.x` in `pnpm outdated` and **never run `pnpm update --latest` / `pnpm up -L`** (it would jump `typescript` to `7.x` and break `tstl`).
+
+```bash
+# 1. See what's outdated (ignore `typescript` 7.x)
+pnpm outdated
+
+# 2. Check which TypeScript the target TSTL release requires before upgrading
+pnpm view typescript-to-lua@1.37.3 peerDependencies
+
+# 3. Upgrade TSTL + esbuild to explicit versions
+pnpm add -D typescript-to-lua@^1.37.3 esbuild@^0.28.2
+
+# 4. Only if a future TSTL release bumps its TypeScript peer (e.g. to 6.0.3), pin TypeScript to match exactly:
+#    pnpm add -D --save-exact typescript@6.0.3
+
+# 5. Dota/Panorama type declarations (peer-range warnings are silenced by pnpm-workspace.yaml)
+pnpm add -D @moddota/dota-lua-types@latest @moddota/panorama-types@latest
+
+# 6. Verify versions, then rebuild (the pnpm-lock.yaml change invalidates the build stamp -> full tstl + Panorama rebuild)
+node_modules/.bin/tstl --version; node -p "require('typescript').version"; node_modules/.bin/esbuild --version
+./arcade build outworld_tavern --skip-maps
+```
+
+After a TSTL bump, diff the generated Lua (gitignored, so snapshot `addons/outworld_tavern/game/scripts/vscripts/` before upgrading and `diff -r` after) and live-test the affected flows in the real client — TSTL `1.37.3` changes `__TS__StringIndexOf` / `StringIncludes` / `StringSubstring` / `ParseInt` semantics (used by the OMG loadout CSV parser in `ot_omg_modifiers.ts`). An esbuild bump from `0.25` to `0.28` produces byte-identical Panorama bundles.
+
 ## `outworld_tavern` Architecture
 
-- **10-Faction `127`-Commander Strategy UI, Two-Stage OMG (`[F7]`) & Constellation (`[N]`)**: Static-DOM 10-Faction Hero Pick (`45s`) + Strategy Time (`15s`) War-Council (`hud_faction_select`), curated Commander `Loadout #1` cosmetics, Stage 1 `1->3` Birth-Skill Mutation Awakening (`844` `YCoCg-DXT5` `spellicons/ot_crpg/` AI icons + `5–6`-button native kit preservation), Stage 2 Cross-Hero OMG Pool + `+1 Basic / +1 Ultimate / +1 Innate` slots, `103`-node `AttributeTalentEngine`, and Instant Commander Last Stand.
-- **110 Ally Troops (`5`-Faction Match Pool), `3 / 5 / 8` Synergies, `512` Unit Spells & `100`-Slot Armory (`[F9]`)**: `data/units/` + `src/vscripts/units/` (`UnitEventHub`, `unit_dresser`, `512` `ot_u_*` abilities, `10 Hz` IAUS `P1..P4` locomotion & spell AI), `SquadArmoryManager` `10 × (6 + 1[TP·时空] + 3)` real-item matrix (`主帅` + `3×3` `AH*` Captains in `Loadout #2` + `1..3` `AC*` Retinues in `Loadout #3`) + `30`-slot War-Chest.
-- **11-Biome Submaps & 16-Round Boss Campaign**: Home Tavern + `11` `6,144 × 6,144u` (`7` `Z=0` ring slots, `7,680u` stride) battlegrounds aligned 1-to-1 with `53` Faction Enemy Troops (`R1,2,5,6,7,10,11,14,15`), `3` Pre-Timewarp `451.5u` Act Boss Encounters (`R3, R8, R12` from `EB001..010` in `Loadout #4`), `3` Timewarped Neutral Gauntlets + Triple-Grid Bazaars (`R4, R9, R13`), and Kalman/KKT `AmonDirector` culminating in the `R16` 3-Phase Sovereign (`#2 FROSTSPIRE_GLACIER`).
+- **Unified UIDs & Data-Oriented (`DoD`) Roster/Dresser Pipeline**: Single-source `data/units/*.jsonl` (`CM001..127` Commanders, `AH001..110` Ally Captains + `{ uid, count }` `AC001..180` Retinues, `EH001..053` Enemy Captains + `EC001..078` Creeps, `EB001..011` Bosses, `SM01..20` Summons, `TW001..006` / `NG001..004` / `SB001` Constructs) compile via `gen_unit_roster.py` into flat UID-keyed `roster_specs.lua` (`579` `UNIT_ENTRIES[uid]`, pre-merged `rbg`/`wbg` bodygroups, pre-baked `am` activity modifiers, integer `flags` bitmasks, and `wi` wearable-slot VFX indices) driving `IsServer()`-gated `entindex` `DresserSoA` (`unit_dresser.ts`) and `10 Hz` `0..2048` IAUS SoA (`iaus_core.ts`).
+- **10-Faction `127`-Commander Strategy UI, Two-Stage OMG (`[F7]`), Constellation (`[N]`) & `100`-Slot Armory (`[F9]`)**: Static-DOM 4-layer Panorama (`tavern/` + `warroom/`, `230` `@define fs_*` tokens, `0` `$.CreatePanel` churn, zero-FFI `#unitname` `<UID> <NameZh>` cache), Stage 1 `1->3` Birth-Skill Mutations (`844` `YCoCg-DXT5` `spellicons/ot_crpg/` AI icons) + Stage 2 Cross-Hero OMG Pool, `103`-node `AttributeTalentEngine`, `512` `ot_u_*` unit abilities (`UnitEventHub` single-dummy funnel), and `SquadArmoryManager` (`10 × (6 + 1[TP·时空] + 3)` slots + `30`-slot War-Chest).
+- **11-Biome Submaps & 16-Round Boss Campaign**: Home Tavern + `1` static (`WOODLAND_SHRINE`) + `10` dynamic `6,144 × 6,144u` submaps (`7` `Z=0` ring slots, `7,680u` stride), `3` Pre-Timewarp `451.5u` Act Boss Encounters (`R3, R8, R12` from `EB001..010`), `3` Timewarped Neutral Gauntlets + Triple-Grid Bazaars (`R4, R9, R13`), and Kalman/KKT `AmonDirector` culminating in the `R16` 3-Phase Sovereign (`EB011` on `#2 FROSTSPIRE_GLACIER`).
 
 ## Repository Layout
 
 ```text
 dota2-arcade-linux/
-├── AGENTS.md                     # Engineering & live-client verification invariants
+├── AGENTS.md                     # Studio invariants, architecture map & playtest guardrails
 ├── arcade                        # Unified CLI: doctor, build, play, demo-logger, vmap, inspect, tools
 ├── package.json                  # Node toolchain: typescript, typescript-to-lua, @moddota/*-types, esbuild
-├── src/arcade_linux/             # Native Linux launcher, demo-logger, AHB/LKV bridge, Workshop builder
+├── src/arcade_linux/             # Launcher, demo_logger, skinchanger, vpk_reader, AHB/LKV bridge, Workshop builder
 ├── hyprland/                     # Optional Hyprland window rules for Proton Workshop Tools
 ├── vendor/                       # Vendored dota2-tools-linux & aghs_launcher runtime modules
 └── addons/
-    └── outworld_tavern/          # "幽冥酒馆：虚空试炼" (data/units/, scripts/, src/, content/, game/)
+    └── outworld_tavern/          # "幽冥酒馆：虚空试炼" (data/, scripts/, src/{vscripts,panorama,shared}/, content/, game/)
 ```

@@ -33,6 +33,56 @@ DOTA2TOOLS_REPO = REPO_ROOT / "vendor" / "dota2-tools-linux"
 ADDONS_ROOT = REPO_ROOT / "addons"
 BUILD_STAMPS_DIR = REPO_ROOT / ".cache" / "build_stamps"
 
+_MAIN_REPO_CACHE: Path | None = None
+
+
+def _resolve_main_repo_root() -> Path:
+    """Resolve the primary git repository root via `git rev-parse --git-common-dir` for secondary worktrees."""
+    global _MAIN_REPO_CACHE
+    if _MAIN_REPO_CACHE is not None:
+        return _MAIN_REPO_CACHE
+    resolved = REPO_ROOT
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            common_dir = (REPO_ROOT / res.stdout.strip()).resolve()
+            if common_dir.is_dir():
+                resolved = common_dir.parent
+    except Exception:
+        pass
+    _MAIN_REPO_CACHE = resolved
+    return resolved
+
+
+def _ensure_worktree_node_modules() -> Path:
+    """Auto-symlink `<main_repo>/node_modules` into secondary git worktrees when missing."""
+    main_repo = _resolve_main_repo_root()
+    if main_repo != REPO_ROOT:
+        local_nm = REPO_ROOT / "node_modules"
+        main_nm = main_repo / "node_modules"
+        if not local_nm.exists() and not local_nm.is_symlink() and main_nm.is_dir():
+            try:
+                local_nm.symlink_to(main_nm)
+            except OSError:
+                pass
+    return main_repo
+
+
+def _resolve_venv_python() -> str:
+    """Locate `.venv/bin/python` in `REPO_ROOT` or `<main_repo>`, falling back to `sys.executable`."""
+    local_py = REPO_ROOT / ".venv" / "bin" / "python"
+    if local_py.is_file():
+        return str(local_py)
+    main_py = _resolve_main_repo_root() / ".venv" / "bin" / "python"
+    if main_py.is_file():
+        return str(main_py)
+    return sys.executable
+
 FICLONE = 0x40049409
 
 SOLDIER_APPID = 1391110
@@ -139,13 +189,21 @@ def _install_runtime_and_hyprland_patches(dt_core, dt_proton, dt_terminal) -> No
         if not (bindir / exe).exists() and (root / exe).exists():
             bindir = root
 
-        mounts = ":".join(dict.fromkeys(p for p in (str(tools.root), str(root), native, str(REPO_ROOT)) if p))
+        main_repo = _resolve_main_repo_root()
+        mounts = ":".join(dict.fromkeys(
+            p for p in (str(tools.root), str(root), native, str(REPO_ROOT), str(main_repo))
+            if p and not p.startswith(("/usr/", "/lib/", "/bin/", "/sbin/"))
+        ))
+        script = dt_core.proton_script(tools)
+        _, ep = resolve_runtime_entry(steam, script) if s.get("container", True) else (None, None)
+        tool_paths = [str(Path(script).parent)] + ([str(ep.parent)] if ep is not None else [])
         base_env = dict(
             os.environ,
             STEAM_COMPAT_CLIENT_INSTALL_PATH=str(steam),
             STEAM_COMPAT_DATA_PATH=str(prefix),
             STEAM_COMPAT_SHADER_PATH=str(shader_cache),
             STEAM_COMPAT_INSTALL_PATH=str(root),
+            STEAM_COMPAT_TOOL_PATHS=":".join(dict.fromkeys(tool_paths)),
             STEAM_COMPAT_APP_ID=str(dt_core.APP),
             SteamAppId=str(dt_core.APP),
             SteamGameId=str(dt_core.APP),
@@ -153,12 +211,9 @@ def _install_runtime_and_hyprland_patches(dt_core, dt_proton, dt_terminal) -> No
         )
         env = apply_gpu_env(base_env, gpu=gpu, headless=False, for_proton=True, ui_scale=ui_scale if is_hyprland() else None)
 
-        script = dt_core.proton_script(tools)
         cmd = [script, "waitforexitandrun", str(bindir / exe), *args]
-        if s.get("container", True):
-            _, ep = resolve_runtime_entry(steam, script)
-            if ep is not None:
-                cmd = [str(ep), "--verb=waitforexitandrun", "--", *cmd]
+        if ep is not None:
+            cmd = [str(ep), "--verb=waitforexitandrun", "--", *cmd]
         return cmd, env, str(bindir)
 
     dt_proton.problems = patched_problems
@@ -321,7 +376,8 @@ def _prepare_rc_environment(
     prefix = tools.meta / "rc_prefix"
     prefix.mkdir(parents=True, exist_ok=True)
 
-    mounts = ":".join(dict.fromkeys(p for p in (str(tools.root), str(tools.native), str(REPO_ROOT)) if p))
+    main_repo = _resolve_main_repo_root()
+    mounts = ":".join(dict.fromkeys(p for p in (str(tools.root), str(tools.native), str(REPO_ROOT), str(main_repo)) if p))
     base_env = dict(
         os.environ,
         STEAM_COMPAT_DATA_PATH=str(prefix),
@@ -352,10 +408,16 @@ def _prepare_rc_environment(
         or not (sys32 / "d3d11.dll").is_file()
         or (have_ver and have_ver != want_ver)
     ):
+        _, rt_ep = resolve_runtime_entry(tools.steam, script)
+        setup_cmd = [script, "run", "cmd", "/c", "exit"]
+        setup_env = dict(env)
+        if rt_ep is not None:
+            setup_env["STEAM_COMPAT_TOOL_PATHS"] = f"{pdir}:{rt_ep.parent}"
+            setup_cmd = [str(rt_ep), "--verb=waitforexitandrun", "--", *setup_cmd]
         setup_proc = subprocess.run(
-            [script, "run", "cmd", "/c", "exit"],
+            setup_cmd,
             cwd=tools.win64,
-            env=env,
+            env=setup_env,
             capture_output=True,
             text=True,
             errors="replace",
@@ -510,7 +572,81 @@ def _is_transient_addon_path(rel_parts: tuple[str, ...]) -> bool:
         return True
     if len(rel_parts) >= 2 and rel_parts[0] == "maps" and re.fullmatch(r"\d+_\d+_[0-9a-f]+\.dmx", name):
         return True
-    return len(rel_parts) >= 2 and rel_parts[0] == "scripts" and (rel_parts[1] == "lkv" or rel_parts[1].startswith("ahb_"))
+    return len(rel_parts) >= 2 and rel_parts[0] == "scripts" and (
+        rel_parts[1] == "lkv" or rel_parts[1].startswith("ahb_")
+    )
+
+
+def _is_preserved_vscript_orphan(rel_parts: tuple[str, ...]) -> bool:
+    if not rel_parts:
+        return True
+    top = rel_parts[0]
+    name = rel_parts[-1]
+    if top == "lkv" or top.startswith("ahb_"):
+        return True
+    if name in ("aghs_http_bridge.txt", "lkv_store.lua") or name.startswith("ahb_"):
+        return True
+    return _is_transient_addon_path(("scripts", *rel_parts))
+
+
+def _prune_orphan_tree(src_sub: Path, dst_sub: Path, *, preserve_fn=None) -> int:
+    """Remove stale files (and empty dirs) in `dst_sub` that no longer exist in `src_sub`."""
+    if not dst_sub.is_dir() or dst_sub.is_symlink():
+        return 0
+    removed = 0
+    for dirpath, dirnames, filenames in os.walk(dst_sub, topdown=False):
+        dp = Path(dirpath)
+        rel_dir = dp.relative_to(dst_sub)
+        for fname in filenames:
+            rel_parts = (*rel_dir.parts, fname) if rel_dir.parts else (fname,)
+            if preserve_fn is not None and preserve_fn(rel_parts):
+                continue
+            src_candidate = src_sub / rel_dir / fname
+            if not src_candidate.exists() and not src_candidate.is_symlink():
+                (dp / fname).unlink(missing_ok=True)
+                removed += 1
+        for dname in dirnames:
+            d_path = dp / dname
+            rel_d_parts = (*rel_dir.parts, dname) if rel_dir.parts else (dname,)
+            if preserve_fn is not None and preserve_fn(rel_d_parts):
+                continue
+            src_d = src_sub / rel_dir / dname
+            if d_path.is_symlink():
+                if not src_d.exists() and not src_d.is_symlink():
+                    d_path.unlink(missing_ok=True)
+                    removed += 1
+            elif d_path.is_dir() and not src_d.is_dir():
+                try:
+                    d_path.rmdir()
+                except OSError:
+                    pass
+    return removed
+
+
+def _prune_synced_addon_orphans(
+    src_game: Path,
+    dst_game: Path,
+    src_content: Path | None = None,
+    dst_content: Path | None = None,
+) -> None:
+    if dst_game.is_dir() and not dst_game.is_symlink():
+        _prune_orphan_tree(
+            src_game / "scripts" / "vscripts",
+            dst_game / "scripts" / "vscripts",
+            preserve_fn=_is_preserved_vscript_orphan,
+        )
+        _prune_orphan_tree(src_game / "scripts" / "npc", dst_game / "scripts" / "npc")
+        for p_kind in ("layout", "scripts", "styles"):
+            _prune_orphan_tree(
+                src_game / "panorama" / p_kind / "custom_game",
+                dst_game / "panorama" / p_kind / "custom_game",
+            )
+    if src_content is not None and dst_content is not None and dst_content.is_dir() and not dst_content.is_symlink():
+        for p_kind in ("layout", "scripts", "styles"):
+            _prune_orphan_tree(
+                src_content / "panorama" / p_kind / "custom_game",
+                dst_content / "panorama" / p_kind / "custom_game",
+            )
 
 
 def _sync_tree_reflink(
@@ -620,6 +756,7 @@ def sync_repo_addon(
     content_skip_dirs = frozenset({"maps"}) if (skip_maps and not clean) else frozenset()
     _sync_tree_reflink(repo_game, dst_game)
     _sync_tree_reflink(repo_content, dst_content, file_filter=_not_kv2_vmap, skip_top_dirs=content_skip_dirs)
+    _prune_synced_addon_orphans(repo_game, dst_game, repo_content, dst_content)
 
     if tools.root.is_dir():
         for kind, nat_dir, dst_sub, f_filt, skip_d in (
@@ -640,6 +777,10 @@ def sync_repo_addon(
                     if clean:
                         _clean_addon_dir_preserving_lock(t_sub)
                     _sync_tree_reflink(dst_sub, t_sub, file_filter=f_filt, skip_top_dirs=skip_d)
+                    if kind == "game":
+                        _prune_synced_addon_orphans(repo_game, t_sub)
+                    else:
+                        _prune_synced_addon_orphans(Path("/nonexistent"), Path("/nonexistent"), repo_content, t_sub)
 
     return dst_game, dst_content
 
@@ -716,14 +857,27 @@ def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool
             else:
                 raw_img_dirty_without_vtex = True
 
-    if raw_img_dirty_without_vtex:
+    shared_css_dirty = any(
+        df.suffix.lower() == ".css"
+        and df.name.lower() in (
+            "ot_fontsizes_generated.css",
+            "ot_tokens.css",
+            "ot_factions_generated.css",
+            "ot_icon_precache.css",
+        )
+        for df in dirty_set
+    )
+    if raw_img_dirty_without_vtex or shared_css_dirty:
         dirty_set.update(css_xml_files)
 
     def _pano_sort_key(p: Path) -> tuple[int, str]:
         suf, name_l = p.suffix.lower(), p.name.lower()
         if suf == ".vtex":
             prio = 0
-        elif suf == ".css" and "precache" in name_l:
+        elif suf == ".css" and (
+            "precache" in name_l
+            or name_l in ("ot_fontsizes_generated.css", "ot_tokens.css", "ot_factions_generated.css")
+        ):
             prio = 1
         elif suf == ".css":
             prio = 2
@@ -739,8 +893,14 @@ def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool
 
 
 def _node_bin_cmd(tool: str) -> list[str]:
+    main_repo = _ensure_worktree_node_modules()
     local_bin = REPO_ROOT / "node_modules" / ".bin" / tool
-    return [str(local_bin)] if local_bin.is_file() else ["pnpm", "exec", tool]
+    if local_bin.is_file():
+        return [str(local_bin)]
+    main_bin = main_repo / "node_modules" / ".bin" / tool
+    if main_bin.is_file():
+        return [str(main_bin)]
+    return ["pnpm", "exec", tool]
 
 
 def _hash_build_inputs(paths: list[Path]) -> str:
@@ -803,9 +963,85 @@ def build_custom_addon(
         raise FileNotFoundError(f"Addon not found: {addon_dir}")
 
     with AddonLock(addon_name):
+        _ensure_worktree_node_modules()
         tools, _, _ = _load_tools(tools_dir)
         steam_dst_game = tools.native / "game" / "dota_addons" / addon_name
         stamp = {} if clean else _load_build_stamp(addon_name)
+
+        if skip_vscripts and (
+            not (addon_dir / "game" / "scripts" / "vscripts" / "addon_game_mode.lua").is_file()
+            or not (addon_dir / "game" / "scripts" / "vscripts" / "lualib_bundle.lua").is_file()
+        ):
+            skip_vscripts = False
+        if skip_panorama and not (
+            addon_dir / "game" / "panorama" / "scripts" / "custom_game" / "hud_tavern.vjs_c"
+        ).is_file():
+            skip_panorama = False
+
+        tavern_kv_gen = addon_dir / "scripts" / "gen_tavern_kv.py"
+        if tavern_kv_gen.is_file():
+            tavern_kv_outputs = [
+                addon_dir / "game" / "scripts" / "npc" / "npc_units_custom.txt",
+                addon_dir / "game" / "scripts" / "npc" / "units" / "npc_units_roster.kv",
+                addon_dir / "game" / "scripts" / "npc" / "units" / "npc_abilities_units.kv",
+                addon_dir / "game" / "scripts" / "npc" / "npc_abilities_custom.txt",
+                addon_dir / "game" / "scripts" / "npc" / "herolist.txt",
+                addon_dir / "game" / "scripts" / "npc" / "npc_heroes_custom.txt",
+                addon_dir / "game" / "scripts" / "npc" / "neutral_items.txt",
+                addon_dir / "game" / "scripts" / "npc" / "npc_items_custom.txt",
+                addon_dir / "game" / "scripts" / "npc" / "npc_items_override.txt",
+                addon_dir / "game" / "resource" / "addon_schinese.txt",
+                addon_dir / "game" / "scripts" / "vscripts" / "units" / "data" / "roster_specs.lua",
+                addon_dir / "game" / "scripts" / "vscripts" / "units" / "data" / "ability_specs.lua",
+                addon_dir / "game" / "scripts" / "vscripts" / "units" / "data" / "precache_specs.lua",
+                addon_dir / "src" / "vscripts" / "units" / "data" / "roster_specs.d.ts",
+                addon_dir / "src" / "vscripts" / "units" / "data" / "ability_specs.d.ts",
+                addon_dir / "src" / "vscripts" / "units" / "data" / "precache_specs.d.ts",
+                addon_dir / "src" / "vscripts" / "data" / "factions_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "units_catalog_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "hero_birth_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "talent_flags_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "talents_server_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "items_server_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "omg_pool_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "encounters_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "campaign_ui_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "icon_fallbacks_ui_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "items_ui_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "talents_ui_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "omg_ui_generated.ts",
+                addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_factions_generated.css",
+                addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_icon_precache.css",
+            ]
+            hud_typo_gen = addon_dir / "scripts" / "gen_hud_typography.py"
+            if hud_typo_gen.is_file() and (addon_dir / "data" / "ui" / "hud_fontsizes.kv").is_file():
+                tavern_kv_outputs.append(
+                    addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_fontsizes_generated.css"
+                )
+            tavern_kv_inputs = [
+                tavern_kv_gen,
+                addon_dir / "scripts" / "gen_unit_roster.py",
+                addon_dir / "scripts" / "gen_encounters.py",
+                addon_dir / "scripts" / "handcrafted_common.py",
+                hud_typo_gen,
+                addon_dir / "data",
+                addon_dir / "content" / "panorama" / "images" / "custom_game" / "attribute_talent",
+                addon_dir / "content" / "panorama" / "images" / "custom_game" / "warroom",
+            ]
+            tavern_kv_digest = _hash_build_inputs(tavern_kv_inputs)
+            tavern_kv_up_to_date = (
+                not clean
+                and stamp.get("tavern_kv_blake2b") == tavern_kv_digest
+                and all(p.is_file() for p in tavern_kv_outputs)
+            )
+            if not tavern_kv_up_to_date:
+                print(f"[build:{addon_name}] Regenerating Tavern KV, Lua specs & faction CSS (`gen_tavern_kv.py`)...", flush=True)
+                py_cmd = _resolve_venv_python()
+                if subprocess.run([py_cmd, str(tavern_kv_gen)], cwd=REPO_ROOT).returncode != 0:
+                    raise RuntimeError("gen_tavern_kv.py failed.")
+                if all(p.is_file() for p in tavern_kv_outputs):
+                    stamp["tavern_kv_blake2b"] = tavern_kv_digest
+                    _save_build_stamp(addon_name, stamp)
 
         vscripts_src = addon_dir / "src" / "vscripts"
         vscripts_tsconfig = vscripts_src / "tsconfig.json"

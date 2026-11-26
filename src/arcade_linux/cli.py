@@ -5,20 +5,31 @@ import argparse
 from pathlib import Path
 import sys
 
+from .demo_logger import (
+    AUTOMATON_CHOICES,
+    export_all_automaton_personas,
+    serve_demo_logger_session,
+)
+from .skinchanger import apply_skinchanger_session
 from .gpu import detect_gpus, hyprland_summary
 from .local_bridge import (
     AddonLock,
     _load_aghs_modules,
     inspect_workshop_vpk,
     prepare_workshop_addon,
+    resolve_effective_dota_runtime,
     serve_arcade_session,
 )
 from .steam_locator import (
+    detect_dota_client_binaries,
     extract_addoninfo_maps,
     is_dota_running,
     is_steam_running,
+    list_installed_protons,
     list_installed_workshop_items,
     locate_native_game_dir,
+    read_steam_compat_tool_for_app,
+    resolve_proton_for_dota,
     steam_libraries,
     validate_addon_name,
 )
@@ -44,16 +55,32 @@ def cmd_doctor(_args) -> int:
     gpus = detect_gpus()
     print(f"  recommended_gpu     : {'nvidia' if gpus['nvidia'] else ('amd' if gpus['amd'] else 'host')}")
 
-    print("\n=== Steam & Native Dota 2 ===")
+    print("\n=== Steam & Dota 2 Client (Native Linux & Proton Windows) ===")
     print(f"  steam_running       : {is_steam_running()}")
     print(f"  dota_running        : {is_dota_running()}")
     libs = steam_libraries()
     print(f"  steam_libraries     : {[str(p) for p in libs]}")
     try:
         game = locate_native_game_dir()
-        print(f"  native_dota_game    : {game}")
+        bins = detect_dota_client_binaries(game)
+        steam_root = game.parents[2].parent if len(game.parents) >= 3 else None
+        compat_570 = read_steam_compat_tool_for_app(steam_root)
+        eff_rt = resolve_effective_dota_runtime(game, launch_mode="direct", runtime="auto")
+        print(f"  dota_game_dir       : {game}")
+        print(f"  native_linux_bin    : {bins['native_bin'] or 'not installed (Steam switched to Proton)'}")
+        print(f"  proton_win64_exe    : {bins['proton_exe'] or bins['workshop_exe'] or 'not installed'}")
+        print(f"  steam_compat_570    : {compat_570 or '(none — Native Linux)'}")
+        print(f"  auto_play_runtime   : {eff_rt}")
+        if eff_rt == "proton" or bins["proton_exe"] or bins["workshop_exe"]:
+            try:
+                ps, plabel, rt_id, rt_ep = resolve_proton_for_dota(game)
+                print(f"  proton_play_target  : {plabel} ({ps}) -> {RUNTIME_NAMES.get(rt_id or 0, 'host')} ({'OK' if rt_ep else 'host'})")
+            except Exception as p_exc:
+                print(f"  proton_play_target  : ERROR ({p_exc})")
+        protons = list_installed_protons(steam_root)
+        print(f"  installed_protons   : {[p['name'] for p in protons]}")
     except Exception as exc:
-        print(f"  native_dota_game    : ERROR ({exc})")
+        print(f"  dota_game_dir       : ERROR ({exc})")
 
     print("\n=== Dota 2 Workshop Tools (Hybrid Proton + Native Links) ===")
     dt_core, _, _ = load_dota2tools()
@@ -190,6 +217,9 @@ def cmd_play(args, extra: list[str]) -> int:
             map_name,
             launch=not args.bridge_only,
             launch_mode=args.launch_mode,
+            runtime=args.runtime,
+            proton_hint=args.proton,
+            renderer=args.renderer,
             lan_only=not args.internet,
             unlock_all=unlock_all,
             reset_progress=args.reset_progress,
@@ -282,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
     p_insp.add_argument("--full-scan", action="store_true", help="Scan every Lua file in the VPK instead of top-400 heuristic")
     p_insp.add_argument("--json", action="store_true")
 
-    p_play = sub.add_parser("play", help="Prepare & launch a subscribed Workshop map or local custom addon on native Linux Dota 2")
+    p_play = sub.add_parser("play", help="Prepare & launch a subscribed Workshop map or local custom addon on Native Linux or Proton Dota 2")
     p_play.add_argument("--workshop-id", "-w", help="Subscribed Steam Workshop ID (e.g. 2483181385)")
     p_play.add_argument("--addon", "-a", help="Local addon folder name (default: ws_<id> for Workshop, or repo addon name)")
     p_play.add_argument("--map", "-m", help="Map name inside addon (auto-detected from addoninfo.txt if omitted)")
@@ -291,8 +321,21 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--port", type=int, default=27015)
     p_play.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
     p_play.add_argument("--language", default="schinese", help="Dota 2 UI/localization language for playtesting (default: schinese)")
-    p_play.add_argument("--fps-max", type=int, default=60, help="Frame rate cap (+fps_max & +fps_max_ui) for native Linux Dota 2 (default: 60; 0 disables override)")
-    p_play.add_argument("--launch-mode", choices=["steam", "direct"], default="steam", help="Launch via `steam -applaunch 570` (default) or direct Sniper `dota.sh`")
+    p_play.add_argument("--fps-max", type=int, default=60, help="Frame rate cap (+fps_max & +fps_max_ui; default: 60; 0 disables cap for FPS benchmarks)")
+    p_play.add_argument(
+        "--launch-mode",
+        choices=["steam", "direct", "proton"],
+        default="steam",
+        help="Launch via `steam -applaunch 570` (default), direct container (`dota.sh` or auto-detected Proton `dota2.exe`), or explicit `proton`",
+    )
+    p_play.add_argument(
+        "--runtime",
+        choices=["auto", "native", "proton"],
+        default="auto",
+        help="Client runtime: auto-detect Native Linux vs. Proton Windows install (default), or force 'native' / 'proton'",
+    )
+    p_play.add_argument("--proton", help="Proton tool name or path when running Windows `dota2.exe` (default: Steam CompatToolMapping for 570, e.g. proton-cachyos-slr)")
+    p_play.add_argument("--renderer", choices=["auto", "dx11", "vulkan"], default="auto", help="Graphics API override (-dx11 via DXVK or -vulkan; default: auto)")
     p_play.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Play in Normal Progression mode (disable unlock-all & sandbox cheats; earn & save unlocks locally)")
     p_play.add_argument("--reset-progress", action="store_true", help="Reset saved local progression for this addon before starting")
     p_play.add_argument("--internet", action="store_true", help="Set sv_lan 0 instead of pure localhost sv_lan 1")
@@ -357,6 +400,62 @@ def main(argv: list[str] | None = None) -> int:
     for passthrough in ("gui", "status", "proton", "vconsole", "new-addon", "render", "builds"):
         t_sub.add_parser(passthrough, help=f"Passthrough to dota2-tools `{passthrough}`")
 
+    p_demo = sub.add_parser(
+        "demo-logger",
+        help="Launch Dota 2 Armory & Hero Demo ('试玩英雄'), log customized loadouts to JSONL, and run transactional auto/pair skinchanger on exit",
+    )
+    p_demo.add_argument(
+        "--output", "-o", type=Path, required=True,
+        help="Required session JSONL path (overwritten by default unless --append; read directly under --apply-only)",
+    )
+    p_demo.add_argument(
+        "--mode", "-m", choices=["auto", "pair"], required=True,
+        help="Required post-quit skinchanger mode: 'auto' (1st->CM*, 2nd->AH*/EH*[0], 3rd->EH*) or 'pair' (#1..#N -> UIDs)",
+    )
+    p_demo.add_argument(
+        "--uids", nargs="+",
+        help="Pre-supplied target UIDs for `--mode pair` (e.g. CM072 AH079 AC056 EB001 -); prompts interactively on TTY if omitted",
+    )
+    p_demo.add_argument(
+        "--apply-only", action="store_true",
+        help="Skip launching Dota 2; read existing `--output` JSONL directly and execute `--mode {auto,pair}` skinchanger",
+    )
+    p_demo.add_argument(
+        "--append", action="store_true",
+        help="Opt-in append to `--output` instead of the default clean per-session overwrite",
+    )
+    p_demo.add_argument(
+        "--no-build", action="store_true",
+        help="Skip running `./arcade build outworld_tavern --skip-maps` after mutating `data/units/`",
+    )
+    p_demo.add_argument(
+        "--dry-run", action="store_true",
+        help="Validate and print exact planned UID replacements without mutating `data/units/` or running a build",
+    )
+    p_demo.add_argument(
+        "--units-dir", type=Path, default=None,
+        help="Optional override path to `data/units/` directory (defaults to `addons/outworld_tavern/data/units`)",
+    )
+    p_demo.add_argument("--include-stock", action="store_true", help="Also log unmodified 100%% default hero spawns (skipped by default)")
+    p_demo.add_argument(
+        "--automaton", "-A", choices=AUTOMATON_CHOICES,
+        help="Boot directly into Hero Demo wearing a Dark Carnival Automaton Persona (axe, lc, oracle, morphling, bristleback)",
+    )
+    p_demo.add_argument(
+        "--export-automatons", action="store_true",
+        help="Directly export all 5 Dark Carnival Automaton Personas (Axe, LC, Oracle, Morphling, Bristleback) to `--output`",
+    )
+    p_demo.add_argument("--game-dir", type=Path, help="Explicit Dota 2 game/ directory")
+    p_demo.add_argument("--port", type=int, default=0, help="Localhost GSI HTTP port (default: 0 = auto free port)")
+    p_demo.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
+    p_demo.add_argument("--language", default="schinese", help="Dota 2 UI/localization language (default: schinese)")
+    p_demo.add_argument("--fps-max", type=int, default=60, help="Frame rate cap (+fps_max & +fps_max_ui; default: 60)")
+    p_demo.add_argument("--launch-mode", choices=["direct", "steam", "proton"], default="direct", help="Launch via direct container (default), steam -applaunch 570, or explicit proton")
+    p_demo.add_argument("--runtime", choices=["auto", "native", "proton"], default="auto", help="Auto-detect Native Linux vs. Proton Windows install, or force 'native' / 'proton'")
+    p_demo.add_argument("--proton", help="Proton tool name or path for Proton launches")
+    p_demo.add_argument("--renderer", choices=["auto", "dx11", "vulkan"], default="auto", help="Graphics API override (-dx11 / -vulkan)")
+    p_demo.add_argument("--no-launch", action="store_true", help="Write GSI config and listen while you launch Dota 2 manually from Steam")
+
     args, unknown = parser.parse_known_args(argv)
     extra = unknown + extra
 
@@ -378,6 +477,89 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_vmap(args)
     if args.cmd == "tools":
         return cmd_tools(args, extra)
+    if args.cmd == "demo-logger":
+        overwrite_session = not args.append
+        if args.apply_only:
+            if args.export_automatons:
+                export_all_automaton_personas(
+                    game_dir=args.game_dir,
+                    output_path=args.output,
+                    overwrite=overwrite_session,
+                    mode=args.mode,
+                )
+            return apply_skinchanger_session(
+                output_path=args.output,
+                mode=args.mode,
+                uids=args.uids,
+                no_build=args.no_build,
+                dry_run=args.dry_run,
+                units_dir=args.units_dir,
+                game_dir=args.game_dir,
+            )
+
+        if args.export_automatons:
+            export_all_automaton_personas(
+                game_dir=args.game_dir,
+                output_path=args.output,
+                overwrite=overwrite_session,
+                mode=args.mode,
+            )
+            if not args.automaton:
+                return apply_skinchanger_session(
+                    output_path=args.output,
+                    mode=args.mode,
+                    uids=args.uids,
+                    no_build=args.no_build,
+                    dry_run=args.dry_run,
+                    units_dir=args.units_dir,
+                    game_dir=args.game_dir,
+                )
+
+        resume_parts = ["./arcade", "demo-logger", "-o", str(args.output), "-m", args.mode, "--apply-only"]
+        if args.uids:
+            resume_parts.extend(["--uids", *args.uids])
+        if args.no_build:
+            resume_parts.append("--no-build")
+        if args.dry_run:
+            resume_parts.append("--dry-run")
+
+        outcome = serve_demo_logger_session(
+            game_dir=args.game_dir,
+            output_path=args.output,
+            mode=args.mode,
+            overwrite=False if args.export_automatons else overwrite_session,
+            include_stock=args.include_stock,
+            automaton=args.automaton,
+            launch=not args.no_launch,
+            launch_mode=args.launch_mode,
+            runtime=args.runtime,
+            proton_hint=args.proton,
+            renderer=args.renderer,
+            gpu=args.gpu,
+            language=args.language,
+            fps_max=args.fps_max,
+            port=args.port,
+            extra_args=extra,
+            resume_cli_hint=" ".join(resume_parts),
+        )
+        if outcome.interrupted:
+            return outcome.exit_code
+        has_saved_rows = (
+            outcome.recorded_count > 0
+            or (args.append and outcome.output_path.is_file() and outcome.output_path.stat().st_size > 0)
+        )
+        if not has_saved_rows:
+            print("[demo-logger] No loadouts to apply; skipping skinchanger.", flush=True)
+            return 0
+        return apply_skinchanger_session(
+            output_path=outcome.output_path,
+            mode=args.mode,
+            uids=args.uids,
+            no_build=args.no_build,
+            dry_run=args.dry_run,
+            units_dir=args.units_dir,
+            game_dir=args.game_dir,
+        )
     parser.print_help()
     return 1
 

@@ -97,10 +97,12 @@ def apply_gpu_env(
     if not headless and is_hyprland():
         out.setdefault("SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0")
         if for_proton:
-            # Keep Wine on winex11.drv (XWayland) so Hammer multi-viewport child windows & mouse grabs work:
-            out["PROTON_ENABLE_WAYLAND"] = "0"
             if ui_scale and ui_scale > 1.0:
+                # Keep Hammer Qt5 multi-viewport child windows on winex11.drv (XWayland) with HiDPI scale:
+                out["PROTON_ENABLE_WAYLAND"] = "0"
                 out.setdefault("QT_SCALE_FACTOR", f"{ui_scale:g}")
+            else:
+                out.setdefault("PROTON_ENABLE_WAYLAND", "0")
 
     return out
 

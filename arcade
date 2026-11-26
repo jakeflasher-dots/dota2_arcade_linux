@@ -1,14 +1,29 @@
 #!/usr/bin/env bash
 # Unified CLI entrypoint for dota2-arcade-linux.
 # Automatically uses .venv/bin/python if present (for PySide6 GUI support),
+# resolves secondary git worktrees via `git rev-parse --git-common-dir` to share
+# `<main_repo>/node_modules` and `<main_repo>/.venv/bin/python`,
 # otherwise falls back to system python3 (100% stdlib compatible for CLI commands!).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+MAIN_REPO_ROOT="${REPO_ROOT}"
+if GIT_COMMON_DIR="$(git -C "${REPO_ROOT}" rev-parse --git-common-dir 2>/dev/null)" && [[ -n "${GIT_COMMON_DIR}" ]]; then
+    if RESOLVED_MAIN="$(cd "${REPO_ROOT}" && cd "${GIT_COMMON_DIR}/.." 2>/dev/null && pwd)"; then
+        MAIN_REPO_ROOT="${RESOLVED_MAIN}"
+    fi
+fi
+
+if [[ "${MAIN_REPO_ROOT}" != "${REPO_ROOT}" && ! -e "${REPO_ROOT}/node_modules" && ! -L "${REPO_ROOT}/node_modules" && -d "${MAIN_REPO_ROOT}/node_modules" ]]; then
+    ln -s "${MAIN_REPO_ROOT}/node_modules" "${REPO_ROOT}/node_modules"
+fi
+
 export PYTHONPATH="${REPO_ROOT}/src:${REPO_ROOT}/vendor/dota2-tools-linux:${REPO_ROOT}/vendor/aghs_launcher${PYTHONPATH:+:$PYTHONPATH}"
 
 if [[ -x "${REPO_ROOT}/.venv/bin/python" ]]; then
     exec "${REPO_ROOT}/.venv/bin/python" -m arcade_linux.cli "$@"
+elif [[ -x "${MAIN_REPO_ROOT}/.venv/bin/python" ]]; then
+    exec "${MAIN_REPO_ROOT}/.venv/bin/python" -m arcade_linux.cli "$@"
 else
     exec python3 -m arcade_linux.cli "$@"
 fi

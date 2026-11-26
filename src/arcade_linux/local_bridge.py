@@ -31,14 +31,18 @@ import zlib
 
 from .gpu import apply_gpu_env
 from .steam_locator import (
+    RUNTIME_NAMES,
     argv_has_dota_binary,
+    detect_dota_client_binaries,
     extract_addoninfo_maps,
     extract_archive_maps,
     is_dota_running,
     locate_native_game_dir,
     locate_workshop_vpk,
     read_proc_argv,
+    read_steam_compat_tool_for_app,
     read_workshop_title,
+    resolve_proton_for_dota,
     steam_libraries,
     validate_addon_name,
 )
@@ -836,8 +840,13 @@ def find_sniper_entrypoint() -> Path:
     )
 
 
-def _argv_matches_dota_addon(argv: list[str], expected_addon: str | None = None) -> bool:
-    if not argv_has_dota_binary(argv, include_proton=False):
+def _argv_matches_dota_addon(
+    argv: list[str],
+    expected_addon: str | None = None,
+    *,
+    include_proton: bool = True,
+) -> bool:
+    if not argv_has_dota_binary(argv, include_proton=include_proton):
         return False
     if expected_addon is None:
         return True
@@ -850,11 +859,11 @@ def _pid_belongs_to_launched_session(pid: int, addon_name: str, child_pgid: int 
     argv = read_proc_argv(pid)
     if not argv:
         return False
-    if _argv_matches_dota_addon(argv, expected_addon=addon_name):
+    if _argv_matches_dota_addon(argv, expected_addon=addon_name, include_proton=True):
         return True
     if child_pgid is not None and child_pgid > 1:
         try:
-            return os.getpgid(pid) == child_pgid and argv_has_dota_binary(argv, include_proton=False)
+            return os.getpgid(pid) == child_pgid and argv_has_dota_binary(argv, include_proton=True)
         except OSError:
             pass
     return False
@@ -863,7 +872,9 @@ def _pid_belongs_to_launched_session(pid: int, addon_name: str, child_pgid: int 
 def _terminate_verified_session_pids(addon_name: str, child_pgid: int | None = None, timeout_sec: float = 4.0) -> None:
     """Terminate ONLY Dota 2 processes verified via `/proc/<pid>/cmdline` to belong to this `addon_name` session."""
     candidates = [
-        pid for pid in find_native_dota_pids(expected_addon=addon_name) if _pid_belongs_to_launched_session(pid, addon_name, child_pgid)
+        pid
+        for pid in find_native_dota_pids(expected_addon=addon_name, include_proton=True)
+        if _pid_belongs_to_launched_session(pid, addon_name, child_pgid)
     ]
     if not candidates:
         return
@@ -886,24 +897,54 @@ def _terminate_verified_session_pids(addon_name: str, child_pgid: int | None = N
                 pass
 
 
-def find_native_dota_pids(expected_addon: str | None = None) -> list[int]:
-    """Scan `/proc` for active native Linux `dota2` game processes (optionally matching `+dota_launch_custom_game <addon>`)."""
+def find_native_dota_pids(expected_addon: str | None = None, *, include_proton: bool = True) -> list[int]:
+    """Scan `/proc` for active native Linux `dota2` or Proton `dota2.exe` processes."""
     my_pid = os.getpid()
     return [
         int(entry.name)
         for entry in Path("/proc").iterdir()
         if entry.name.isdigit()
         and int(entry.name) != my_pid
-        and _argv_matches_dota_addon(read_proc_argv(int(entry.name)), expected_addon=expected_addon)
+        and _argv_matches_dota_addon(read_proc_argv(int(entry.name)), expected_addon=expected_addon, include_proton=include_proton)
     ]
 
 
-def build_native_dota_command(
+find_dota_pids = find_native_dota_pids
+
+
+def resolve_effective_dota_runtime(
     game_dir: Path,
-    addon_name: str,
-    map_name: str,
     *,
     launch_mode: str = "steam",
+    runtime: str = "auto",
+    proton_hint: str | None = None,
+) -> str:
+    """Resolve `'native'` vs `'proton'` from CLI flags, installed Dota 2 depots, and Steam `CompatToolMapping`."""
+    if launch_mode == "proton" or runtime == "proton" or proton_hint:
+        return "proton"
+    if runtime == "native":
+        return "native"
+
+    bins = detect_dota_client_binaries(game_dir)
+    steam_root = game_dir.parents[2].parent if len(game_dir.parents) >= 3 else None
+    compat_tool = read_steam_compat_tool_for_app(steam_root)
+
+    if bins["native_sh"] is None and (bins["proton_exe"] is not None or bins["workshop_exe"] is not None):
+        return "proton"
+    if bins["proton_exe"] is not None and compat_tool is not None:
+        return "proton"
+    return "native"
+
+
+def build_dota_launch_command(
+    game_dir: Path,
+    addon_name: str | None = None,
+    map_name: str | None = None,
+    *,
+    launch_mode: str = "steam",
+    runtime: str = "auto",
+    proton_hint: str | None = None,
+    renderer: str = "auto",
     lan_only: bool = True,
     unlock_all: bool = True,
     port: int = 27015,
@@ -911,18 +952,28 @@ def build_native_dota_command(
     language: str = "schinese",
     fps_max: int | None = 60,
     extra_args: list[str] | None = None,
-) -> tuple[list[str], dict[str, str]]:
-    """Construct command + environment to launch native Linux Dota 2 (`steam -applaunch 570` or direct Sniper)."""
+) -> tuple[list[str], dict[str, str], Path, Path, str]:
+    """Construct `(cmd, env, cwd, effective_game_dir, runtime_desc)` for Native Linux or Proton Windows Dota 2."""
+    eff_runtime = resolve_effective_dota_runtime(
+        game_dir, launch_mode=launch_mode, runtime=runtime, proton_hint=proton_hint
+    )
+    bins = detect_dota_client_binaries(game_dir)
     extra_list = list(extra_args or [])
+
     game_args = ["-console", "-condebug", "-novid"]
+    if renderer in ("dx11", "vulkan") and "-dx11" not in extra_list and "-vulkan" not in extra_list:
+        if eff_runtime == "native" and renderer == "dx11":
+            raise ValueError("Native Linux Dota 2 only supports Vulkan (omit --renderer dx11 or pass --runtime proton).")
+        game_args.append(f"-{renderer}")
     if language and "-language" not in extra_list:
         game_args.extend(["-language", language])
-    game_args.extend([
-        "-port", str(port),
-        "+sv_lan", "1" if lan_only else "0",
-        "+arcade_unlock_all", "1" if unlock_all else "0",
-        "+dota_launch_custom_game", addon_name, map_name,
-    ])
+    if addon_name and map_name:
+        game_args.extend([
+            "-port", str(port),
+            "+sv_lan", "1" if lan_only else "0",
+            "+arcade_unlock_all", "1" if unlock_all else "0",
+            "+dota_launch_custom_game", addon_name, map_name,
+        ])
     if fps_max is not None and "+fps_max" not in extra_list and "-fps_max" not in extra_list:
         fps_val = "0" if fps_max <= 0 else str(fps_max)
         game_args.extend(["+fps_max", fps_val, "+fps_max_ui", fps_val])
@@ -930,6 +981,84 @@ def build_native_dota_command(
         game_args.extend(extra_list)
 
     steam_root = game_dir.parents[2].parent
+
+    if eff_runtime == "proton":
+        if bins["proton_exe"] is not None:
+            dota_exe = bins["proton_exe"]
+            effective_game_dir = game_dir
+            install_path = game_dir.parent
+            compat_data = steam_root / "steamapps" / "compatdata" / "570"
+            shader_cache = steam_root / "steamapps" / "shadercache" / "570"
+            exe_source = "steam-win64"
+        elif bins["workshop_exe"] is not None:
+            dota_exe = bins["workshop_exe"]
+            effective_game_dir = dota_exe.parents[2]
+            install_path = effective_game_dir.parent
+            compat_data = install_path / ".dota2_tools" / "prefix"
+            shader_cache = install_path / ".dota2_tools" / "shadercache"
+            exe_source = "workshop-tools-win64"
+        else:
+            raise FileNotFoundError(
+                f"Windows Dota 2 binary (bin/win64/dota2.exe) not found in {game_dir} or Workshop Tools. "
+                "Enable Proton compatibility on Dota 2 in Steam or run `./arcade tools setup`."
+            )
+
+        if launch_mode == "steam" and exe_source == "steam-win64" and not proton_hint:
+            env = dict(
+                os.environ,
+                SteamAppId="570",
+                SteamGameId="570",
+                STEAM_COMPAT_CLIENT_INSTALL_PATH=str(steam_root),
+            )
+            env = apply_gpu_env(env, gpu=gpu, headless=False, for_proton=True)
+            mapped = read_steam_compat_tool_for_app(steam_root) or "Steam-Proton"
+            return ["steam", "-applaunch", "570", *game_args], env, effective_game_dir, effective_game_dir, f"proton-steam ({mapped})"
+
+        proton_script, proton_label, rt_appid, rt_ep = resolve_proton_for_dota(game_dir, proton_hint=proton_hint)
+        compat_data.mkdir(parents=True, exist_ok=True)
+        shader_cache.mkdir(parents=True, exist_ok=True)
+        sniper_bin, _ = ensure_sniper_lsof_shim()
+
+        tool_paths = [
+            str(p)
+            for p in (proton_script.parent, rt_ep.parent if rt_ep is not None else None)
+            if p is not None and not str(p).startswith(("/usr/", "/lib/", "/bin/", "/sbin/"))
+        ]
+
+        raw_mounts = [str(install_path), str(game_dir.parent), str(REPO_ROOT), str(sniper_bin)]
+        safe_mounts = list(dict.fromkeys(
+            p for p in raw_mounts if p and not p.startswith(("/usr/", "/lib/", "/bin/", "/sbin/"))
+        ))
+
+        base_env = dict(
+            os.environ,
+            STEAM_COMPAT_CLIENT_INSTALL_PATH=str(steam_root),
+            STEAM_COMPAT_DATA_PATH=str(compat_data),
+            STEAM_COMPAT_SHADER_PATH=str(shader_cache),
+            STEAM_COMPAT_INSTALL_PATH=str(install_path),
+            STEAM_COMPAT_MOUNTS=":".join(safe_mounts),
+            STEAM_COMPAT_APP_ID="570",
+            SteamAppId="570",
+            SteamGameId="570",
+            PROTON_USE_XALIA="0",
+        )
+        if tool_paths:
+            base_env["STEAM_COMPAT_TOOL_PATHS"] = ":".join(dict.fromkeys(tool_paths))
+        env = apply_gpu_env(base_env, gpu=gpu, headless=False, for_proton=True, ui_scale=None)
+        env["LD_PRELOAD"] = ""
+        cur_path = env.get("PATH", "/usr/bin:/bin")
+        env["PATH"] = ":".join([str(sniper_bin), *[p for p in cur_path.split(":") if p and p != str(sniper_bin)]])
+
+        cmd = [str(proton_script), "waitforexitandrun", str(dota_exe), "-steam", *game_args]
+        rt_short = "host"
+        if rt_ep is not None:
+            cmd = [str(rt_ep), "--verb=waitforexitandrun", "--", *cmd]
+            rt_short = RUNTIME_NAMES.get(rt_appid or 0, rt_ep.parent.name)
+        api_tag = renderer if renderer != "auto" else ("vulkan" if "-vulkan" in extra_list else "dx11-default")
+        desc = f"proton-direct ({proton_label} + {rt_short}, {exe_source}, api={api_tag})"
+        return cmd, env, dota_exe.parent, effective_game_dir, desc
+
+    # Native Linux path:
     env = dict(
         os.environ,
         SteamAppId="570",
@@ -937,9 +1066,18 @@ def build_native_dota_command(
         STEAM_COMPAT_CLIENT_INSTALL_PATH=str(steam_root),
         STEAM_COMPAT_MOUNTS=f"{game_dir.parent}:{REPO_ROOT}",
     )
-    env = apply_gpu_env(env, gpu=gpu, headless=False)
+    env = apply_gpu_env(env, gpu=gpu, headless=False, for_proton=False)
     if launch_mode == "steam":
-        return ["steam", "-applaunch", "570", *game_args], env
+        return ["steam", "-applaunch", "570", *game_args], env, game_dir, game_dir, "native-steam"
+
+    dota_sh = game_dir / "dota.sh"
+    if not dota_sh.is_file():
+        hint = (
+            " Windows Dota 2 (`bin/win64/dota2.exe`) IS installed — omit `--runtime native` or pass `--runtime proton`!"
+            if bins["proton_exe"] is not None
+            else ""
+        )
+        raise FileNotFoundError(f"Native Linux launcher not found: {dota_sh}.{hint}")
 
     env["LD_PRELOAD"] = ""
     sniper_bin, sniper_exec_sh = ensure_sniper_lsof_shim()
@@ -949,11 +1087,46 @@ def build_native_dota_command(
     env["STEAM_COMPAT_MOUNTS"] = ":".join(dict.fromkeys(p for p in (*cur_mounts.split(":"), str(sniper_bin)) if p))
 
     sniper = find_sniper_entrypoint()
-    dota_sh = game_dir / "dota.sh"
-    if not dota_sh.is_file():
-        raise FileNotFoundError(f"Native Linux launcher not found: {dota_sh}")
     env["ARCADE_DOTA_SH"] = str(dota_sh)
-    return [str(sniper), "--verb=waitforexitandrun", "--", str(sniper_exec_sh), "-steam", *game_args], env
+    cmd = [str(sniper), "--verb=waitforexitandrun", "--", str(sniper_exec_sh), "-steam", *game_args]
+    return cmd, env, game_dir, game_dir, "native-direct (SteamLinuxRuntime_sniper, api=vulkan)"
+
+
+def build_native_dota_command(
+    game_dir: Path,
+    addon_name: str | None = None,
+    map_name: str | None = None,
+    *,
+    launch_mode: str = "steam",
+    runtime: str = "auto",
+    proton_hint: str | None = None,
+    renderer: str = "auto",
+    lan_only: bool = True,
+    unlock_all: bool = True,
+    port: int = 27015,
+    gpu: str = "auto",
+    language: str = "schinese",
+    fps_max: int | None = 60,
+    extra_args: list[str] | None = None,
+) -> tuple[list[str], dict[str, str]]:
+    """Backwards-compatible 2-tuple wrapper around `build_dota_launch_command`."""
+    cmd, env, _, _, _ = build_dota_launch_command(
+        game_dir,
+        addon_name,
+        map_name,
+        launch_mode=launch_mode,
+        runtime=runtime,
+        proton_hint=proton_hint,
+        renderer=renderer,
+        lan_only=lan_only,
+        unlock_all=unlock_all,
+        port=port,
+        gpu=gpu,
+        language=language,
+        fps_max=fps_max,
+        extra_args=extra_args,
+    )
+    return cmd, env
 
 
 def serve_arcade_session(
@@ -963,6 +1136,9 @@ def serve_arcade_session(
     *,
     launch: bool = True,
     launch_mode: str = "steam",
+    runtime: str = "auto",
+    proton_hint: str | None = None,
+    renderer: str = "auto",
     lan_only: bool = True,
     unlock_all: bool = True,
     reset_progress: bool = False,
@@ -976,7 +1152,7 @@ def serve_arcade_session(
     probe: bool = False,
     extra_args: list[str] | None = None,
 ) -> int:
-    """Run the AHB/1 HTTP + LKV/1 Localhost Storage bridge and optionally launch native Linux Dota 2."""
+    """Run the AHB/1 HTTP + LKV/1 Localhost Storage bridge and optionally launch Native Linux or Proton Dota 2."""
     aghs_bridge, _ = _load_aghs_modules()
     addon_name = validate_addon_name(addon_name)
     addon = game_dir / "dota_addons" / addon_name
@@ -1030,44 +1206,64 @@ def serve_arcade_session(
             aghs_bridge.fetch = wrapped_fetch
 
         dispatcher = aghs_bridge.Dispatcher(mailbox, policy)
-        console_log = game_dir / "dota" / "console.log"
-        reader = aghs_bridge.LogReader(console_log)
+        effective_game_dir = game_dir
+        launch_plan: tuple[list[str], dict[str, str], Path, Path, str] | None = None
 
         if launch:
             if is_dota_running():
                 raise RuntimeError("Dota 2 is already running. Quit Dota first or pass --bridge-only.")
-            config_snapshots = snapshot_user_dota_configs(game_dir)
-            cmd, env = build_native_dota_command(
+            launch_plan = build_dota_launch_command(
                 game_dir, addon_name, map_name,
-                launch_mode=launch_mode, lan_only=lan_only, unlock_all=unlock_all,
+                launch_mode=launch_mode, runtime=runtime, proton_hint=proton_hint, renderer=renderer,
+                lan_only=lan_only, unlock_all=unlock_all,
                 port=port, gpu=gpu, language=language, fps_max=fps_max, extra_args=extra_args,
             )
+            effective_game_dir = launch_plan[3]
+
+        console_log = effective_game_dir / "dota" / "console.log"
+        reader = aghs_bridge.LogReader(console_log)
+
+        if launch and launch_plan is not None:
+            cmd, env, launch_cwd, _, launch_desc = launch_plan
+            config_snapshots = snapshot_user_dota_configs(game_dir)
             mode_tag = "UNLOCK_ALL" if unlock_all else "NORMAL_PROGRESSION"
-            print(f"[arcade] Launching native Linux Dota 2 ({launch_mode}, mode={mode_tag}, fps_max={fps_max}) -> addon={addon_name} map={map_name}", flush=True)
-            use_own_session = launch_mode != "steam"
-            child = subprocess.Popen(cmd, cwd=game_dir, env=env, start_new_session=use_own_session)
+            print(
+                f"[arcade] Launching Dota 2 [{launch_desc}] (mode={mode_tag}, fps_max={fps_max}) -> addon={addon_name} map={map_name}",
+                flush=True,
+            )
+            use_own_session = cmd[0] != "steam"
+            child = subprocess.Popen(cmd, cwd=launch_cwd, env=env, start_new_session=use_own_session)
             if use_own_session:
                 child_pgid = child.pid
-            tracked_via_proc = launch_mode == "steam"
+            tracked_via_proc = cmd[0] == "steam"
 
         print(f"[arcade] Localhost HTTP & LKV/1 storage active ({local_server.origin})", flush=True)
         print(f"[arcade] Watching {console_log}", flush=True)
         print(f"[arcade] Console shortcut: sv_lan {'1' if lan_only else '0'}; dota_launch_custom_game {addon_name} {map_name}", flush=True)
 
         saw_dota_pid = False
+        dota_gone_since: float | None = None
         launch_time = time.monotonic()
 
         while True:
+            live_pids = find_native_dota_pids(expected_addon=addon_name, include_proton=True) if launch else []
+            if live_pids:
+                saw_dota_pid = True
+                dota_gone_since = None
+            elif saw_dota_pid and dota_gone_since is None:
+                dota_gone_since = time.monotonic()
+
             if child is not None and not tracked_via_proc:
                 if child.poll() is not None:
                     break
-            elif tracked_via_proc:
-                if find_native_dota_pids(expected_addon=addon_name):
-                    saw_dota_pid = True
-                elif saw_dota_pid:
+                # Proton / pressure-vessel `waitforexitandrun` can linger up to 120s on `wineserver` after `dota2.exe` exits:
+                if dota_gone_since is not None and (time.monotonic() - dota_gone_since) >= 1.5:
                     break
-                elif time.monotonic() - launch_time > 90.0:
-                    raise RuntimeError("Timed out waiting 90s for Steam to start native Linux Dota 2.")
+            elif tracked_via_proc:
+                if saw_dota_pid and not live_pids and dota_gone_since is not None and (time.monotonic() - dota_gone_since) >= 1.0:
+                    break
+                elif not saw_dota_pid and time.monotonic() - launch_time > 90.0:
+                    raise RuntimeError("Timed out waiting 90s for Steam to start Dota 2.")
 
             for line in reader.read():
                 dispatcher.accept(line)
