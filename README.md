@@ -4,7 +4,6 @@ Native **CachyOS + Hyprland + NVIDIA/AMD** toolkit and custom Dota 2 Arcade stud
 1. **Hybrid Proton Workshop Tools + Native Linux Dota 2** — runs `resourcecompiler.exe`, `dmxconvert.exe`, and Hammer via Proton (`SteamLinuxRuntime_4` / `sniper` auto-matched) alongside native Linux Dota 2 via Btrfs `FICLONE` reflinks.
 2. **Localhost Arcade Launcher & Bridge (`./arcade`)** — launches local custom addons and subscribed Steam Workshop maps (`AHB/1` HTTP + `LKV/1` KeyValues bridge) with `-language schinese`, `60 FPS` default cap, and automatic `machine_convars.vcfg` / `video.txt` snapshot & restore.
 3. **`outworld_tavern` (*幽冥酒馆：虚空试炼 / Outworld Tavern: Sovereign's Trial*)** — 16-round 10-Faction Sandbox Roguelite OMG + `3×3` Squad Auto-Battler Tactical RPG built with TypeScriptToLua (`luaTarget: "JIT"`) and Panorama TypeScript (`esbuild`).
-4. **`homm_troop_sandbox` (*十阵营百兵团独立测试沙盒*)** — standalone unit, boss & tactical AI testbed (`-bench200` / `-bench300`) generated from `addons/homm_troop_sandbox/data/*.jsonl`.
 
 ## Quick Start
 
@@ -46,6 +45,5 @@ dota2-arcade-linux/
 ├── hyprland/                     # Optional Hyprland window rules for Proton Workshop Tools
 ├── vendor/                       # Vendored dota2-tools-linux & aghs_launcher runtime modules
 └── addons/
-    ├── outworld_tavern/          # "幽冥酒馆：虚空试炼" (data/units/, scripts/, src/, content/, game/)
-    └── homm_troop_sandbox/       # Standalone 10-Faction Unit & Ability Testbed
+    └── outworld_tavern/          # "幽冥酒馆：虚空试炼" (data/units/, scripts/, src/, content/, game/)
 ```

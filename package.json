@@ -5,10 +5,7 @@
   "scripts": {
     "build:tavern:vscripts": "tstl --project addons/outworld_tavern/src/vscripts/tsconfig.json",
     "build:tavern:panorama": "tsc --noEmit --project addons/outworld_tavern/src/panorama/tsconfig.json && esbuild addons/outworld_tavern/src/panorama/hud_tavern.ts --bundle --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/hud_tavern.js && esbuild addons/outworld_tavern/src/panorama/hud_omg_forge.ts --bundle --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/hud_omg_forge.js",
-    "build:tavern": "pnpm run build:tavern:vscripts && pnpm run build:tavern:panorama",
-    "build:homm:vscripts": "tstl --project addons/homm_troop_sandbox/src/vscripts/tsconfig.json",
-    "build:homm:panorama": "tsc --noEmit --project addons/homm_troop_sandbox/src/panorama/tsconfig.json && esbuild addons/homm_troop_sandbox/src/panorama/hud_homm_sandbox.ts --bundle --target=es2020 --format=iife --outfile=addons/homm_troop_sandbox/content/panorama/scripts/custom_game/hud_homm_sandbox.js",
-    "build:homm": "pnpm run build:homm:vscripts && pnpm run build:homm:panorama"
+    "build:tavern": "pnpm run build:tavern:vscripts && pnpm run build:tavern:panorama"
   },
   "devDependencies": {
     "@moddota/dota-lua-types": "^4.38.2",
