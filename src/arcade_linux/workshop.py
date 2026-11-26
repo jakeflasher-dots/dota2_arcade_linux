@@ -1,16 +1,17 @@
-"""Enhanced Dota 2 Workshop Tools manager for CachyOS + Hyprland + Btrfs + Hybrid GPU.
+# SPDX-License-Identifier: MIT
+# Portions of the hybrid Workshop Tools depot/symlink model adapted from `leamare/dota2-tools-linux` (MIT License).
+"""Self-contained Dota 2 Workshop Tools manager & incremental builder for CachyOS + Hyprland + Btrfs + Hybrid GPU.
 
-Wraps `leamare/dota2-tools-linux` (`dota2tools`) and fixes all CachyOS / Proton 11 / Hyprland blockers:
-1. **Runtime auto-matching (`toolmanifest.vdf`)**: Proton 11 / Proton Experimental (`experimental-11.0-*`)
-   requires `SteamLinuxRuntime_4` (`appid 4183110`), whereas Proton 8–10 / `GE-Proton10-34` require
-   `SteamLinuxRuntime_sniper` (`appid 1628350`). Upstream hard-coded Sniper, breaking Proton 11 prefix setup!
-2. **Automated zero-credential Steam client depot downloading** via `steam "+download_depot 570 381450 <manifest>"`
-   with safe completion detection via `console_log.txt`.
-3. **Hybrid AMD + NVIDIA RTX 5060 GPU offload & env scrubbing**: Strips host `PYTHONPATH` / Wayland `QT_*`
-   before launching Proton, enables NVIDIA Optimus + DXVK filters, sets `QT_SCALE_FACTOR` for HiDPI XWayland,
-   and configures Hyprland's kitty config for VConsole.
-4. **Robust headless `resourcecompiler.exe`** checking prefix creation & `dxgi.dll`/`d3d11.dll` inside the
-   matching Steam Linux Runtime container.
+Manages `~/.local/share/dota2-workshop-tools` alongside either Proton (`win64/dota2.exe`) or Native Linux Dota 2:
+1. **Runtime auto-matching (`toolmanifest.vdf`)**: Pairs Proton 11 / Experimental / `proton-cachyos-slr` with
+   `SteamLinuxRuntime_4` (`appid 4183110`) and Proton 8–10 with `SteamLinuxRuntime_sniper` (`appid 1628350`).
+2. **Proton `800 MB` Zero-Download CoW Fast Path + Verified Steam Client DLC Import**:
+   - Clones Windows depots `373302` & `373303` instantaneously via Btrfs `FICLONE` when Steam's `dota 2 beta`
+     already has matching manifests on Proton, falling back to `DepotDownloader` (`v3.4.0`) on Native Linux.
+   - Downloads Workshop Tools DLC (`381450`) via running Steam client (`+download_depot 570 381450 <manifest>` +
+     `steam://open/console` reminder), strictly verifying `logs/console_log.txt` completion, expected file count,
+     and compiler binary sentinels (`resourcecompiler.exe`, `dmxconvert.exe`, `vrad3.exe`, `hammer.dll`) before import.
+3. **Hybrid AMD + NVIDIA RTX 5060 GPU offload & env scrubbing** and headless `resourcecompiler.exe` / `dmxconvert.exe`.
 """
 from __future__ import annotations
 
@@ -20,56 +21,138 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
+import stat
 import subprocess
 import sys
 import time
+from typing import Any
+import urllib.request
+import zipfile
 
 from .gpu import apply_gpu_env, is_hyprland
-from .steam_locator import is_steam_running, steam_libraries, validate_addon_name
+from .steam_locator import (
+    DOTA_APPID,
+    RECOMMENDED_PROTON_APPID,
+    RUNTIME_DIRS,
+    RUNTIME_NAMES,
+    SLR4_APPID,
+    SNIPER_APPID,
+    SOLDIER_APPID,
+    is_steam_running,
+    list_installed_protons,
+    locate_dota_appmanifest,
+    proton_required_runtime_appid,
+    resolve_dota_target_manifests,
+    resolve_main_repo_root,
+    resolve_slr_entrypoint,
+    steam_roots,
+    validate_addon_name,
+)
+from .vconsole import open_vconsole_terminal
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DOTA2TOOLS_REPO = REPO_ROOT / "vendor" / "dota2-tools-linux"
 ADDONS_ROOT = REPO_ROOT / "addons"
 BUILD_STAMPS_DIR = REPO_ROOT / ".cache" / "build_stamps"
 
-_MAIN_REPO_CACHE: Path | None = None
+FICLONE = 0x40049409
+LINK_MIN = 1 << 20  # 1 MiB: >= linked as symlink, < cloned/copied so tools never mutate Steam's files
+
+DEPOTS: tuple[int, ...] = (373302, 373303, 381450)
+LOGIN_DEPOTS: frozenset[int] = frozenset({381450})
+DEPOTDOWNLOADER_URL = (
+    "https://github.com/SteamRE/DepotDownloader/releases/download/"
+    "DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip"
+)
+DEFAULT_TOOLS_DIR = Path.home() / ".local" / "share" / "dota2-workshop-tools"
+LEGACY_DESKTOP_ENTRY = Path.home() / ".local" / "share" / "applications" / "dota2-workshop-tools.desktop"
+
+CLIENT_DIRS: tuple[str, ...] = ("steamrt64", "steamrt32", "ubuntu12_64", "ubuntu12_32", "")
+
+REQUIRED_COMPILER_RELPATHS: tuple[str, ...] = (
+    "game/bin/win64/dota2.exe",
+    "game/bin/win64/resourcecompiler.exe",
+    "game/bin/win64/dmxconvert.exe",
+    "game/bin/win64/vrad3.exe",
+    "game/bin/win64/dota2cfg.exe",
+    "game/bin/win64/tools/hammer.dll",
+)
+DEPOT_381450_SENTINELS: tuple[str, ...] = (
+    "game/bin/win64/resourcecompiler.exe",
+    "game/bin/win64/dmxconvert.exe",
+    "game/bin/win64/vrad3.exe",
+    "game/bin/win64/dota2cfg.exe",
+    "game/bin/win64/tools/hammer.dll",
+    "content/core",
+)
+
+SKIP_DIRS: frozenset[str] = frozenset({
+    "game/bin/linuxsteamrt64",
+    "game/dota/bin/linuxsteamrt64",
+    "game/core/bin/linuxsteamrt64",
+    "game/bin/win64",
+    "game/dota/bin/win64",
+    "game/core/bin/win64",
+    "content",
+    "game/dota_addons",
+})
+SKIP_FILES: frozenset[str] = frozenset({"game/dota.sh"})
+SHARED_DIRS: tuple[str, ...] = ("game/dota_addons", "content/dota_addons")
+LEGACY_SETTINGS_DROP_KEYS: frozenset[str] = frozenset({"builds", "render"})
+
+
+def _default_settings(steam_root: Path | None = None) -> dict[str, Any]:
+    sr = steam_root or (steam_roots()[0] if steam_roots() else (Path.home() / ".local" / "share" / "Steam"))
+    return {
+        "steam": str(sr),
+        "native": "",
+        "proton": str(sr / "steamapps" / "common" / "Proton - Experimental" / "proton"),
+        "username": "",
+        "container": True,
+        "auto_update": True,
+        "terminal": "",
+        "launch": {
+            "addon": "",
+            "map": "",
+            "vconsole": True,
+            "extra": "",
+            "tray": True,
+            "vconsole_terminal": False,
+        },
+    }
+
+
+def _merged_dict(base: dict[str, Any], over: dict[str, Any]) -> dict[str, Any]:
+    out = dict(base)
+    for k, v in over.items():
+        if k in LEGACY_SETTINGS_DROP_KEYS:
+            continue
+        out[k] = _merged_dict(base[k], v) if isinstance(v, dict) and isinstance(base.get(k), dict) else v
+    return out
+
+
+def winpath(path: str | os.PathLike) -> str:
+    """Convert a POSIX path to Wine's `Z:\\...` drive path."""
+    return "Z:" + str(path).replace("/", "\\")
 
 
 def _resolve_main_repo_root() -> Path:
-    """Resolve the primary git repository root via `git rev-parse --git-common-dir` for secondary worktrees."""
-    global _MAIN_REPO_CACHE
-    if _MAIN_REPO_CACHE is not None:
-        return _MAIN_REPO_CACHE
-    resolved = REPO_ROOT
-    try:
-        res = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "rev-parse", "--git-common-dir"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        if res.returncode == 0 and res.stdout.strip():
-            common_dir = (REPO_ROOT / res.stdout.strip()).resolve()
-            if common_dir.is_dir():
-                resolved = common_dir.parent
-    except Exception:
-        pass
-    _MAIN_REPO_CACHE = resolved
-    return resolved
+    return resolve_main_repo_root(REPO_ROOT)
 
 
 def _ensure_worktree_node_modules() -> Path:
-    """Auto-symlink `<main_repo>/node_modules` into secondary git worktrees when missing."""
+    """Auto-symlink `<main_repo>/node_modules` and `<main_repo>/.venv` into secondary git worktrees when missing."""
     main_repo = _resolve_main_repo_root()
     if main_repo != REPO_ROOT:
-        local_nm = REPO_ROOT / "node_modules"
-        main_nm = main_repo / "node_modules"
-        if not local_nm.exists() and not local_nm.is_symlink() and main_nm.is_dir():
-            try:
-                local_nm.symlink_to(main_nm)
-            except OSError:
-                pass
+        for name in ("node_modules", ".venv"):
+            local_p = REPO_ROOT / name
+            main_p = main_repo / name
+            if not local_p.exists() and not local_p.is_symlink() and main_p.is_dir():
+                try:
+                    local_p.symlink_to(main_p)
+                except OSError:
+                    pass
     return main_repo
 
 
@@ -82,23 +165,6 @@ def _resolve_venv_python() -> str:
     if main_py.is_file():
         return str(main_py)
     return sys.executable
-
-FICLONE = 0x40049409
-
-SOLDIER_APPID = 1391110
-SNIPER_APPID = 1628350
-SLR4_APPID = 4183110
-
-RUNTIME_DIRS = {
-    SOLDIER_APPID: "SteamLinuxRuntime_soldier",
-    SNIPER_APPID: "SteamLinuxRuntime_sniper",
-    SLR4_APPID: "SteamLinuxRuntime_4",
-}
-RUNTIME_NAMES = {
-    SOLDIER_APPID: "Steam Linux Runtime 2.0 (soldier)",
-    SNIPER_APPID: "Steam Linux Runtime 3.0 (sniper)",
-    SLR4_APPID: "Steam Linux Runtime 4.0 (steamrt4)",
-}
 
 
 def copy_reflink_or_copy2(src: str | os.PathLike, dst: str | os.PathLike) -> str:
@@ -115,113 +181,173 @@ def copy_reflink_or_copy2(src: str | os.PathLike, dst: str | os.PathLike) -> str
 
 def required_runtime_appid(proton_script: str | Path) -> int | None:
     """Read `<proton_dir>/toolmanifest.vdf` `require_tool_appid` (e.g. 4183110 for SLR4, 1628350 for Sniper)."""
-    manifest_file = Path(proton_script).parent / "toolmanifest.vdf"
-    if not manifest_file.is_file():
-        return SNIPER_APPID
-    try:
-        m = re.search(r'"require_tool_appid"\s+"(\d+)"', manifest_file.read_text(encoding="utf-8", errors="replace"))
-        return int(m.group(1)) if m else None
-    except Exception:
-        return SNIPER_APPID
+    return proton_required_runtime_appid(proton_script)
 
 
-def resolve_runtime_entry(steam_root: Path, proton_script: str | Path) -> tuple[int | None, Path | None]:
+def resolve_runtime_entry(steam_root: Path | None, proton_script: str | Path) -> tuple[int | None, Path | None]:
     """Find the `_v2-entry-point` matching `proton_script`'s `toolmanifest.vdf`."""
-    rt_appid = required_runtime_appid(proton_script)
-    if rt_appid is None:
-        return None, None
-    folder = RUNTIME_DIRS.get(rt_appid, "SteamLinuxRuntime_sniper")
-    for lib in steam_libraries(steam_root):
-        ep = lib / "steamapps" / "common" / folder / "_v2-entry-point"
-        if ep.is_file():
-            return rt_appid, ep
-    return rt_appid, None
+    return resolve_slr_entrypoint(steam_root, proton_script)
 
 
-def load_dota2tools():
-    if str(DOTA2TOOLS_REPO) not in sys.path:
-        sys.path.insert(0, str(DOTA2TOOLS_REPO))
-    from dota2tools import cli as dt_cli  # type: ignore
-    from dota2tools import core as dt_core  # type: ignore
-    from dota2tools import proton as dt_proton  # type: ignore
-    from dota2tools import terminal as dt_terminal  # type: ignore
+class WorkshopTools:
+    """State & directory handle for `~/.local/share/dota2-workshop-tools` (`.dota2_tools/{settings,state,links}.json`)."""
 
-    _install_runtime_and_hyprland_patches(dt_core, dt_proton, dt_terminal)
-    return dt_core, dt_proton, dt_cli
+    def __init__(self, root: str | os.PathLike | None = None) -> None:
+        raw_root = root or os.environ.get("DOTA2_TOOLS_DIR") or DEFAULT_TOOLS_DIR
+        self.root = Path(raw_root).expanduser().resolve()
+        self.meta = self.root / ".dota2_tools"
+        self.settings_file = self.meta / "settings.json"
+        self.state_file = self.meta / "state.json"
+        self.links_file = self.meta / "links.json"
+
+    def load(self, f: Path, default: Any) -> Any:
+        if not f.is_file():
+            return default
+        try:
+            return json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            return default
+
+    def save(self, f: Path, data: Any) -> None:
+        self.meta.mkdir(parents=True, exist_ok=True)
+        tmp = f.with_name(f".{f.name}.{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+        os.replace(tmp, f)
+
+    @property
+    def win64(self) -> Path:
+        return self.root / "game" / "bin" / "win64"
+
+    @property
+    def settings(self) -> dict[str, Any]:
+        loaded = self.load(self.settings_file, {})
+        return _merged_dict(_default_settings(), loaded if isinstance(loaded, dict) else {})
+
+    def save_settings(self, s: dict[str, Any]) -> None:
+        cleaned = {k: v for k, v in s.items() if k not in LEGACY_SETTINGS_DROP_KEYS}
+        self.save(self.settings_file, cleaned)
+
+    @property
+    def state(self) -> dict[str, Any]:
+        loaded = self.load(self.state_file, {})
+        return loaded if isinstance(loaded, dict) else {}
+
+    def save_state(self, st: dict[str, Any]) -> None:
+        self.save(self.state_file, st)
+
+    @property
+    def steam(self) -> Path:
+        cfg_steam = Path(self.settings["steam"]).expanduser()
+        if (cfg_steam / "steamapps").is_dir():
+            return cfg_steam.resolve()
+        roots = steam_roots()
+        return roots[0] if roots else cfg_steam
+
+    @property
+    def dota_root(self) -> Path:
+        s = self.settings
+        return locate_dota_appmanifest(self.steam, s.get("native", ""))[0]
+
+    @property
+    def native(self) -> Path:
+        """Backward-compatible alias for `.dota_root` (`.../steamapps/common/dota 2 beta`)."""
+        return self.dota_root
+
+    def missing_compiler_files(self) -> list[str]:
+        return [rel for rel in REQUIRED_COMPILER_RELPATHS if not (self.root / rel).is_file()]
+
+    @property
+    def compiler_healthy(self) -> bool:
+        return not self.missing_compiler_files()
+
+    @property
+    def installed(self) -> bool:
+        return self.state_file.is_file() and self.compiler_healthy
+
+    def target(self) -> dict[str, Any]:
+        s = self.settings
+        return resolve_dota_target_manifests(self.steam, s.get("native", ""))
+
+    def status(self) -> tuple[dict[str, Any], dict[str, Any], bool]:
+        """Return `(target_dict, state_dict, up_to_date_and_compiler_healthy)`."""
+        tgt = self.target()
+        st = self.state
+        up_to_date = (
+            self.compiler_healthy
+            and st.get("buildid") == tgt["buildid"]
+            and st.get("manifests") == tgt["manifests"]
+        )
+        return tgt, st, up_to_date
+
+    def proton_script(self) -> Path:
+        p = Path(self.settings["proton"]).expanduser()
+        if p.is_file():
+            return p
+        protons = list_installed_protons(self.steam)
+        for cand in protons:
+            if cand.get("appid") == RECOMMENDED_PROTON_APPID or cand["name"] == "Proton - Experimental":
+                return Path(cand["path"])
+        if protons:
+            return Path(protons[0]["path"])
+        return p
+
+    def runtime_problems(self) -> list[tuple[str, int | None]]:
+        """Check Proton script & matching Steam Linux Runtime availability: `[(reason, install_appid_or_None)]`."""
+        out: list[tuple[str, int | None]] = []
+        script = self.proton_script()
+        if not script.is_file():
+            has_any = bool(list_installed_protons(self.steam))
+            out.append((f"Proton not found: {script}", None if has_any else RECOMMENDED_PROTON_APPID))
+        elif self.settings.get("container", True):
+            rt_appid, ep = resolve_runtime_entry(self.steam, script)
+            if rt_appid and ep is None:
+                out.append((f"{RUNTIME_NAMES.get(rt_appid, f'AppID {rt_appid}')} is not installed", rt_appid))
+        return out
+
+
+def steam_console_command(depot: int | str, manifest: str, app: int = DOTA_APPID) -> str:
+    return f"download_depot {app} {depot} {manifest}"
+
+
+def format_steam_console_reminder(manifest: str, *, depot: int | str = 381450) -> str:
+    cmd = steam_console_command(depot, manifest)
+    return (
+        "┌─ Steam Console Required for Workshop Tools DLC (Depot 381450) ──────────────┐\n"
+        "│ 1. Open Steam Console:  xdg-open steam://open/console                       │\n"
+        f"│ 2. Paste & run:         {cmd:<51s} │\n"
+        "│ 3. Wait for Steam to print 'Depot download complete' (~1.6 GB)              │\n"
+        "└─────────────────────────────────────────────────────────────────────────────┘"
+    )
+
+
+def get_workshop_tools(
+    tools_dir: Path | None = None,
+    *,
+    require_installed: bool = False,
+    require_compiler: bool = False,
+) -> WorkshopTools:
+    """Return a `WorkshopTools` handle, optionally enforcing compiler binary integrity."""
+    tools = WorkshopTools(tools_dir)
+    if (require_installed or require_compiler) and not tools.compiler_healthy:
+        missing = tools.missing_compiler_files()
+        hint = "Run `./arcade tools update` first."
+        try:
+            mf = tools.target()["manifests"]["381450"]
+            hint += f"\n  (Steam console command: `{steam_console_command(381450, mf)}` via `steam://open/console`)"
+        except Exception:
+            pass
+        raise RuntimeError(
+            f"Workshop Tools compiler binaries missing in {tools.root}: {', '.join(missing)}.\n  {hint}"
+        )
+    return tools
 
 
 def _load_tools(tools_dir: Path | None = None, *, require_installed: bool = False):
-    dt_core, dt_proton, _ = load_dota2tools()
-    tools = dt_core.Tools(tools_dir or os.environ.get("DOTA2_TOOLS_DIR"))
-    if require_installed and not tools.installed:
-        raise RuntimeError("Workshop Tools are not installed yet. Run `./arcade tools setup` first.")
-    return tools, dt_core, dt_proton
+    """Backward-compatible 3-tuple shim `(tools, None, None)`."""
+    return get_workshop_tools(tools_dir, require_installed=require_installed), None, None
 
 
-def _install_runtime_and_hyprland_patches(dt_core, dt_proton, dt_terminal) -> None:
-    """Live-patch `dota2tools` in memory so CLI & PySide6 GUI both use SLR4/Sniper matching + GPU offload."""
-    if getattr(dt_core, "_arcade_linux_patched", False):
-        return
-
-    dt_terminal.DESKTOP_TERMINALS.setdefault("Hyprland", ["kitty", "foot", "alacritty", "ghostty", "wezterm"])
-
-    def patched_problems(tools):
-        s = tools.settings
-        out = []
-        script = dt_core.proton_script(tools)
-        if not Path(script).exists():
-            out.append((f"Proton not found: {script}", None if dt_proton.default_proton(tools.steam) else dt_proton.RECOMMENDED))
-        elif s.get("container", True):
-            rt_appid, ep = resolve_runtime_entry(tools.steam, script)
-            if rt_appid and ep is None:
-                out.append((f"{RUNTIME_NAMES.get(rt_appid, rt_appid)} is not installed", rt_appid))
-        return out
-
-    def patched_launch_command(tools, exe="dota2.exe", args=(), *, gpu="auto", ui_scale=1.5):
-        s, steam = tools.settings, tools.steam
-        prefix = tools.meta / "prefix"
-        prefix.mkdir(parents=True, exist_ok=True)
-        shader_cache = tools.meta / "shadercache"
-        shader_cache.mkdir(parents=True, exist_ok=True)
-        native = tools.state.get("native", "")
-        root = tools.game_root
-        bindir = root / "game" / "bin" / "win64"
-        if not (bindir / exe).exists() and (root / exe).exists():
-            bindir = root
-
-        main_repo = _resolve_main_repo_root()
-        mounts = ":".join(dict.fromkeys(
-            p for p in (str(tools.root), str(root), native, str(REPO_ROOT), str(main_repo))
-            if p and not p.startswith(("/usr/", "/lib/", "/bin/", "/sbin/"))
-        ))
-        script = dt_core.proton_script(tools)
-        _, ep = resolve_runtime_entry(steam, script) if s.get("container", True) else (None, None)
-        tool_paths = [str(Path(script).parent)] + ([str(ep.parent)] if ep is not None else [])
-        base_env = dict(
-            os.environ,
-            STEAM_COMPAT_CLIENT_INSTALL_PATH=str(steam),
-            STEAM_COMPAT_DATA_PATH=str(prefix),
-            STEAM_COMPAT_SHADER_PATH=str(shader_cache),
-            STEAM_COMPAT_INSTALL_PATH=str(root),
-            STEAM_COMPAT_TOOL_PATHS=":".join(dict.fromkeys(tool_paths)),
-            STEAM_COMPAT_APP_ID=str(dt_core.APP),
-            SteamAppId=str(dt_core.APP),
-            SteamGameId=str(dt_core.APP),
-            STEAM_COMPAT_MOUNTS=mounts,
-        )
-        env = apply_gpu_env(base_env, gpu=gpu, headless=False, for_proton=True, ui_scale=ui_scale if is_hyprland() else None)
-
-        cmd = [script, "waitforexitandrun", str(bindir / exe), *args]
-        if ep is not None:
-            cmd = [str(ep), "--verb=waitforexitandrun", "--", *cmd]
-        return cmd, env, str(bindir)
-
-    dt_proton.problems = patched_problems
-    dt_core.launch_command = patched_launch_command
-    dt_core._arcade_linux_patched = True
-
-
-def configure_hyprland_defaults(tools) -> None:
+def configure_hyprland_defaults(tools: WorkshopTools) -> None:
     """Configure Hyprland-friendly kitty terminal in `.dota2_tools/settings.json` if unset."""
     s = tools.settings
     hypr_kitty = Path.home() / ".config" / "hypr" / "kitty" / "kitty.conf"
@@ -230,17 +356,155 @@ def configure_hyprland_defaults(tools) -> None:
         tools.save_settings(s)
 
 
-def steam_depot_download_complete(steam_root: Path, depot: int | str, manifest: str | None = None) -> bool:
-    """Verify in Steam's `logs/console_log.txt` that `download_depot` finished for the exact manifest."""
+def cleanup_legacy_tools_artifacts(tools: WorkshopTools | None = None) -> list[Path]:
+    """Remove stale files left on disk by upstream `dota2-tools-linux` (`app/`, `builds.json`, `dota2-tools`, `.desktop`)."""
+    t = tools or WorkshopTools()
+    removed: list[Path] = []
+    app_copy = t.meta / "app"
+    if app_copy.is_dir() and not app_copy.is_symlink():
+        shutil.rmtree(app_copy, ignore_errors=True)
+        removed.append(app_copy)
+    for fpath in (t.meta / "builds.json", t.root / "dota2-tools"):
+        if fpath.is_file() or fpath.is_symlink():
+            fpath.unlink(missing_ok=True)
+            removed.append(fpath)
+    if LEGACY_DESKTOP_ENTRY.is_file():
+        try:
+            body = LEGACY_DESKTOP_ENTRY.read_text(encoding="utf-8", errors="replace")
+            if "dota2-tools" in body or ".dota2_tools/app" in body:
+                LEGACY_DESKTOP_ENTRY.unlink(missing_ok=True)
+                removed.append(LEGACY_DESKTOP_ENTRY)
+        except OSError:
+            pass
+    return removed
+
+
+def warn_if_workshop_tools_drifted(tools: WorkshopTools) -> None:
+    """Emit a fast (<2ms), non-blocking build-drift banner when Dota 2 updates ahead of Workshop Tools."""
+    try:
+        tgt, state, up_to_date = tools.status()
+    except Exception:
+        return
+    if up_to_date:
+        return
+    if not tools.compiler_healthy:
+        missing = ", ".join(Path(p).name for p in tools.missing_compiler_files()[:4])
+        print(
+            f"[workshop:WARN] Workshop Tools incomplete (missing {missing}); run `./arcade tools update` before compiling assets.",
+            flush=True,
+        )
+        return
+    drifted = [d for d, m in tgt["manifests"].items() if state.get("manifests", {}).get(d) != m]
+    dlc_hint = ""
+    if "381450" in drifted:
+        dlc_hint = f" (Steam console: `{steam_console_command(381450, tgt['manifests']['381450'])}`)"
+    print(
+        f"[workshop:WARN] Workshop Tools build {state.get('buildid', 'none')} lags Dota 2 build {tgt['buildid']} "
+        f"(drifted depots: {', '.join(drifted) or 'buildid'}). Run `./arcade tools update`{dlc_hint}.",
+        flush=True,
+    )
+
+
+def _ensure_depotdownloader(tools: WorkshopTools) -> Path:
+    """Download & unpack `DepotDownloader` (`v3.4.0`) with a 60s network timeout if not cached."""
+    exe = tools.meta / "depotdownloader" / "DepotDownloader"
+    if exe.is_file():
+        return exe
+    exe.parent.mkdir(parents=True, exist_ok=True)
+    zpath = exe.parent / f"dd.{os.getpid()}.zip.tmp"
+    try:
+        print(f"[workshop] Fetching DepotDownloader v3.4.0 -> {exe.parent}...", flush=True)
+        req = urllib.request.Request(DEPOTDOWNLOADER_URL, headers={"User-Agent": "dota2-arcade-linux"})
+        with urllib.request.urlopen(req, timeout=60) as resp, zpath.open("wb") as out_f:
+            shutil.copyfileobj(resp, out_f)
+        with zipfile.ZipFile(zpath) as zf:
+            zf.extractall(exe.parent)
+        exe.chmod(exe.stat().st_mode | stat.S_IXUSR)
+    finally:
+        zpath.unlink(missing_ok=True)
+    return exe
+
+
+def resolve_steam_depot_content_dir(steam_root: Path, depot: int | str, app: int = DOTA_APPID) -> Path:
+    """Locate Steam's `download_depot` staging directory across `steamrt64`/`ubuntu12_32`/etc."""
+    sr = Path(steam_root)
+    places = [
+        (sr / d / "steamapps" / "content" / f"app_{app}" / f"depot_{depot}") if d else (sr / "steamapps" / "content" / f"app_{app}" / f"depot_{depot}")
+        for d in CLIENT_DIRS
+    ]
+    for cand in places:
+        if cand.is_dir():
+            return cand
+    if (sr / "steamrt64").is_dir():
+        return places[0]
+    return places[CLIENT_DIRS.index("ubuntu12_32")]
+
+
+def steam_depot_download_status(
+    steam_root: Path,
+    depot: int | str,
+    manifest: str | None = None,
+    *,
+    min_offset: int = 0,
+) -> tuple[bool, int | None, Path | None]:
+    """Inspect Steam's `logs/console_log.txt` (from `min_offset`) for `download_depot` progress & completion.
+
+    Returns `(completed, expected_file_count, logged_depot_dir)`.
+    """
     log_path = Path(steam_root) / "logs" / "console_log.txt"
-    if log_path.is_file():
-        tail = log_path.read_bytes()[-524288:].decode("utf-8", errors="replace")
-        starts = [m.start() for m in re.finditer(rf"Downloading depot {depot}\b", tail)]
-        man_pat = rf"\s*\(manifest {re.escape(str(manifest))}\)" if manifest else ""
-        completes = [m.start() for m in re.finditer(rf"Depot download complete : .*depot_{depot}\b[^\r\n]*{man_pat}", tail)]
-        if completes and (not starts or completes[-1] > starts[-1]):
-            return True
-    return False
+    if not log_path.is_file():
+        return False, None, None
+    try:
+        size = log_path.stat().st_size
+        with log_path.open("rb") as lf:
+            start_pos = min_offset if min_offset > 0 else max(0, size - 1048576)
+            if start_pos > size:
+                start_pos = max(0, size - 1048576)
+            lf.seek(start_pos)
+            tail = lf.read().decode("utf-8", errors="replace")
+    except OSError:
+        return False, None, None
+
+    starts = list(re.finditer(rf"Downloading depot {re.escape(str(depot))}\b(?:\s*\((\d+)\s+files)?", tail))
+    expected_files: int | None = None
+    if starts and starts[-1].group(1):
+        try:
+            expected_files = int(starts[-1].group(1))
+        except ValueError:
+            expected_files = None
+
+    man_pat = rf"\s*\(manifest {re.escape(str(manifest))}\)" if manifest else ""
+    comp_re = re.compile(rf'Depot download complete\s*:\s*"([^"]*depot_{re.escape(str(depot))})"[^\r\n]*{man_pat}')
+    completes = list(comp_re.finditer(tail))
+    if completes and (not starts or completes[-1].start() > starts[-1].start()):
+        raw_dir = completes[-1].group(1).replace("\\", "/")
+        return True, expected_files, Path(raw_dir)
+    return False, expected_files, None
+
+
+def steam_depot_download_complete(steam_root: Path, depot: int | str, manifest: str | None = None) -> bool:
+    """Return True if Steam's `logs/console_log.txt` records completion for `(depot, manifest)`."""
+    return steam_depot_download_status(steam_root, depot, manifest)[0]
+
+
+def _is_depot_staging_valid(
+    staging_dir: Path,
+    depot: int | str,
+    expected_files: int | None = None,
+) -> tuple[bool, int]:
+    """Verify a `download_depot` staging directory has all compiler sentinels and full file count."""
+    if not staging_dir.is_dir():
+        return False, 0
+    if int(depot) == 381450:
+        for rel in DEPOT_381450_SENTINELS:
+            if not (staging_dir / rel).exists():
+                return False, 0
+    file_count = sum(len(fns) for _, _, fns in os.walk(staging_dir))
+    if file_count == 0:
+        return False, 0
+    if expected_files is not None and expected_files > 0 and file_count < expected_files:
+        return False, file_count
+    return True, file_count
 
 
 def trigger_steam_client_depot_download(
@@ -250,72 +514,485 @@ def trigger_steam_client_depot_download(
     *,
     wait: bool = True,
     timeout: int = 1800,
-) -> bool:
-    """Automatically dispatch `+download_depot 570 <depot> <manifest>` to the running Steam client and wait."""
+    manual_console: bool = False,
+) -> Path:
+    """Download `depot` (`381450`) via running Steam client with auto-IPC + explicit console reminder fallback."""
     if not is_steam_running():
-        raise RuntimeError("Steam must be running and logged in to download Workshop Tools depot 381450.")
+        raise RuntimeError(
+            "Steam must be running and logged in to download Workshop Tools DLC depot 381450.\n"
+            + format_steam_console_reminder(manifest, depot=depot)
+        )
 
-    if not steam_depot_download_complete(steam_root, depot, manifest):
-        cmd_str = f"+download_depot 570 {depot} {manifest}"
-        print(f"[workshop] Dispatching `{cmd_str}` to running Steam client...", flush=True)
+    sr = Path(steam_root)
+    completed, expected_files, logged_dir = steam_depot_download_status(sr, depot, manifest, min_offset=0)
+    cand_dir = logged_dir if (logged_dir and logged_dir.is_dir()) else resolve_steam_depot_content_dir(sr, depot)
+    if completed:
+        valid, fcnt = _is_depot_staging_valid(cand_dir, depot, expected_files)
+        if valid:
+            print(f"[workshop] Verified complete staged depot {depot} ({fcnt} files) at {cand_dir}.", flush=True)
+            return cand_dir
+        if cand_dir.is_dir():
+            print(
+                f"[workshop] Removing incomplete staged depot {depot} ({fcnt}/{expected_files or '?'} files) at {cand_dir}...",
+                flush=True,
+            )
+            shutil.rmtree(cand_dir, ignore_errors=True)
+            (cand_dir.parent / f"state_{DOTA_APPID}_{depot}.patch").unlink(missing_ok=True)
+
+    log_path = sr / "logs" / "console_log.txt"
+    min_offset = log_path.stat().st_size if log_path.is_file() else 0
+
+    print(format_steam_console_reminder(manifest, depot=depot), flush=True)
+
+    if not manual_console:
+        cmd_str = f"+download_depot {DOTA_APPID} {depot} {manifest}"
+        print(f"[workshop] Auto-dispatching `steam {cmd_str}` to running Steam client...", flush=True)
         subprocess.Popen(["steam", cmd_str], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    elif sys.stdin.isatty():
+        subprocess.Popen(["xdg-open", "steam://open/console"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     if not wait:
-        return steam_depot_download_complete(steam_root, depot, manifest)
+        return resolve_steam_depot_content_dir(sr, depot)
 
     start_ts = time.monotonic()
-    content_dir = Path(steam_root) / "steamrt64" / "steamapps" / "content" / "app_570" / f"depot_{depot}"
     last_report = 0.0
+    opened_console_fallback = manual_console
+
     while time.monotonic() - start_ts < timeout:
-        if steam_depot_download_complete(steam_root, depot, manifest):
-            print(f"[workshop] Steam finished downloading depot {depot} (manifest {manifest})!", flush=True)
-            return True
+        done_now, exp_now, dir_now = steam_depot_download_status(sr, depot, manifest, min_offset=min_offset)
+        active_dir = dir_now if (dir_now and dir_now.is_dir()) else resolve_steam_depot_content_dir(sr, depot)
+
+        if done_now:
+            valid, fcnt = _is_depot_staging_valid(active_dir, depot, exp_now)
+            if valid:
+                print(f"[workshop] Steam finished downloading depot {depot} (manifest {manifest}, {fcnt} files)!", flush=True)
+                return active_dir
+        elif not log_path.is_file() and active_dir.is_dir():
+            # Fallback when Steam's console_log.txt is unavailable: require sentinels + patch file + 5s quiescence
+            patch_f = active_dir.parent / f"state_{DOTA_APPID}_{depot}.patch"
+            valid, fcnt = _is_depot_staging_valid(active_dir, depot, None)
+            if valid and patch_f.is_file() and (time.time() - patch_f.stat().st_mtime) >= 5.0:
+                print(f"[workshop] Verified unpacked depot {depot} ({fcnt} files) at {active_dir}!", flush=True)
+                return active_dir
+
+        elapsed = time.monotonic() - start_ts
+        if not opened_console_fallback and elapsed >= 12.0:
+            # Check if Steam accepted the IPC command; if not, open Steam Console once on interactive TTY:
+            started = active_dir.is_dir()
+            if not started and log_path.is_file():
+                try:
+                    with log_path.open("rb") as lf:
+                        lf.seek(min_offset)
+                        started = f"Downloading depot {depot}".encode("utf-8") in lf.read()
+                except OSError:
+                    pass
+            if not started:
+                opened_console_fallback = True
+                print(
+                    f"[workshop] Steam did not auto-start `download_depot`; paste `{steam_console_command(depot, manifest)}` into Steam Console.",
+                    flush=True,
+                )
+                if sys.stdin.isatty():
+                    subprocess.Popen(["xdg-open", "steam://open/console"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
         now = time.monotonic()
         if now - last_report >= 10.0:
             last_report = now
             size_mb = 0
-            if content_dir.is_dir():
+            if active_dir.is_dir():
                 try:
-                    res = subprocess.run(["du", "-sm", str(content_dir)], capture_output=True, text=True, timeout=5)
+                    res = subprocess.run(["du", "-sm", str(active_dir)], capture_output=True, text=True, timeout=5)
                     if res.returncode == 0 and res.stdout:
                         size_mb = int(res.stdout.split()[0])
                 except Exception:
                     pass
             print(f"[workshop] Waiting for Steam depot {depot} download... (~{size_mb} MiB unpacked so far)", flush=True)
         time.sleep(3.0)
-    return False
+
+    raise RuntimeError(
+        f"Timed out after {timeout}s waiting for Steam depot {depot} (manifest {manifest}).\n"
+        + format_steam_console_reminder(manifest, depot=depot)
+    )
 
 
-def ensure_workshop_tools_installed(tools_dir: Path | None = None, *, proton_name: str | None = None) -> Path:
-    """Install or update `~/.local/share/dota2-workshop-tools` automatically without switching Dota 2 builds."""
-    tools, dt_core, dt_proton = _load_tools(tools_dir)
+def _unlink_recorded_symlinks(tools: WorkshopTools) -> None:
+    """Remove symlinks into `dota 2 beta` before writing depots so depot updates never write through into Steam."""
+    links = tools.load(tools.links_file, {})
+    if not isinstance(links, dict):
+        return
+    for rel, entry in list(links.items()):
+        p = tools.root / rel
+        if isinstance(entry, dict) and entry.get("kind") == "link" and p.is_symlink():
+            p.unlink(missing_ok=True)
+            del links[rel]
+    tools.save(tools.links_file, links)
+
+
+def _clone_proton_depot_from_dota(
+    tools: WorkshopTools,
+    dota_root: Path,
+    depot: str,
+    state: dict[str, Any],
+) -> bool:
+    """Fast-path (`<20ms` Btrfs `FICLONE`): clone Windows depot `373302` or `373303` from Proton `dota 2 beta`."""
+    candidates: list[Path] = []
+    if depot == "373302":
+        if not (dota_root / "game" / "dota" / "shaders_pc_dir.vpk").is_file():
+            return False
+        for sub in ("game/core", "game/dota"):
+            d = dota_root / sub
+            if d.is_dir():
+                candidates.extend(sorted(d.glob("shaders_pc_*.vpk")))
+    elif depot == "373303":
+        if not (dota_root / "game" / "bin" / "win64" / "dota2.exe").is_file():
+            return False
+        if not (dota_root / "game" / "dota" / "bin" / "win64" / "server.dll").is_file():
+            return False
+        for sub in ("game/bin/win64", "game/dota/bin/win64", "game/core/bin/win64"):
+            d = dota_root / sub
+            if d.is_dir():
+                for dp, _, fns in os.walk(d):
+                    for fn in fns:
+                        if not fn.endswith(".mdmp"):
+                            candidates.append(Path(dp) / fn)
+    else:
+        return False
+
+    if not candidates:
+        return False
+
+    dlc_protected = set(state.get("client_files", {}).get("381450", []))
+    cloned_rels: list[str] = []
+    for src_f in candidates:
+        rel = src_f.relative_to(dota_root).as_posix()
+        dst_f = tools.root / rel
+        dst_f.parent.mkdir(parents=True, exist_ok=True)
+        if dst_f.is_symlink() or dst_f.is_file():
+            dst_f.unlink(missing_ok=True)
+        copy_reflink_or_copy2(src_f, dst_f)
+        cloned_rels.append(rel)
+
+    prev_cloned = set(state.get("proton_cloned_files", {}).get(depot, []))
+    for stale_rel in prev_cloned - set(cloned_rels) - dlc_protected:
+        sp = tools.root / stale_rel
+        if sp.is_file() and not sp.is_symlink():
+            sp.unlink(missing_ok=True)
+    state.setdefault("proton_cloned_files", {})[depot] = sorted(cloned_rels)
+    print(f"[workshop] Cloned depot {depot} ({len(cloned_rels)} files) via Btrfs CoW from Proton Dota 2.", flush=True)
+    return True
+
+
+def _import_staged_steam_depot(
+    tools: WorkshopTools,
+    staging_dir: Path,
+    depot: str,
+    state: dict[str, Any],
+) -> None:
+    """Import a verified Steam `download_depot` folder into `tools.root` safely across subvolumes/mounts."""
+    files: list[str] = []
+    for dirpath, _, names in os.walk(staging_dir):
+        for name in names:
+            src_f = Path(dirpath) / name
+            rel = src_f.relative_to(staging_dir).as_posix()
+            dst_f = tools.root / rel
+            dst_f.parent.mkdir(parents=True, exist_ok=True)
+            if dst_f.is_symlink() or dst_f.is_file():
+                dst_f.unlink(missing_ok=True)
+            copy_reflink_or_copy2(src_f, dst_f)
+            src_f.unlink(missing_ok=True)
+            files.append(rel)
+
+    old = set(state.get("client_files", {}).get(depot, [])) - set(files)
+    for rel in old:
+        p = tools.root / rel
+        if p.is_file() and not p.is_symlink():
+            p.unlink(missing_ok=True)
+
+    shutil.rmtree(staging_dir, ignore_errors=True)
+    (staging_dir.parent / f"state_{DOTA_APPID}_{depot}.patch").unlink(missing_ok=True)
+    (tools.meta / f"client_{depot}.json").unlink(missing_ok=True)
+    state.setdefault("client_files", {})[depot] = sorted(files)
+    print(f"[workshop] Imported depot {depot} from Steam client ({len(files)} files, {len(old)} obsolete removed).", flush=True)
+
+
+def _link_shared_dota_content(tools: WorkshopTools, dota_root: Path) -> dict[str, int]:
+    """Link (`>=1 MiB`) or Btrfs-clone (`<1 MiB`) shared OS-agnostic Dota 2 files into `tools.root`."""
+    dota_root = Path(dota_root)
+    raw_links = tools.load(tools.links_file, {})
+    links: dict[str, Any] = raw_links if isinstance(raw_links, dict) else {}
+    seen: set[str] = set()
+    made = copied = 0
+
+    for dirpath, dirnames, filenames in os.walk(dota_root):
+        reld = os.path.relpath(dirpath, dota_root)
+        reld = "" if reld == "." else reld.replace("\\", "/")
+        dirnames[:] = [d for d in dirnames if (f"{reld}/{d}" if reld else d) not in SKIP_DIRS]
+        for name in filenames:
+            rel = f"{reld}/{name}" if reld else name
+            if rel in SKIP_FILES or name.endswith(".mdmp"):
+                continue
+            src = Path(dirpath) / name
+            dst = tools.root / rel
+            try:
+                st = src.stat()
+            except FileNotFoundError:
+                continue
+            entry = links.get(rel)
+            if entry is None and (dst.exists() or dst.is_symlink()):
+                continue  # Provided by Windows depots 373302/373303/381450 or written by tools
+            seen.add(rel)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if st.st_size >= LINK_MIN:
+                if not (dst.is_symlink() and os.readlink(dst) == str(src)):
+                    if dst.exists() or dst.is_symlink():
+                        dst.unlink(missing_ok=True)
+                    dst.symlink_to(src)
+                    made += 1
+                links[rel] = {"kind": "link"}
+            else:
+                sig = [st.st_size, int(st.st_mtime)]
+                if entry is None or entry.get("src") != sig or not dst.exists() or dst.is_symlink():
+                    if dst.exists() or dst.is_symlink():
+                        dst.unlink(missing_ok=True)
+                    copy_reflink_or_copy2(src, dst)
+                    copied += 1
+                links[rel] = {"kind": "copy", "src": sig}
+
+    gone = [rel for rel in list(links) if rel not in seen]
+    for rel in gone:
+        p = tools.root / rel
+        if p.is_symlink() or p.is_file():
+            p.unlink(missing_ok=True)
+        links.pop(rel, None)
+
+    for rel in SHARED_DIRS:
+        src, dst = dota_root / rel, tools.root / rel
+        src.mkdir(parents=True, exist_ok=True)
+        if dst.is_symlink():
+            continue
+        if dst.exists():
+            for item in dst.iterdir():
+                if not (src / item.name).exists():
+                    shutil.move(str(item), str(src / item.name))
+            shutil.rmtree(dst)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.symlink_to(src)
+
+    tools.save(tools.links_file, links)
+    print(
+        f"[workshop] Linked {made} new, cloned {copied}, removed {len(gone)} ({len(links)} shared Dota 2 files).",
+        flush=True,
+    )
+    return {"linked": made, "copied": copied, "removed": len(gone), "total": len(links)}
+
+
+def relink_workshop_tools(tools: WorkshopTools | None = None) -> dict[str, int]:
+    """Re-synchronize shared Dota 2 content symlinks & `<1 MiB` Btrfs clones in `tools.root`."""
+    t = tools or WorkshopTools()
+    return _link_shared_dota_content(t, t.dota_root)
+
+
+def ensure_workshop_tools_installed(
+    tools_dir: Path | None = None,
+    *,
+    proton_name: str | None = None,
+    if_needed: bool = False,
+    manual_console: bool = False,
+    username: str | None = None,
+    qr: bool = False,
+) -> Path:
+    """Install, update, or self-heal `~/.local/share/dota2-workshop-tools` cleanly."""
+    tools = WorkshopTools(tools_dir)
+    s = tools.settings
+    changed_settings = False
+
     if proton_name:
-        found = dt_proton.by_name(tools.steam, proton_name)
+        protons = list_installed_protons(tools.steam)
+        q_low = proton_name.strip().lower()
+        found = next(
+            (
+                p for p in protons
+                if q_low == p["name"].lower()
+                or q_low == str(p["path"]).lower()
+                or q_low in [c.lower() for c in p.get("compat_names", ())]
+            ),
+            None,
+        )
         if not found:
             raise ValueError(f"Proton '{proton_name}' is not installed. Run `./arcade tools proton list`.")
-        s = tools.settings
-        s["proton"] = found["path"]
+        s["proton"] = str(found["path"])
+        changed_settings = True
+
+    if username:
+        s["username"] = username.strip()
+        changed_settings = True
+    if qr and not s.get("username"):
+        raise ValueError("--qr requires --username <STEAM_ACCOUNT> so DepotDownloader can cache the refresh token.")
+    if changed_settings or not tools.settings_file.is_file():
         tools.save_settings(s)
 
     configure_hyprland_defaults(tools)
-    tgt, _, up_to_date = tools.status()
-    if up_to_date and tools.installed:
-        print(f"[workshop] Workshop Tools up to date at build {tgt['buildid']} ({tools.root})", flush=True)
+    tgt, state, up_to_date = tools.status()
+
+    if not tgt["installed"] or (tgt["current"] and tgt["buildid"] != tgt["current"]):
+        raise RuntimeError(
+            f"Dota 2 in Steam has an update pending (installed build {tgt['buildid']}, latest {tgt['current']}). "
+            "Update Dota 2 in Steam first, then re-run `./arcade tools update`."
+        )
+
+    if up_to_date:
+        cleanup_legacy_tools_artifacts(tools)
+        if not if_needed:
+            print(f"[workshop] Workshop Tools up to date & verified at build {tgt['buildid']} ({tools.root})", flush=True)
         return tools.root
 
+    have = state.setdefault("manifests", {})
+    # Self-heal if compiler binaries were deleted/corrupted while manifests falsely matched:
+    if not tools.compiler_healthy:
+        missing = tools.missing_compiler_files()
+        print(f"[workshop] Repairing incomplete Workshop Tools install (missing: {', '.join(missing)})...", flush=True)
+        if "game/bin/win64/dota2.exe" in missing:
+            have.pop("373303", None)
+        if any(m != "game/bin/win64/dota2.exe" for m in missing):
+            have.pop("381450", None)
+
+    dota_root = Path(tgt["dota_root"])
+    installed_depots: dict[str, str] = tgt.get("installed_depots", {})
+    use_dd_login = bool((username or qr) and s.get("username") and not manual_console)
+
+    _unlink_recorded_symlinks(tools)
     try:
-        dt_core.update(tools, use_client=True)
-        configure_hyprland_defaults(tools)
-        return tools.root
-    except dt_core.NeedsClient as exc:
-        manifest = tgt["manifests"]["381450"]
-        print(f"[workshop] Depots 373302 & 373303 ready; completing Workshop Tools DLC depot 381450 ({manifest})...", flush=True)
-        if not trigger_steam_client_depot_download(tools.steam, "381450", manifest, wait=True):
-            raise RuntimeError(f"Timed out waiting for Steam depot 381450 download: {exc}") from None
-        tools.save(tools.meta / "client_381450.json", {"manifest": str(manifest)})
-        dt_core.update(tools, use_client=True)
-        configure_hyprland_defaults(tools)
-        return tools.root
+        for depot, manifest in tgt["manifests"].items():
+            if have.get(depot) == manifest:
+                continue
+            is_login_depot = int(depot) in LOGIN_DEPOTS
+
+            # 800 MB zero-download Btrfs CoW fast path when Steam Dota 2 is running on Proton:
+            if not is_login_depot and installed_depots.get(depot) == manifest:
+                if _clone_proton_depot_from_dota(tools, dota_root, depot, state):
+                    have[depot] = manifest
+                    continue
+
+            if is_login_depot and not use_dd_login:
+                staged_dir = trigger_steam_client_depot_download(
+                    tools.steam,
+                    depot,
+                    manifest,
+                    wait=True,
+                    manual_console=manual_console,
+                )
+                _import_staged_steam_depot(tools, staged_dir, depot, state)
+                have[depot] = manifest
+                continue
+
+            dd_exe = _ensure_depotdownloader(tools)
+            cmd = [
+                str(dd_exe),
+                "-app", str(DOTA_APPID),
+                "-depot", depot,
+                "-manifest", manifest,
+                "-dir", str(tools.root),
+                "-os", "windows",
+                "-osarch", "64",
+            ]
+            if tgt["branch"] != "public":
+                cmd += ["-branch", tgt["branch"]]
+            if is_login_depot:
+                if qr:
+                    cmd += ["-qr", "-remember-password"]
+                else:
+                    cmd += ["-username", s["username"], "-remember-password"]
+            print(f"[workshop] DepotDownloader: depot {depot} (manifest {manifest})...", flush=True)
+            rc = subprocess.call(cmd)
+            if rc != 0:
+                raise RuntimeError(f"DepotDownloader failed on depot {depot} (exit code {rc})")
+            have[depot] = manifest
+            (tools.meta / f"client_{depot}.json").unlink(missing_ok=True)
+    finally:
+        _link_shared_dota_content(tools, dota_root)
+        tools.save_state(state)
+
+    if tools.win64.is_dir():
+        (tools.win64 / "steam_appid.txt").write_text(f"{DOTA_APPID}\n", encoding="utf-8")
+
+    if not tools.compiler_healthy:
+        raise RuntimeError(
+            f"Workshop Tools update finished, but compiler binaries are still missing: {tools.missing_compiler_files()}"
+        )
+
+    state["buildid"] = tgt["buildid"]
+    state["native"] = tgt["native"]
+    tools.save_state(state)
+    configure_hyprland_defaults(tools)
+    cleanup_legacy_tools_artifacts(tools)
+    print(f"[workshop] Workshop Tools ready & verified at build {tgt['buildid']} ({tools.root})", flush=True)
+    return tools.root
+
+
+def _build_tools_game_command(
+    *,
+    cfg_launcher: bool = False,
+    addon: str = "",
+    map_name: str = "",
+    vconsole: bool = True,
+    extra_args: list[str] | None = None,
+) -> tuple[str, list[str]]:
+    extra = list(extra_args or [])
+    if cfg_launcher:
+        return "dota2cfg.exe", ["-steam", "-dx11", *extra]
+    argv = ["-steam", "-tools", "-nop4"]
+    if addon:
+        argv += ["-addon", addon]
+    if vconsole:
+        argv.append("-vconsole")
+    if addon and map_name:
+        argv += ["+dota_launch_custom_game", addon, map_name]
+    argv.extend(extra)
+    return "dota2.exe", argv
+
+
+def _build_tools_proton_launch(
+    tools: WorkshopTools,
+    exe: str = "dota2.exe",
+    args: list[str] | tuple[str, ...] = (),
+    *,
+    gpu: str = "auto",
+    ui_scale: float = 1.5,
+) -> tuple[list[str], dict[str, str], str]:
+    s, steam = tools.settings, tools.steam
+    prefix = tools.meta / "prefix"
+    prefix.mkdir(parents=True, exist_ok=True)
+    shader_cache = tools.meta / "shadercache"
+    shader_cache.mkdir(parents=True, exist_ok=True)
+    native = tools.state.get("native", "") or str(tools.dota_root)
+    bindir = tools.win64
+
+    main_repo = _resolve_main_repo_root()
+    mounts = ":".join(dict.fromkeys(
+        p for p in (str(tools.root), native, str(REPO_ROOT), str(main_repo))
+        if p and not p.startswith(("/usr/", "/lib/", "/bin/", "/sbin/"))
+    ))
+    script = tools.proton_script()
+    _, ep = resolve_runtime_entry(steam, script) if s.get("container", True) else (None, None)
+    tool_paths = [str(script.parent)] + ([str(ep.parent)] if ep is not None else [])
+    base_env = dict(
+        os.environ,
+        STEAM_COMPAT_CLIENT_INSTALL_PATH=str(steam),
+        STEAM_COMPAT_DATA_PATH=str(prefix),
+        STEAM_COMPAT_SHADER_PATH=str(shader_cache),
+        STEAM_COMPAT_INSTALL_PATH=str(tools.root),
+        STEAM_COMPAT_TOOL_PATHS=":".join(dict.fromkeys(tool_paths)),
+        STEAM_COMPAT_APP_ID=str(DOTA_APPID),
+        SteamAppId=str(DOTA_APPID),
+        SteamGameId=str(DOTA_APPID),
+        STEAM_COMPAT_MOUNTS=mounts,
+    )
+    env = apply_gpu_env(base_env, gpu=gpu, headless=False, for_proton=True, ui_scale=ui_scale if is_hyprland() else None)
+
+    cmd = [str(script), "waitforexitandrun", str(bindir / exe), *args]
+    if ep is not None:
+        cmd = [str(ep), "--verb=waitforexitandrun", "--", *cmd]
+    return cmd, env, str(bindir)
 
 
 def launch_workshop_tools(
@@ -333,8 +1010,8 @@ def launch_workshop_tools(
     extra_args: list[str] | None = None,
 ) -> subprocess.Popen:
     """Launch Dota 2 Workshop Tools (`dota2cfg.exe` or `dota2.exe -tools`) via Proton + matching SLR runtime."""
-    tools, dt_core, dt_proton = _load_tools(tools_dir, require_installed=True)
-    if probs := dt_proton.problems(tools):
+    tools = get_workshop_tools(tools_dir, require_installed=True)
+    if probs := tools.runtime_problems():
         raise RuntimeError("; ".join(t for t, _ in probs))
 
     if not no_update and tools.settings.get("auto_update", True):
@@ -342,6 +1019,8 @@ def launch_workshop_tools(
             ensure_workshop_tools_installed(tools.root)
 
     extra = list(extra_args or [])
+    if s_extra := str(tools.settings.get("launch", {}).get("extra", "")).strip():
+        extra = [*shlex.split(s_extra), *extra]
     if not cfg_launcher and "-language" not in extra:
         extra.extend(["-language", "schinese"])
     if renderer == "vulkan" and "-vulkan" not in extra and "-dx11" not in extra:
@@ -349,49 +1028,54 @@ def launch_workshop_tools(
     elif renderer == "dx11" and not cfg_launcher and "-dx11" not in extra and "-vulkan" not in extra:
         extra.append("-dx11")
 
-    exe, game_argv = dt_core.game_command(
-        tools, cfg=cfg_launcher, addon=addon, map_name=map_name, vconsole=vconsole, extra=" ".join(extra)
+    exe, game_argv = _build_tools_game_command(
+        cfg_launcher=cfg_launcher,
+        addon=addon,
+        map_name=map_name,
+        vconsole=vconsole,
+        extra_args=extra,
     )
-    cmd, env, cwd = dt_core.launch_command(tools, exe, game_argv, gpu=gpu, ui_scale=ui_scale)
+    cmd, env, cwd = _build_tools_proton_launch(tools, exe, game_argv, gpu=gpu, ui_scale=ui_scale)
     if not cfg_launcher and vconsole_terminal:
-        dt_core.open_vconsole(tools)
+        open_vconsole_terminal(tools.root, str(tools.settings.get("terminal", "")))
 
-    rt_appid, ep = resolve_runtime_entry(tools.steam, dt_core.proton_script(tools))
-    rt_label = RUNTIME_NAMES.get(rt_appid, "host") if ep else "host"
+    rt_appid, ep = resolve_runtime_entry(tools.steam, tools.proton_script())
+    rt_label = RUNTIME_NAMES.get(rt_appid or 0, "host") if ep else "host"
     print(f"[workshop] Starting {exe} {' '.join(game_argv)} | runtime={rt_label} | gpu={gpu} | ui_scale={ui_scale}", flush=True)
     return subprocess.Popen(cmd, env=env, cwd=cwd)
 
 
 def _prepare_rc_environment(
-    tools,
-    dt_core,
+    tools: WorkshopTools,
     *,
     gpu: str = "auto",
     is_vmap: bool = False,
 ) -> tuple[Path, Path, dict[str, str]]:
     """Initialize Proton `rc_prefix` (`dxgi.dll`/`d3d11.dll`) and build the `resourcecompiler.exe` environment."""
-    script = dt_core.proton_script(tools)
-    pdir = Path(script).parent
+    if not tools.compiler_healthy:
+        get_workshop_tools(tools.root, require_compiler=True)
+
+    script = tools.proton_script()
+    pdir = script.parent
     files_dir = pdir / "files" if (pdir / "files").is_dir() else pdir / "dist"
     prefix = tools.meta / "rc_prefix"
     prefix.mkdir(parents=True, exist_ok=True)
 
     main_repo = _resolve_main_repo_root()
-    mounts = ":".join(dict.fromkeys(p for p in (str(tools.root), str(tools.native), str(REPO_ROOT), str(main_repo)) if p))
+    mounts = ":".join(dict.fromkeys(p for p in (str(tools.root), str(tools.dota_root), str(REPO_ROOT), str(main_repo)) if p))
     base_env = dict(
         os.environ,
         STEAM_COMPAT_DATA_PATH=str(prefix),
         STEAM_COMPAT_CLIENT_INSTALL_PATH=str(tools.steam),
         STEAM_COMPAT_INSTALL_PATH=str(tools.root),
-        STEAM_COMPAT_APP_ID=str(dt_core.APP),
-        SteamAppId=str(dt_core.APP),
-        SteamGameId=str(dt_core.APP),
+        STEAM_COMPAT_APP_ID=str(DOTA_APPID),
+        SteamAppId=str(DOTA_APPID),
+        SteamGameId=str(DOTA_APPID),
         STEAM_COMPAT_MOUNTS=mounts,
         PROTON_USE_XALIA="0",
     )
-    # CRITICAL DISCOVERY: Upstream dota2-tools-linux strips `DISPLAY`, which works for single `.xml`/`.vmat`
-    # assets, but deadlocks `.vmap` world/Embree/D3D11 map compilation in `ntsync`! Keeping `DISPLAY` on XWayland
-    # (without opening any visible window) compiles `.vmap` (`-world -entities -phys -gridnav`) in ~7 seconds!
+    # CRITICAL DISCOVERY: Stripping `DISPLAY` works for single `.xml`/`.vmat` assets, but deadlocks `.vmap`
+    # world/Embree/D3D11 map compilation in `ntsync`! Keeping `DISPLAY` on XWayland compiles `.vmap` in ~7s.
     env = apply_gpu_env(base_env, gpu=gpu, headless=not is_vmap, for_proton=True)
     if not is_vmap:
         env.pop("DISPLAY", None)
@@ -409,7 +1093,7 @@ def _prepare_rc_environment(
         or (have_ver and have_ver != want_ver)
     ):
         _, rt_ep = resolve_runtime_entry(tools.steam, script)
-        setup_cmd = [script, "run", "cmd", "/c", "exit"]
+        setup_cmd = [str(script), "run", "cmd", "/c", "exit"]
         setup_env = dict(env)
         if rt_ep is not None:
             setup_env["STEAM_COMPAT_TOOL_PATHS"] = f"{pdir}:{rt_ep.parent}"
@@ -460,7 +1144,7 @@ def _filter_rc_output(proc: subprocess.CompletedProcess[str]) -> tuple[bool, str
     return ok, "\n".join(filtered)
 
 
-def _run_rc(wine: Path, tools, env: dict[str, str], args: list[str], *, timeout: int, detail: str) -> tuple[bool, str]:
+def _run_rc(wine: Path, tools: WorkshopTools, env: dict[str, str], args: list[str], *, timeout: int, detail: str) -> tuple[bool, str]:
     try:
         proc = subprocess.run(
             [str(wine), "resourcecompiler.exe", *args],
@@ -488,17 +1172,17 @@ def compile_resources_batch(
     """Batch-compile multiple pre-synced Source 2 content files in a SINGLE `resourcecompiler.exe` invocation."""
     if not content_files:
         return True, ""
-    tools, dt_core, _ = _load_tools(tools_dir, require_installed=True)
-    wine, prefix, env = _prepare_rc_environment(tools, dt_core, gpu=gpu, is_vmap=False)
-    args = ["-f", "-nop4", "-game", dt_core.winpath(tools.root / "game" / "dota")]
+    tools = get_workshop_tools(tools_dir, require_compiler=True)
+    wine, prefix, env = _prepare_rc_environment(tools, gpu=gpu, is_vmap=False)
+    args = ["-f", "-nop4", "-game", winpath(tools.root / "game" / "dota")]
     filelist_path: Path | None = None
     try:
         if len(content_files) == 1:
-            args.extend(["-i", dt_core.winpath(content_files[0])])
+            args.extend(["-i", winpath(content_files[0])])
         else:
             filelist_path = prefix / f"rc_batch_{os.getpid()}_{time.monotonic_ns()}.txt"
-            filelist_path.write_text("\r\n".join(dt_core.winpath(f) for f in content_files) + "\r\n", encoding="utf-8")
-            args.extend(["-filelist", dt_core.winpath(filelist_path)])
+            filelist_path.write_text("\r\n".join(winpath(f) for f in content_files) + "\r\n", encoding="utf-8")
+            args.extend(["-filelist", winpath(filelist_path)])
         return _run_rc(wine, tools, env, args, timeout=timeout, detail=f"count={len(content_files)}")
     finally:
         if filelist_path is not None:
@@ -516,7 +1200,7 @@ def compile_resource(
     sync_addon: bool = True,
 ) -> tuple[bool, str]:
     """Compile a Source 2 asset (`.vmap`, `.xml`, `.css`, `.js`, `.vpcf`, `.vmat`) using `resourcecompiler.exe`."""
-    tools, dt_core, _ = _load_tools(tools_dir, require_installed=True)
+    tools = get_workshop_tools(tools_dir, require_compiler=True)
 
     raw_abs = Path(os.path.abspath(os.path.expanduser(str(content_file))))
     synced_addon: str | None = None
@@ -534,10 +1218,8 @@ def compile_resource(
         content_file = raw_abs
 
     is_vmap = content_file.suffix.lower() == ".vmap"
-    wine, _, env = _prepare_rc_environment(tools, dt_core, gpu=gpu, is_vmap=is_vmap)
+    wine, _, env = _prepare_rc_environment(tools, gpu=gpu, is_vmap=is_vmap)
 
-    # Verified Dota 2 Fast Compile preset (`hammer.dll` + live stage matrix):
-    # `-world -entities -phys -gridnav` builds world meshes, entities, physics, and Dota's 2D tile GridNav in ~7s!
     args = ["-fshallow" if is_vmap else "-f", "-nop4"]
     if is_vmap:
         threads = max(2, min(16, (os.cpu_count() or 8)))
@@ -546,7 +1228,7 @@ def compile_resource(
             args.append("-vis")
         if full_lighting:
             args.extend(["-bakelighting", "-lightmapVRadQuality", "1", "-lightmapMaxResolution", "1024"])
-    args.extend(["-game", dt_core.winpath(tools.root / "game" / "dota"), "-i", dt_core.winpath(content_file)])
+    args.extend(["-game", winpath(tools.root / "game" / "dota"), "-i", winpath(content_file)])
 
     ok, filtered_out = _run_rc(wine, tools, env, args, timeout=timeout, detail=f"flags={' '.join(args)}")
     if ok and synced_addon:
@@ -726,16 +1408,10 @@ def sync_repo_addon(
     clean: bool = False,
     skip_maps: bool = False,
 ) -> tuple[Path, Path]:
-    """Sync `addons/<addon_name>/{game,content}` -> Dota 2's `{game,content}/dota_addons/<addon_name>` as real dirs.
-
-    IMPORTANT (verified live on Wine/Proton 11): Per-addon POSIX symlinks inside `dota_addons/` carry
-    `FILE_ATTRIBUTE_REPARSE_POINT` under Wine, causing Source 2's `CAddonSystem` / `AssetSystem` in
-    `dota2.exe -tools` to skip mounting the addon! Real directories populated with Btrfs `FICLONE`
-    reflinks take ~0 extra disk space and mount 100% cleanly in both Workshop Tools and native Linux Dota 2.
-    """
+    """Sync `addons/<addon_name>/{game,content}` -> Dota 2's `{game,content}/dota_addons/<addon_name>` as real dirs."""
     addon_name = validate_addon_name(addon_name)
-    tools, _, _ = _load_tools(tools_dir)
-    native = tools.native
+    tools = get_workshop_tools(tools_dir)
+    native = tools.dota_root
 
     repo_game = (ADDONS_ROOT / addon_name / "game").resolve()
     repo_content = (ADDONS_ROOT / addon_name / "content").resolve()
@@ -788,8 +1464,8 @@ def sync_repo_addon(
 def pull_repo_addon(addon_name: str, *, tools_dir: Path | None = None) -> tuple[int, int]:
     """Pull edits saved by Hammer / Particle Editor / ResourceCompiler from `dota_addons/<name>` back to repo `addons/<name>`."""
     addon_name = validate_addon_name(addon_name)
-    tools, _, _ = _load_tools(tools_dir)
-    native = tools.native
+    tools = get_workshop_tools(tools_dir)
+    native = tools.dota_root
     repo_game = (ADDONS_ROOT / addon_name / "game").resolve()
     repo_content = (ADDONS_ROOT / addon_name / "content").resolve()
     return (
@@ -802,13 +1478,13 @@ def dmxconvert_vmap(input_file: Path, output_file: Path, *, output_encoding: str
     """Convert `.vmap` between `binary` and `keyvalues2` text via `dmxconvert.exe` for headless agentic map editing."""
     if output_encoding not in ("keyvalues2", "binary"):
         raise ValueError("output_encoding must be 'keyvalues2' or 'binary'")
-    tools, dt_core, _ = _load_tools(tools_dir, require_installed=True)
+    tools = get_workshop_tools(tools_dir, require_compiler=True)
     in_p, out_p = Path(input_file).expanduser().resolve(), Path(output_file).expanduser().resolve()
     out_p.parent.mkdir(parents=True, exist_ok=True)
 
-    wine, _, env = _prepare_rc_environment(tools, dt_core, gpu="host", is_vmap=False)
+    wine, _, env = _prepare_rc_environment(tools, gpu="host", is_vmap=False)
     proc = subprocess.run(
-        [str(wine), "dmxconvert.exe", "-i", dt_core.winpath(in_p), "-o", dt_core.winpath(out_p), "-oe", output_encoding],
+        [str(wine), "dmxconvert.exe", "-i", winpath(in_p), "-o", winpath(out_p), "-oe", output_encoding],
         cwd=tools.win64,
         env=env,
         capture_output=True,
@@ -964,8 +1640,9 @@ def build_custom_addon(
 
     with AddonLock(addon_name):
         _ensure_worktree_node_modules()
-        tools, _, _ = _load_tools(tools_dir)
-        steam_dst_game = tools.native / "game" / "dota_addons" / addon_name
+        tools = get_workshop_tools(tools_dir)
+        warn_if_workshop_tools_drifted(tools)
+        steam_dst_game = tools.dota_root / "game" / "dota_addons" / addon_name
         stamp = {} if clean else _load_build_stamp(addon_name)
 
         if skip_vscripts and (

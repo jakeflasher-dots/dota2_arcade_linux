@@ -21,15 +21,23 @@ import re
 import secrets
 import shutil
 import signal
-import struct
 import subprocess
-import sys
 import threading
 import time
 from urllib.parse import unquote, urlsplit
-import zlib
 
+from .ahb_bridge import (
+    DestinationPolicy,
+    Dispatcher,
+    LogReader,
+    Mailbox,
+    Response,
+    atomic_bytes,
+    fetch as ahb_fetch,
+    keyvalues,
+)
 from .gpu import apply_gpu_env
+from . import steam_locator as _steam_locator
 from .steam_locator import (
     RUNTIME_NAMES,
     argv_has_dota_binary,
@@ -46,14 +54,39 @@ from .steam_locator import (
     steam_libraries,
     validate_addon_name,
 )
+from .vpk_reader import VpkArchive
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-AGHS_DIR = REPO_ROOT / "vendor" / "aghs_launcher"
+LUA_DIR = Path(__file__).resolve().parent / "lua"
 SAVE_DIR = REPO_ROOT / "save_data"
 SNIPER_BIN_DIR = REPO_ROOT / ".cache" / "sniper_bin"
 
 OWNER_FILE = ".ahb-owner.json"
 LOCK_FILE = ".ahb-operation.lock"
+
+
+def _effective_main_repo_root() -> Path:
+    """Resolve the primary git repository root (for secondary git worktrees), delegating to `steam_locator` when available."""
+    fn = getattr(_steam_locator, "resolve_main_repo_root", None)
+    if callable(fn):
+        try:
+            return Path(fn())
+        except Exception:
+            pass
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "rev-parse", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            common_dir = (REPO_ROOT / res.stdout.strip()).resolve()
+            if common_dir.is_dir():
+                return common_dir.parent
+    except Exception:
+        pass
+    return REPO_ROOT
 
 _HELD_ADDON_LOCKS: dict[Path, list] = {}
 _HELD_ADDON_LOCKS_MU = threading.Lock()
@@ -230,18 +263,7 @@ def ensure_sniper_lsof_shim() -> tuple[Path, Path]:
     return lsof_path.parent, exec_wrapper
 
 
-# Linux FICLONERANGE ioctl: struct file_clone_range { __s64 src_fd, __u64 src_offset, __u64 src_length, __u64 dest_offset }
-FICLONERANGE = 0x4020940D
 LKV_SAVE_LINE = re.compile(rb"\[LKV_SAVE\] ([0-9a-f]{32}):([A-Za-z0-9_]{1,64}):([0-9a-f]{1,16}):(\d+)/(\d+):([0-9a-f]*)\s*$")
-
-
-def _load_aghs_modules():
-    if str(AGHS_DIR) not in sys.path:
-        sys.path.insert(0, str(AGHS_DIR))
-    import bridge as aghs_bridge  # type: ignore
-    import vpk as aghs_vpk  # type: ignore
-
-    return aghs_bridge, aghs_vpk
 
 
 class LocalhostStorageServer:
@@ -374,8 +396,6 @@ class LKVStoreDaemon:
         unlock_all: bool = True,
         reset_progress: bool = False,
     ):
-        aghs_bridge, _ = _load_aghs_modules()
-        self._aghs_bridge = aghs_bridge
         self.addon = Path(addon)
         self.token = token
         self.unlock_all = unlock_all
@@ -408,7 +428,7 @@ class LKVStoreDaemon:
         )
 
     def _write_kv(self, path: Path, data: dict) -> None:
-        self._aghs_bridge.atomic_bytes(path, (self._aghs_bridge.keyvalues({"lkv": data}) + "\n").encode("utf-8"))
+        atomic_bytes(path, (keyvalues({"lkv": data}) + "\n").encode("utf-8"))
 
     def accept(self, line: bytes) -> None:
         m = LKV_SAVE_LINE.search(line)
@@ -531,10 +551,9 @@ def inspect_workshop_vpk(
     full_scan: bool = False,
 ) -> dict:
     """Statically inspect a subscribed Workshop VPK for localhost playability & server-lock patterns."""
-    _, aghs_vpk = _load_aghs_modules()
     game = locate_native_game_dir(game_dir) if source_vpk is None else None
     vpk_path = locate_workshop_vpk(workshop_id, game_dir=game, explicit=source_vpk)
-    arc = aghs_vpk.Archive(vpk_path)
+    arc = VpkArchive(vpk_path)
 
     title = read_workshop_title(vpk_path, f"Workshop {workshop_id}")
     addoninfo_maps: list[str] = []
@@ -612,75 +631,9 @@ def inspect_workshop_vpk(
     }
 
 
-def write_patched_vpk_aligned(archive, target: Path, replacements: dict[str, bytes]) -> tuple[str, bool]:
+def write_patched_vpk_aligned(archive: VpkArchive, target: Path, replacements: dict[str, bytes]) -> tuple[str, bool]:
     """Build a patched VPK using 4 KiB-aligned Btrfs `FICLONERANGE` zero-copy extents when supported."""
-    _, aghs_vpk = _load_aghs_modules()
-    target = Path(target)
-    if target.resolve() == archive.path.resolve():
-        raise ValueError("Cannot overwrite original Workshop VPK")
-
-    entries = dict(archive.entries)
-    appended = bytearray()
-    for name, content in replacements.items():
-        entries[name] = aghs_vpk.Entry(zlib.crc32(content), 0x7FFF, archive.data_size + len(appended), len(content))
-        appended.extend(content)
-
-    pad_idx = 0
-    while f"scripts/vscripts/__ahb_align_pad_{pad_idx}.txt" in entries:
-        pad_idx += 1
-    pad_name = f"scripts/vscripts/__ahb_align_pad_{pad_idx}.txt"
-    base_entries = dict(entries)
-    base_entries[pad_name] = aghs_vpk.Entry(zlib.crc32(b""), 0x7FFF, 0, 0, b"")
-    old_mod = archive.data_offset % 4096
-    need = (old_mod - ((28 + len(aghs_vpk.directory(base_entries))) % 4096)) % 4096
-    pad_bytes = b" " * need
-    base_entries[pad_name] = aghs_vpk.Entry(zlib.crc32(pad_bytes), 0x7FFF, 0, 0, pad_bytes)
-    aligned_tree = aghs_vpk.directory(base_entries)
-    new_data_offset = 28 + len(aligned_tree)
-
-    if new_data_offset % 4096 == old_mod and archive.data_size >= 4096:
-        temporary = target.with_name(target.name + ".building")
-        try:
-            src_aligned_off, dst_aligned_off = archive.data_offset - old_mod, new_data_offset - old_mod
-            with archive.path.open("rb") as sf, temporary.open("w+b") as df:
-                clone_len = ((archive.stat.st_size - src_aligned_off) // 4096) * 4096
-                if clone_len > 0:
-                    arg = struct.pack("<qQQQ", sf.fileno(), src_aligned_off, clone_len, dst_aligned_off)
-                    fcntl.ioctl(df.fileno(), FICLONERANGE, arg)
-                cloned_end_in_src = src_aligned_off + clone_len
-                needed_end_in_src = archive.data_offset + archive.data_size
-                if needed_end_in_src > cloned_end_in_src:
-                    sf.seek(cloned_end_in_src)
-                    tail = sf.read(needed_end_in_src - cloned_end_in_src)
-                    df.seek(dst_aligned_off + clone_len)
-                    df.write(tail)
-                df.truncate(new_data_offset + archive.data_size)
-                header = struct.pack("<7I", 0x55AA1234, 2, len(aligned_tree), archive.data_size + len(appended), 0, 0, 0)
-                df.seek(0)
-                df.write(header)
-                df.write(aligned_tree)
-                df.seek(new_data_offset + archive.data_size)
-                df.write(appended)
-                df.flush()
-
-            current = archive.path.stat()
-            if (current.st_size, current.st_mtime_ns) != (archive.stat.st_size, archive.stat.st_mtime_ns):
-                raise ValueError("Workshop download changed during the build; wait for Steam and try again")
-            verified = aghs_vpk.Archive(temporary)
-            for name, content in replacements.items():
-                if verified.read(name) != content:
-                    raise ValueError("Reflink VPK verification mismatch")
-            os.replace(temporary, target)
-            ident = f"{archive.tree_hash}:{archive.stat.st_size}:{archive.stat.st_mtime_ns}"
-            for name, content in sorted(replacements.items()):
-                ident += name + hashlib.sha256(content).hexdigest()
-            return hashlib.sha256(ident.encode("utf-8")).hexdigest(), True
-        except OSError:
-            pass
-        finally:
-            temporary.unlink(missing_ok=True)
-
-    return archive.write_patched(target, replacements), False
+    return archive.write_patched_aligned(target, replacements)
 
 
 def snapshot_user_dota_configs(game_dir: Path) -> dict[Path, bytes]:
@@ -752,7 +705,6 @@ def prepare_workshop_addon(
     source_vpk: Path | None = None,
 ) -> tuple[Path, str, dict]:
     """Patch a subscribed Workshop VPK into `game/dota_addons/<addon_name>` with the AHB/1 HTTP adapter."""
-    aghs_bridge, aghs_vpk = _load_aghs_modules()
     game = locate_native_game_dir(game_dir)
     source = locate_workshop_vpk(workshop_id, game_dir=game, explicit=source_vpk)
     addon_slug = validate_addon_name(addon_name or f"ws_{workshop_id}")
@@ -766,7 +718,7 @@ def prepare_workshop_addon(
     if previous and previous.get("project") not in ("aghs-launcher-public", "dota2-arcade-linux"):
         raise ValueError(f"Addon folder {addon} belongs to another tool ({previous.get('project')}).")
 
-    archive = aghs_vpk.Archive(source)
+    archive = VpkArchive(source)
     default_map = detect_default_map(archive)
 
     has_entry_lua = "scripts/vscripts/addon_game_mode.lua" in archive.entries
@@ -775,9 +727,9 @@ def prepare_workshop_addon(
         if any(n in archive.entries for n in ("scripts/vscripts/ahb_bridge.lua", "scripts/vscripts/ahb_workshop.lua")):
             raise ValueError("Source VPK already contains AHB bridge files; point to the clean Steam Workshop VPK.")
         replacements = {
-            "scripts/vscripts/addon_game_mode.lua": (AGHS_DIR / "lua" / "entry.lua").read_bytes(),
+            "scripts/vscripts/addon_game_mode.lua": (LUA_DIR / "entry.lua").read_bytes(),
             "scripts/vscripts/ahb_workshop.lua": archive.read("scripts/vscripts/addon_game_mode.lua"),
-            "scripts/vscripts/ahb_bridge.lua": (AGHS_DIR / "lua" / "http_bridge.lua").read_bytes(),
+            "scripts/vscripts/ahb_bridge.lua": (LUA_DIR / "http_bridge.lua").read_bytes(),
         }
 
     digest = hashlib.sha256()
@@ -803,7 +755,7 @@ def prepare_workshop_addon(
         and (addon / "addoninfo.txt").is_file()
         and (addon / "addoninfo.txt").read_bytes() == info
     ):
-        installed = aghs_vpk.Archive(target)
+        installed = VpkArchive(target)
         if all(installed.read(k) == v for k, v in replacements.items()):
             print(f"[arcade] Addon '{addon_slug}' is already current (map: {default_map}, build: {previous['build_id'][:16]}).", flush=True)
             return addon, default_map, previous
@@ -811,7 +763,7 @@ def prepare_workshop_addon(
     t0 = time.monotonic()
     print(f"[arcade] Preparing local addon '{addon_slug}' from Workshop {workshop_id} ({source.stat().st_size >> 20} MiB)...", flush=True)
     build_id, used_reflink = write_patched_vpk_aligned(archive, target, replacements)
-    aghs_bridge.atomic_bytes(addon / "addoninfo.txt", info)
+    atomic_bytes(addon / "addoninfo.txt", info)
     manifest = {
         "project": "dota2-arcade-linux",
         "schema": 1,
@@ -822,7 +774,7 @@ def prepare_workshop_addon(
         "build_id": build_id,
         "inputs": inputs,
     }
-    aghs_bridge.atomic_bytes(owner, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
+    atomic_bytes(owner, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
     dt_ms = int((time.monotonic() - t0) * 1000)
     mode_str = "Btrfs zero-copy reflink" if used_reflink else "streaming VPK copy"
     print(f"[arcade] Addon '{addon_slug}' ready in {dt_ms}ms ({mode_str}, map: {default_map}, build: {build_id[:16]}).", flush=True)
@@ -1025,7 +977,8 @@ def build_dota_launch_command(
             if p is not None and not str(p).startswith(("/usr/", "/lib/", "/bin/", "/sbin/"))
         ]
 
-        raw_mounts = [str(install_path), str(game_dir.parent), str(REPO_ROOT), str(sniper_bin)]
+        main_repo = _effective_main_repo_root()
+        raw_mounts = [str(install_path), str(game_dir.parent), str(REPO_ROOT), str(main_repo), str(sniper_bin)]
         safe_mounts = list(dict.fromkeys(
             p for p in raw_mounts if p and not p.startswith(("/usr/", "/lib/", "/bin/", "/sbin/"))
         ))
@@ -1059,12 +1012,13 @@ def build_dota_launch_command(
         return cmd, env, dota_exe.parent, effective_game_dir, desc
 
     # Native Linux path:
+    native_mounts = list(dict.fromkeys([str(game_dir.parent), str(REPO_ROOT), str(_effective_main_repo_root())]))
     env = dict(
         os.environ,
         SteamAppId="570",
         SteamGameId="570",
         STEAM_COMPAT_CLIENT_INSTALL_PATH=str(steam_root),
-        STEAM_COMPAT_MOUNTS=f"{game_dir.parent}:{REPO_ROOT}",
+        STEAM_COMPAT_MOUNTS=":".join(native_mounts),
     )
     env = apply_gpu_env(env, gpu=gpu, headless=False, for_proton=False)
     if launch_mode == "steam":
@@ -1153,7 +1107,6 @@ def serve_arcade_session(
     extra_args: list[str] | None = None,
 ) -> int:
     """Run the AHB/1 HTTP + LKV/1 Localhost Storage bridge and optionally launch Native Linux or Proton Dota 2."""
-    aghs_bridge, _ = _load_aghs_modules()
     addon_name = validate_addon_name(addon_name)
     addon = game_dir / "dota_addons" / addon_name
     if not addon.exists():
@@ -1163,10 +1116,9 @@ def serve_arcade_session(
     if reset_progress:
         (SAVE_DIR / f"{addon_name}.json").unlink(missing_ok=True)
 
-    orig_fetch = aghs_bridge.fetch
     local_server: LocalhostStorageServer | None = None
     lkv_daemon: LKVStoreDaemon | None = None
-    dispatcher = None
+    dispatcher: Dispatcher | None = None
     child: subprocess.Popen | None = None
     child_pgid: int | None = None
     tracked_via_proc = False
@@ -1185,27 +1137,28 @@ def serve_arcade_session(
 
         local_server = LocalhostStorageServer(addon_name, unlock_all=unlock_all).start()
         token = secrets.token_hex(16)
-        mailbox = aghs_bridge.Mailbox(addon, token)
+        mailbox = Mailbox(addon, token)
         mailbox.write(
             addon / "scripts" / "aghs_http_bridge.txt",
             {"token": token, "probe": int(probe), "local_origin": local_server.origin, "unlocked_all": 1 if unlock_all else 0},
         )
         lkv_daemon = LKVStoreDaemon(addon, addon_name, token, unlock_all=unlock_all, reset_progress=reset_progress)
-        policy = aghs_bridge.DestinationPolicy(allowed_origins or (), test_loopback=allow_loopback)
+        policy = DestinationPolicy(allowed_origins or (), test_loopback=allow_loopback)
 
+        fetch_fn = ahb_fetch
         if offline_mock:
             def wrapped_fetch(req, pol):
-                resp = orig_fetch(req, pol)
+                resp = ahb_fetch(req, pol)
                 if resp.error or resp.code == 0 or resp.code >= 500:
                     mock_body = json.dumps({"ok": True, "success": True, "unlocked_all": unlock_all, "data": {}}).encode("utf-8")
-                    return aghs_bridge.Response(
+                    return Response(
                         code=200, body=mock_body, headers=[("content-type", "application/json")], elapsed_ms=resp.elapsed_ms
                     )
                 return resp
 
-            aghs_bridge.fetch = wrapped_fetch
+            fetch_fn = wrapped_fetch
 
-        dispatcher = aghs_bridge.Dispatcher(mailbox, policy)
+        dispatcher = Dispatcher(mailbox, policy, fetch_fn=fetch_fn)
         effective_game_dir = game_dir
         launch_plan: tuple[list[str], dict[str, str], Path, Path, str] | None = None
 
@@ -1221,7 +1174,7 @@ def serve_arcade_session(
             effective_game_dir = launch_plan[3]
 
         console_log = effective_game_dir / "dota" / "console.log"
-        reader = aghs_bridge.LogReader(console_log)
+        reader = LogReader(console_log)
 
         if launch and launch_plan is not None:
             cmd, env, launch_cwd, _, launch_desc = launch_plan
@@ -1304,7 +1257,6 @@ def serve_arcade_session(
                     pass
         if launch:
             _terminate_verified_session_pids(addon_name, child_pgid=child_pgid, timeout_sec=4.0)
-        aghs_bridge.fetch = orig_fetch
         if dispatcher is not None:
             dispatcher.close()
         if lkv_daemon is not None:

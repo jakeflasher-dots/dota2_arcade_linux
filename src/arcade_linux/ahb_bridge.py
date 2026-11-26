@@ -1,10 +1,25 @@
-"""AHB/1 framing, HTTP client, and on-disk response mailbox.
+"""AHB/1 length-framed HTTP wire protocol, pinned HTTP/HTTPS client, and KeyValues response mailbox.
 
+AHB/1 Protocol Summary:
+- **Envelopes**: `AHB1` + 4 lowercase hex digits (`field_count <= 1024`), followed by `08x` byte length + raw bytes per
+  field (no trailing delimiter). Request fields: `[method, url, total_ms, idle_ms, mode('form'|'raw'), body,
+  header_count, name/val..., param_count, name/val...]` (<= 1 MiB). Response fields: `[header_count, name/val..., body]`
+  (<= 4 MiB body; <= 4 MiB + 128 KiB total envelope).
+- **Console Request Frames**: Lua prints `[AGHS_HTTP_REQUEST] TOKEN:REQUEST_ID:PART/TOTAL:HEX` (`<= 768` hex chars per
+  frame, `TOKEN` = 32-char session hex, `REQUEST_ID` = `q<boot>_<seq>`) to `game/dota/console.log`.
+- **KeyValues Response Mailbox**: Python writes `scripts/aghs_http_bridge.txt` (root `ahb`) on startup and atomically
+  publishes `scripts/ahb_<TOKEN>/{REQUEST_ID_<PAGE>.kv, REQUEST_ID.kv, index.kv}` (`<= 64` chunks `b0..b63` of `384` raw
+  bytes per page). Lua polls `index.kv` via `LoadKeyValues` and invokes the addon callback at most once.
+- **Acknowledgments**: Lua prints `[AGHS_HTTP_ACK] TOKEN:REQUEST_ID` on completion or timeout so Python unlinks the
+  request's `.kv` files and discards any late worker result.
+
+Adapted from Aghs Launcher (`Copyright (c) 2026 Aghs Launcher contributors` — see `THIRD_PARTY_NOTICES.md`).
 SPDX-License-Identifier: MIT
 """
 from __future__ import annotations
 
 from collections import OrderedDict
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 import http.client
@@ -342,8 +357,16 @@ class Mailbox:
 
 
 class Dispatcher:
-    def __init__(self, mailbox: Mailbox, policy: DestinationPolicy):
-        self.mailbox, self.policy = mailbox, policy
+    def __init__(
+        self,
+        mailbox: Mailbox,
+        policy: DestinationPolicy,
+        *,
+        fetch_fn: Callable[[Request, DestinationPolicy], Response] = fetch,
+    ):
+        self.mailbox = mailbox
+        self.policy = policy
+        self.fetch_fn = fetch_fn
         self.partial = {}
         self.seen = OrderedDict()
         self.active = set()
@@ -399,7 +422,7 @@ class Dispatcher:
             self.mailbox.publish(rid, Response(error='busy'))
             return
         self.active.add(rid)
-        task = self.workers.submit(fetch, request, self.policy)
+        task = self.workers.submit(self.fetch_fn, request, self.policy)
         task.add_done_callback(lambda done, key=rid: self.finished.put((key, done.result())))
 
     def drain(self):

@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
-# Unified CLI entrypoint for dota2-arcade-linux.
-# Automatically uses .venv/bin/python if present (for PySide6 GUI support),
-# resolves secondary git worktrees via `git rev-parse --git-common-dir` to share
-# `<main_repo>/node_modules` and `<main_repo>/.venv/bin/python`,
-# otherwise falls back to system python3 (100% stdlib compatible for CLI commands!).
+# Unified CLI entrypoint for dota2-arcade-linux (100% Python 3.11+ stdlib).
+# Resolves secondary git worktrees via `git rev-parse --git-common-dir` to share
+# `<main_repo>/node_modules` and `<main_repo>/.venv`, and falls back cleanly to
+# system `python3` when `.venv` is absent.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,11 +13,15 @@ if GIT_COMMON_DIR="$(git -C "${REPO_ROOT}" rev-parse --git-common-dir 2>/dev/nul
     fi
 fi
 
-if [[ "${MAIN_REPO_ROOT}" != "${REPO_ROOT}" && ! -e "${REPO_ROOT}/node_modules" && ! -L "${REPO_ROOT}/node_modules" && -d "${MAIN_REPO_ROOT}/node_modules" ]]; then
-    ln -s "${MAIN_REPO_ROOT}/node_modules" "${REPO_ROOT}/node_modules"
+if [[ "${MAIN_REPO_ROOT}" != "${REPO_ROOT}" ]]; then
+    for shared_dir in node_modules .venv; do
+        if [[ ! -e "${REPO_ROOT}/${shared_dir}" && ! -L "${REPO_ROOT}/${shared_dir}" && -d "${MAIN_REPO_ROOT}/${shared_dir}" ]]; then
+            ln -s "${MAIN_REPO_ROOT}/${shared_dir}" "${REPO_ROOT}/${shared_dir}"
+        fi
+    done
 fi
 
-export PYTHONPATH="${REPO_ROOT}/src:${REPO_ROOT}/vendor/dota2-tools-linux:${REPO_ROOT}/vendor/aghs_launcher${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="${REPO_ROOT}/src${PYTHONPATH:+:$PYTHONPATH}"
 
 if [[ -x "${REPO_ROOT}/.venv/bin/python" ]]; then
     exec "${REPO_ROOT}/.venv/bin/python" -m arcade_linux.cli "$@"

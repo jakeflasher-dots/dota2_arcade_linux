@@ -10,16 +10,15 @@ from .demo_logger import (
     export_all_automaton_personas,
     serve_demo_logger_session,
 )
-from .skinchanger import apply_skinchanger_session
 from .gpu import detect_gpus, hyprland_summary
 from .local_bridge import (
     AddonLock,
-    _load_aghs_modules,
     inspect_workshop_vpk,
     prepare_workshop_addon,
     resolve_effective_dota_runtime,
     serve_arcade_session,
 )
+from .skinchanger import apply_skinchanger_session
 from .steam_locator import (
     detect_dota_client_binaries,
     extract_addoninfo_maps,
@@ -30,22 +29,28 @@ from .steam_locator import (
     locate_native_game_dir,
     read_steam_compat_tool_for_app,
     resolve_proton_for_dota,
+    steam_install_app,
     steam_libraries,
     validate_addon_name,
 )
+from .vconsole import open_vconsole_terminal, run_vconsole_shell
 from .workshop import (
     ADDONS_ROOT,
     RUNTIME_NAMES,
     build_custom_addon,
+    cleanup_legacy_tools_artifacts,
     compile_resource,
     dmxconvert_vmap,
     ensure_workshop_tools_installed,
+    get_workshop_tools,
     launch_workshop_tools,
-    load_dota2tools,
     pull_repo_addon,
+    relink_workshop_tools,
     resolve_runtime_entry,
     sync_repo_addon,
 )
+
+RECOMMENDED_PROTON_APPID = 1493710  # Proton Experimental
 
 
 def cmd_doctor(_args) -> int:
@@ -83,23 +88,33 @@ def cmd_doctor(_args) -> int:
         print(f"  dota_game_dir       : ERROR ({exc})")
 
     print("\n=== Dota 2 Workshop Tools (Hybrid Proton + Native Links) ===")
-    dt_core, _, _ = load_dota2tools()
-    tools = dt_core.Tools()
-    tgt, state, current = tools.status()
-    print(f"  tools_dir           : {tools.root}")
-    print(f"  installed           : {tools.installed}")
-    print(f"  native_buildid      : {tgt['buildid']} (up_to_date={current})")
-    print(f"  tools_buildid       : {state.get('buildid', 'not installed')}")
-    script = dt_core.proton_script(tools)
-    rt_appid, rt_ep = resolve_runtime_entry(tools.steam, script)
-    print(f"  selected_proton     : {script}")
-    print(f"  matched_runtime     : {RUNTIME_NAMES.get(rt_appid, rt_appid)} ({'installed' if rt_ep else 'MISSING'})")
-    for d, m in tgt["manifests"].items():
-        print(f"  depot {d}        : target={m} installed={state.get('manifests', {}).get(d)}")
+    try:
+        tools = get_workshop_tools()
+        tgt, state, current = tools.status()
+        missing_compilers = tools.missing_compiler_files()
+        print(f"  tools_dir           : {tools.root}")
+        print(f"  installed           : {tools.installed}")
+        print(f"  compiler_healthy    : {tools.compiler_healthy}")
+        if missing_compilers:
+            print(f"  missing_compilers   : {missing_compilers}")
+        print(f"  native_buildid      : {tgt['buildid']} (up_to_date={current})")
+        print(f"  tools_buildid       : {state.get('buildid', 'not installed')}")
+        script = tools.proton_script()
+        rt_appid, rt_ep = resolve_runtime_entry(tools.steam, script)
+        print(f"  selected_proton     : {script}")
+        print(f"  matched_runtime     : {RUNTIME_NAMES.get(rt_appid or 0, rt_appid)} ({'installed' if rt_ep else 'MISSING'})")
+        for d, m in tgt["manifests"].items():
+            print(f"  depot {d}        : target={m} installed={state.get('manifests', {}).get(d)}")
+        if not current or not tools.compiler_healthy:
+            m_381450 = tgt["manifests"].get("381450", "")
+            print("  action_needed       : run `./arcade tools update`")
+            if m_381450:
+                print(f"  steam_console_cmd   : steam://open/console -> download_depot 570 381450 {m_381450}")
+    except Exception as t_exc:
+        print(f"  tools_status        : ERROR ({t_exc})")
 
     print("\n=== Downloaded Workshop Arcade VPKs ===")
-    _, aghs_vpk = _load_aghs_modules()
-    items = list_installed_workshop_items(vpk_archive_cls=aghs_vpk.Archive)
+    items = list_installed_workshop_items()
     if not items:
         print("  (none)")
     for item in items:
@@ -235,12 +250,139 @@ def cmd_play(args, extra: list[str]) -> int:
         )
 
 
+def _cmd_tools_proton(tools, args) -> int:
+    what = args.what or "list"
+    name = (args.name or "").strip()
+    protons = list_installed_protons(tools.steam)
+    active_script = tools.proton_script()
+    try:
+        active_resolved = active_script.resolve() if active_script.exists() else active_script
+    except OSError:
+        active_resolved = active_script
+
+    if what == "list":
+        for p in protons:
+            p_path = Path(p["path"])
+            try:
+                is_active = p_path.exists() and p_path.resolve() == active_resolved
+            except OSError:
+                is_active = p_path == active_script
+            mark = "*" if is_active else " "
+            ver = str(p.get("version") or "")
+            appid = p.get("appid")
+            kind = "custom" if p.get("custom") or not appid else f"Steam {appid}"
+            rt_label = RUNTIME_NAMES.get(p.get("runtime_appid") or 0, "host")
+            print(f"{mark} {p['name']:30s} {ver:32s} {kind:14s} runtime={rt_label}")
+        rt_appid, rt_ep = resolve_runtime_entry(tools.steam, active_script)
+        print(f"matched runtime: {RUNTIME_NAMES.get(rt_appid or 0, rt_appid)} ({'installed' if rt_ep else 'MISSING'})")
+        return 0
+
+    if what == "use":
+        if not name:
+            raise SystemExit("Pass a Proton folder name, display name, or script path (see `./arcade tools proton list`).")
+        cand_path = Path(name).expanduser()
+        chosen_path: Path | None = None
+        chosen_label = name
+        if cand_path.is_file():
+            chosen_path, chosen_label = cand_path.resolve(), cand_path.parent.name
+        elif (cand_path / "proton").is_file():
+            chosen_path, chosen_label = (cand_path / "proton").resolve(), cand_path.name
+        else:
+            q_low = name.lower()
+            for p in protons:
+                names_low = [str(p["name"]).lower(), str(p.get("display_name", "")).lower(), str(p["path"]).lower()]
+                names_low.extend(c.lower() for c in p.get("compat_names", ()))
+                if q_low in names_low:
+                    chosen_path, chosen_label = Path(p["path"]), str(p["name"])
+                    break
+        if chosen_path is None:
+            avail = ", ".join(p["name"] for p in protons) or "(none)"
+            raise SystemExit(f"Proton {name!r} not found. Installed: {avail}")
+        s = tools.settings
+        s["proton"] = str(chosen_path)
+        tools.save_settings(s)
+        print(f"[workshop] Configured Proton: {chosen_label} ({chosen_path})")
+        return 0
+
+    if what == "install":
+        if name and not name.isdigit():
+            raise SystemExit("Pass a numeric Steam AppID to `./arcade tools proton install [APPID]` (default: 1493710 = Proton Experimental).")
+        appid = int(name) if name else RECOMMENDED_PROTON_APPID
+        steam_install_app(appid)
+        print(f"[workshop] Requested Steam to install AppID {appid}")
+        return 0
+
+    if what == "runtime":
+        rt_appid, rt_ep = resolve_runtime_entry(tools.steam, active_script)
+        if rt_ep is not None:
+            print(f"[workshop] {RUNTIME_NAMES.get(rt_appid or 0, rt_appid)} is already installed ({rt_ep})")
+        elif rt_appid is not None:
+            steam_install_app(rt_appid)
+            print(f"[workshop] Requested Steam to install {RUNTIME_NAMES.get(rt_appid, rt_appid)} ({rt_appid})")
+        else:
+            print("[workshop] Selected Proton does not require a Steam Linux Runtime container.")
+        return 0
+
+    return 0
+
+
 def cmd_tools(args, extra: list[str]) -> int:
     sub = args.tools_cmd or "status"
-    if sub == "setup":
-        root = ensure_workshop_tools_installed(args.dir, proton_name=args.proton)
+    if sub in ("update", "setup"):
+        tools = get_workshop_tools(args.dir)
+        pruned = cleanup_legacy_tools_artifacts(tools)
+        if pruned:
+            print(f"[workshop] Cleaned {len(pruned)} legacy dota2-tools artifact(s).", flush=True)
+        root = ensure_workshop_tools_installed(
+            args.dir,
+            proton_name=args.proton,
+            if_needed=args.if_needed,
+            manual_console=args.manual_console,
+            username=args.username,
+            qr=args.qr,
+        )
         print(f"[workshop] Ready at {root}")
         return 0
+
+    if sub == "status":
+        tools = get_workshop_tools(args.dir)
+        tgt, state, current = tools.status()
+        missing = tools.missing_compiler_files()
+        script = tools.proton_script()
+        rt_appid, rt_ep = resolve_runtime_entry(tools.steam, script)
+        print(
+            f"dota_install     : {tgt['native']} (build {tgt['buildid']}, branch={tgt['branch']}, steam_current={tgt['current']})"
+        )
+        print(f"tools_dir        : {tools.root} (build {state.get('buildid', 'not installed')})")
+        print(f"installed        : {tools.installed}")
+        print(f"compiler_healthy : {tools.compiler_healthy}")
+        if missing:
+            print(f"missing_files    : {', '.join(missing)}")
+        print(f"selected_proton  : {script}")
+        print(f"matched_runtime  : {RUNTIME_NAMES.get(rt_appid or 0, rt_appid)} ({'installed' if rt_ep else 'MISSING'})")
+        for d, m in tgt["manifests"].items():
+            print(f"  depot {d}   : target={m}  installed={state.get('manifests', {}).get(d)}")
+        if current and tools.compiler_healthy:
+            print("status           : up to date (all Workshop Tools compilers healthy)")
+        else:
+            m_381450 = tgt["manifests"].get("381450", "")
+            print("status           : update needed -> run `./arcade tools update`")
+            if m_381450 and (state.get("manifests", {}).get("381450") != m_381450 or not tools.compiler_healthy):
+                print(
+                    "steam_console    : open `steam://open/console` and run:\n"
+                    f"                   download_depot 570 381450 {m_381450}"
+                )
+        return 0
+
+    if sub == "link":
+        tools = get_workshop_tools(args.dir)
+        pruned = cleanup_legacy_tools_artifacts(tools)
+        stats = relink_workshop_tools(tools)
+        print(f"[workshop] Relinked Workshop Tools ({tools.root}): {stats}")
+        if pruned:
+            print(f"[workshop] Cleaned {len(pruned)} legacy dota2-tools artifact(s).")
+        return 0
+
     if sub == "launch":
         addon_slug = validate_addon_name(args.addon) if args.addon else ""
         if addon_slug and (ADDONS_ROOT / addon_slug / "game").is_dir():
@@ -259,6 +401,7 @@ def cmd_tools(args, extra: list[str]) -> int:
             extra_args=extra,
         )
         return proc.wait()
+
     if sub == "compile":
         ok, out = compile_resource(
             Path(args.file),
@@ -270,23 +413,30 @@ def cmd_tools(args, extra: list[str]) -> int:
         )
         print(out)
         return 0 if ok else 1
+
     if sub == "sync-addon":
         dst_game, dst_content = sync_repo_addon(args.addon_name, tools_dir=args.dir)
         print(f"Synced custom addon '{args.addon_name}' (Btrfs CoW real directories):\n  game    -> {dst_game}\n  content -> {dst_content}")
         return 0
+
     if sub == "pull-addon":
         g_cnt, c_cnt = pull_repo_addon(args.addon_name, tools_dir=args.dir)
         print(f"Pulled {g_cnt} game file(s) and {c_cnt} content file(s) back into addons/{args.addon_name}/")
         return 0
 
-    # Delegate remaining subcommands (`gui`, `status`, `proton`, `vconsole`, `new-addon`, `render`, `builds`) to dota2tools CLI:
-    _, _, dt_cli = load_dota2tools()
-    forwarded = []
-    if args.dir:
-        forwarded += ["--dir", str(args.dir)]
-    forwarded.append(sub)
-    forwarded.extend(extra)
-    return dt_cli.main(forwarded) or 0
+    if sub == "proton":
+        tools = get_workshop_tools(args.dir)
+        return _cmd_tools_proton(tools, args)
+
+    if sub == "vconsole":
+        if args.terminal:
+            tools = get_workshop_tools(args.dir)
+            cmd = open_vconsole_terminal(tools.root, str(tools.settings.get("terminal", "")), port=args.port)
+            print(f"[vconsole] Opened terminal: {' '.join(cmd)}")
+            return 0
+        return run_vconsole_shell(port=args.port)
+
+    raise SystemExit(f"Unknown tools subcommand: {sub}")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -365,12 +515,23 @@ def main(argv: list[str] | None = None) -> int:
         p_vc.add_argument("input_file")
         p_vc.add_argument("output_file", nargs="?")
 
-    p_tools = sub.add_parser("tools", help="Manage & launch Dota 2 Workshop Tools (Proton + native symlinks)")
+    p_tools = sub.add_parser("tools", help="Manage & launch Dota 2 Workshop Tools (Proton compilers + native links)")
     p_tools.add_argument("--dir", type=Path, help="Workshop tools directory (default: ~/.local/share/dota2-workshop-tools)")
     t_sub = p_tools.add_subparsers(dest="tools_cmd")
 
-    p_setup = t_sub.add_parser("setup", help="Download/update Windows depots + DLC 381450 via running Steam client & link native files")
-    p_setup.add_argument("--proton", help="Proton version to configure (default: Proton - Experimental)")
+    for upd_name, upd_help in (
+        ("update", "Install/update Windows compiler depots (373302/373303 + Steam DLC 381450) & relink shared game files"),
+        ("setup", "Alias for `tools update`: install/update Workshop Tools depots & relink shared game files"),
+    ):
+        p_upd = t_sub.add_parser(upd_name, help=upd_help)
+        p_upd.add_argument("--proton", help="Proton version to configure (default: Proton - Experimental)")
+        p_upd.add_argument("--if-needed", action="store_true", help="Exit immediately if Workshop Tools match Dota 2's build and all compilers are healthy")
+        p_upd.add_argument("--manual-console", action="store_true", help="Print `steam://open/console` `download_depot` instructions without auto-dispatching")
+        p_upd.add_argument("--username", help="Optional Steam account username for DepotDownloader (otherwise uses running Steam client for 381450)")
+        p_upd.add_argument("--qr", action="store_true", help="Log into DepotDownloader via Steam Mobile QR code (requires --username)")
+
+    t_sub.add_parser("status", help="Inspect Workshop Tools build/manifest alignment and compiler binary integrity")
+    t_sub.add_parser("link", help="Re-synchronize shared Dota 2 files and `dota_addons` links inside Workshop Tools")
 
     p_launch = t_sub.add_parser("launch", help="Launch Dota 2 Workshop Tools (`dota2cfg.exe` or `dota2.exe -tools`)")
     p_launch.add_argument("--addon", "-a", help="Addon name to open in Workshop Tools")
@@ -397,8 +558,13 @@ def main(argv: list[str] | None = None) -> int:
         p_s = t_sub.add_parser(sync_cmd, help=help_txt)
         p_s.add_argument("addon_name", help="Name of addon under repo `addons/`")
 
-    for passthrough in ("gui", "status", "proton", "vconsole", "new-addon", "render", "builds"):
-        t_sub.add_parser(passthrough, help=f"Passthrough to dota2-tools `{passthrough}`")
+    p_prot = t_sub.add_parser("proton", help="List or select Proton builds and matching Steam Linux Runtime containers")
+    p_prot.add_argument("what", nargs="?", choices=["list", "use", "install", "runtime"], default="list")
+    p_prot.add_argument("name", nargs="?", help="Proton folder/display name, script path, or Steam AppID")
+
+    p_vc_tool = t_sub.add_parser("vconsole", help="Interactive TCP VConsole client (waits for running Dota 2 `-vconsole` on port 29000)")
+    p_vc_tool.add_argument("--port", type=int, default=29000, help="VConsole TCP port (default: 29000)")
+    p_vc_tool.add_argument("--terminal", action="store_true", help="Open VConsole in a new terminal window")
 
     p_demo = sub.add_parser(
         "demo-logger",
@@ -462,8 +628,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd in (None, "doctor"):
         return cmd_doctor(args)
     if args.cmd == "list-workshop":
-        _, aghs_vpk = _load_aghs_modules()
-        items = list_installed_workshop_items(vpk_archive_cls=aghs_vpk.Archive)
+        items = list_installed_workshop_items()
         for item in items:
             print(f"{item.workshop_id:12s}  {item.size_bytes >> 20:5d} MiB  maps=[{', '.join(item.maps)}]  {item.title}")
         return 0

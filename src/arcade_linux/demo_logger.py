@@ -24,18 +24,17 @@ import subprocess
 import threading
 import time
 from typing import Any
-import zlib
 
 from .local_bridge import (
     REPO_ROOT,
     SAVE_DIR,
-    _load_aghs_modules,
     build_dota_launch_command,
     find_native_dota_pids,
     restore_user_dota_configs,
     snapshot_user_dota_configs,
 )
 from .steam_locator import is_dota_running, locate_native_game_dir
+from .vpk_reader import open_vpk
 
 CACHE_DIR = REPO_ROOT / ".cache"
 SCHEMA_CACHE_REV = 3
@@ -150,20 +149,6 @@ def _unescape_kv(s: str) -> str:
     if "\\" not in s:
         return s
     return _ESCAPE_RE.sub(lambda m: _ESCAPE_MAP.get(m.group(0), m.group(0)), s)
-
-
-def _read_split_vpk_entry(arc: Any, name: str) -> bytes:
-    """Read an entry from either a self-contained VPK (`0x7FFF`) or multi-part `pak01_dir.vpk` (`pak01_NNN.vpk`)."""
-    entry = arc.entries[name]
-    if entry.archive == 0x7FFF:
-        return arc.read(name)
-    part_path = arc.path.with_name(arc.path.name.replace("_dir.vpk", f"_{entry.archive:03d}.vpk"))
-    with part_path.open("rb") as stream:
-        stream.seek(entry.offset)
-        data = entry.preload + stream.read(entry.length)
-    if len(data) != len(entry.preload) + entry.length or (zlib.crc32(data) & 0xFFFFFFFF) != entry.crc:
-        raise ValueError(f"VPK CRC mismatch while reading {name}")
-    return data
 
 
 def parse_kv1_nested(text: str) -> dict[str, Any]:
@@ -298,12 +283,11 @@ class EconSchemaResolver:
 
     @classmethod
     def load(cls, game_dir: Path) -> EconSchemaResolver:
-        _, aghs_vpk = _load_aghs_modules()
         pak_path = game_dir / "dota" / "pak01_dir.vpk"
         if not pak_path.is_file():
             raise FileNotFoundError(f"Dota 2 VPK not found: {pak_path}")
 
-        arc = aghs_vpk.Archive(pak_path)
+        arc = open_vpk(pak_path)
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         cache_file = CACHE_DIR / f"econ_schema_v{SCHEMA_CACHE_REV}_{arc.tree_hash[:16]}.pkl"
         if cache_file.is_file():
@@ -319,9 +303,9 @@ class EconSchemaResolver:
         print("[demo-logger] Indexing Dota 2 cosmetic schema & ZH/EN localizations from pak01_dir.vpk...", flush=True)
 
         def read_txt(vpk_rel: str) -> str:
-            if vpk_rel not in arc.entries:
+            if vpk_rel not in arc:
                 return ""
-            return _read_split_vpk_entry(arc, vpk_rel).decode("utf-8-sig", errors="replace")
+            return arc.read(vpk_rel).decode("utf-8-sig", errors="replace")
 
         items_zh = parse_kv1_localization_tokens(read_txt("resource/localization/items_schinese.txt"))
         items_en = parse_kv1_localization_tokens(read_txt("resource/localization/items_english.txt"))

@@ -1,4 +1,4 @@
-"""Linux Steam, native/Proton Dota 2, Workshop VPK, and process discovery."""
+"""Linux Steam, native/Proton Dota 2, binary/text VDF, Workshop VPK, and process discovery."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -6,10 +6,15 @@ import json
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 from typing import Any
 
 APP_ID = "570"
+DOTA_APPID = 570
+DOTA_WINDOWS_DEPOTS: tuple[int, ...] = (373302, 373303, 381450)
+RECOMMENDED_PROTON_APPID = 1493710  # Proton - Experimental
+
 SOLDIER_APPID = 1391110
 SNIPER_APPID = 1628350
 SLR4_APPID = 4183110
@@ -37,6 +42,33 @@ _NON_GAME_ARGV0 = frozenset(
     {"grep", "egrep", "fgrep", "rg", "pgrep", "pkill", "python", "python3", "bash", "sh", "zsh", "fish"}
 )
 
+_DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[2]
+_MAIN_REPO_CACHE: dict[Path, Path] = {}
+
+
+def resolve_main_repo_root(repo_root: Path | None = None) -> Path:
+    """Resolve the primary git repository root via `git rev-parse --git-common-dir` for secondary worktrees."""
+    base = (repo_root or _DEFAULT_REPO_ROOT).resolve()
+    cached = _MAIN_REPO_CACHE.get(base)
+    if cached is not None:
+        return cached
+    resolved = base
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(base), "rev-parse", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            common_dir = (base / res.stdout.strip()).resolve()
+            if common_dir.is_dir():
+                resolved = common_dir.parent
+    except Exception:
+        pass
+    _MAIN_REPO_CACHE[base] = resolved
+    return resolved
+
 
 def validate_addon_name(name: str) -> str:
     """Ensure an addon name is a single safe Source 2 directory identifier (no `/` or `..`)."""
@@ -55,6 +87,176 @@ class WorkshopItem:
     size_bytes: int
     title: str
     maps: list[str]
+
+
+def parse_vdf_text(text: str) -> dict[str, Any]:
+    """Parse hierarchical Valve KeyValues1 text (`libraryfolders.vdf`, `appmanifest_*.acf`)."""
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    toks: list[str] = []
+    i, n = 0, len(text)
+    while i < n:
+        c = text[i]
+        if c == '"':
+            j = i + 1
+            buf: list[str] = []
+            while j < n and text[j] != '"':
+                if text[j] == "\\" and j + 1 < n:
+                    j += 1
+                    esc = text[j]
+                    buf.append({"n": "\n", "t": "\t", "r": "\r", '"': '"', "\\": "\\"}.get(esc, esc))
+                else:
+                    buf.append(text[j])
+                j += 1
+            toks.append("".join(buf))
+            i = j + 1
+        elif c in "{}":
+            toks.append(c)
+            i += 1
+        elif text.startswith("//", i):
+            nl = text.find("\n", i)
+            i = n if nl < 0 else nl + 1
+        else:
+            i += 1
+
+    def _merge_dict(dst: dict[str, Any], src: dict[str, Any]) -> dict[str, Any]:
+        for k, v in src.items():
+            if isinstance(v, dict) and isinstance(dst.get(k), dict):
+                _merge_dict(dst[k], v)
+            else:
+                dst[k] = v
+        return dst
+
+    def _parse_block(k: int) -> tuple[dict[str, Any], int]:
+        out: dict[str, Any] = {}
+        total = len(toks)
+        while k < total and toks[k] != "}":
+            key = toks[k]
+            if key == "{" or k + 1 >= total:
+                break
+            if toks[k + 1] == "{":
+                sub, k = _parse_block(k + 2)
+                if k < total and toks[k] == "}":
+                    k += 1
+                if isinstance(out.get(key), dict):
+                    _merge_dict(out[key], sub)
+                else:
+                    out[key] = sub
+            else:
+                out[key] = toks[k + 1]
+                k += 2
+        return out, k
+
+    return _parse_block(0)[0]
+
+
+def read_steam_appinfo(steam_root: Path, app_ids: set[int] | None = None) -> dict[int, dict[str, Any]]:
+    """Parse `{appid: KeyValues}` from Steam's binary `appcache/appinfo.vdf` (v28 inline or v29+ string table).
+
+    Adapted from `leamare/dota2-tools-linux` (MIT) and hardened for Binary KV1 value types `0..11`,
+    explicit magic validation (`0x07564428` / `0x07564429+`), dynamic entry header verification, and early exit.
+    """
+    vdf_path = Path(steam_root) / "appcache" / "appinfo.vdf"
+    if not vdf_path.is_file():
+        raise FileNotFoundError(f"Steam appinfo cache not found: {vdf_path}")
+    b = vdf_path.read_bytes()
+    if len(b) < 16:
+        raise ValueError(f"Truncated Steam appinfo.vdf ({len(b)} bytes): {vdf_path}")
+
+    magic, _universe = struct.unpack_from("<II", b, 0)
+    if (magic & 0xFFFFFF00) != 0x07564400:
+        raise ValueError(f"Invalid appinfo.vdf magic 0x{magic:08x} in {vdf_path}")
+    ver = magic & 0xFF
+    if ver < 0x28:
+        raise ValueError(f"Unsupported legacy appinfo.vdf version 0x{ver:02x} in {vdf_path}")
+
+    has_string_table = ver >= 0x29
+    strings: list[str] = []
+    if has_string_table:
+        (stoff,) = struct.unpack_from("<q", b, 8)
+        if stoff < 16 or stoff + 4 > len(b):
+            raise ValueError(f"Invalid appinfo.vdf v{ver:02x} string table offset {stoff}")
+        (count,) = struct.unpack_from("<I", b, stoff)
+        p = stoff + 4
+        for _ in range(count):
+            e = b.index(b"\x00", p)
+            strings.append(b[p:e].decode("utf-8", "replace"))
+            p = e + 1
+        pos, end = 16, stoff
+    else:
+        pos, end = 8, len(b)
+
+    def _read_kv(p: int) -> tuple[dict[str, Any], int]:
+        d: dict[str, Any] = {}
+        while True:
+            t = b[p]
+            p += 1
+            if t in (8, 11):
+                return d, p
+            if has_string_table:
+                idx = struct.unpack_from("<I", b, p)[0]
+                k = strings[idx]
+                p += 4
+            else:
+                e = b.index(b"\x00", p)
+                k = b[p:e].decode("utf-8", "replace")
+                p = e + 1
+            if t == 0:
+                v, p = _read_kv(p)
+            elif t == 1:
+                e = b.index(b"\x00", p)
+                v = b[p:e].decode("utf-8", "replace")
+                p = e + 1
+            elif t == 2:
+                v = struct.unpack_from("<i", b, p)[0]
+                p += 4
+            elif t == 3:
+                v = struct.unpack_from("<f", b, p)[0]
+                p += 4
+            elif t in (4, 6):
+                v = struct.unpack_from("<I", b, p)[0]
+                p += 4
+            elif t == 5:
+                e = p
+                while e + 1 < len(b) and b[e : e + 2] != b"\x00\x00":
+                    e += 2
+                v = b[p:e].decode("utf-16-le", "replace")
+                p = e + 2
+            elif t == 7:
+                v = struct.unpack_from("<Q", b, p)[0]
+                p += 8
+            elif t == 9:
+                v = struct.unpack_from("<h", b, p)[0]
+                p += 2
+            elif t == 10:
+                v = struct.unpack_from("<q", b, p)[0]
+                p += 8
+            else:
+                raise ValueError(f"appinfo.vdf: unknown binary KV type {t} at byte {p - 1}")
+            d[k] = v
+
+    # Entry header after `<II` (appid, size) is 60 bytes in v28/v29:
+    # infostate(4) + last_updated(4) + access_token(8) + sha1_txt(20) + change_number(4) + sha1_bin(20).
+    out: dict[int, dict[str, Any]] = {}
+    while pos + 8 <= end:
+        appid, size = struct.unpack_from("<II", b, pos)
+        if appid == 0:
+            break
+        entry_end = pos + 8 + size
+        if app_ids is None or appid in app_ids:
+            kv_start = pos + 68
+            if kv_start < entry_end and b[kv_start] != 0 and ver > 0x29:
+                # Future-proof guard if Valve appends fields to the per-app header in v30+:
+                for probe in range(pos + 68, min(entry_end, pos + 116), 4):
+                    if b[probe] == 0:
+                        kv_start = probe
+                        break
+            parsed_root, _ = _read_kv(kv_start)
+            out[appid] = parsed_root.get("appinfo", parsed_root)
+            if app_ids is not None and len(out) >= len(app_ids):
+                break
+        pos = entry_end
+    return out
 
 
 def parse_vdf_kv_pairs(text: str) -> dict[str, str]:
@@ -97,11 +299,13 @@ def read_workshop_title(vpk_path: Path, default: str = "") -> str:
 
 
 def extract_archive_maps(archive) -> list[str]:
-    """Extract playable map names from a Workshop `vpk.Archive` (`addoninfo.txt` or `maps/*.vpk` fallback)."""
-    if "addoninfo.txt" in archive.entries:
-        if maps := extract_addoninfo_maps(archive.read("addoninfo.txt").decode("utf-8", errors="replace")):
+    """Extract playable map names from a Workshop `VpkArchive` (`addoninfo.txt` or `maps/*.vpk` fallback)."""
+    entries = getattr(archive, "entries", archive)
+    if "addoninfo.txt" in entries:
+        raw = archive.read("addoninfo.txt") if hasattr(archive, "read") else archive["addoninfo.txt"].read()
+        if maps := extract_addoninfo_maps(raw.decode("utf-8", errors="replace")):
             return maps
-    return sorted(Path(e).stem for e in archive.entries if e.startswith("maps/") and e.endswith(".vpk"))
+    return sorted(Path(e).stem for e in entries if e.startswith("maps/") and e.endswith(".vpk"))
 
 
 def steam_roots() -> list[Path]:
@@ -149,6 +353,108 @@ def steam_libraries(steam_root: Path | None = None) -> list[Path]:
     return libraries
 
 
+def _resolve_steam_client_root(preferred: Path | None = None) -> Path:
+    """Locate the primary Steam client root containing `appcache/appinfo.vdf`."""
+    if preferred is not None:
+        cand = Path(preferred).expanduser().resolve()
+        if (cand / "appcache" / "appinfo.vdf").is_file():
+            return cand
+    for root in steam_roots():
+        if (root / "appcache" / "appinfo.vdf").is_file():
+            return root
+    if preferred is not None:
+        return Path(preferred).expanduser().resolve()
+    roots = steam_roots()
+    if roots:
+        return roots[0]
+    return Path.home() / ".local" / "share" / "Steam"
+
+
+def locate_dota_appmanifest(
+    steam_root: Path | None = None,
+    explicit_dota_dir: str | Path | None = None,
+) -> tuple[Path, dict[str, Any], Path]:
+    """Locate Dota 2's install root (`.../dota 2 beta`), parsed `AppState` manifest, and Steam client root."""
+    resolved_steam = _resolve_steam_client_root(steam_root)
+    explicit_str = str(explicit_dota_dir or "").strip()
+    if explicit_str:
+        exp = Path(explicit_str).expanduser().resolve()
+        if exp.name == "game" and (exp / "dota").is_dir():
+            exp = exp.parent
+        for anc in (exp.parent, *exp.parents):
+            acf = anc / f"appmanifest_{DOTA_APPID}.acf"
+            if acf.is_file():
+                man = parse_vdf_text(acf.read_text(encoding="utf-8", errors="replace")).get("AppState", {})
+                return exp, man, resolved_steam
+
+    for lib in steam_libraries(steam_root):
+        apps = lib / "steamapps"
+        acf = apps / f"appmanifest_{DOTA_APPID}.acf"
+        if not acf.is_file():
+            continue
+        man = parse_vdf_text(acf.read_text(encoding="utf-8", errors="replace")).get("AppState", {})
+        installdir = man.get("installdir", "dota 2 beta")
+        dota_root = Path(explicit_str).expanduser().resolve() if explicit_str else (apps / "common" / installdir).resolve()
+        return dota_root, man, resolved_steam
+
+    raise FileNotFoundError("Dota 2 (AppID 570) is not installed in any Steam library.")
+
+
+def resolve_dota_target_manifests(
+    steam_root: Path | None = None,
+    explicit_dota_dir: str | Path | None = None,
+) -> dict[str, Any]:
+    """Resolve Dota 2's installed build, active branch, locally installed depots, and target Windows depot manifests."""
+    dota_root, man, resolved_steam = locate_dota_appmanifest(steam_root, explicit_dota_dir)
+    uc = man.get("UserConfig", {})
+    mc = man.get("MountedConfig", {})
+    branch = (
+        (uc.get("BetaKey") if isinstance(uc, dict) else None)
+        or (uc.get("betakey") if isinstance(uc, dict) else None)
+        or (mc.get("BetaKey") if isinstance(mc, dict) else None)
+        or "public"
+    )
+    app_data = read_steam_appinfo(resolved_steam, {DOTA_APPID}).get(DOTA_APPID, {})
+    depots = app_data.get("depots", {})
+    branches = depots.get("branches", {}) if isinstance(depots, dict) else {}
+    branch_info = branches.get(branch, {}) if isinstance(branches, dict) else {}
+    current_buildid = str(branch_info.get("buildid", "")) if isinstance(branch_info, dict) else ""
+
+    manifests: dict[str, str] = {}
+    for d in DOTA_WINDOWS_DEPOTS:
+        d_entry = depots.get(str(d), {}) if isinstance(depots, dict) else {}
+        m_map = d_entry.get("manifests", {}) if isinstance(d_entry, dict) else {}
+        gid = m_map.get(branch) or m_map.get("public")
+        if gid is None:
+            raise KeyError(f"Missing manifest for Dota 2 depot {d} (branch={branch!r}) in {resolved_steam}/appcache/appinfo.vdf")
+        manifests[str(d)] = str(gid["gid"] if isinstance(gid, dict) else gid)
+
+    installed_depots: dict[str, str] = {}
+    raw_inst = man.get("InstalledDepots", {})
+    if isinstance(raw_inst, dict):
+        for dep_id, dep_info in raw_inst.items():
+            if isinstance(dep_info, dict) and "manifest" in dep_info:
+                installed_depots[str(dep_id)] = str(dep_info["manifest"])
+
+    try:
+        state_flags_int = int(str(man.get("StateFlags", "0")).strip() or "0")
+    except ValueError:
+        state_flags_int = 0
+
+    return {
+        "native": str(dota_root),
+        "dota_root": str(dota_root),
+        "steam_root": str(resolved_steam),
+        "buildid": str(man.get("buildid", "")),
+        "branch": branch,
+        "current": current_buildid,
+        "state_flags": state_flags_int,
+        "installed": (state_flags_int & 4) != 0,
+        "installed_depots": installed_depots,
+        "manifests": manifests,
+    }
+
+
 def locate_native_game_dir(explicit: str | Path | None = None) -> Path:
     """Locate Dota 2's `game/` folder (containing `dota_addons/` and `dota/`, for either Native or Proton depots)."""
     if explicit:
@@ -194,7 +500,6 @@ def read_steam_compat_tool_for_app(steam_root: Path | None = None, app_id: str =
         m_map = re.search(r'"CompatToolMapping"\s*\{', txt)
         if not m_map:
             continue
-        # Walk balanced braces of CompatToolMapping block:
         pos = m_map.end()
         depth = 1
         while pos < len(txt) and depth > 0:
@@ -239,40 +544,63 @@ def resolve_slr_entrypoint(steam_root: Path | None, proton_script: str | Path) -
     return rt_appid, None
 
 
+def _read_proton_version(folder: Path) -> str:
+    try:
+        parts = (folder / "version").read_text(encoding="utf-8", errors="replace").split()
+        return parts[-1] if parts else ""
+    except OSError:
+        return ""
+
+
 def list_installed_protons(steam_root: Path | None = None) -> list[dict[str, Any]]:
     """Discover all installed Proton builds across user/system `compatibilitytools.d` and Steam libraries."""
     roots = [steam_root.expanduser().resolve()] if steam_root else steam_roots()
+    user_custom_dirs: set[Path] = set()
     custom_bases: list[Path] = []
     for r in roots:
+        udir = (r / "compatibilitytools.d").resolve()
+        user_custom_dirs.add(udir)
         custom_bases.append(r / "compatibilitytools.d")
     custom_bases.extend([
         Path("/usr/share/steam/compatibilitytools.d"),
         Path("/usr/local/share/steam/compatibilitytools.d"),
     ])
 
-    candidate_scripts: list[Path] = []
+    # Tuple: `(script_path, appid, is_user_custom)`
+    candidates: list[tuple[Path, int | None, bool]] = []
     seen_scripts: set[Path] = set()
     for base in custom_bases:
         if base.is_dir():
+            is_user_custom = base.resolve() in user_custom_dirs
             for script in sorted(base.glob("*/proton")):
                 if script.is_file():
                     real = script.resolve()
                     if real not in seen_scripts:
                         seen_scripts.add(real)
-                        candidate_scripts.append(script)
+                        candidates.append((script, None, is_user_custom))
 
     for lib in steam_libraries(steam_root):
-        common = lib / "steamapps" / "common"
-        if common.is_dir():
-            for script in sorted(common.glob("*/proton")):
-                if script.is_file():
-                    real = script.resolve()
-                    if real not in seen_scripts:
-                        seen_scripts.add(real)
-                        candidate_scripts.append(script)
+        apps = lib / "steamapps"
+        common = apps / "common"
+        if not common.is_dir():
+            continue
+        installdir_to_appid: dict[str, int] = {}
+        for acf in apps.glob("appmanifest_*.acf"):
+            try:
+                st = parse_vdf_text(acf.read_text(encoding="utf-8", errors="replace")).get("AppState", {})
+                if "installdir" in st and "appid" in st:
+                    installdir_to_appid[str(st["installdir"])] = int(st["appid"])
+            except (OSError, ValueError, TypeError):
+                continue
+        for script in sorted(common.glob("*/proton")):
+            if script.is_file():
+                real = script.resolve()
+                if real not in seen_scripts:
+                    seen_scripts.add(real)
+                    candidates.append((script, installdir_to_appid.get(script.parent.name), False))
 
     out: list[dict[str, Any]] = []
-    for script in candidate_scripts:
+    for script, appid, is_user_custom in candidates:
         folder = script.parent
         compat_names: list[str] = [folder.name]
         display_name = folder.name
@@ -298,9 +626,21 @@ def list_installed_protons(steam_root: Path | None = None) -> list[dict[str, Any
             "display_name": display_name,
             "compat_names": compat_names,
             "path": script,
+            "version": _read_proton_version(folder),
+            "appid": appid,
+            "custom": is_user_custom,
             "runtime_appid": rt_appid,
         })
     return out
+
+
+def steam_install_app(appid: int) -> None:
+    """Ask the running Steam client to install a tool/app (`steam://install/<appid>`)."""
+    subprocess.Popen(
+        ["xdg-open", f"steam://install/{int(appid)}"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
 
 def resolve_proton_for_dota(
@@ -405,6 +745,14 @@ def locate_workshop_vpk(workshop_id: str, game_dir: Path | None = None, explicit
 
 def list_installed_workshop_items(vpk_archive_cls=None) -> list[WorkshopItem]:
     """List all non-empty downloaded Dota 2 Workshop `.vpk` maps across Steam libraries."""
+    if vpk_archive_cls is None:
+        try:
+            from .vpk_reader import VpkArchive
+
+            vpk_archive_cls = VpkArchive
+        except Exception:
+            vpk_archive_cls = None
+
     items: list[WorkshopItem] = []
     seen_ids: set[str] = set()
     for lib in steam_libraries():

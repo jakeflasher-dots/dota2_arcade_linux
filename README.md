@@ -1,8 +1,8 @@
 # dota2-arcade-linux
 
 CachyOS + Hyprland + NVIDIA/AMD toolkit and custom Dota 2 Arcade studio:
-1. **Proton `dx11` (`DXVK`) Primary Baseline + Hybrid Workshop Tools + Native Linux Fallback** — launches `win64/dota2.exe` (`-dx11` $\rightarrow$ DXVK) or native Linux Dota 2 alongside Proton `resourcecompiler.exe`, `dmxconvert.exe`, and Hammer via Btrfs `FICLONE` reflinks.
-2. **Localhost Arcade Launcher, Bridge & Automated Skinchanger (`./arcade`)** — runs local custom addons (`100% SANDBOX` default) and subscribed Steam Workshop maps (`AHB/1` HTTP + `LKV/1` KeyValues bridge) with `-language schinese`, `60 FPS` default cap, automatic `machine_convars.vcfg` / `video.txt` snapshot & restore, and post-quit Hero Demo cosmetic replacement (`./arcade demo-logger`).
+1. **Proton `dx11` (`DXVK`) Primary Baseline + Self-Healing Headless Workshop Tools + Native Linux Fallback** — launches `win64/dota2.exe` (`-dx11` $\rightarrow$ DXVK) or native Linux Dota 2 alongside headless Proton `resourcecompiler.exe` and `dmxconvert.exe` (`./arcade tools update` auto-dispatches & verifies Steam Console `download_depot 570 381450` + Proton `800 MB` Btrfs `FICLONE` fast-path, `0` GUI/third-party Python deps).
+2. **Pure-Stdlib Localhost Arcade Launcher, Bridge & Automated Skinchanger (`./arcade`)** — `100%` Python `3.11+` stdlib (`0` `vendor/` dependencies): runs local custom addons (`100% SANDBOX` default) and inline or multi-chunk Steam Workshop VPKs (`AHB/1` HTTP + `LKV/1` KeyValues bridge) with `-language schinese`, `60 FPS` default cap, automatic `machine_convars.vcfg` / `video.txt` snapshot & restore, port `29000` VConsole shell, and post-quit Hero Demo cosmetic replacement (`./arcade demo-logger`).
 3. **`outworld_tavern` (*幽冥酒馆：虚空试炼 / Outworld Tavern: Sovereign's Trial*)** — 16-round 10-Faction Sandbox Roguelite OMG + `3×3` Squad Auto-Battler Tactical RPG built with TypeScriptToLua (`luaTarget: "JIT"`) and 4-layer Panorama TypeScript (`esbuild`).
 
 ## Quick Start
@@ -24,8 +24,9 @@ CachyOS + Hyprland + NVIDIA/AMD toolkit and custom Dota 2 Arcade studio:
 .venv/bin/python addons/outworld_tavern/scripts/gen_tavern_kv.py
 .venv/bin/python addons/outworld_tavern/scripts/gen_outworld_vmap.py && ./arcade build outworld_tavern
 
-# System health check & subscribed Steam Workshop map playback:
+# System health check, Workshop Tools compiler update & subscribed Steam Workshop map playback:
 ./arcade doctor
+./arcade tools update
 ./arcade inspect 2483181385
 ./arcade play --workshop-id 2483181385 --map aghanim3
 ```
@@ -72,7 +73,7 @@ After a TSTL bump, diff the generated Lua (gitignored, so snapshot `addons/outwo
 ## `outworld_tavern` Architecture
 
 - **Unified UIDs & Data-Oriented (`DoD`) Roster/Dresser Pipeline**: Single-source `data/units/*.jsonl` (`CM001..127` Commanders, `AH001..110` Ally Captains + `{ uid, count }` `AC001..180` Retinues, `EH001..053` Enemy Captains + `EC001..078` Creeps, `EB001..011` Bosses, `SM01..20` Summons, `TW001..006` / `NG001..004` / `SB001` Constructs) compile via `gen_unit_roster.py` into flat UID-keyed `roster_specs.lua` (`579` `UNIT_ENTRIES[uid]`, pre-merged `rbg`/`wbg` bodygroups, pre-baked `am` activity modifiers, integer `flags` bitmasks, and `wi` wearable-slot VFX indices) driving `IsServer()`-gated `entindex` `DresserSoA` (`unit_dresser.ts`) and `10 Hz` `0..2048` IAUS SoA (`iaus_core.ts`).
-- **10-Faction `127`-Commander Strategy UI, Two-Stage OMG (`[F7]`), Constellation (`[N]`) & `100`-Slot Armory (`[F9]`)**: Static-DOM 4-layer Panorama (`tavern/` + `warroom/`, `230` `@define fs_*` tokens, `0` `$.CreatePanel` churn, zero-FFI `#unitname` `<UID> <NameZh>` cache), Stage 1 `1->3` Birth-Skill Mutations (`844` `YCoCg-DXT5` `spellicons/ot_crpg/` AI icons) + Stage 2 Cross-Hero OMG Pool, `103`-node `AttributeTalentEngine`, `512` `ot_u_*` unit abilities (`UnitEventHub` single-dummy funnel), and `SquadArmoryManager` (`10 × (6 + 1[TP·时空] + 3)` slots + `30`-slot War-Chest).
+- **10-Faction `127`-Commander Strategy UI, Two-Stage OMG (`[F7]`), Constellation (`[N]`) & `100`-Slot Armory (`[F9]`)**: Static-DOM 4-layer Panorama (`tavern/` + `warroom/`, `230` `@define fs_*` tokens, `0` `$.CreatePanel` churn, vanilla `DOTA_DEFAULT_UI_ACTION_MINIMAP`, and `native_hud.ts` zero-FFI `#unitname` `<UID> <NameZh>` cache), Stage 1 `1->3` Birth-Skill Mutations (`844` `YCoCg-DXT5` `spellicons/ot_crpg/` AI icons) + Stage 2 Cross-Hero OMG Pool, `103`-node `AttributeTalentEngine`, `512` `ot_u_*` unit abilities (`UnitEventHub` single-dummy funnel), and `SquadArmoryManager` (`10 × (6 + 1[TP·时空] + 3)` slots + `30`-slot War-Chest).
 - **11-Biome Submaps & 16-Round Boss Campaign**: Home Tavern + `1` static (`WOODLAND_SHRINE`) + `10` dynamic `6,144 × 6,144u` submaps (`7` `Z=0` ring slots, `7,680u` stride), `3` Pre-Timewarp `451.5u` Act Boss Encounters (`R3, R8, R12` from `EB001..010`), `3` Timewarped Neutral Gauntlets + Triple-Grid Bazaars (`R4, R9, R13`), and Kalman/KKT `AmonDirector` culminating in the `R16` 3-Phase Sovereign (`EB011` on `#2 FROSTSPIRE_GLACIER`).
 
 ## Repository Layout
@@ -81,10 +82,10 @@ After a TSTL bump, diff the generated Lua (gitignored, so snapshot `addons/outwo
 dota2-arcade-linux/
 ├── AGENTS.md                     # Studio invariants, architecture map & playtest guardrails
 ├── arcade                        # Unified CLI: doctor, build, play, demo-logger, vmap, inspect, tools
+├── pyproject.toml                # Pure Python 3.11+ stdlib package definition (`0` external runtime deps)
 ├── package.json                  # Node toolchain: typescript, typescript-to-lua, @moddota/*-types, esbuild
-├── src/arcade_linux/             # Launcher, demo_logger, skinchanger, vpk_reader, AHB/LKV bridge, Workshop builder
+├── src/arcade_linux/             # Launcher, self-healing Workshop Tools updater, VConsole, demo_logger, skinchanger, unified VpkArchive & AHB/LKV bridge
 ├── hyprland/                     # Optional Hyprland window rules for Proton Workshop Tools
-├── vendor/                       # Vendored dota2-tools-linux & aghs_launcher runtime modules
 └── addons/
     └── outworld_tavern/          # "幽冥酒馆：虚空试炼" (data/, scripts/, src/{vscripts,panorama,shared}/, content/, game/)
 ```
