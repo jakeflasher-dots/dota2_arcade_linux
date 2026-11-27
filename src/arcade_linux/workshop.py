@@ -1674,6 +1674,8 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "units" / "data" / "roster_specs.d.ts",
                 addon_dir / "src" / "vscripts" / "units" / "data" / "ability_specs.d.ts",
                 addon_dir / "src" / "vscripts" / "units" / "data" / "precache_specs.d.ts",
+                addon_dir / "src" / "vscripts" / "data" / "balance_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "ai_cast_specs_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "factions_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "units_catalog_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "hero_birth_generated.ts",
@@ -1682,6 +1684,7 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "data" / "items_server_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "omg_pool_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "encounters_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "balance_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "campaign_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "icon_fallbacks_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "items_ui_generated.ts",
@@ -1760,6 +1763,7 @@ def build_custom_addon(
             pano_digest = _hash_build_inputs([
                 pano_src,
                 addon_dir / "src" / "shared",
+                addon_dir / "src" / "vscripts" / "shared",
                 addon_dir / "src" / "vscripts" / "data",
                 REPO_ROOT / "package.json",
                 REPO_ROOT / "pnpm-lock.yaml",
@@ -1829,6 +1833,25 @@ def build_custom_addon(
                 ok, out = compile_resources_batch(dirty_vpcf, tools_dir=tools_dir)
                 if not ok:
                     raise RuntimeError(f"Batched Particle resourcecompiler failed:\n{out}")
+                rc_compiled_any = True
+
+        src_materials, out_materials = tools_content_addon / "materials", tools_game_addon / "materials"
+        if src_materials.is_dir():
+            dirty_vmat = [
+                vm
+                for vm in sorted(src_materials.rglob("*.vmat"))
+                if _is_source_dirty(vm, out_materials / vm.relative_to(src_materials).with_suffix(".vmat_c"), clean=clean)
+                or any(
+                    _is_source_dirty(img, out_materials / vm.relative_to(src_materials).with_suffix(".vmat_c"), clean=clean)
+                    for img in (vm.with_suffix(".png"), vm.with_suffix(".tga"), vm.with_suffix(".psd"), vm.with_suffix(".txt"))
+                    if img.is_file()
+                )
+            ]
+            if dirty_vmat:
+                print(f"[build:{addon_name}] Compiling {len(dirty_vmat)} Material `.vmat` asset(s) in 1 batch...", flush=True)
+                ok, out = compile_resources_batch(dirty_vmat, tools_dir=tools_dir)
+                if not ok:
+                    raise RuntimeError(f"Batched Material resourcecompiler failed:\n{out}")
                 rc_compiled_any = True
 
         src_maps, out_maps = tools_content_addon / "maps", tools_game_addon / "maps"

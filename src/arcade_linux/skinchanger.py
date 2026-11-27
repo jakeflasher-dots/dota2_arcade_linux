@@ -1,4 +1,4 @@
-"""Transactional Two-Mode Post-Quit Skinchanger & `/usr/bin/source2viewer-cli` VPK/Wargame Synchronizer.
+"""Transactional Two-Mode Post-Quit Skinchanger & VPK/Wargame `.jsonl` Synchronizer.
 
 Implements:
 - Mode 1 (`--mode auto`): Groups session loadouts by `hero_npc` in appearance order:
@@ -12,20 +12,12 @@ Implements:
     * `AH001..110` / `EH001..053`: same-hero or cross-hero swap, `SM01..20` summon orphan guard, melee<->ranged stats sync
     * `EB001..011`: `HERO_SKIN_UNIT` boss update (`EB011` Sovereign preserved) + `EB001` `CREATURE_BOSS -> HERO_SKIN_UNIT` at `451.5u`
     * `AC001..180` / `EC001..078`: `HERO_CREEP_UNIT` conversion, `EC*` `gauntlet_role` guard, `UNIT_BENCH200_POOLS` (`16` ground + `8` air/side) guard
-- VPK & `/usr/bin/source2viewer-cli` (with pure-Python `VpkArchive` + BinaryKV3 fallback) synchronizer:
-    * Syncs newly referenced `.vmdl` & econ items into `model_meshgroups.jsonl`, `econ_itemdefs.jsonl`, `econ_vfx.jsonl`,
-      and `wearable_activity_modifiers.json` (`wearable_act_mods` + overwriting `special_attach_itemdefs[uid] = item_styles`)
-    * Recomputes `wargame_unit_specs.jsonl` in-place (`vmdl_z_min`, `vmdl_z_max`, `unscaled_crown_z`, `target_world_z`,
-      `new_scale`, `world_xy`, `body_vis_r`, `proj_collision_size`, `health_bar_offset`, `attack_cap`, `attack_range`,
-      `projectile_model`, `projectile_speed`)
-- Atomic `save_data/backups_<YYYYMMDD_HHMMSS>/` snapshot, `os.replace` writes, optional `./arcade build outworld_tavern --skip-maps`,
-  and automatic snapshot rollback on non-zero build exit.
+- Unified `apply_loadout_to_unit_record(rec, loadout)` writing `rec["loadout"]` across all unit files while syncing
+  derived VPK metadata into `data/units/_vpk_cache/*.jsonl` and atomic `save_data/backups_<YYYYMMDD_HHMMSS>/` snapshots.
 """
 from __future__ import annotations
 
 import copy
-import ctypes
-import ctypes.util
 from dataclasses import dataclass
 from datetime import datetime
 import json
@@ -33,7 +25,6 @@ import os
 from pathlib import Path
 import re
 import shutil
-import struct
 import subprocess
 import sys
 from typing import Any
@@ -41,168 +32,92 @@ from typing import Any
 from .demo_logger import _base_key, parse_kv1_nested
 from .local_bridge import REPO_ROOT, SAVE_DIR
 from .steam_locator import locate_native_game_dir
+from .vpk_loadout_lib import (
+    ModelVpkMeta,
+    NON_WEARABLE_PATH_SUBSTRINGS,
+    NS_NIGHT_MODEL,
+    PATCHED_MODEL_REMAP,
+    SUMMON_KIND_SUBSTRINGS,
+    Source2ModelInspector,
+    ZERO_HITBOX_UNIT_MODELS,
+    clean_commander_skinset_zh,
+    extract_unit_loadout,
+    filter_unit_wearables,
+    is_crown_contributing_wearable,
+    is_non_wearable_unit_model,
+    is_tiny_rig,
+    load_jsonl,
+    load_vpk_cache_jsonl,
+    render_model,
+    resolve_ns_night_wearables,
+    resolve_ta_or_io_projectile,
+    resolve_vpk_cache_path,
+    sanitize_short_cjk,
+    serialize_jsonl,
+    split_tiny_body_and_weapon,
+    validate_unit_loadout,
+)
 from .vpk_reader import VpkArchive, open_vpk
 
 DEFAULT_UNITS_DIR = REPO_ROOT / "addons" / "outworld_tavern" / "data" / "units"
-SOURCE2VIEWER_BIN = Path("/usr/bin/source2viewer-cli")
 
-DEFAULT_TINY_TREE_MODEL = "models/heroes/tiny/tiny_tree/tiny_tree.vmdl"
-TINY_BASE_ANIM_MODEL = "models/heroes/tiny/tiny_04/tiny_04.vmdl"
-NS_DAY_MODEL = "models/heroes/nightstalker/nightstalker.vmdl"
-NS_NIGHT_MODEL = "models/heroes/nightstalker/nightstalker_night.vmdl"
-
-ZERO_HITBOX_UNIT_MODELS: tuple[str, ...] = (
-    "models/events/crownfall/shmup_shooting/the_plague_burner_mount_shmup.vmdl",
-    "models/heroes/mars/mars_soldier.vmdl",
-    "models/heroes/techies/fx_techies_remote_cart.vmdl",
-    "models/heroes/techies/fx_techies_remote_cart_elephant.vmdl",
-    "models/items/techies/farming_techies_cart/farming_techies_cart.vmdl",
-)
-PATCHED_MODEL_REMAP: dict[str, str] = {
-    mdl: f"models/ot_hitbox_units/{re.sub(r'[^a-zA-Z0-9_]', '_', Path(mdl).stem.lower())}.vmdl"
-    for mdl in ZERO_HITBOX_UNIT_MODELS
-}
-
-NON_WEARABLE_PATH_SUBSTRINGS: tuple[str, ...] = (
-    "invisiblebox.vmdl",
-    "error.vmdl",
-    "prop_null.vmdl",
-    "/pedestal/",
-    "/bear/",
-    "spirit_bear",
-    "viciouskrait_panda",
-    "true_form",
-    "/boar/",
-    "beast_boar",
-    "warhound",
-    "fotw_wolf",
-    "/hawk/",
-    "fotw_eagle",
-    "_raven.vmdl",
-    "_owl.vmdl",
-    "telepathy_hawk",
-    "/spiderling/",
-    "_spiderling",
-    "/furion/treant/",
-    "_treant.vmdl",
-    "shroomthing",
-    "lakad_coconut",
-    "/wolves/",
-    "_wolves_",
-    "_summons.vmdl",
-    "lycan_wolf.vmdl",
-    "/forge_spirit/",
-    "forge_spirit",
-    "forged_spirit",
-    "/eidolon/",
-    "eidelon.vmdl",
-    "_eidolon",
-    "cosmic_probe",
-    "severed_shades",
-    "/familiar",
-    "_familiar",
-    "vulture_wraith",
-    "/golem/",
-    "archivist_golem",
-    "warlock_demon",
-    "doom_of_ithogoaki",
-    "pitlord_ultimate",
-    "burning_army",
-    "immortal_army",
-    "_summon.vmdl",
-    "exorcism",
-    "_spirit_alt.vmdl",
-    "peacock_priest_spirit",
-    "mermaids_queen_spirit",
-    "dp_tomb_queen_ability",
-    "scalefiends_hatred_familiars",
-    "carrion_bloom_ghosts",
-    "darkwood_eulogy_spirit",
-    "supernova",
-    "/phoenix/ultimate/",
-    "_egg.vmdl",
-    "dark_owl_owlet",
-    "sun_pyramid",
-    "_cog.vmdl",
-    "_cogs.vmdl",
-    "power_cog",
-    "sun_idol",
-    "star_cogs",
-    "farm_mechanic_ability",
-    "experiment_subject_no08",
-    "furnators_furnace",
-    "remote_cart",
-    "proximity_mine",
-    "prox_mine",
-    "remote_mine",
-    "fx_bigshot_mine",
-    "pirate_of_treasures_mines",
-    "immortal_sign",
-    "_sign.vmdl",
-    "_sign/",
-    "_bomb.vmdl",
-    "remotebomb",
-    "palico_bomb",
-    "sapper_squad_bomb",
-    "trap_invis",
-    "psionic_trap",
-    "homing_missile",
-    "/sigil/",
-    "_sigil.vmdl",
-    "tombstone",
-    "direstones_corruption_minion",
-    "idol_tower",
-    "flesh_golem",
-    "healing_ward",
-    "jugg_healing_ward",
-    "/ward/",
-    "/wards/",
-    "wd_ward",
-    "mechamancer_ward",
-    "deathbringer_ward",
-    "serpent_ward",
-    "plague_ward",
-    "nether_ward",
-    "rubick_arcana_base",
-    "rubick_arcana_cube",
-    "rubick_dark_willow",
-    "_rubick.vmdl",
-    "spirit_bear_rubick",
-    "rattletrap_cog_rubick",
-    "rubick_arcana_phoenix_egg",
-    "rubick_visage_familiar",
-    "fx_techies_remote_cart_rubick",
-    "dragon_knight_dragon.vmdl",
-    "rathalos_capcom.vmdl",
-    "_shapeshift_form.vmdl",
-    "dreadhunt_demon.vmdl",
-    "heroes/terrorblade/demon.vmdl",
-    "heroes/muerta/muerta_ult.vmdl",
-)
-
-SUMMON_KIND_SUBSTRINGS: dict[str, tuple[str, ...]] = {
-    "spirit_bear": ("/bear/", "spirit_bear", "viciouskrait_panda"),
-    "treant": ("/furion/treant/", "_treant.vmdl", "treant/", "shroomthing", "lakad_coconut"),
-    "spiderling": ("/spiderling/", "_spiderling"),
-    "familiar": ("/familiar", "_familiar", "vulture_wraith", "scalefiends_hatred_familiars"),
-    "golem": ("/golem/", "archivist_golem", "warlock_demon", "doom_of_ithogoaki"),
-    "forge_spirit": ("/forge_spirit/", "forge_spirit", "forged_spirit"),
-    "boar": ("/boar/", "beast_boar", "beast_deming"),
-    "hawk": ("/hawk/", "fotw_eagle", "_raven.vmdl", "_owl.vmdl", "telepathy_hawk", "beastmaster_bird"),
-    "wolves": ("/wolves/", "_wolves_", "lycan_wolf", "fotw_wolf", "warhound"),
-    "eidolon": ("/eidolon/", "eidelon.vmdl", "_eidolon", "cosmic_probe", "severed_shades"),
-}
-
-_CJK_ONLY_RE = re.compile(r"[\u4e00-\u9fff]+")
-_VALID_SHORT_CJK_RE = re.compile(r"^[\u4e00-\u9fff]{1,6}$")
-_SLOT_SUFFIX_STRIPS: tuple[str, ...] = (
-    "捆绑包", "套装", "武器", "副手", "王冠", "护腕", "长剑", "面具", "肩铠",
-    "腰带", "头部", "手臂", "背部", "尾部", "利爪", "护肩", "头饰", "披风",
-    "坐骑", "战斧", "坚盾", "战矛", "战盔", "护甲", "铠甲", "腿部", "颈部", "底座",
-)
 _WEAPON_CROWN_EXCL_SUBSTRS: tuple[str, ...] = (
     "weapon", "sword", "spear", "lance", "halberd", "staff", "bow", "dagger", "axe", "hammer", "club", "banner",
 )
+
+_FACTION_TROOP_LABELS: dict[str, tuple[str, str]] = {
+    "01_haven_celestial_dynasty": ("钧天圣堂", "HAVEN_CELESTIAL"),
+    "02_sylvan_verdant_rampart": ("翠微灵森", "SYLVAN"),
+    "03_fortress_primeval_hive": ("瘴泽蛊巢", "FORTRESS"),
+    "04_necropolis_carnival_crypt": ("幽都诡园", "NECROPOLIS_CARNIVAL"),
+    "05_inferno_hellforge_pit": ("劫火魔渊", "INFERNO"),
+    "06_academy_clockwork_oasis": ("蜃楼机枢", "ACADEMY_FACTORY"),
+    "07_dungeon_underdark_shadow": ("九渊影庭", "DUNGEON"),
+    "08_stronghold_savage_clans": ("大荒战庭", "STRONGHOLD"),
+    "09_glacial_abyss_cove": ("北溟霜湾", "FROST_COVE"),
+    "10_conflux_astral_sanctum": ("太虚星垣", "CONFLUX"),
+}
+_TROOP_RANK_ZH: dict[str, str] = {"NORMAL": "普通", "ELITE": "精英", "CHAMPION": "王牌"}
+_TROOP_RANK_EN: dict[str, str] = {"NORMAL": "Normal", "ELITE": "Elite", "CHAMPION": "Champion"}
+
+
+def _slugify_ascii(text: str, fallback: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
+    return slug or fallback
+
+
+def _build_captain_unit_id(uid: str, ld: NormalizedLoadout, taken_ids: set[str]) -> str:
+    hero_short = ld.hero_npc.replace("npc_dota_hero_", "", 1)
+    skin_slug = _slugify_ascii(ld.skin_name_en.split("+")[0], uid.lower())[:28].rstrip("_")
+    cand = f"skin_{hero_short}_{skin_slug}"
+    return f"{cand}_{uid.lower()}" if cand in taken_ids else cand
+
+
+def _format_troop_names(tr: dict[str, Any], ld: NormalizedLoadout) -> tuple[str, str]:
+    fid = str(tr.get("fid") or "")
+    def_zh_pfx, def_en_code = _FACTION_TROOP_LABELS.get(fid, ("幽冥战团", "FACTION"))
+    is_rec = bool(tr.get("is_recruit", True))
+    rk = str(tr.get("troop_rank") or "NORMAL").upper()
+    tr_tier = int(tr.get("troop_tier") or 1)
+
+    cur_zh = str(tr.get("troop_name_zh") or "")
+    zh_pfx = cur_zh.split("·", 1)[0].strip() if "·" in cur_zh else def_zh_pfx
+    zh_sfx = "(" + cur_zh.rsplit("(", 1)[1] if "(" in cur_zh else f"({'可招募' if is_rec else '敌方'}{_TROOP_RANK_ZH.get(rk, '普通')}战团)"
+    zh_skin = clean_commander_skinset_zh(ld.skin_name_zh)
+    zh_head = f"{ld.hero_zh}·{zh_skin}" if zh_skin in ("默认外观", "传世统帅战甲") else zh_skin
+
+    cur_en = str(tr.get("troop_name_en") or "")
+    en_sfx = (
+        "(" + cur_en.rsplit("(", 1)[1]
+        if "(" in cur_en
+        else f"({def_en_code} T{tr_tier} {_TROOP_RANK_EN.get(rk, 'Normal')} {'Recruitable' if is_rec else 'Enemy'})"
+    )
+    en_parts = [p.strip() for p in ld.skin_name_en.split("+")[:2] if p.strip()]
+    en_head = " + ".join(en_parts)[:56] if en_parts else f"{ld.hero_en} Loadout"
+    if en_head.lower() == "default loadout":
+        en_head = f"{ld.hero_en} — Default Loadout"
+
+    return f"{zh_pfx}·{zh_head} {zh_sfx}", f"{en_head} {en_sfx}"
 
 
 class SkinchangerError(Exception):
@@ -238,150 +153,12 @@ class NormalizedLoadout:
 
 
 @dataclass(frozen=True)
-class ModelVpkMeta:
-    model: str
-    m_meshGroups: list[str]
-    m_refMeshGroupMasks: list[int]
-    m_refLODGroupMasks: list[int]
-    m_nDefaultMeshGroupMask: int
-    material_groups: list[str]
-    embedded_vpcfs: list[str]
-    vmdl_z_min: float
-    vmdl_z_max: float
-    unscaled_xy: float
-
-
-@dataclass(frozen=True)
 class PlannedMutation:
     loadout: NormalizedLoadout
     target_uid: str
     category: str  # "CM" | "AH" | "EH" | "EB" | "AC" | "EC"
     prev_summary: str
     new_summary: str
-
-
-def _render_model(mdl: str) -> str:
-    return PATCHED_MODEL_REMAP.get(mdl, mdl)
-
-
-def is_non_wearable_unit_model(mdl: str, hero_npc: str = "") -> bool:
-    ml = (mdl or "").strip().lower()
-    if not ml:
-        return True
-    if hero_npc == "npc_dota_hero_techies" and "_arms/" in ml:
-        return True
-    if hero_npc in ("npc_dota_hero_shredder", "npc_dota_hero_sven") and ("siege_golem_" in ml or "glittering_hawk_" in ml):
-        return False
-    return any(sub in ml for sub in NON_WEARABLE_PATH_SUBSTRINGS)
-
-
-def filter_unit_wearables(models: list[str], rig_model: str, hero_npc: str) -> list[str]:
-    rig_norm = (rig_model or "").strip().lower()
-    out: list[str] = []
-    seen: set[str] = set()
-    for m in models:
-        ms = str(m or "").strip()
-        ml = ms.lower()
-        if not ml or ml == rig_norm or ml in seen or is_non_wearable_unit_model(ms, hero_npc):
-            continue
-        if rig_norm == "models/heroes/luna/luna.vmdl" and ml == "models/heroes/luna/luna_head.vmdl":
-            continue
-        seen.add(ml)
-        out.append(ms)
-    return out
-
-
-def split_tiny_body_and_weapon(rig_mdl: str, wearables: list[str]) -> tuple[str, list[str]]:
-    rl = (rig_mdl or "").lower()
-    rig_is_grow4 = any(tok in rl for tok in ("lvl_04", "_t4", "_large", "_giant_04", "tiny_astral_order_back", "tiny_04"))
-    body_mdl = rig_mdl if rig_is_grow4 else ""
-    weap_mdls: list[str] = []
-    for wm in wearables:
-        wl = wm.lower()
-        if "tiny_01" in wl or "tiny_02" in wl or "tiny_03" in wl:
-            continue
-        if any(tok in wl for tok in ("weapon", "sword", "_tree", "club", "palm", "haunted_tree", "crystal_vine")):
-            weap_mdls.append(wm)
-        elif not body_mdl and any(tok in wl for tok in ("lvl_04", "_t4", "_large", "_giant_04", "_back.vmdl", "_04.vmdl")):
-            body_mdl = wm
-    if not weap_mdls:
-        weap_mdls.append(DEFAULT_TINY_TREE_MODEL)
-    eff_rig = body_mdl if body_mdl else TINY_BASE_ANIM_MODEL
-    return eff_rig, weap_mdls
-
-
-def resolve_ns_night_wearables(day_wearables: list[str]) -> list[str]:
-    out: list[str] = []
-    for wm in day_wearables:
-        if wm.endswith("_night.vmdl"):
-            out.append(wm)
-        elif "/black_nihility/black_nihility_" in wm:
-            out.append(wm.replace("/black_nihility/black_nihility_", "/black_nihility/black_nihility_night_"))
-        elif wm.endswith(".vmdl"):
-            out.append(wm[:-5] + "_night.vmdl")
-        else:
-            out.append(wm)
-    return out
-
-
-def sanitize_short_cjk(
-    skin_name_zh: str,
-    hero_zh: str,
-    existing_zh: str = "",
-    *,
-    same_hero: bool = True,
-    prefer_captain_suffix: bool = False,
-) -> str:
-    """Produce a guaranteed `1..6` pure CJK string (`^[\\u4e00-\\u9fff]{1,6}$`), preserving existing if no CJK."""
-    existing_cjk = "".join(_CJK_ONLY_RE.findall(existing_zh or ""))[:6]
-    hero_cjk = "".join(_CJK_ONLY_RE.findall(hero_zh or ""))[:6]
-
-    raw = (skin_name_zh or "").strip()
-    if raw in ("", "默认外观"):
-        if same_hero and existing_cjk:
-            return existing_cjk
-        if hero_cjk:
-            return hero_cjk[:6]
-        return existing_cjk or "无名统领"
-
-    cleaned = re.sub(r"[（(][^）)]*[）)]", "", raw)
-    for pfx in (f"{hero_zh}·", f"{hero_zh} · ", f"{hero_zh}-", f"{hero_zh}—"):
-        if hero_zh and cleaned.startswith(pfx):
-            cleaned = cleaned[len(pfx) :].strip()
-    primary_seg = re.split(r"[+＋/／|｜]", cleaned)[0].strip()
-    sub_segs = [s.strip() for s in re.split(r"[-—·:：]", primary_seg) if s.strip()]
-    core_seg = sub_segs[0] if sub_segs else primary_seg
-
-    cjk = "".join(_CJK_ONLY_RE.findall(core_seg))
-    for suf in _SLOT_SUFFIX_STRIPS:
-        if cjk.endswith(suf) and len(cjk) - len(suf) >= 2:
-            cjk = cjk[: -len(suf)]
-            break
-
-    if not cjk:
-        cjk = "".join(_CJK_ONLY_RE.findall(cleaned))
-    if not cjk:
-        if existing_cjk and same_hero:
-            return existing_cjk
-        if hero_cjk:
-            return hero_cjk[:6]
-        return existing_cjk or "秘境精锐"
-
-    if prefer_captain_suffix and hero_cjk and len(cjk) <= 4 and not cjk.endswith(hero_cjk[-2:]):
-        merged = (cjk[:4] + hero_cjk[-2:])[:6]
-        if _VALID_SHORT_CJK_RE.fullmatch(merged):
-            return merged
-
-    out = cjk[:6]
-    assert _VALID_SHORT_CJK_RE.fullmatch(out), f"Invalid CJK short name {out!r}"
-    return out
-
-
-def clean_commander_skinset_zh(skin_name_zh: str) -> str:
-    parts = [p.strip() for p in (skin_name_zh or "").split("+") if p.strip()]
-    if not parts:
-        return "传世统帅战甲"
-    return " · ".join(parts[:2])[:42]
 
 
 def find_custom_summon_model(loadout: NormalizedLoadout, kind_id: str, pak: VpkArchive | None) -> str | None:
@@ -404,462 +181,203 @@ def find_custom_summon_model(loadout: NormalizedLoadout, kind_id: str, pak: VpkA
     return None
 
 
-# ---------------------------------------------------------------------------
-# Pure-Python BinaryKV3 / RERL Fallback + `/usr/bin/source2viewer-cli` Inspector
-# ---------------------------------------------------------------------------
-class _FallbackCompression:
-    def __init__(self) -> None:
-        lz4_name = ctypes.util.find_library("lz4")
-        zstd_name = ctypes.util.find_library("zstd")
-        if not lz4_name or not zstd_name:
-            raise RuntimeError("System liblz4 / libzstd not found for binary KV3 fallback")
-        self.lz4 = ctypes.CDLL(lz4_name)
-        self.lz4.LZ4_decompress_safe.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_int]
-        self.lz4.LZ4_decompress_safe.restype = ctypes.c_int
-        self.zstd = ctypes.CDLL(zstd_name)
-        self.zstd.ZSTD_decompress.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]
-        self.zstd.ZSTD_decompress.restype = ctypes.c_size_t
-        self.zstd.ZSTD_isError.argtypes = [ctypes.c_size_t]
-        self.zstd.ZSTD_isError.restype = ctypes.c_uint
+def build_unit_loadout_dict(
+    loadout: NormalizedLoadout,
+    *,
+    mp_to_items: dict[str, list[dict[str, Any]]] | None = None,
+    ambient_vfx: list[Any] | None = None,
+) -> dict[str, Any]:
+    """Convert a logged `NormalizedLoadout` into the canonical `rec['loadout']` schema."""
+    style_by_def = {int(pair[0]): int(pair[1]) for pair in loadout.item_styles if len(pair) >= 2}
+    explicit_defs = set(style_by_def.keys()) | {int(d) for d in loadout.item_defs if str(d).isdigit()}
+    mp_lookup = mp_to_items or {}
+    used_defs: set[int] = set()
+    items_out: list[dict[str, Any]] = []
 
-    def decompress_lz4(self, src: bytes, expected_len: int) -> bytes:
-        if expected_len == 0:
-            return b""
-        dst = ctypes.create_string_buffer(expected_len)
-        if self.lz4.LZ4_decompress_safe(src, dst, len(src), expected_len) != expected_len:
-            raise ValueError("LZ4 decompress size mismatch")
-        return dst.raw
-
-    def decompress_zstd(self, src: bytes, expected_len: int) -> bytes:
-        if expected_len == 0:
-            return b""
-        dst = ctypes.create_string_buffer(expected_len)
-        written = self.zstd.ZSTD_decompress(dst, expected_len, src, len(src))
-        if self.zstd.ZSTD_isError(written) or written != expected_len:
-            raise ValueError("ZSTD decompress size mismatch")
-        return dst.raw
-
-
-def _parse_rerl_binary(bdata: bytes) -> list[str]:
-    if len(bdata) < 8:
-        return []
-    rel_off, count = struct.unpack_from("<ii", bdata, 0)
-    if count <= 0:
-        return []
-    arr_start = rel_off
-    out: list[str] = []
-    for i in range(count):
-        entry_pos = arr_start + i * 16
-        if entry_pos + 16 > len(bdata):
-            break
-        _res_id, str_rel = struct.unpack_from("<Qq", bdata, entry_pos)
-        s_pos = entry_pos + 8 + str_rel
-        if 0 <= s_pos < len(bdata):
-            nul = bdata.find(b"\x00", s_pos)
-            raw = bdata[s_pos:nul] if nul >= 0 else bdata[s_pos:]
-            out.append(raw.decode("utf-8", errors="replace"))
-    return out
-
-
-def _decode_kv3_plain_fallback(block: bytes, codec: _FallbackCompression) -> Any:
-    """Minimal BinaryKV3 v1..v5 plain-Python object decoder for fallback when `source2viewer-cli` is absent."""
-    magic = struct.unpack_from("<I", block, 0)[0]
-    version = magic & 0xFF
-    if (magic & 0xFFFFFF00) != 0x4B563300 or not (1 <= version <= 5):
-        raise ValueError(f"Unsupported BinaryKV3 magic: 0x{magic:08X}")
-    pos = 20
-    comp_method = struct.unpack_from("<I", block, pos)[0]
-    pos += 4
-    count_b2 = count_types = size_blobs_bytes = 0
-    count_b1_buf2 = count_b2_buf2 = count_b4_buf2 = count_b8_buf2 = count_objs_buf2 = 0
-    if version == 1:
-        count_b1, count_b4, count_b8, size_uncomp_total = struct.unpack_from("<iiii", block, pos)
-        pos += 16
-        size_uncomp_buf1, size_comp_buf1 = size_uncomp_total, len(block) - pos
-        size_uncomp_buf2 = size_comp_buf2 = 0
-    else:
-        comp_dict_id, _ = struct.unpack_from("<HH", block, pos)
-        pos += 4
-        if comp_dict_id != 0:
-            raise ValueError(f"Unsupported KV3 dict: {comp_dict_id}")
-        (
-            count_b1, count_b4, count_b8, count_types, _co, _ca,
-            size_uncomp_total, size_comp_total, _cblk, size_blobs_bytes,
-        ) = struct.unpack_from("<iiiiHHiiii", block, pos)
-        pos += 36
-        if version >= 4:
-            count_b2, _ = struct.unpack_from("<ii", block, pos)
-            pos += 8
-        if version >= 5:
-            (
-                size_uncomp_buf1, size_comp_buf1, size_uncomp_buf2, size_comp_buf2,
-                count_b1_buf2, count_b2_buf2, count_b4_buf2, count_b8_buf2,
-                _cn, count_objs_buf2, _ca5, _cae5,
-            ) = struct.unpack_from("<12i", block, pos)
-            pos += 48
+    for wm in loadout.wearable_models:
+        st_info = loadout.model_styles.get(wm, {}) if isinstance(loadout.model_styles, dict) else {}
+        def_i = 0
+        cands = mp_lookup.get(wm, [])
+        if cands:
+            best = sorted(
+                cands,
+                key=lambda c: (
+                    1 if int(c.get("def_id", -1)) in style_by_def else 0,
+                    1 if int(c.get("def_id", -1)) in explicit_defs else 0,
+                    1 if loadout.hero_npc in (c.get("heroes") or []) else 0,
+                    -int(c.get("def_id", 0)),
+                ),
+                reverse=True,
+            )[0]
+            def_i = int(best.get("def_id", 0))
+        if def_i in style_by_def:
+            style_i = style_by_def[def_i]
+        elif isinstance(st_info, dict) and st_info.get("econ_skin") is not None:
+            style_i = int(st_info["econ_skin"])
         else:
-            size_uncomp_buf1, size_comp_buf1 = size_uncomp_total, size_comp_total
-            size_uncomp_buf2 = size_comp_buf2 = 0
+            style_i = 0
 
-    def _align(o: int, a: int) -> int:
-        r = o % a
-        return o if r == 0 else o + (a - r)
+        if def_i > 0:
+            used_defs.add(def_i)
+        entry: dict[str, Any] = {"def": def_i, "style": max(0, style_i), "model": wm}
+        if isinstance(st_info, dict):
+            mg_w = str(st_info.get("material_group") or "").strip()
+            if mg_w and mg_w != "default":
+                entry["material_group"] = mg_w
+            if isinstance(st_info.get("bodygroups"), dict) and st_info["bodygroups"]:
+                entry["bodygroups"] = {str(k): int(v) for k, v in st_info["bodygroups"].items()}
+        items_out.append(entry)
 
-    def _read_buf(usz: int, csz: int) -> bytes:
-        nonlocal pos
-        if comp_method == 0:
-            d = block[pos : pos + usz]; pos += usz; return d
-        if comp_method == 1:
-            d = codec.decompress_lz4(block[pos : pos + csz], usz); pos += csz; return d
-        if comp_method == 2:
-            d = codec.decompress_zstd(block[pos : pos + csz], usz); pos += csz; return d
-        raise ValueError(f"Unsupported KV3 comp_method {comp_method}")
+    # Preserve model-less kinetic / persona / special-attach item_styles so item VFX never drops
+    for def_i, style_i in loadout.item_styles:
+        if int(def_i) > 0 and int(def_i) not in used_defs:
+            used_defs.add(int(def_i))
+            items_out.append({"def": int(def_i), "style": max(0, int(style_i)), "model": "", "attach": "special_vfx"})
 
-    sz_d1 = size_uncomp_buf1 + size_blobs_bytes if (version < 5 and comp_method == 2) else size_uncomp_buf1
-    buf1 = _read_buf(sz_d1, size_comp_buf1)[:size_uncomp_buf1]
-    off = 0
-    b1_1 = buf1[off : off + count_b1]; off += count_b1
-    b1_2 = b""; b1_4 = b""; b1_8 = b""
-    if count_b2 > 0:
-        off = _align(off, 2); b1_2 = buf1[off : off + count_b2 * 2]; off += count_b2 * 2
-    if count_b4 > 0:
-        off = _align(off, 4); b1_4 = buf1[off : off + count_b4 * 4]; off += count_b4 * 4
-    if count_b8 > 0:
-        off = _align(off, 8); b1_8 = buf1[off : off + count_b8 * 8]; off += count_b8 * 8
-    elif version < 5:
-        off = _align(off, 8)
-
-    l1 = [b1_1, 0, b1_2, 0, b1_4, 0, b1_8, 0]
-    n_str = struct.unpack_from("<i", l1[4], l1[5])[0]; l1[5] += 4
-    strings: list[str] = []
-    if version >= 5:
-        sc = l1[1]
-        for _ in range(n_str):
-            e = l1[0].find(b"\x00", sc)
-            strings.append(l1[0][sc:e].decode("utf-8", "replace")); sc = e + 1
-        l1[1] = sc
-        aux = l1
-        buf2 = _read_buf(size_uncomp_buf2, size_comp_buf2)
-        o2 = count_objs_buf2 * 4
-        obj_lens = buf2[:o2]
-        b2_1 = buf2[o2 : o2 + count_b1_buf2]; o2 += count_b1_buf2
-        b2_2 = b""; b2_4 = b""; b2_8 = b""
-        if count_b2_buf2 > 0:
-            o2 = _align(o2, 2); b2_2 = buf2[o2 : o2 + count_b2_buf2 * 2]; o2 += count_b2_buf2 * 2
-        if count_b4_buf2 > 0:
-            o2 = _align(o2, 4); b2_4 = buf2[o2 : o2 + count_b4_buf2 * 4]; o2 += count_b4_buf2 * 4
-        if count_b8_buf2 > 0:
-            o2 = _align(o2, 8); b2_8 = buf2[o2 : o2 + count_b8_buf2 * 8]; o2 += count_b8_buf2 * 8
-        types_b = buf2[o2 : o2 + count_types]
-        main = [b2_1, 0, b2_2, 0, b2_4, 0, b2_8, 0]
-    else:
-        obj_lens = b""
-        aux = main = l1
-        s_start = off
-        for _ in range(n_str):
-            e = buf1.find(b"\x00", off)
-            strings.append(buf1[off:e].decode("utf-8", "replace")); off = e + 1
-        t_len = (size_uncomp_total - off - 4) if version == 1 else (count_types - off + s_start)
-        types_b = buf1[off : off + t_len]
-
-    tp = olp = 0
-
-    def rtype() -> int:
-        nonlocal tp
-        db = types_b[tp]; tp += 1
-        if version >= 3:
-            if db & 0x80: tp += 1
-            if db & 0x40: tp += 1
-            return db & 0x3F
-        if db & 0x80: tp += 1
-        return db & 0x7F
-
-    def rnode(dt: int, ln: list[Any]) -> Any:
-        nonlocal olp
-        if dt == 1: return None
-        if dt in (13, 14): return dt == 13
-        if dt == 2: v = ln[0][ln[1]] != 0; ln[1] += 1; return v
-        if dt in (15, 16): return 0 if dt == 15 else 1
-        if dt in (26, 27): return 0 if dt == 26 else 1
-        if dt in (17, 18): return 0.0 if dt == 17 else 1.0
-        if dt == 22: v = struct.unpack_from("<b", ln[0], ln[1])[0]; ln[1] += 1; return v
-        if dt == 23: v = ln[0][ln[1]]; ln[1] += 1; return v
-        if dt == 20: v = struct.unpack_from("<h", ln[2], ln[3])[0]; ln[3] += 2; return v
-        if dt == 21: v = struct.unpack_from("<H", ln[2], ln[3])[0]; ln[3] += 2; return v
-        if dt == 11: v = struct.unpack_from("<i", ln[4], ln[5])[0]; ln[5] += 4; return v
-        if dt == 12: v = struct.unpack_from("<I", ln[4], ln[5])[0]; ln[5] += 4; return v
-        if dt == 19: v = struct.unpack_from("<f", ln[4], ln[5])[0]; ln[5] += 4; return v
-        if dt == 3: v = struct.unpack_from("<q", ln[6], ln[7])[0]; ln[7] += 8; return v
-        if dt == 4: v = struct.unpack_from("<Q", ln[6], ln[7])[0]; ln[7] += 8; return v
-        if dt == 5: v = struct.unpack_from("<d", ln[6], ln[7])[0]; ln[7] += 8; return v
-        if dt == 6:
-            sid = struct.unpack_from("<i", main[4], main[5])[0]; main[5] += 4
-            return strings[sid] if 0 <= sid < len(strings) else ""
-        if dt == 7:
-            return b""
-        if dt == 8:
-            al = struct.unpack_from("<i", main[4], main[5])[0]; main[5] += 4
-            return [rnode(rtype(), main) for _ in range(al)]
-        if dt in (10, 24, 25):
-            if dt == 10:
-                al = struct.unpack_from("<i", main[4], main[5])[0]; main[5] += 4
-            else:
-                al = main[0][main[1]]; main[1] += 1
-            st = rtype()
-            eln = aux if dt == 25 else main
-            return [rnode(st, eln) for _ in range(al)]
-        if dt == 9:
-            if version >= 5:
-                ol = struct.unpack_from("<i", obj_lens, olp)[0]; olp += 4
-            else:
-                ol = struct.unpack_from("<i", main[4], main[5])[0]; main[5] += 4
-            out: dict[str, Any] = {}
-            for _ in range(ol):
-                sid = struct.unpack_from("<i", main[4], main[5])[0]; main[5] += 4
-                k = strings[sid] if 0 <= sid < len(strings) else ""
-                out[k] = rnode(rtype(), main)
-            return out
-        raise ValueError(f"Unsupported KV3 dtype {dt}")
-
-    return rnode(rtype(), main)
+    return validate_unit_loadout({
+        "base_npc": loadout.hero_npc,
+        "skinset_zh": loadout.skin_name_zh,
+        "rig_model": loadout.rig_model,
+        "material_group": loadout.rig_material_group,
+        "bodygroups": dict(loadout.rig_bodygroups),
+        "items": items_out,
+        "ambient_vfx": list(ambient_vfx or []),
+    })
 
 
-_S2V_BLOCK_SPLIT_RE = re.compile(r"^--- Data for block \"([A-Z0-9_]+)\" ---\s*$", re.MULTILINE)
-_RERL_RES_RE = re.compile(r'm_pResourceName\s*=\s*"([^"]+)"')
-_KV3_STR_ARRAY_ITEM_RE = re.compile(r'"((?:\\.|[^"\\])*)"')
-_KV3_INT_RE = re.compile(r"-?\d+")
-_KV3_MAT_GROUP_RE = re.compile(r'm_materialGroups\s*=\s*\[(.*?)\n\t\]', re.DOTALL)
-_KV3_MNAME_RE = re.compile(r'm_name\s*=\s*"([^"]*)"')
-_SCENE_MIN_RE = re.compile(r"m_vMinBounds\s*=\s*\[\s*([-+0-9.eE]+)\s*,\s*([-+0-9.eE]+)\s*,\s*([-+0-9.eE]+)\s*\]")
-_SCENE_MAX_RE = re.compile(r"m_vMaxBounds\s*=\s*\[\s*([-+0-9.eE]+)\s*,\s*([-+0-9.eE]+)\s*,\s*([-+0-9.eE]+)\s*\]")
+def apply_loadout_to_unit_record(
+    rec: dict[str, Any], loadout: dict[str, Any], *, skin_name_en: str = ""
+) -> dict[str, Any]:
+    """Apply canonical `loadout` onto any unit `.jsonl` row (`CM*`/`AH*`/`EH*`/`EB*`/`AC*`/`EC*`), mirroring legacy keys if present."""
+    try:
+        norm = validate_unit_loadout(loadout)
+    except ValueError as exc:
+        raise SkinchangerValidationError(str(exc)) from exc
 
+    rec["loadout"] = norm
+    base_npc = norm["base_npc"]
+    rig_model = norm["rig_model"]
+    mat_group = norm["material_group"]
+    bodygroups = dict(norm["bodygroups"])
+    skinset_zh = norm["skinset_zh"]
+    eff_skin_en = str(skin_name_en or loadout.get("skinset_en") or loadout.get("skin_name_en") or "").strip()
+    wearables = [it["model"] for it in norm["items"] if it.get("model")]
+    item_defs = [str(it["def"]) for it in norm["items"] if int(it.get("def", 0)) > 0]
 
-def _extract_kv3_top_field(data_txt: str, field_name: str) -> str:
-    m = re.search(rf"^\t{re.escape(field_name)}\s*=\s*(.+?)(?=^\t[a-zA-Z_]\w*\s*=|\Z)", data_txt, re.MULTILINE | re.DOTALL)
-    return m.group(1).strip() if m else ""
-
-
-class Source2ModelInspector:
-    """Extracts `.vmdl_c` `DATA`, `RERL`, and `MDAT` metadata via `/usr/bin/source2viewer-cli` with `VpkArchive` fallback."""
-
-    def __init__(self, vpk_path: Path, pak: VpkArchive, addon_game_dir: Path | None = None) -> None:
-        self.vpk_path = vpk_path
-        self.pak = pak
-        self.addon_game_dir = addon_game_dir or (REPO_ROOT / "addons" / "outworld_tavern" / "game")
-        self.has_s2v = SOURCE2VIEWER_BIN.is_file() and os.access(SOURCE2VIEWER_BIN, os.X_OK)
-        self._cache: dict[str, ModelVpkMeta] = {}
-        self._fallback_codec: _FallbackCompression | None = None
-
-    def model_exists(self, mdl: str) -> bool:
-        if not mdl:
-            return False
-        rel_c = _render_model(mdl).lstrip("/") + "_c"
-        raw_c = mdl.lstrip("/") + "_c"
-        return (raw_c in self.pak) or (rel_c in self.pak) or (self.addon_game_dir / rel_c).is_file()
-
-    def inspect(self, mdl: str) -> ModelVpkMeta:
-        norm = mdl.strip().lstrip("/")
-        if norm in self._cache:
-            return self._cache[norm]
-
-        vpk_rel_c = norm + "_c"
-        local_c = self.addon_game_dir / (_render_model(norm) + "_c")
-        if vpk_rel_c not in self.pak and not local_c.is_file():
-            raise SkinchangerValidationError(f"Model not found in pak01_dir.vpk or local addon: {norm}")
-
-        meta: ModelVpkMeta | None = None
-        if self.has_s2v:
-            try:
-                meta = self._inspect_via_s2v(norm, vpk_rel_c, local_c)
-            except Exception:
-                meta = None
-        if meta is None:
-            meta = self._inspect_via_python_fallback(norm, vpk_rel_c, local_c)
-
-        self._cache[norm] = meta
-        return meta
-
-    def _inspect_via_s2v(self, norm: str, vpk_rel_c: str, local_c: Path) -> ModelVpkMeta:
-        if vpk_rel_c in self.pak:
-            cmd = [str(SOURCE2VIEWER_BIN), "-i", str(self.vpk_path), "-f", vpk_rel_c, "-b", "DATA,RERL,MDAT"]
-        else:
-            cmd = [str(SOURCE2VIEWER_BIN), "-i", str(local_c), "-b", "DATA,RERL,MDAT"]
-        proc = subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=20)
-        parts = _S2V_BLOCK_SPLIT_RE.split(proc.stdout)
-        blocks_by_name: dict[str, list[str]] = {}
-        for idx in range(1, len(parts), 2):
-            bname = parts[idx]
-            bbody = parts[idx + 1] if idx + 1 < len(parts) else ""
-            blocks_by_name.setdefault(bname, []).append(bbody)
-
-        rerl_txt = "\n".join(blocks_by_name.get("RERL", []))
-        embedded_vpcfs = sorted({
-            res for res in _RERL_RES_RE.findall(rerl_txt)
-            if res.endswith(".vpcf") and "generic_gameplay/dust_impact" not in res
-        })
-
-        data_txt = "\n".join(blocks_by_name.get("DATA", []))
-        mg_raw = _extract_kv3_top_field(data_txt, "m_meshGroups")
-        m_mesh_groups = _KV3_STR_ARRAY_ITEM_RE.findall(mg_raw)
-
-        rmask_raw = _extract_kv3_top_field(data_txt, "m_refMeshGroupMasks")
-        ref_mesh_masks = [int(x) & 0xFFFFFFFFFFFFFFFF for x in _KV3_INT_RE.findall(rmask_raw)]
-
-        lmask_raw = _extract_kv3_top_field(data_txt, "m_refLODGroupMasks")
-        ref_lod_masks = [int(x) for x in _KV3_INT_RE.findall(lmask_raw)]
-
-        def_mask_raw = _extract_kv3_top_field(data_txt, "m_nDefaultMeshGroupMask")
-        def_ints = _KV3_INT_RE.findall(def_mask_raw)
-        default_mask = (int(def_ints[0]) & 0xFFFFFFFFFFFFFFFF) if def_ints else 0xFFFFFFFFFFFFFFFF
-
-        mat_groups: list[str] = []
-        if mg_blk := _KV3_MAT_GROUP_RE.search(data_txt):
-            mat_groups = _KV3_MNAME_RE.findall(mg_blk.group(1))
-
-        # Parse scene object bounds across MDAT blocks first; fall back to hitbox bounds if empty
-        scene_mins: list[tuple[float, float, float]] = []
-        scene_maxs: list[tuple[float, float, float]] = []
-        hb_mins: list[tuple[float, float, float]] = []
-        hb_maxs: list[tuple[float, float, float]] = []
-        for mdat_txt in blocks_by_name.get("MDAT", []):
-            so_sec = mdat_txt.split("m_hitboxsets =", 1)[0]
-            for m in _SCENE_MIN_RE.finditer(so_sec):
-                scene_mins.append((float(m.group(1)), float(m.group(2)), float(m.group(3))))
-            for m in _SCENE_MAX_RE.finditer(so_sec):
-                scene_maxs.append((float(m.group(1)), float(m.group(2)), float(m.group(3))))
-            if not scene_mins:
-                for m in _SCENE_MIN_RE.finditer(mdat_txt):
-                    hb_mins.append((float(m.group(1)), float(m.group(2)), float(m.group(3))))
-                for m in _SCENE_MAX_RE.finditer(mdat_txt):
-                    hb_maxs.append((float(m.group(1)), float(m.group(2)), float(m.group(3))))
-
-        mins_use = scene_mins or hb_mins
-        maxs_use = scene_maxs or hb_maxs
-        if mins_use and maxs_use:
-            x0, y0, z0 = min(p[0] for p in mins_use), min(p[1] for p in mins_use), min(p[2] for p in mins_use)
-            x1, y1, z1 = max(p[0] for p in maxs_use), max(p[1] for p in maxs_use), max(p[2] for p in maxs_use)
-            z_min = round(z0, 2)
-            z_max = round(max(z0 + 20.0, z1), 2)
-            unscaled_xy = round(max(36.0, x1 - x0, y1 - y0), 2)
-        else:
-            z_min, z_max, unscaled_xy = 0.0, 165.0, 140.0
-
-        return ModelVpkMeta(
-            model=norm,
-            m_meshGroups=m_mesh_groups,
-            m_refMeshGroupMasks=ref_mesh_masks,
-            m_refLODGroupMasks=ref_lod_masks,
-            m_nDefaultMeshGroupMask=default_mask,
-            material_groups=mat_groups,
-            embedded_vpcfs=embedded_vpcfs,
-            vmdl_z_min=z_min,
-            vmdl_z_max=z_max,
-            unscaled_xy=unscaled_xy,
-        )
-
-    def _inspect_via_python_fallback(self, norm: str, vpk_rel_c: str, local_c: Path) -> ModelVpkMeta:
-        if self._fallback_codec is None:
-            self._fallback_codec = _FallbackCompression()
-        raw = self.pak[vpk_rel_c].read() if vpk_rel_c in self.pak else local_c.read_bytes()
-        _fsz, hdr_ver, _rver, blk_rel, blk_cnt = struct.unpack_from("<IHHII", raw, 0)
-        if hdr_ver != 12:
-            raise ValueError(f"Unexpected Source 2 header version {hdr_ver} in {norm}")
-        t_start = 8 + blk_rel
-        data_doc: dict[str, Any] = {}
-        mdat_docs: list[dict[str, Any]] = []
-        rerl_refs: list[str] = []
-        for i in range(blk_cnt):
-            p = t_start + i * 12
-            btype = raw[p : p + 4].decode("ascii", "replace")
-            roff, bsz = struct.unpack_from("<II", raw, p + 4)
-            aoff = p + 4 + roff
-            bdata = raw[aoff : aoff + bsz]
-            if btype == "RERL":
-                rerl_refs.extend(_parse_rerl_binary(bdata))
-            elif btype == "DATA":
-                obj = _decode_kv3_plain_fallback(bdata, self._fallback_codec)
-                if isinstance(obj, dict):
-                    data_doc = obj
-            elif btype == "MDAT":
-                obj = _decode_kv3_plain_fallback(bdata, self._fallback_codec)
-                if isinstance(obj, dict):
-                    mdat_docs.append(obj)
-
-        embedded_vpcfs = sorted({
-            r for r in rerl_refs
-            if r.endswith(".vpcf") and "generic_gameplay/dust_impact" not in r
-        })
-        m_mesh_groups = [str(x) for x in (data_doc.get("m_meshGroups") or [])]
-        ref_mesh_masks = [int(x) & 0xFFFFFFFFFFFFFFFF for x in (data_doc.get("m_refMeshGroupMasks") or [])]
-        ref_lod_masks = [int(x) for x in (data_doc.get("m_refLODGroupMasks") or [])]
-        raw_def = data_doc.get("m_nDefaultMeshGroupMask", 0xFFFFFFFFFFFFFFFF)
-        default_mask = (int(raw_def) & 0xFFFFFFFFFFFFFFFF) if raw_def is not None else 0xFFFFFFFFFFFFFFFF
-        mat_groups = [
-            str(mg.get("m_name", ""))
-            for mg in (data_doc.get("m_materialGroups") or [])
-            if isinstance(mg, dict) and mg.get("m_name") is not None
-        ]
-
-        bounds: list[tuple[list[float], list[float]]] = []
-        for md in mdat_docs:
-            for so in md.get("m_sceneObjects") or []:
-                if isinstance(so, dict) and isinstance(so.get("m_vMinBounds"), list) and isinstance(so.get("m_vMaxBounds"), list):
-                    bounds.append((so["m_vMinBounds"], so["m_vMaxBounds"]))
-        if bounds:
-            x0 = min(float(b[0][0]) for b in bounds)
-            y0 = min(float(b[0][1]) for b in bounds)
-            z0 = min(float(b[0][2]) for b in bounds)
-            x1 = max(float(b[1][0]) for b in bounds)
-            y1 = max(float(b[1][1]) for b in bounds)
-            z1 = max(float(b[1][2]) for b in bounds)
-            z_min, z_max = round(z0, 2), round(max(z0 + 20.0, z1), 2)
-            unscaled_xy = round(max(36.0, x1 - x0, y1 - y0), 2)
-        else:
-            z_min, z_max, unscaled_xy = 0.0, 165.0, 140.0
-
-        return ModelVpkMeta(
-            model=norm,
-            m_meshGroups=m_mesh_groups,
-            m_refMeshGroupMasks=ref_mesh_masks,
-            m_refLODGroupMasks=ref_lod_masks,
-            m_nDefaultMeshGroupMask=default_mask,
-            material_groups=mat_groups,
-            embedded_vpcfs=embedded_vpcfs,
-            vmdl_z_min=z_min,
-            vmdl_z_max=z_max,
-            unscaled_xy=unscaled_xy,
-        )
-
-
-# ---------------------------------------------------------------------------
-# JSON / JSONL I/O & Econ VPK Metadata Index
-# ---------------------------------------------------------------------------
-def _load_jsonl(path: Path) -> list[dict[str, Any]]:
-    if not path.is_file():
-        raise FileNotFoundError(f"Required JSONL file not found: {path}")
-    rows: list[dict[str, Any]] = []
-    for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
-        s = raw.strip()
-        if not s or s.startswith("#") or s.startswith("//"):
+    rebuilt_mstyles: dict[str, dict[str, Any]] = {}
+    for it in norm["items"]:
+        mdl_s = it.get("model", "")
+        if not mdl_s:
             continue
-        try:
-            obj = json.loads(s)
-        except json.JSONDecodeError as exc:
-            raise SkinchangerValidationError(f"Malformed JSONL at {path}:{lineno}: {exc}") from exc
-        if not isinstance(obj, dict):
-            raise SkinchangerValidationError(f"Expected JSON object at {path}:{lineno}")
-        rows.append(obj)
-    return rows
+        ms_entry: dict[str, Any] = {}
+        if int(it.get("style", 0)) > 0:
+            ms_entry["econ_skin"] = int(it["style"])
+        if it.get("material_group"):
+            ms_entry["material_group"] = str(it["material_group"])
+        if it.get("bodygroups"):
+            ms_entry["bodygroups"] = dict(it["bodygroups"])
+        if ms_entry:
+            rebuilt_mstyles[mdl_s] = ms_entry
 
+    if base_npc.startswith("npc_dota_hero_"):
+        hero_short = base_npc.replace("npc_dota_hero_", "", 1)
+        if rec.get("unit_kind") == "CREATURE_BOSS":
+            for obsolete_k in (
+                "boss_model_scale", "boss_target_stature", "creep_id", "creep_skin_id", "base_creep_id",
+                "model", "material_group", "bonemerge_models", "spawn_mode", "attack_activities",
+                "npc_units", "include_as_recruitable_minion", "source_name_en", "source_name_zh",
+            ):
+                rec.pop(obsolete_k, None)
+            rec["unit_kind"] = "HERO_SKIN_UNIT"
+            uid_low = str(rec.get("uid", "eb001")).lower()
+            rec["unit_id"] = f"boss_{uid_low}_{hero_short}"
+            rec["source_hero_npc"] = base_npc
+            if eff_skin_en:
+                rec["skin_name_en"] = eff_skin_en
+            rec.setdefault("bound_summons", [])
+            st = dict(rec.get("stats") or {})
+            st["level"] = 18
+            st["bat"] = 1.35
+            st["mana"] = 2400
+            st["mana_regen"] = max(60, int(st.get("mana_regen", 60)))
+            st["hp"] = max(6500, int(st.get("hp", 6500)))
+            st["hp_regen"] = max(12, int(st.get("hp_regen", 12)))
+            st["atk_min"] = max(185, int(st.get("atk_min", 185)))
+            st["atk_max"] = max(225, int(st.get("atk_max", 225)))
+            st["armor"] = max(12, int(st.get("armor", 12)))
+            st.setdefault("mr", 25)
+            rec["stats"] = st
+        elif rec.get("unit_kind") == "CREEP_SKIN_UNIT":
+            rec["unit_kind"] = "HERO_CREEP_UNIT"
+            rec["hero_npc"] = base_npc
+            rec["day_night_swap"] = base_npc == "npc_dota_hero_night_stalker"
+            st_c = dict(rec.get("stats") or {})
+            st_c.setdefault("hp", 2600)
+            st_c.setdefault("hp_regen", 12)
+            st_c.setdefault("atk_min", 115)
+            st_c.setdefault("atk_max", 135)
+            st_c.setdefault("armor", 8)
+            st_c.setdefault("mr", 25)
+            st_c.setdefault("mana", 800)
+            st_c.setdefault("mana_regen", 30)
+            st_c["bat"] = 1.35
+            rec["stats"] = st_c
+        elif rec.get("unit_kind") == "HERO_CREEP_UNIT":
+            rec["day_night_swap"] = base_npc == "npc_dota_hero_night_stalker"
 
-def _serialize_jsonl(rows: list[dict[str, Any]]) -> str:
-    return "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows)
+    # Mirror onto backward-compatible keys only when present on `rec`
+    if "hero_npc" in rec and base_npc:
+        rec["hero_npc"] = base_npc
+    if "source_hero_npc" in rec and base_npc:
+        rec["source_hero_npc"] = base_npc
+    if "rig_model" in rec:
+        rec["rig_model"] = rig_model
+    if "model" in rec and rec.get("unit_kind") in ("HERO_CREEP_UNIT", "CREEP_SKIN_UNIT"):
+        rec["model"] = rig_model
+    if "rig_material_group" in rec:
+        rec["rig_material_group"] = mat_group
+    if "material_group" in rec:
+        rec["material_group"] = mat_group or "default"
+    if "rig_bodygroups" in rec:
+        rec["rig_bodygroups"] = bodygroups
+    if "model_styles" in rec:
+        rec["model_styles"] = rebuilt_mstyles
+    if "commander_models" in rec:
+        rec["commander_models"] = list(wearables)
+    if "wearable_models" in rec:
+        rec["wearable_models"] = list(wearables)
+    if "models" in rec:
+        rec["models"] = list(wearables)
+    if "bonemerge_models" in rec and base_npc.startswith("npc_dota_hero_"):
+        rec["bonemerge_models"] = []
+    if "commander_item_defs" in rec:
+        rec["commander_item_defs"] = list(item_defs)
+    if "item_defs" in rec:
+        rec["item_defs"] = list(item_defs)
+    if "commander_skinset_zh" in rec and skinset_zh:
+        rec["commander_skinset_zh"] = clean_commander_skinset_zh(skinset_zh)
+    if "commander_skinset_en" in rec and eff_skin_en:
+        rec["commander_skinset_en"] = eff_skin_en
+    if "skin_name_zh" in rec and skinset_zh:
+        rec["skin_name_zh"] = skinset_zh
+    if "skin_name_en" in rec and eff_skin_en:
+        rec["skin_name_en"] = eff_skin_en
+
+    if isinstance(rec.get("hero_captains"), list) and rec["hero_captains"]:
+        cap0 = rec["hero_captains"][0]
+        if isinstance(cap0, dict) and cap0 is not rec:
+            apply_loadout_to_unit_record(cap0, norm, skin_name_en=eff_skin_en)
+
+    return rec
 
 
 def load_demo_loadouts(output_path: Path) -> list[NormalizedLoadout]:
     if not output_path.is_file():
         raise SkinchangerValidationError(f"Loadout JSONL file does not exist: {output_path}")
-    raw_rows = _load_jsonl(output_path)
+    try:
+        raw_rows = load_jsonl(output_path)
+    except ValueError as exc:
+        raise SkinchangerValidationError(str(exc)) from exc
     if not raw_rows:
         raise SkinchangerValidationError(f"Loadout JSONL file is empty (`0` loadouts): {output_path}")
 
@@ -884,7 +402,11 @@ def load_demo_loadouts(output_path: Path) -> list[NormalizedLoadout]:
         rig_bgs_raw = he.get("rig_bodygroups") or row.get("rig_bodygroups") or {}
         rig_bgs = {str(k): int(v) for k, v in rig_bgs_raw.items()} if isinstance(rig_bgs_raw, dict) else {}
 
-        raw_w_list = [str(x).strip() for x in (he.get("wearable_models") or row.get("wearable_models") or row.get("models") or []) if str(x).strip()]
+        raw_w_list = [
+            str(x).strip()
+            for x in (he.get("wearable_models") or row.get("wearable_models") or row.get("models") or [])
+            if str(x).strip()
+        ]
         custom_items = row.get("custom_items") if isinstance(row.get("custom_items"), list) else []
         raw_all_models = list(raw_w_list)
         for ci in custom_items:
@@ -1008,9 +530,12 @@ class _LazyVpkEconLookup:
         return self._heroes_kv
 
 
-# ---------------------------------------------------------------------------
-# Transactional Skinchanger State & Planner
-# ---------------------------------------------------------------------------
+def _get_combat_view(rec: dict[str, Any]) -> dict[str, Any]:
+    if isinstance(rec.get("combat"), dict):
+        return rec["combat"]
+    return rec
+
+
 class SkinchangerWorkspace:
     def __init__(self, units_dir: Path, game_dir: Path | None = None) -> None:
         self.units_dir = units_dir.expanduser().resolve()
@@ -1020,33 +545,37 @@ class SkinchangerWorkspace:
             raise SkinchangerValidationError(f"Dota 2 pak01_dir.vpk not found at {self.vpk_path}")
 
         self.pak = open_vpk(self.vpk_path)
-        self.inspector = Source2ModelInspector(self.vpk_path, self.pak)
+        self.inspector = Source2ModelInspector(
+            self.vpk_path, self.pak, error_cls=SkinchangerValidationError
+        )
         self.vpk_econ = _LazyVpkEconLookup(self.pak)
 
-        # Load mutable in-memory copies of canonical `data/units/` tables
-        self.commanders = _load_jsonl(self.units_dir / "commanders.jsonl")
-        self.troops = _load_jsonl(self.units_dir / "troops.jsonl")
-        self.bosses = _load_jsonl(self.units_dir / "units_bosses.jsonl")
-        self.creeps = _load_jsonl(self.units_dir / "units_creeps.jsonl")
-        self.wspecs = _load_jsonl(self.units_dir / "wargame_unit_specs.jsonl")
-        self.meshgroups = _load_jsonl(self.units_dir / "model_meshgroups.jsonl")
-        self.econ_itemdefs = _load_jsonl(self.units_dir / "econ_itemdefs.jsonl")
-        self.econ_vfx = _load_jsonl(self.units_dir / "econ_vfx.jsonl")
-        self.hero_kits_raw = _load_jsonl(self.units_dir / "hero_native_kits.jsonl")
-        self.wam_doc: dict[str, Any] = json.loads(
-            (self.units_dir / "wearable_activity_modifiers.json").read_text(encoding="utf-8")
-        )
-        self.short_names: dict[str, Any] = json.loads(
-            (self.units_dir / "unit_short_names_zh.json").read_text(encoding="utf-8")
-        )
+        self.commanders = load_jsonl(self.units_dir / "commanders.jsonl")
+        self.troops = load_jsonl(self.units_dir / "troops.jsonl")
+        self.bosses = load_jsonl(self.units_dir / "units_bosses.jsonl")
+        self.creeps = load_jsonl(self.units_dir / "units_creeps.jsonl")
+        self.constructs = load_jsonl(self.units_dir / "units_constructs.jsonl") if (self.units_dir / "units_constructs.jsonl").is_file() else []
 
-        # Build fast indices
+        # VPK derived caches live in `data/units/_vpk_cache/*.jsonl` (falling back to `data/units/` if unmigrated)
+        self.meshgroups_path = resolve_vpk_cache_path(self.units_dir, "model_meshgroups.jsonl", for_write=True)
+        self.econ_itemdefs_path = resolve_vpk_cache_path(self.units_dir, "econ_itemdefs.jsonl", for_write=True)
+        self.econ_vfx_path = resolve_vpk_cache_path(self.units_dir, "econ_vfx.jsonl", for_write=True)
+        self.wearable_act_mods_path = resolve_vpk_cache_path(self.units_dir, "wearable_act_mods.jsonl", for_write=True)
+        self.vmdl_bboxes_path = resolve_vpk_cache_path(self.units_dir, "vmdl_bboxes.jsonl", for_write=True)
+
+        self.meshgroups = load_vpk_cache_jsonl(self.units_dir, "model_meshgroups.jsonl")
+        self.econ_itemdefs = load_vpk_cache_jsonl(self.units_dir, "econ_itemdefs.jsonl")
+        self.econ_vfx = load_vpk_cache_jsonl(self.units_dir, "econ_vfx.jsonl")
+        self.hero_kits_raw = load_vpk_cache_jsonl(self.units_dir, "hero_native_kits.jsonl")
+        self.wearable_act_mods_rows = load_vpk_cache_jsonl(self.units_dir, "wearable_act_mods.jsonl", required=False)
+        self.vmdl_bboxes_rows = load_vpk_cache_jsonl(self.units_dir, "vmdl_bboxes.jsonl", required=False)
+        self.construct_by_uid: dict[str, dict[str, Any]] = {str(r["uid"]).upper(): r for r in self.constructs if "uid" in r}
         self.cmd_by_uid: dict[str, dict[str, Any]] = {}
         self.cmd_by_hero: dict[str, dict[str, Any]] = {}
         self.alias_to_uid: dict[str, str] = {}
         for cm in self.commanders:
             uid = str(cm["uid"]).upper()
-            h_npc = str(cm["hero_npc"])
+            h_npc = str(extract_unit_loadout(cm)["base_npc"] or cm.get("hero_npc") or "")
             short = h_npc.replace("npc_dota_hero_", "", 1).lower()
             cid = str(cm["commander_id"]).lower()
             self.cmd_by_uid[uid] = cm
@@ -1059,17 +588,20 @@ class SkinchangerWorkspace:
         self.ah_by_hero: dict[str, list[str]] = {}
         self.eh_by_hero: dict[str, list[str]] = {}
         for tr in self.troops:
-            caps = tr.get("hero_captains") or ([tr["hero_captain"]] if tr.get("hero_captain") else [])
-            for idx_c, cap in enumerate(caps):
-                uid = str(cap["uid"]).upper()
-                self.troop_cap_by_uid[uid] = (tr, cap)
+            if isinstance(tr.get("hero_captains"), list) and tr["hero_captains"]:
+                for idx_c, cap in enumerate(tr["hero_captains"]):
+                    uid = str(cap["uid"]).upper()
+                    self.troop_cap_by_uid[uid] = (tr, cap)
+                    self.alias_to_uid[uid.lower()] = uid
+                    if idx_c == 0:
+                        h_npc = str(extract_unit_loadout(cap)["base_npc"] or cap.get("source_hero_npc") or "")
+                        (self.ah_by_hero if tr.get("is_recruit") else self.eh_by_hero).setdefault(h_npc, []).append(uid)
+            else:
+                uid = str(tr.get("captain_uid") or tr["uid"]).upper()
+                self.troop_cap_by_uid[uid] = (tr, tr)
                 self.alias_to_uid[uid.lower()] = uid
-                if idx_c == 0:
-                    h_npc = str(cap["source_hero_npc"])
-                    if tr.get("is_recruit"):
-                        self.ah_by_hero.setdefault(h_npc, []).append(uid)
-                    else:
-                        self.eh_by_hero.setdefault(h_npc, []).append(uid)
+                h_npc = str(extract_unit_loadout(tr)["base_npc"] or tr.get("source_hero_npc") or "")
+                (self.ah_by_hero if tr.get("is_recruit") else self.eh_by_hero).setdefault(h_npc, []).append(uid)
 
         self.boss_by_uid: dict[str, dict[str, Any]] = {}
         for bs in self.bosses:
@@ -1083,34 +615,49 @@ class SkinchangerWorkspace:
             self.creep_by_uid[uid] = cr
             self.alias_to_uid[uid.lower()] = uid
 
-        self.wspec_by_uid: dict[str, dict[str, Any]] = {str(r["uid"]).upper(): r for r in self.wspecs}
-        self.s5_wspec_by_hero: dict[str, dict[str, Any]] = {
-            str(r["hero_npc"]): r for r in self.wspecs if r.get("source_bucket") == "UNIT_S5_127" and r.get("hero_npc")
+        self.unit_rec_by_uid: dict[str, dict[str, Any]] = {
+            **self.cmd_by_uid,
+            **{u: cap for u, (_tr, cap) in self.troop_cap_by_uid.items()},
+            **self.boss_by_uid,
+            **self.creep_by_uid,
         }
+
+        self.s5_combat_by_hero: dict[str, dict[str, Any]] = {}
+        for uid, cm in self.cmd_by_uid.items():
+            h_npc = str(extract_unit_loadout(cm)["base_npc"] or cm.get("hero_npc") or "")
+            cb = _get_combat_view(cm)
+            if h_npc and cb:
+                self.s5_combat_by_hero[h_npc] = cb
+
         self.s4b_wz_by_hero: dict[str, list[float]] = {}
-        for r in self.wspecs:
-            if r.get("wargame_tier") == "S4-B" and r.get("source_hero_npc"):
-                self.s4b_wz_by_hero.setdefault(str(r["source_hero_npc"]), []).append(float(r["world_z"]))
+        for uid, (_tr, cap) in self.troop_cap_by_uid.items():
+            h_npc = str(extract_unit_loadout(cap)["base_npc"] or cap.get("source_hero_npc") or "")
+            cb = _get_combat_view(cap)
+            if h_npc and cb.get("world_z"):
+                self.s4b_wz_by_hero.setdefault(h_npc, []).append(float(cb["world_z"]))
 
         self.hero_kits_by_npc: dict[str, dict[str, Any]] = {
             str(r["hero_npc"]): r for r in self.hero_kits_raw if r.get("record_type") == "hero_kit"
         }
+        self.mp_to_items_index: dict[str, list[dict[str, Any]]] = {
+            str(r["model"]): list(r.get("items") or [])
+            for r in self.econ_itemdefs
+            if r.get("record_type") == "mp_to_items"
+        }
 
-        # Canonical card_stats lookup by `(tavern_tier, is_ranged)` built from live `troops.jsonl`
         self.card_stats_by_tier_ranged: dict[tuple[int, bool], dict[str, int]] = {}
         for tr in self.troops:
             if tr.get("is_recruit") and isinstance(tr.get("card_stats"), dict):
-                cap0 = (tr.get("hero_captains") or [tr.get("hero_captain")])[0]
-                ws0 = self.wspec_by_uid.get(str(cap0["uid"]).upper(), {})
-                is_rng = "RANGED" in str(ws0.get("attack_cap", ""))
+                cap0 = tr["hero_captains"][0] if isinstance(tr.get("hero_captains"), list) and tr["hero_captains"] else tr
+                cb0 = _get_combat_view(cap0)
+                is_rng = "RANGED" in str(cb0.get("attack_cap", ""))
                 key = (int(tr.get("tavern_tier", 1)), is_rng)
                 self.card_stats_by_tier_ranged.setdefault(key, dict(tr["card_stats"]))
 
-        self.dirty_files: set[str] = set()
+        self.dirty_paths: set[Path] = set()
 
     def resolve_target_uid(self, raw_token: str) -> str:
-        tok = raw_token.strip()
-        low = tok.lower()
+        low = raw_token.strip().lower()
         if low in self.alias_to_uid:
             return self.alias_to_uid[low]
         raise SkinchangerValidationError(
@@ -1125,22 +672,11 @@ class SkinchangerWorkspace:
         raise SkinchangerValidationError(f"UID {uid!r} is not a mutable unit category (CM/AH/EH/EB/AC/EC).")
 
     def _describe_existing_target(self, uid: str) -> str:
-        cat = self._category_of_uid(uid)
-        if cat == "CM":
-            cm = self.cmd_by_uid[uid]
-            return f"{cm['hero_npc']} ({cm.get('commander_skinset_zh', '')})"
-        if cat in ("AH", "EH"):
-            _tr, cap = self.troop_cap_by_uid[uid]
-            return f"{cap['source_hero_npc']} ({cap.get('skin_name_zh', '')})"
-        if cat == "EB":
-            bs = self.boss_by_uid[uid]
-            if bs.get("unit_kind") == "CREATURE_BOSS":
-                return f"CREATURE_BOSS {bs.get('model')} ({bs.get('unit_title_zh', '')})"
-            return f"{bs.get('source_hero_npc')} ({bs.get('unit_title_zh', '')})"
-        cr = self.creep_by_uid[uid]
-        if cr.get("unit_kind") == "HERO_CREEP_UNIT":
-            return f"HERO_CREEP_UNIT {cr.get('hero_npc')} ({self.short_names.get(cat, {}).get(uid, '')})"
-        return f"CREEP_SKIN_UNIT {cr.get('model')} ({self.short_names.get(cat, {}).get(uid, '')})"
+        rec = self.unit_rec_by_uid[uid]
+        ld = extract_unit_loadout(rec)
+        short = str(rec.get("short_name_zh") or ld["skinset_zh"] or "")
+        ident = ld["base_npc"] or f"{rec.get('unit_kind', 'UNIT')} {ld['rig_model']}"
+        return f"{ident} ({short})"
 
     def plan_auto_mode(self, loadouts: list[NormalizedLoadout]) -> list[PlannedMutation]:
         grouped: dict[str, list[NormalizedLoadout]] = {}
@@ -1250,18 +786,18 @@ class SkinchangerWorkspace:
             if ld.hero_npc not in self.cmd_by_hero:
                 raise SkinchangerValidationError(f"[{uid}] Unknown Dota 2 hero_npc={ld.hero_npc!r} on loadout #{ld.index}.")
 
-            # Verify rig + wearables exist in pak01_dir.vpk
-            is_tiny = ld.hero_npc == "npc_dota_hero_tiny" or "/tiny/" in ld.rig_model.lower() or "/tiny_0" in ld.rig_model.lower()
-            eff_rig, eff_w = split_tiny_body_and_weapon(ld.rig_model, ld.wearable_models) if is_tiny else (ld.rig_model, ld.wearable_models)
-            for mdl_chk in [eff_rig, *eff_w]:
-                if not self.inspector.model_exists(mdl_chk):
-                    raise SkinchangerValidationError(f"[{uid}] Missing VPK model {mdl_chk!r} on loadout #{ld.index}.")
+            cand_dict = build_unit_loadout_dict(ld, mp_to_items=self.mp_to_items_index)
+            try:
+                validate_unit_loadout(cand_dict, require_hero_npc=True, inspector=self.inspector)
+            except ValueError as exc:
+                raise SkinchangerValidationError(f"[{uid}] {exc} on loadout #{ld.index}.") from exc
 
             if cat == "CM":
                 cm = self.cmd_by_uid[uid]
-                if ld.hero_npc != cm["hero_npc"]:
+                cm_hero = str(extract_unit_loadout(cm)["base_npc"] or cm.get("hero_npc") or "")
+                if ld.hero_npc != cm_hero:
                     raise SkinchangerValidationError(
-                        f"[{uid}] Commander hero mismatch: {uid} ({cm['commander_id']}) belongs to {cm['hero_npc']}, "
+                        f"[{uid}] Commander hero mismatch: {uid} ({cm['commander_id']}) belongs to {cm_hero}, "
                         f"cannot assign {ld.hero_npc} (127-hero Commander roster must stay 1:1)."
                     )
             elif cat == "EC":
@@ -1276,32 +812,25 @@ class SkinchangerWorkspace:
             elif cat == "AC":
                 converted_creep_uids.add(uid)
 
-        # Enforce `UNIT_BENCH200_POOLS` minimums (`16` ground + `8` air pure creeps per side) across batch
         if converted_creep_uids:
             ally_ground = ally_air = enm_ground = enm_air = 0
             for cr in self.creeps:
                 c_uid = str(cr["uid"]).upper()
-                if c_uid in converted_creep_uids:
-                    continue
-                if cr.get("unit_kind") == "HERO_CREEP_UNIT":
+                if c_uid in converted_creep_uids or cr.get("unit_kind") == "HERO_CREEP_UNIT":
                     continue
                 if cr.get("day_night_swap") or cr.get("creep_skin_id") == "creep_ex_ns_night":
                     continue
-                if cr.get("bonemerge_models"):
+                cr_ld = extract_unit_loadout(cr)
+                if cr.get("bonemerge_models") or [it for it in cr_ld["items"] if it.get("model")]:
                     continue
-                ws = self.wspec_by_uid.get(c_uid, {})
-                is_air = ws.get("loco") == "AIR"
-                is_rec = cr.get("side_pool") == "RECRUITABLE_ONLY"
-                if is_rec:
-                    if is_air:
-                        ally_air += 1
-                    else:
-                        ally_ground += 1
+                cb = _get_combat_view(cr)
+                is_air = cb.get("loco") == "AIR"
+                if cr.get("side_pool") == "RECRUITABLE_ONLY":
+                    ally_air += int(is_air)
+                    ally_ground += int(not is_air)
                 else:
-                    if is_air:
-                        enm_air += 1
-                    else:
-                        enm_ground += 1
+                    enm_air += int(is_air)
+                    enm_ground += int(not is_air)
 
             if ally_ground < 16 or ally_air < 8 or enm_ground < 16 or enm_air < 8:
                 raise SkinchangerValidationError(
@@ -1313,8 +842,7 @@ class SkinchangerWorkspace:
     def _resolve_hero_attack_profile(
         self, hero_npc: str, wearables: list[str], item_styles: list[list[int]]
     ) -> tuple[str, int, str, int]:
-        """Return `(attack_cap, base_hero_attack_range, projectile_vpcf, projectile_speed)`."""
-        s5 = self.s5_wspec_by_hero.get(hero_npc, {})
+        s5 = self.s5_combat_by_hero.get(hero_npc, {})
         hkv = self.vpk_econ.heroes_kv().get(hero_npc, {})
         hkit = self.hero_kits_by_npc.get(hero_npc, {})
 
@@ -1338,28 +866,11 @@ class SkinchangerWorkspace:
         ).strip()
         try:
             proj_spd = int(hkit.get("pspd") or hkv.get("ProjectileSpeed") or s5.get("projectile_speed") or 1100)
-            if proj_spd <= 0:
-                proj_spd = 1100
         except (TypeError, ValueError):
             proj_spd = 1100
 
-        if hero_npc == "npc_dota_hero_templar_assassin":
-            has_focal = any("psi_blades_immortal.vmdl" in w.lower() for w in wearables)
-            base_proj = (
-                "particles/econ/items/templar_assassin/templar_assassin_focal/ta_focal_base_attack.vpcf"
-                if has_focal
-                else "particles/units/heroes/hero_templar_assassin/templar_assassin_base_attack.vpcf"
-            )
-        elif hero_npc == "npc_dota_hero_wisp":
-            has_cal = any("io_calavera" in w.lower() for w in wearables)
-            base_proj = (
-                "particles/econ/items/wisp/calavera/io_calavera_attack.vpcf"
-                if has_cal
-                else "particles/units/heroes/hero_wisp/wisp_base_attack.vpcf"
-            )
-            proj_spd = 1200
+        base_proj, proj_spd = resolve_ta_or_io_projectile(hero_npc, wearables, base_proj, proj_spd)
 
-        # Apply item-level base_attack particle replacement (`items_game.txt` `"type": "particle"`) if present in VPK
         items_by_def, _ = self.vpk_econ.items_and_prefabs()
         eff_proj = base_proj
         for def_id, style_idx in item_styles:
@@ -1368,9 +879,7 @@ class SkinchangerWorkspace:
             if not isinstance(vis, dict):
                 continue
             for vk, vv in vis.items():
-                if not _base_key(vk).startswith("asset_modifier") or not isinstance(vv, dict):
-                    continue
-                if vv.get("type") != "particle":
+                if not _base_key(vk).startswith("asset_modifier") or not isinstance(vv, dict) or vv.get("type") != "particle":
                     continue
                 st_f = str(vv.get("style", "") if "style" in vv else "").strip()
                 if st_f not in ("", str(style_idx)):
@@ -1382,13 +891,11 @@ class SkinchangerWorkspace:
 
         if (eff_proj + "_c") not in self.pak:
             eff_proj = "particles/base_attacks/generic_projectile.vpcf"
-
         return "DOTA_UNIT_CAP_RANGED_ATTACK", base_rng, eff_proj, proj_spd
 
     def _update_summons_if_matched(
         self, bound_summons: list[dict[str, Any]], loadout: NormalizedLoadout, *, same_hero: bool, owner_uid: str
     ) -> list[str]:
-        """Preserve `bound_summons` (`SM01..SM20`); update summon `.vmdl` on same-hero swaps when logged."""
         touched_summon_models: list[str] = []
         if not bound_summons:
             return touched_summon_models
@@ -1404,148 +911,148 @@ class SkinchangerWorkspace:
                 sm_uid = str(bs.get("summon_uid", "")).upper()
                 bs["model"] = custom_mdl
                 touched_summon_models.append(custom_mdl)
-                # Keep shared SM* (e.g. SM05 Spirit Bear across LD Commander + AH019) & wargame_unit_specs synced
                 if sm_uid:
                     for cm in self.commanders:
                         for c_bs in cm.get("bound_summons") or []:
                             if str(c_bs.get("summon_uid", "")).upper() == sm_uid:
                                 c_bs["model"] = custom_mdl
-                                self.dirty_files.add("commanders.jsonl")
+                                if isinstance(c_bs.get("combat"), dict):
+                                    self._sync_summon_combat(c_bs["combat"], custom_mdl)
+                                self.dirty_paths.add(self.units_dir / "commanders.jsonl")
                     for tr in self.troops:
-                        for c_cap in tr.get("hero_captains") or []:
+                        caps = tr.get("hero_captains") or [tr]
+                        for c_cap in caps:
                             for t_bs in c_cap.get("bound_summons") or []:
                                 if str(t_bs.get("summon_uid", "")).upper() == sm_uid:
                                     t_bs["model"] = custom_mdl
-                                    self.dirty_files.add("troops.jsonl")
-                    if sm_uid in self.wspec_by_uid:
-                        self._sync_summon_wspec(self.wspec_by_uid[sm_uid], custom_mdl)
+                                    if isinstance(t_bs.get("combat"), dict):
+                                        self._sync_summon_combat(t_bs["combat"], custom_mdl)
+                                    self.dirty_paths.add(self.units_dir / "troops.jsonl")
+                    if sm_uid in self.construct_by_uid:
+                        sm_rec = self.construct_by_uid[sm_uid]
+                        sm_rec["model"] = custom_mdl
+                        if isinstance(sm_rec.get("loadout"), dict):
+                            sm_rec["loadout"]["rig_model"] = custom_mdl
+                        if isinstance(sm_rec.get("combat"), dict):
+                            self._sync_summon_combat(sm_rec["combat"], custom_mdl)
+                            self._upsert_unit_scale_ref(sm_uid, float(sm_rec["combat"]["new_scale"]))
+                        self.dirty_paths.add(self.units_dir / "units_constructs.jsonl")
         return touched_summon_models
 
-    def _sync_summon_wspec(self, ws: dict[str, Any], summon_mdl: str) -> None:
-        meta = self.inspector.inspect(summon_mdl)
-        target_wz = max(45.0, float(ws.get("world_z") or 98.0))
-        crown = max(35.0, meta.vmdl_z_max)
-        new_sc = round(max(0.25, min(3.5, target_wz / crown)), 3)
-        wxy = round(max(32.0, meta.unscaled_xy * new_sc), 1)
-        ws["model"] = _render_model(summon_mdl)
-        ws["vmdl_z_min"] = meta.vmdl_z_min
-        ws["vmdl_z_max"] = meta.vmdl_z_max
-        ws["unscaled_crown_z"] = crown
-        ws["new_scale"] = new_sc
-        ws["world_z"] = round(new_sc * crown, 1)
-        ws["world_xy"] = wxy
-        ws["body_vis_r"] = round(0.5 * wxy, 1)
-        self.dirty_files.add("wargame_unit_specs.jsonl")
+    def _upsert_unit_scale_ref(self, uid: str, ref_scale: float) -> None:
+        if ref_scale <= 0:
+            return
+        u_clean = str(uid).strip()
+        sc_round = round(float(ref_scale), 6)
+        for row in self.vmdl_bboxes_rows:
+            if row.get("record_type") == "unit_scale_ref" and str(row.get("uid") or "").strip() == u_clean:
+                if row.get("ref_scale") != sc_round:
+                    row["ref_scale"] = sc_round
+                    self.dirty_paths.add(self.vmdl_bboxes_path)
+                return
+        self.vmdl_bboxes_rows.append({"record_type": "unit_scale_ref", "uid": u_clean, "ref_scale": sc_round})
+        self.dirty_paths.add(self.vmdl_bboxes_path)
 
-    def _sync_unit_wspec(
+    def _sync_summon_combat(self, cb: dict[str, Any], summon_mdl: str) -> None:
+        metrics = self.inspector.inspect_idle_wargame_metrics(summon_mdl)
+        target_wz = max(45.0, float(cb.get("world_z") or 98.0))
+        crown = max(35.0, metrics.unscaled_crown_z)
+        new_sc = round(max(0.25, min(3.5, target_wz / crown)), 3)
+        world_z = round(new_sc * crown, 1)
+        wxy = round(max(32.0, metrics.unscaled_wingspan_xy * new_sc), 1)
+        core_torso_r = round(max(16.0, metrics.unscaled_core_torso_r * new_sc), 1)
+        cb["model"] = render_model(summon_mdl)
+        cb["vmdl_z_min"] = metrics.vmdl_z_min
+        cb["vmdl_z_max"] = metrics.vmdl_z_max
+        cb["unscaled_crown_z"] = crown
+        cb["new_scale"] = new_sc
+        cb["world_z"] = world_z
+        cb["world_xy"] = wxy
+        cb["body_vis_r"] = round(core_torso_r + (2.0 if core_torso_r < 95.0 else 0.0), 1)
+        if "health_bar_offset" in cb:
+            cb["health_bar_offset"] = max(130, min(900, int(round(world_z + 37.0))))
+
+    def _sync_unit_combat_geometry(
         self,
         uid: str,
         category: str,
+        rec: dict[str, Any],
         loadout: NormalizedLoadout,
         *,
         prev_hero_npc: str,
         converted_eb001: bool = False,
     ) -> list[str]:
-        """Update `wargame_unit_specs.jsonl` row for `uid` and return all `.vmdl` paths to sync into VPK tables."""
-        ws = self.wspec_by_uid[uid]
-        expected_npc = f"npc_ot_u_{uid.lower()}"
-        ws["npc_name"] = expected_npc
+        """Recompute wargame scale/hull/attack metrics onto `rec['combat']`."""
+        targets: list[dict[str, Any]] = []
+        if isinstance(rec.get("combat"), dict):
+            targets.append(rec["combat"])
+        elif "new_scale" in rec or "set_hull_radius_arg" in rec:
+            targets.append(rec)
+        if not targets:
+            cb_new: dict[str, Any] = {}
+            rec["combat"] = cb_new
+            targets.append(cb_new)
 
-        is_tiny = (
-            loadout.hero_npc == "npc_dota_hero_tiny"
-            or "/tiny/" in loadout.rig_model.lower()
-            or "/tiny_0" in loadout.rig_model.lower()
+        cb0 = targets[0]
+        eff_rig, eff_w, _ = (
+            split_tiny_body_and_weapon(loadout.rig_model, loadout.wearable_models, ensure_default_tree=True)
+            if is_tiny_rig(loadout.hero_npc, loadout.rig_model)
+            else (loadout.rig_model, list(loadout.wearable_models), [])
         )
-        eff_rig, eff_w = (
-            split_tiny_body_and_weapon(loadout.rig_model, loadout.wearable_models)
-            if is_tiny
-            else (loadout.rig_model, list(loadout.wearable_models))
-        )
 
-        rig_meta = self.inspector.inspect(eff_rig)
-        s5_ref = self.s5_wspec_by_hero.get(loadout.hero_npc)
-        if s5_ref and str(s5_ref.get("model")) == _render_model(eff_rig):
-            base_rig_crown = min(rig_meta.vmdl_z_max, float(s5_ref.get("unscaled_crown_z") or rig_meta.vmdl_z_max))
-        else:
-            base_rig_crown = rig_meta.vmdl_z_max
+        rig_m = self.inspector.inspect_idle_wargame_metrics(eff_rig)
+        s5_ref = self.s5_combat_by_hero.get(loadout.hero_npc)
+        base_rig_crown = max(60.0, rig_m.unscaled_crown_z)
+        slot_by_mdl: dict[str, str] = {}
+        for row_ed in self.econ_itemdefs:
+            if row_ed.get("record_type") != "mp_to_items":
+                continue
+            mdl_ed = str(row_ed.get("model") or "").strip()
+            if not mdl_ed:
+                continue
+            picked_sl = ""
+            for it_ed in row_ed.get("items") or []:
+                if isinstance(it_ed, dict):
+                    sl_ed = str(it_ed.get("slot") or "").strip().lower()
+                    if sl_ed:
+                        picked_sl = sl_ed
+                        break
+            slot_by_mdl[mdl_ed] = picked_sl
 
-        crown_candidates = [max(60.0, base_rig_crown)]
-        xy_candidates = [rig_meta.unscaled_xy]
+        eff_crown_z = base_rig_crown
         for wm in eff_w:
-            w_meta = self.inspector.inspect(wm)
-            wl = wm.lower()
-            if w_meta.unscaled_xy <= 340.0:
-                xy_candidates.append(w_meta.unscaled_xy)
-            if not any(tok in wl for tok in _WEAPON_CROWN_EXCL_SUBSTRS) and w_meta.vmdl_z_max <= 340.0:
-                crown_candidates.append(w_meta.vmdl_z_max)
+            w_m = self.inspector.inspect_idle_wargame_metrics(wm)
+            raw_slot = slot_by_mdl.get(wm) or slot_by_mdl.get(render_model(wm)) or ""
+            if is_crown_contributing_wearable(wm, raw_slot):
+                w_idle_z = w_m.vmdl_z_max + rig_m.idle_root_dz
+                if w_idle_z <= base_rig_crown + 72.0:
+                    eff_crown_z = max(eff_crown_z, w_idle_z)
 
-        unscaled_crown_z = round(max(crown_candidates), 2)
-        unscaled_xy = max(xy_candidates)
+        unscaled_crown_z = round(eff_crown_z, 2)
 
         if category == "EB":
             target_world_z = 451.5
         elif category in ("AC", "EC"):
             target_world_z = 118.0
         elif category == "CM":
-            cur_wz = float(ws.get("world_z") or 180.0)
+            cur_wz = float(cb0.get("world_z") or 180.0)
             target_world_z = cur_wz if 110.0 <= cur_wz <= 290.0 else 180.0
         else:
-            # S4-B (`AH*` / `EH*`)
-            if loadout.hero_npc == prev_hero_npc and 105.0 <= float(ws.get("world_z") or 0.0) <= 260.0:
-                target_world_z = float(ws["world_z"])
+            if loadout.hero_npc == prev_hero_npc and 105.0 <= float(cb0.get("world_z") or 0.0) <= 260.0:
+                target_world_z = float(cb0["world_z"])
             elif s4b_list := self.s4b_wz_by_hero.get(loadout.hero_npc):
                 s_sorted = sorted(s4b_list)
                 target_world_z = round(s_sorted[len(s_sorted) // 2], 1)
-            elif s5_ref:
+            elif s5_ref and s5_ref.get("world_z"):
                 target_world_z = round(max(132.0, min(220.0, float(s5_ref["world_z"]) * 0.895)), 1)
             else:
                 target_world_z = 160.0
 
         new_scale = round(max(0.25, min(4.0, target_world_z / max(60.0, unscaled_crown_z))), 3)
-        world_z = round(new_scale * unscaled_crown_z, 1)
-        world_xy = round(max(48.0, unscaled_xy * new_scale), 1)
-        body_vis_r = round(0.5 * world_xy, 1)
-
-        if category in ("AC", "EC") and ws.get("wargame_tier") != "S4-A":
-            ws["wargame_tier"] = "S4-A"
-            ws["tier_int"] = 1
-            ws["bounds_hull_name"] = "DOTA_HULL_SIZE_HUGE"
-            ws["collision_padding"] = 0.0
-            ws["set_hull_radius_arg"] = 19.0
-            ws["effective_padded_hull_radius"] = 19.0
-            ws["ring_radius"] = 34
-            ws["loco"] = "COMPACT"
-            ws["fly_z"] = 0
-            ws["sep_radius"] = 0
-            ws["air_intrinsic"] = ""
-            ws["should_do_fly_height_visual"] = 0
-            ws["pathfinding_search_depth_scale"] = 0.35
-            ws["move_speed"] = 310
-            ws["turn_rate"] = 0.58
-
-        if converted_eb001:
-            hero_short = loadout.hero_npc.replace("npc_dota_hero_", "", 1)
-            ws["unit_id"] = f"boss_eb001_{hero_short}"
-            ws["source_hero_npc"] = loadout.hero_npc
-            ws["ring_radius"] = 128
-            ws["set_hull_radius_arg"] = 54.0
-            ws["effective_padded_hull_radius"] = 54.0
-
-        if category == "CM":
-            ws["hero_npc"] = loadout.hero_npc
-        elif category in ("AH", "EH", "EB"):
-            ws["source_hero_npc"] = loadout.hero_npc
-
-        set_hull = float(ws["set_hull_radius_arg"])
-        loco = str(ws["loco"])
-        proj_collision_size = max(14, int(round(set_hull + (24 if loco == "AIR" else 4))))
-
-        if category == "EB":
-            hbar = int(round(target_world_z * 1.18))
-        elif category in ("AC", "EC"):
-            hbar = max(140, int(round(world_z + 40.0)))
-        else:
-            hbar = max(150, int(round(unscaled_crown_z * 1.16)))
+        world_z = round(max(32.0, new_scale * unscaled_crown_z), 1)
+        world_xy = round(max(44.0, rig_m.unscaled_wingspan_xy * new_scale), 1)
+        core_torso_r = round(max(16.0, rig_m.unscaled_core_torso_r * new_scale), 1)
+        body_vis_r = round(core_torso_r + (5.0 if eff_w else (2.0 if core_torso_r < 95.0 else 0.0)), 1)
 
         atk_cap, hero_arng, proj_vpcf, proj_spd = self._resolve_hero_attack_profile(
             loadout.hero_npc, eff_w, loadout.item_styles
@@ -1560,21 +1067,59 @@ class SkinchangerWorkspace:
         else:
             atk_rng = max(450, min(600, hero_arng)) if is_ranged else 155
 
-        ws["model"] = _render_model(eff_rig)
-        ws["vmdl_z_min"] = rig_meta.vmdl_z_min
-        ws["vmdl_z_max"] = rig_meta.vmdl_z_max
-        ws["unscaled_crown_z"] = unscaled_crown_z
-        ws["new_scale"] = new_scale
-        ws["world_z"] = world_z
-        ws["world_xy"] = world_xy
-        ws["body_vis_r"] = body_vis_r
-        ws["proj_collision_size"] = proj_collision_size
-        ws["health_bar_offset"] = hbar
-        ws["attack_cap"] = atk_cap
-        ws["attack_range"] = int(atk_rng)
-        ws["projectile_model"] = proj_vpcf if is_ranged else ""
-        ws["projectile_speed"] = int(proj_spd if is_ranged else 1100)
-        self.dirty_files.add("wargame_unit_specs.jsonl")
+        hbar = max(130, min(900, int(round(world_z + 37.0))))
+
+        for cb in targets:
+            cb["npc_name"] = f"npc_ot_u_{uid.lower()}"
+            if category in ("AC", "EC") and cb.get("wargame_tier") != "S4-A":
+                cb.update({
+                    "wargame_tier": "S4-A",
+                    "tier_int": 1,
+                    "bounds_hull_name": "DOTA_HULL_SIZE_HUGE",
+                    "collision_padding": 0.0,
+                    "set_hull_radius_arg": 19.0,
+                    "effective_padded_hull_radius": 19.0,
+                    "ring_radius": 34,
+                    "loco": "COMPACT",
+                    "fly_z": 0,
+                    "sep_radius": 0,
+                    "air_intrinsic": "",
+                    "should_do_fly_height_visual": 0,
+                    "pathfinding_search_depth_scale": 0.35,
+                    "move_speed": 310,
+                    "turn_rate": 0.58,
+                })
+            if converted_eb001:
+                hero_short = loadout.hero_npc.replace("npc_dota_hero_", "", 1)
+                cb["unit_id"] = f"boss_eb001_{hero_short}"
+                cb["source_hero_npc"] = loadout.hero_npc
+                cb["ring_radius"] = 128
+                cb["set_hull_radius_arg"] = 54.0
+                cb["effective_padded_hull_radius"] = 54.0
+
+            set_hull = float(cb.get("set_hull_radius_arg") or (54.0 if category == "EB" else (19.0 if category in ("AC", "EC") else 24.0)))
+            loco = str(cb.get("loco") or "COMPACT")
+            is_air = (loco == "AIR") or (int(cb.get("fly_z") or 0) > 0)
+            cb["model"] = render_model(eff_rig)
+            cb["vmdl_z_min"] = rig_m.vmdl_z_min
+            cb["vmdl_z_max"] = rig_m.vmdl_z_max
+            cb["unscaled_crown_z"] = unscaled_crown_z
+            cb["new_scale"] = new_scale
+            cb["world_z"] = world_z
+            cb["world_xy"] = world_xy
+            cb["body_vis_r"] = body_vis_r
+            cb["proj_collision_size"] = (
+                max(22, min(38, int(round(17.0 + 0.29 * core_torso_r))))
+                if is_air
+                else max(20, min(68, int(round(0.75 * set_hull + 0.165 * core_torso_r + 4.0))))
+            )
+            cb["health_bar_offset"] = hbar
+            cb["attack_cap"] = atk_cap
+            cb["attack_range"] = int(atk_rng)
+            cb["projectile_model"] = proj_vpcf if is_ranged else ""
+            cb["projectile_speed"] = int(proj_spd if is_ranged else 1100)
+
+        self._upsert_unit_scale_ref(uid, new_scale)
 
         models_to_sync = [eff_rig, *eff_w]
         if loadout.hero_npc == "npc_dota_hero_night_stalker":
@@ -1585,20 +1130,19 @@ class SkinchangerWorkspace:
                     models_to_sync.append(nwm)
         return models_to_sync
 
-    def _sync_vpk_metadata_tables(
-        self, uid: str, loadout: NormalizedLoadout, models_to_sync: list[str]
-    ) -> None:
-        """Sync missing rows into `model_meshgroups.jsonl`, `econ_itemdefs.jsonl`, `econ_vfx.jsonl`, and `wearable_activity_modifiers.json`."""
+    def _sync_vpk_metadata_tables(self, uid: str, loadout: NormalizedLoadout, models_to_sync: list[str]) -> None:
+        """Sync newly referenced `.vmdl` and econ items into `_vpk_cache/*.jsonl`."""
         mg_by_model = {str(r["model"]): r for r in self.meshgroups}
         embedded_by_model = {
             str(r["model"]): r for r in self.econ_vfx if r.get("record_type") == "vmdl_embedded_vpcfs"
         }
+        bbox_by_model = {str(r.get("model")): r for r in self.vmdl_bboxes_rows if r.get("model")}
 
         for raw_mdl in models_to_sync:
             mdl = raw_mdl.strip().lstrip("/")
             if not mdl or not self.inspector.model_exists(mdl):
                 continue
-            meta = self.inspector.inspect(mdl)
+            meta: ModelVpkMeta = self.inspector.inspect(mdl)
             if mdl not in mg_by_model and (len(meta.m_meshGroups) > 1 or len(meta.material_groups) > 1):
                 new_mg_row = {
                     "model": mdl,
@@ -1610,20 +1154,26 @@ class SkinchangerWorkspace:
                 }
                 self.meshgroups.append(new_mg_row)
                 mg_by_model[mdl] = new_mg_row
-                self.dirty_files.add("model_meshgroups.jsonl")
+                self.dirty_paths.add(self.meshgroups_path)
 
             if meta.embedded_vpcfs and mdl not in embedded_by_model:
-                new_ev_row = {
-                    "record_type": "vmdl_embedded_vpcfs",
-                    "model": mdl,
-                    "vpcfs": meta.embedded_vpcfs,
-                }
+                new_ev_row = {"record_type": "vmdl_embedded_vpcfs", "model": mdl, "vpcfs": meta.embedded_vpcfs}
                 self.econ_vfx.append(new_ev_row)
                 embedded_by_model[mdl] = new_ev_row
-                self.dirty_files.add("econ_vfx.jsonl")
+                self.dirty_paths.add(self.econ_vfx_path)
 
-        # Sync missing `econ_itemdefs.jsonl` (`mp_to_items` + `wearable_bg_vis`), `econ_vfx.jsonl` (`item_vfx`),
-        # and `wearable_activity_modifiers.json` (`wearable_act_mods` + `special_attach_itemdefs[uid]`)
+            rmdl = render_model(mdl)
+            existing_bb = bbox_by_model.get(rmdl)
+            if existing_bb is None or "unscaled_core_torso_r" not in existing_bb:
+                metrics = self.inspector.inspect_idle_wargame_metrics(mdl)
+                new_bb = metrics.to_bbox_dict(model_override=rmdl)
+                if existing_bb is None:
+                    self.vmdl_bboxes_rows.append(new_bb)
+                    bbox_by_model[rmdl] = new_bb
+                else:
+                    existing_bb.update(new_bb)
+                self.dirty_paths.add(self.vmdl_bboxes_path)
+
         mp_rows_by_model = {
             str(r["model"]): r for r in self.econ_itemdefs if r.get("record_type") == "mp_to_items"
         }
@@ -1633,8 +1183,7 @@ class SkinchangerWorkspace:
         item_vfx_by_def = {
             str(r["def_id"]): r for r in self.econ_vfx if r.get("record_type") == "item_vfx"
         }
-        wearable_act_mods = self.wam_doc.setdefault("wearable_act_mods", {})
-        special_attach = self.wam_doc.setdefault("special_attach_itemdefs", {})
+        act_mod_models = {str(r.get("model") or "").lower() for r in self.wearable_act_mods_rows}
 
         items_by_def, prefabs = self.vpk_econ.items_and_prefabs()
         for def_id_i, _style_i in loadout.item_styles:
@@ -1646,10 +1195,11 @@ class SkinchangerWorkspace:
             p_dict = prefabs.get(prefab, {}) if isinstance(prefabs.get(prefab), dict) else {}
             slot = str(iv.get("item_slot") if "item_slot" in iv else p_dict.get("item_slot", "") or "").strip().lower()
             rarity = str(iv.get("item_rarity") if "item_rarity" in iv else p_dict.get("item_rarity", "") or "").strip().lower()
-            used_heroes = [
-                _base_key(hk) for hk, hv in (iv.get("used_by_heroes") or {}).items()
-                if str(hv) == "1"
-            ] if isinstance(iv.get("used_by_heroes"), dict) else ([loadout.hero_npc] if loadout.hero_npc else [])
+            used_heroes = (
+                [_base_key(hk) for hk, hv in (iv.get("used_by_heroes") or {}).items() if str(hv) == "1"]
+                if isinstance(iv.get("used_by_heroes"), dict)
+                else ([loadout.hero_npc] if loadout.hero_npc else [])
+            )
 
             vis = iv.get("visuals") if isinstance(iv.get("visuals"), dict) else {}
             cand_mps: list[str] = []
@@ -1711,42 +1261,33 @@ class SkinchangerWorkspace:
 
             for mp_path in cand_mps:
                 row_mp = mp_rows_by_model.get(mp_path)
+                item_meta = {
+                    "def_id": int(def_id_i),
+                    "prefab": prefab,
+                    "slot": slot,
+                    "heroes": used_heroes,
+                    "arc_to_style": arc_to_style,
+                }
                 if row_mp is None:
-                    row_mp = {
-                        "record_type": "mp_to_items",
-                        "model": mp_path,
-                        "items": [
-                            {
-                                "def_id": int(def_id_i),
-                                "prefab": prefab,
-                                "slot": slot,
-                                "heroes": used_heroes,
-                                "arc_to_style": arc_to_style,
-                            }
-                        ],
-                    }
+                    row_mp = {"record_type": "mp_to_items", "model": mp_path, "items": [item_meta]}
                     self.econ_itemdefs.append(row_mp)
                     mp_rows_by_model[mp_path] = row_mp
-                    self.dirty_files.add("econ_itemdefs.jsonl")
+                    self.mp_to_items_index[mp_path] = row_mp["items"]
+                    self.dirty_paths.add(self.econ_itemdefs_path)
                 elif not any(int(it.get("def_id", -1)) == int(def_id_i) for it in row_mp.get("items", [])):
-                    row_mp.setdefault("items", []).append({
-                        "def_id": int(def_id_i),
-                        "prefab": prefab,
-                        "slot": slot,
-                        "heroes": used_heroes,
-                        "arc_to_style": arc_to_style,
-                    })
-                    self.dirty_files.add("econ_itemdefs.jsonl")
+                    row_mp.setdefault("items", []).append(item_meta)
+                    self.dirty_paths.add(self.econ_itemdefs_path)
 
                 if bg_rules_for_item and mp_path not in bg_vis_by_model:
                     new_bg_row = {"record_type": "wearable_bg_vis", "model": mp_path, "rules": bg_rules_for_item}
                     self.econ_itemdefs.append(new_bg_row)
                     bg_vis_by_model[mp_path] = new_bg_row
-                    self.dirty_files.add("econ_itemdefs.jsonl")
+                    self.dirty_paths.add(self.econ_itemdefs_path)
 
-                if act_mods_for_item and mp_path.lower() not in wearable_act_mods and mp_path not in wearable_act_mods:
-                    wearable_act_mods[mp_path] = list(act_mods_for_item)
-                    self.dirty_files.add("wearable_activity_modifiers.json")
+                if act_mods_for_item and mp_path.lower() not in act_mod_models:
+                    self.wearable_act_mods_rows.append({"model": mp_path, "act_mods": list(act_mods_for_item)})
+                    act_mod_models.add(mp_path.lower())
+                    self.dirty_paths.add(self.wearable_act_mods_path)
 
             if ds not in item_vfx_by_def and (p_create or p_repl or attached_ps):
                 new_iv_row = {
@@ -1764,65 +1305,107 @@ class SkinchangerWorkspace:
                 }
                 self.econ_vfx.append(new_iv_row)
                 item_vfx_by_def[ds] = new_iv_row
-                self.dirty_files.add("econ_vfx.jsonl")
-
-        # Always overwrite `special_attach_itemdefs[uid] = item_styles` so old Arcana/Immortal itemdef VFX never leak
-        if loadout.item_styles:
-            special_attach[uid] = [list(pair) for pair in loadout.item_styles]
-        else:
-            special_attach.pop(uid, None)
-        self.dirty_files.add("wearable_activity_modifiers.json")
+                self.dirty_paths.add(self.econ_vfx_path)
 
     def apply_mutations_in_memory(self, planned: list[PlannedMutation]) -> None:
+        unit_file_by_cat = {
+            "CM": "commanders.jsonl",
+            "AH": "troops.jsonl",
+            "EH": "troops.jsonl",
+            "EB": "units_bosses.jsonl",
+            "AC": "units_creeps.jsonl",
+            "EC": "units_creeps.jsonl",
+        }
+
         for pm in planned:
             ld = pm.loadout
             uid = pm.target_uid
             cat = pm.category
+            rec = self.unit_rec_by_uid[uid]
+            prev_ld = extract_unit_loadout(rec)
+            prev_hero = prev_ld["base_npc"]
+            was_creature_boss = cat == "EB" and rec.get("unit_kind") == "CREATURE_BOSS"
+            was_pure_creep = cat in ("AC", "EC") and rec.get("unit_kind") != "HERO_CREEP_UNIT"
+            same_hero = (not was_creature_boss) and (not was_pure_creep) and (ld.hero_npc == prev_hero)
 
-            if cat == "CM":
-                cm = self.cmd_by_uid[uid]
-                prev_hero = str(cm["hero_npc"])
-                cm["rig_model"] = ld.rig_model
-                cm["rig_material_group"] = ld.rig_material_group
-                cm["rig_bodygroups"] = dict(ld.rig_bodygroups)
-                cm["model_styles"] = copy.deepcopy(ld.model_styles)
-                cm["commander_models"] = list(ld.wearable_models)
-                cm["commander_item_defs"] = list(ld.item_defs)
-                cm["commander_skinset_zh"] = clean_commander_skinset_zh(ld.skin_name_zh)
-                cm["commander_skinset_en"] = ld.skin_name_en
-                sum_mdls = self._update_summons_if_matched(
-                    cm.get("bound_summons") or [], ld, same_hero=True, owner_uid=uid
-                )
-                self.dirty_files.add("commanders.jsonl")
-                sync_mdls = self._sync_unit_wspec(uid, cat, ld, prev_hero_npc=prev_hero)
-                self._sync_vpk_metadata_tables(uid, ld, sync_mdls + sum_mdls)
+            prev_cb = _get_combat_view(rec)
+            was_ranged = "RANGED" in str(prev_cb.get("attack_cap", ""))
 
-            elif cat in ("AH", "EH"):
+            # Sync VPK tables first so `mp_to_items_index` includes any newly discovered item_defs
+            sync_mdls = self._sync_unit_combat_geometry(
+                uid, cat, rec, ld, prev_hero_npc=prev_hero, converted_eb001=was_creature_boss
+            )
+            sum_mdls = self._update_summons_if_matched(
+                rec.get("bound_summons") or [], ld, same_hero=same_hero or cat == "CM", owner_uid=uid
+            )
+            self._sync_vpk_metadata_tables(uid, ld, sync_mdls + sum_mdls)
+
+            # Build & apply unified `rec["loadout"]` across ALL 4 unit categories via 1 mutator
+            canonical_ld = build_unit_loadout_dict(
+                ld, mp_to_items=self.mp_to_items_index, ambient_vfx=prev_ld["ambient_vfx"]
+            )
+            eff_skin_en = f"{ld.hero_en} — {ld.skin_name_en}"[:64] if cat == "EB" else ld.skin_name_en
+            apply_loadout_to_unit_record(rec, canonical_ld, skin_name_en=eff_skin_en)
+
+            now_cb = _get_combat_view(rec)
+            now_ranged = "RANGED" in str(now_cb.get("attack_cap", ""))
+
+            # Update localized metadata & melee<->ranged card stats where applicable
+            if was_creature_boss or "source_hero_zh" in rec:
+                rec["source_hero_zh"] = ld.hero_zh
+            if was_creature_boss or "source_hero_en" in rec:
+                rec["source_hero_en"] = ld.hero_en
+            if cat == "EB" and not same_hero:
+                hero_short = ld.hero_npc.replace("npc_dota_hero_", "", 1)
+                rec["unit_id"] = f"boss_{uid.lower()}_{hero_short}"
+            if "source_name_zh" in rec:
+                rec["source_name_zh"] = ld.hero_zh
+            if "source_name_en" in rec:
+                rec["source_name_en"] = ld.hero_en
+            if "unit_title_zh" in rec:
+                rec["unit_title_zh"] = f"{ld.hero_zh}·{ld.skin_name_zh}"[:36]
+            if "unit_title_en" in rec:
+                rec["unit_title_en"] = f"{ld.hero_en} — {ld.skin_name_en}"[:64]
+            if "bundle_def_id" in rec:
+                rec["bundle_def_id"] = ld.bundle_def_id if ld.bundle_def_id is not None else ""
+
+            if cat in ("AC", "EC"):
+                if "ranged" in rec:
+                    rec["ranged"] = now_ranged
+                if "tactical_role" in rec:
+                    rec["tactical_role"] = "RANGED" if now_ranged else "MELEE"
+                if "notint" in rec:
+                    rec["notint"] = cat == "AC"
+
+            if cat in ("AH", "EH"):
                 tr, cap = self.troop_cap_by_uid[uid]
-                prev_hero = str(cap["source_hero_npc"])
-                same_hero = ld.hero_npc == prev_hero
-                prev_ws = self.wspec_by_uid[uid]
-                was_ranged = "RANGED" in str(prev_ws.get("attack_cap", ""))
-
-                cap["source_hero_npc"] = ld.hero_npc
-                cap["source_hero_zh"] = ld.hero_zh
-                cap["source_hero_en"] = ld.hero_en
-                cap["skin_name_zh"] = ld.skin_name_zh
-                cap["skin_name_en"] = ld.skin_name_en
-                cap["rig_model"] = ld.rig_model
-                cap["rig_material_group"] = ld.rig_material_group
-                cap["rig_bodygroups"] = dict(ld.rig_bodygroups)
-                cap["model_styles"] = copy.deepcopy(ld.model_styles)
-                cap["bundle_def_id"] = ld.bundle_def_id
-                cap["item_defs"] = list(ld.item_defs)
-                cap["wearable_models"] = list(ld.wearable_models)
-
-                sum_mdls = self._update_summons_if_matched(
-                    cap.get("bound_summons") or [], ld, same_hero=same_hero, owner_uid=uid
-                )
-                sync_mdls = self._sync_unit_wspec(uid, cat, ld, prev_hero_npc=prev_hero)
-
-                now_ranged = "RANGED" in str(self.wspec_by_uid[uid].get("attack_cap", ""))
+                if tr is not rec:
+                    if "skin_name_zh" in tr:
+                        tr["skin_name_zh"] = ld.skin_name_zh
+                    if "skin_name_en" in tr:
+                        tr["skin_name_en"] = ld.skin_name_en
+                    if "source_hero_npc" in tr:
+                        tr["source_hero_npc"] = ld.hero_npc
+                    if "source_hero_zh" in tr:
+                        tr["source_hero_zh"] = ld.hero_zh
+                    if "source_hero_en" in tr:
+                        tr["source_hero_en"] = ld.hero_en
+                if not same_hero:
+                    taken_cap_ids = {
+                        str(t.get("captain_unit_id") or t.get("unit_id") or "")
+                        for t in self.troops
+                        if t is not tr
+                    }
+                    new_cap_id = _build_captain_unit_id(uid, ld, taken_cap_ids)
+                    if "captain_unit_id" in tr:
+                        tr["captain_unit_id"] = new_cap_id
+                    if "unit_id" in cap:
+                        cap["unit_id"] = new_cap_id
+                    new_tr_zh, new_tr_en = _format_troop_names(tr, ld)
+                    if "troop_name_zh" in tr:
+                        tr["troop_name_zh"] = new_tr_zh
+                    if "troop_name_en" in tr:
+                        tr["troop_name_en"] = new_tr_en
                 if now_ranged != was_ranged:
                     if cat == "AH" and isinstance(tr.get("card_stats"), dict):
                         tav_tier = int(tr.get("tavern_tier", 1))
@@ -1841,173 +1424,44 @@ class SkinchangerWorkspace:
                                 cs["base_armor"] = int(cs.get("base_armor", 3)) + 2
                             tr["card_stats"] = cs
                     if isinstance(cap.get("stats"), dict) and "attack_range" in cap["stats"]:
-                        cap["stats"]["attack_range"] = int(self.wspec_by_uid[uid]["attack_range"])
+                        cap["stats"]["attack_range"] = int(now_cb["attack_range"])
 
-                if cat == "AH":
-                    ah_rec = self.short_names.setdefault("AH", {}).setdefault(
-                        uid, {"troop_zh": "精锐战团", "captain_zh": "精锐统领", "retinue_summary_zh": "精锐护卫"}
-                    )
-                    ah_rec["troop_zh"] = sanitize_short_cjk(
-                        ld.skin_name_zh, ld.hero_zh, str(ah_rec.get("troop_zh", "")), same_hero=same_hero
-                    )
-                    ah_rec["captain_zh"] = sanitize_short_cjk(
-                        ld.skin_name_zh,
-                        ld.hero_zh,
-                        str(ah_rec.get("captain_zh", "")),
-                        same_hero=same_hero,
-                        prefer_captain_suffix=True,
-                    )
-                else:
-                    eh_map = self.short_names.setdefault("EH", {})
-                    eh_map[uid] = sanitize_short_cjk(
-                        ld.skin_name_zh,
-                        ld.hero_zh,
-                        str(eh_map.get(uid, "")),
-                        same_hero=same_hero,
-                        prefer_captain_suffix=True,
-                    )
-                self.dirty_files.add("troops.jsonl")
-                self.dirty_files.add("unit_short_names_zh.json")
-                self._sync_vpk_metadata_tables(uid, ld, sync_mdls + sum_mdls)
-
-            elif cat == "EB":
-                bs = self.boss_by_uid[uid]
-                was_creature_boss = bs.get("unit_kind") == "CREATURE_BOSS"
-                prev_hero = str(bs.get("source_hero_npc") or "")
-                same_hero = (not was_creature_boss) and (ld.hero_npc == prev_hero)
-                hero_short = ld.hero_npc.replace("npc_dota_hero_", "", 1)
-
-                if was_creature_boss:
-                    for obsolete_k in (
-                        "boss_model_scale",
-                        "boss_target_stature",
-                        "creep_id",
-                        "creep_skin_id",
-                        "base_creep_id",
-                        "model",
-                        "material_group",
-                        "bonemerge_models",
-                        "spawn_mode",
-                        "attack_activities",
-                        "npc_units",
-                        "include_as_recruitable_minion",
-                        "source_name_en",
-                        "source_name_zh",
-                    ):
-                        bs.pop(obsolete_k, None)
-                    bs["unit_kind"] = "HERO_SKIN_UNIT"
-                    bs["unit_id"] = f"boss_{uid.lower()}_{hero_short}"
-                    bs.setdefault("bound_summons", [])
-                    st = dict(bs.get("stats") or {})
-                    st["level"] = 18
-                    st["bat"] = 1.35
-                    st["mana"] = 2400
-                    st["mana_regen"] = max(60, int(st.get("mana_regen", 60)))
-                    st["hp"] = max(6500, int(st.get("hp", 6500)))
-                    st["hp_regen"] = max(12, int(st.get("hp_regen", 12)))
-                    st["atk_min"] = max(185, int(st.get("atk_min", 185)))
-                    st["atk_max"] = max(225, int(st.get("atk_max", 225)))
-                    st["armor"] = max(12, int(st.get("armor", 12)))
-                    st.setdefault("mr", 25)
-                    bs["stats"] = st
-
-                bs["source_hero_npc"] = ld.hero_npc
-                bs["source_hero_zh"] = ld.hero_zh
-                bs["source_hero_en"] = ld.hero_en
-                bs["unit_title_zh"] = f"{ld.hero_zh}·{ld.skin_name_zh}"[:36]
-                bs["skin_name_en"] = f"{ld.hero_en} — {ld.skin_name_en}"[:64]
-                bs["rig_model"] = ld.rig_model
-                bs["rig_material_group"] = ld.rig_material_group
-                bs["rig_bodygroups"] = dict(ld.rig_bodygroups)
-                bs["models"] = list(ld.wearable_models)
-                bs["model_styles"] = copy.deepcopy(ld.model_styles)
-                bs["item_defs"] = list(ld.item_defs)
-
-                sum_mdls = self._update_summons_if_matched(
-                    bs.get("bound_summons") or [], ld, same_hero=same_hero, owner_uid=uid
-                )
-                eb_map = self.short_names.setdefault("EB", {})
-                eb_map[uid] = sanitize_short_cjk(
+            if cat != "CM":
+                prefer_cap = cat in ("AH", "EH", "EB")
+                rec["short_name_zh"] = sanitize_short_cjk(
                     ld.skin_name_zh,
                     ld.hero_zh,
-                    str(eb_map.get(uid, "")),
+                    str(rec.get("short_name_zh") or ""),
                     same_hero=same_hero,
-                    prefer_captain_suffix=True,
+                    prefer_captain_suffix=prefer_cap,
                 )
-                self.dirty_files.add("units_bosses.jsonl")
-                self.dirty_files.add("unit_short_names_zh.json")
-                sync_mdls = self._sync_unit_wspec(
-                    uid, cat, ld, prev_hero_npc=prev_hero, converted_eb001=was_creature_boss
-                )
-                self._sync_vpk_metadata_tables(uid, ld, sync_mdls + sum_mdls)
+                if cat in ("AH", "EH"):
+                    tr, _cap = self.troop_cap_by_uid[uid]
+                    if "troop_short_zh" in tr:
+                        tr["troop_short_zh"] = sanitize_short_cjk(
+                            ld.skin_name_zh,
+                            ld.hero_zh,
+                            str(tr.get("troop_short_zh") or ""),
+                            same_hero=same_hero,
+                            prefer_captain_suffix=(cat == "EH"),
+                        )
 
-            elif cat in ("AC", "EC"):
-                cr = self.creep_by_uid[uid]
-                was_hero_creep = cr.get("unit_kind") == "HERO_CREEP_UNIT"
-                prev_hero = str(cr.get("hero_npc") or "")
-                same_hero = was_hero_creep and (ld.hero_npc == prev_hero)
-
-                sync_mdls = self._sync_unit_wspec(uid, cat, ld, prev_hero_npc=prev_hero)
-                is_ranged = "RANGED" in str(self.wspec_by_uid[uid].get("attack_cap", ""))
-
-                cr["unit_kind"] = "HERO_CREEP_UNIT"
-                cr["hero_npc"] = ld.hero_npc
-                cr["rig_model"] = ld.rig_model
-                cr["model"] = ld.rig_model
-                cr["rig_material_group"] = ld.rig_material_group
-                cr["material_group"] = ld.rig_material_group or "default"
-                cr["rig_bodygroups"] = dict(ld.rig_bodygroups)
-                cr["model_styles"] = copy.deepcopy(ld.model_styles)
-                cr["wearable_models"] = list(ld.wearable_models)
-                cr["bonemerge_models"] = []
-                cr["item_defs"] = list(ld.item_defs)
-                cr["ranged"] = is_ranged
-                cr["tactical_role"] = "RANGED" if is_ranged else "MELEE"
-                cr["notint"] = True if cat == "AC" else False
-                cr["day_night_swap"] = ld.hero_npc == "npc_dota_hero_night_stalker"
-                cr["source_name_zh"] = ld.hero_zh
-                cr["source_name_en"] = ld.hero_en
-                cr["unit_title_zh"] = f"{ld.hero_zh}·{ld.skin_name_zh}"[:36]
-                cr["unit_title_en"] = f"{ld.hero_en} — {ld.skin_name_en}"[:64]
-
-                if not was_hero_creep:
-                    st_c = dict(cr.get("stats") or {})
-                    st_c.setdefault("hp", 2600)
-                    st_c.setdefault("hp_regen", 12)
-                    st_c.setdefault("atk_min", 115)
-                    st_c.setdefault("atk_max", 135)
-                    st_c.setdefault("armor", 8)
-                    st_c.setdefault("mr", 25)
-                    st_c.setdefault("mana", 800)
-                    st_c.setdefault("mana_regen", 30)
-                    st_c["bat"] = 1.35
-                    cr["stats"] = st_c
-
-                cr_short_map = self.short_names.setdefault(cat, {})
-                cr_short_map[uid] = sanitize_short_cjk(
-                    ld.skin_name_zh, ld.hero_zh, str(cr_short_map.get(uid, "")), same_hero=same_hero
-                )
-                self.dirty_files.add("units_creeps.jsonl")
-                self.dirty_files.add("unit_short_names_zh.json")
-                self._sync_vpk_metadata_tables(uid, ld, sync_mdls)
+            self.dirty_paths.add(self.units_dir / unit_file_by_cat[cat])
 
     def serialize_dirty_files(self) -> dict[Path, str]:
-        payloads: dict[Path, str] = {}
-        mapping: dict[str, Any] = {
-            "commanders.jsonl": lambda: _serialize_jsonl(self.commanders),
-            "troops.jsonl": lambda: _serialize_jsonl(self.troops),
-            "units_bosses.jsonl": lambda: _serialize_jsonl(self.bosses),
-            "units_creeps.jsonl": lambda: _serialize_jsonl(self.creeps),
-            "wargame_unit_specs.jsonl": lambda: _serialize_jsonl(self.wspecs),
-            "model_meshgroups.jsonl": lambda: _serialize_jsonl(self.meshgroups),
-            "econ_itemdefs.jsonl": lambda: _serialize_jsonl(self.econ_itemdefs),
-            "econ_vfx.jsonl": lambda: _serialize_jsonl(self.econ_vfx),
-            "wearable_activity_modifiers.json": lambda: json.dumps(self.wam_doc, ensure_ascii=False, indent=2) + "\n",
-            "unit_short_names_zh.json": lambda: json.dumps(self.short_names, ensure_ascii=False, indent=2) + "\n",
+        serializers: dict[Path, Any] = {
+            self.units_dir / "commanders.jsonl": lambda: serialize_jsonl(self.commanders),
+            self.units_dir / "troops.jsonl": lambda: serialize_jsonl(self.troops),
+            self.units_dir / "units_bosses.jsonl": lambda: serialize_jsonl(self.bosses),
+            self.units_dir / "units_creeps.jsonl": lambda: serialize_jsonl(self.creeps),
+            self.units_dir / "units_constructs.jsonl": lambda: serialize_jsonl(self.constructs),
+            self.meshgroups_path: lambda: serialize_jsonl(self.meshgroups),
+            self.econ_itemdefs_path: lambda: serialize_jsonl(self.econ_itemdefs),
+            self.econ_vfx_path: lambda: serialize_jsonl(self.econ_vfx),
+            self.wearable_act_mods_path: lambda: serialize_jsonl(self.wearable_act_mods_rows),
+            self.vmdl_bboxes_path: lambda: serialize_jsonl(self.vmdl_bboxes_rows),
         }
-        for fname in sorted(self.dirty_files):
-            payloads[self.units_dir / fname] = mapping[fname]()
-        return payloads
+        return {p: serializers[p]() for p in sorted(self.dirty_paths) if p in serializers}
 
 
 def print_loadout_summary_table(loadouts: list[NormalizedLoadout]) -> None:
@@ -2058,16 +1512,17 @@ def _restore_backup_snapshot(backup_dir: Path, units_dir: Path) -> None:
     snap_units = backup_dir / "units"
     if not snap_units.is_dir():
         return
-    snap_names = {p.name for p in snap_units.iterdir() if p.is_file()}
-    for cur in list(units_dir.iterdir()):
-        if cur.is_file() and cur.name not in snap_names:
+    snap_rel_files = {p.relative_to(snap_units) for p in snap_units.rglob("*") if p.is_file()}
+    for cur in list(units_dir.rglob("*")):
+        if cur.is_file() and cur.relative_to(units_dir) not in snap_rel_files:
             cur.unlink(missing_ok=True)
-    for src in snap_units.iterdir():
-        if src.is_file():
-            dst = units_dir / src.name
-            tmp = dst.with_name(f".{dst.name}.rollback.{os.getpid()}.tmp")
-            shutil.copy2(src, tmp)
-            os.replace(tmp, dst)
+    for rel in sorted(snap_rel_files):
+        src = snap_units / rel
+        dst = units_dir / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dst.with_name(f".{dst.name}.rollback.{os.getpid()}.tmp")
+        shutil.copy2(src, tmp)
+        os.replace(tmp, dst)
 
 
 def apply_skinchanger_session(
@@ -2136,12 +1591,13 @@ def apply_skinchanger_session(
 
         try:
             for dst_path, content in serialized_files.items():
+                dst_path.parent.mkdir(parents=True, exist_ok=True)
                 tmp_path = dst_path.with_name(f".{dst_path.name}.{os.getpid()}.tmp")
                 tmp_path.write_text(content, encoding="utf-8")
                 os.replace(tmp_path, dst_path)
+            rel_names = [str(p.relative_to(eff_units_dir)) for p in serialized_files]
             print(
-                f"[skinchanger] Atomically updated {len(serialized_files)} file(s) in {eff_units_dir}: "
-                f"{[p.name for p in serialized_files]}",
+                f"[skinchanger] Atomically updated {len(serialized_files)} file(s) in {eff_units_dir}: {rel_names}",
                 flush=True,
             )
         except Exception as write_exc:

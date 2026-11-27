@@ -39,11 +39,13 @@ addons/outworld_tavern/game/scripts/vscripts/**/*.lua
 addons/outworld_tavern/game/scripts/npc/herolist.txt
 addons/outworld_tavern/game/scripts/npc/neutral_items.txt
 addons/outworld_tavern/game/scripts/npc/npc_abilities_custom.txt
+addons/outworld_tavern/game/scripts/npc/npc_abilities_override.txt
 addons/outworld_tavern/game/scripts/npc/npc_heroes_custom.txt
 addons/outworld_tavern/game/scripts/npc/npc_items_custom.txt
 addons/outworld_tavern/game/scripts/npc/npc_items_override.txt
 addons/outworld_tavern/game/scripts/npc/npc_units_custom.txt
 addons/outworld_tavern/game/scripts/npc/units/*.kv
+addons/outworld_tavern/game/scripts/shops.txt
 addons/outworld_tavern/game/resource/addon_schinese.txt
 addons/outworld_tavern/src/vscripts/data/*_generated.ts
 addons/outworld_tavern/src/vscripts/units/data/*.d.ts
@@ -52,6 +54,7 @@ addons/outworld_tavern/content/panorama/styles/custom_game/ot_factions_generated
 addons/outworld_tavern/content/panorama/styles/custom_game/ot_fontsizes_generated.css
 addons/outworld_tavern/content/panorama/styles/custom_game/ot_icon_precache.css
 addons/outworld_tavern/content/panorama/scripts/custom_game/*.js
+addons/outworld_tavern/game/materials/overviews/*
 addons/outworld_tavern/game/panorama/layout/custom_game/*.vxml_c
 addons/outworld_tavern/game/panorama/scripts/custom_game/*.vjs_c
 addons/outworld_tavern/game/panorama/styles/custom_game/*.vcss_c

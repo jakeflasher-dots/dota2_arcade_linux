@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
+import re
 import sys
+import time
 
 from .demo_logger import (
     AUTOMATON_CHOICES,
@@ -33,7 +36,12 @@ from .steam_locator import (
     steam_libraries,
     validate_addon_name,
 )
-from .vconsole import open_vconsole_terminal, run_vconsole_shell
+from .vconsole import (
+    dispatch_arcade_command,
+    open_vconsole_terminal,
+    resolve_active_console_log,
+    run_vconsole_shell,
+)
 from .workshop import (
     ADDONS_ROOT,
     RUNTIME_NAMES,
@@ -51,6 +59,230 @@ from .workshop import (
 )
 
 RECOMMENDED_PROTON_APPID = 1493710  # Proton Experimental
+
+_CHECK_FAST_CANDIDATE_RE = re.compile(
+    rb"Script Runtime Error|LUA_ERR|PanoramaScript|unknown modifier type|"
+    rb"ERROR_BADREQUEST|Failed to load|Error loading resource|slow.*think|took \d+\.\d+\s*ms|"
+    rb"\[OT_PERF\]|\[OT_PERF_CLIENT\]|\[OT_BENCH_200V200\]",
+    re.IGNORECASE,
+)
+_PANORAMA_EXCEPTION_RE = re.compile(
+    r"(?:Uncaught|TypeError|ReferenceError|SyntaxError|RangeError|URIError|EvalError|"
+    r"CompileError|Exception|JS Error|\.js:\d+)",
+    re.IGNORECASE,
+)
+_SLOW_THINK_RE = re.compile(
+    r"(?:slow\s+(?:script\s+)?think|think(?:er)?\s+.*\btook\s+\d+(?:\.\d+)?\s*ms)",
+    re.IGNORECASE,
+)
+_KV_NUM_PAIR_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=([-+]?\d+(?:\.\d+)?)")
+
+
+def _append_unique_sample(bucket: list[str], line: str, limit: int = 8) -> None:
+    if len(bucket) < limit and line not in bucket:
+        bucket.append(line)
+
+
+def inspect_console_log(log_path: Path, *, max_tail_bytes: int = 16 << 20) -> dict:
+    """Fast `<20ms` single-pass offline audit of `console.log` for runtime errors, asset warnings & `[OT_*]` telemetry."""
+    t0 = time.perf_counter()
+    if not log_path.is_file():
+        return {
+            "ok": False,
+            "exists": False,
+            "log_path": str(log_path),
+            "size_bytes": 0,
+            "scanned_bytes": 0,
+            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            "error": f"Log file not found: {log_path}",
+        }
+
+    size_bytes = log_path.stat().st_size
+    start_pos = max(0, size_bytes - max_tail_bytes)
+    with log_path.open("rb") as fh:
+        if start_pos > 0:
+            fh.seek(start_pos)
+            fh.readline()
+        raw = fh.read()
+
+    counts = {
+        "script_runtime_errors": 0,
+        "lua_errors": 0,
+        "panorama_exceptions": 0,
+        "unknown_modifiers": 0,
+        "asset_warnings": 0,
+        "slow_thinkers": 0,
+    }
+    samples: dict[str, list[str]] = {k: [] for k in counts}
+
+    ot_perf_lines: list[str] = []
+    ot_perf_client_lines: list[str] = []
+    ot_bench_lines: list[str] = []
+
+    for m in _CHECK_FAST_CANDIDATE_RE.finditer(raw):
+        line_start = raw.rfind(b"\n", 0, m.start()) + 1
+        line_end = raw.find(b"\n", m.end())
+        if line_end < 0:
+            line_end = len(raw)
+        line_bytes = raw[line_start:line_end]
+        # Avoid double-counting a single line when multiple keywords match on the same line:
+        if m.start() > line_start and _CHECK_FAST_CANDIDATE_RE.search(raw, line_start, m.start()) is not None:
+            continue
+
+        line = line_bytes.decode("utf-8", errors="replace").strip()
+        if not line:
+            continue
+
+        low = line.lower()
+        if "[ot_perf]" in low:
+            ot_perf_lines.append(line)
+            continue
+        if "[ot_perf_client]" in low:
+            ot_perf_client_lines.append(line)
+            continue
+        if "[ot_bench_200v200]" in low:
+            ot_bench_lines.append(line)
+            continue
+
+        if "script runtime error" in low:
+            counts["script_runtime_errors"] += 1
+            _append_unique_sample(samples["script_runtime_errors"], line)
+        if "lua_err" in low:
+            counts["lua_errors"] += 1
+            _append_unique_sample(samples["lua_errors"], line)
+        if "panoramascript" in low and _PANORAMA_EXCEPTION_RE.search(line):
+            counts["panorama_exceptions"] += 1
+            _append_unique_sample(samples["panorama_exceptions"], line)
+        if "unknown modifier type" in low:
+            counts["unknown_modifiers"] += 1
+            _append_unique_sample(samples["unknown_modifiers"], line)
+        if "error_badrequest" in low or "failed to load" in low or "error loading resource" in low:
+            counts["asset_warnings"] += 1
+            _append_unique_sample(samples["asset_warnings"], line)
+        if _SLOW_THINK_RE.search(line):
+            counts["slow_thinkers"] += 1
+            _append_unique_sample(samples["slow_thinkers"], line)
+
+    def _summarize_kv_telemetry(lines: list[str], keys: tuple[str, ...]) -> dict:
+        if not lines:
+            return {"count": 0, "latest": None, "averages": {}, "peaks": {}}
+        sums: dict[str, float] = {}
+        hits: dict[str, int] = {}
+        peaks: dict[str, float] = {}
+        want = set(keys)
+        for ln in lines:
+            for k, v_str in _KV_NUM_PAIR_RE.findall(ln):
+                if k in want:
+                    val = float(v_str)
+                    sums[k] = sums.get(k, 0.0) + val
+                    hits[k] = hits.get(k, 0) + 1
+                    peaks[k] = max(peaks.get(k, val), val)
+        avgs = {k: round(sums[k] / hits[k], 2) for k in keys if k in hits}
+        pks = {k: round(peaks[k], 2) for k in keys if k in peaks}
+        return {
+            "count": len(lines),
+            "latest": lines[-1],
+            "averages": avgs,
+            "peaks": pks,
+        }
+
+    runtime_error_total = (
+        counts["script_runtime_errors"]
+        + counts["lua_errors"]
+        + counts["panorama_exceptions"]
+        + counts["unknown_modifiers"]
+    )
+    warning_total = counts["asset_warnings"] + counts["slow_thinkers"]
+
+    return {
+        "ok": runtime_error_total == 0,
+        "exists": True,
+        "log_path": str(log_path),
+        "size_bytes": size_bytes,
+        "scanned_bytes": len(raw),
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        "runtime_error_total": runtime_error_total,
+        "warning_total": warning_total,
+        "counts": counts,
+        "samples": samples,
+        "telemetry": {
+            "ot_perf": _summarize_kv_telemetry(
+                ot_perf_lines,
+                ("simRatio", "units", "mods", "aiMs", "mainMs", "dmgMs", "hubMs", "luaKB"),
+            ),
+            "ot_perf_client": _summarize_kv_telemetry(
+                ot_perf_client_lines,
+                ("fps", "avgFps", "minFps", "maxFps", "avgMs", "maxMs", "frameMs", "maxFrameMs", "frames"),
+            ),
+            "ot_bench_200v200": {
+                **_summarize_kv_telemetry(
+                    ot_bench_lines,
+                    ("liveUnits", "dmgPerSec", "ordersPerSec", "aiTickMs", "lastAiTickMs"),
+                ),
+                "completed": any("COMPLETE" in ln for ln in ot_bench_lines),
+            },
+        },
+    }
+
+
+def cmd_send_command(args) -> int:
+    try:
+        channel, seq, delta_text = dispatch_arcade_command(
+            args.command,
+            addon_name=args.addon,
+            wait_sec=args.wait,
+            port=args.port,
+            game_dir=args.game_dir,
+        )
+    except Exception as exc:
+        print(f"[cmd] ERROR: {exc}", file=sys.stderr, flush=True)
+        return 1
+
+    seq_tag = f" seq={seq}" if seq is not None else ""
+    print(f"[cmd:{channel}{seq_tag}] {args.command}", flush=True)
+    if delta_text.strip():
+        sys.stdout.write(delta_text if delta_text.endswith("\n") else delta_text + "\n")
+        sys.stdout.flush()
+    else:
+        print(f"[cmd] (no new console.log lines within {args.wait:.2f}s)", flush=True)
+    return 0
+
+
+def cmd_check(args) -> int:
+    log_path = args.log if args.log is not None else resolve_active_console_log(args.game_dir)
+    report = inspect_console_log(Path(log_path))
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0 if report.get("ok") else 1
+
+    if not report.get("exists"):
+        print(f"[check] ERROR: {report.get('error')}", file=sys.stderr)
+        return 1
+
+    status_str = "CLEAN" if report["ok"] else "ERRORS_FOUND"
+    print(
+        f"=== Console Health Check [{status_str}] ({report['elapsed_ms']:.2f}ms, "
+        f"{report['scanned_bytes'] >> 10} KiB scanned) ==="
+    )
+    print(f"  log_path              : {report['log_path']}")
+    for key, val in report["counts"].items():
+        print(f"  {key:22s}: {val}")
+        for sample in report["samples"].get(key, ()):
+            print(f"    -> {sample[:200]}")
+
+    tel = report["telemetry"]
+    for label, block in (
+        ("[OT_PERF]", tel["ot_perf"]),
+        ("[OT_PERF_CLIENT]", tel["ot_perf_client"]),
+        ("[OT_BENCH_200V200]", tel["ot_bench_200v200"]),
+    ):
+        if block["count"] > 0:
+            print(f"  {label:22s}: {block['count']} sample(s) | avg={block['averages']} | peak={block['peaks']}")
+            print(f"    latest: {block['latest']}")
+        else:
+            print(f"  {label:22s}: (none)")
+
+    return 0 if report["ok"] else 1
 
 
 def cmd_doctor(_args) -> int:
@@ -160,8 +392,6 @@ def cmd_vmap(args) -> int:
 
 
 def cmd_inspect(args) -> int:
-    import json
-
     info = inspect_workshop_vpk(
         args.workshop_id,
         game_dir=args.game_dir,
@@ -462,6 +692,24 @@ def main(argv: list[str] | None = None) -> int:
     p_insp.add_argument("--full-scan", action="store_true", help="Scan every Lua file in the VPK instead of top-400 heuristic")
     p_insp.add_argument("--json", action="store_true")
 
+    p_cmd = sub.add_parser(
+        "cmd",
+        help="Send a live playtest/VConsole command (`playtest_cmd.kv` primary + TCP `:29000` fallback) and tail delta `console.log`",
+    )
+    p_cmd.add_argument("command", help='Playtest or console command string (e.g. "ot_cmd_perf_trace dump" or "ot_bookmark_save s1")')
+    p_cmd.add_argument("--addon", "-a", default="outworld_tavern", help="Target addon folder name (default: outworld_tavern)")
+    p_cmd.add_argument("--wait", "-w", type=float, default=0.8, help="Seconds to wait for mailbox ack / console.log output (default: 0.8)")
+    p_cmd.add_argument("--port", type=int, default=29000, help="Fallback VConsole TCP port (default: 29000)")
+    p_cmd.add_argument("--game-dir", type=Path, help="Explicit Dota 2 game/ directory")
+
+    p_check = sub.add_parser(
+        "check",
+        help="Offline `<20ms` audit of `console.log` for Lua/Panorama errors, unknown modifiers, asset warnings, and `[OT_*]` telemetry",
+    )
+    p_check.add_argument("--log", type=Path, help="Explicit path to `console.log` (default: auto-detected Dota 2 `game/dota/console.log`)")
+    p_check.add_argument("--game-dir", type=Path, help="Explicit Dota 2 game/ directory when `--log` is omitted")
+    p_check.add_argument("--json", action="store_true", help="Output structured JSON health & telemetry report")
+
     p_play = sub.add_parser("play", help="Prepare & launch a subscribed Workshop map or local custom addon on Native Linux or Proton Dota 2")
     p_play.add_argument("--workshop-id", "-w", help="Subscribed Steam Workshop ID (e.g. 2483181385)")
     p_play.add_argument("--addon", "-a", help="Local addon folder name (default: ws_<id> for Workshop, or repo addon name)")
@@ -634,6 +882,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "inspect":
         return cmd_inspect(args)
+    if args.cmd == "cmd":
+        return cmd_send_command(args)
+    if args.cmd == "check":
+        return cmd_check(args)
     if args.cmd == "play":
         return cmd_play(args, extra)
     if args.cmd == "build":

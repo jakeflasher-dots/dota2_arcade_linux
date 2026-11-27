@@ -21,6 +21,7 @@ import re
 import secrets
 import shutil
 import signal
+import socket
 import subprocess
 import threading
 import time
@@ -426,6 +427,11 @@ class LKVStoreDaemon:
                 "progression_mode": "unlock_all" if self.unlock_all else "normal",
             },
         )
+        if self.unlock_all and not (self.lkv_dir / "playtest_cmd.kv").is_file():
+            atomic_bytes(
+                self.lkv_dir / "playtest_cmd.kv",
+                b'"OTCmd"\n{\n\t"seq"\t\t"0"\n\t"cmd"\t\t""\n}\n',
+            )
 
     def _write_kv(self, path: Path, data: dict) -> None:
         atomic_bytes(path, (keyvalues({"lkv": data}) + "\n").encode("utf-8"))
@@ -477,6 +483,7 @@ class LKVStoreDaemon:
 
     def close(self) -> None:
         (self.lkv_dir / "session.kv").unlink(missing_ok=True)
+        (self.lkv_dir / "playtest_cmd.kv").unlink(missing_ok=True)
 
 
 class AddonLock:
@@ -888,6 +895,16 @@ def resolve_effective_dota_runtime(
     return "native"
 
 
+def _is_tcp_port_free(port: int = 29000, host: str = "127.0.0.1") -> bool:
+    """Return True when `host:port` is currently unbound on the local network namespace."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.bind((host, int(port)))
+        return True
+    except OSError:
+        return False
+
+
 def build_dota_launch_command(
     game_dir: Path,
     addon_name: str | None = None,
@@ -913,6 +930,10 @@ def build_dota_launch_command(
     extra_list = list(extra_args or [])
 
     game_args = ["-console", "-condebug", "-novid"]
+    if "-conclearlog" not in extra_list:
+        game_args.append("-conclearlog")
+    if "-vconsole" not in extra_list and _is_tcp_port_free(29000):
+        game_args.append("-vconsole")
     if renderer in ("dx11", "vulkan") and "-dx11" not in extra_list and "-vulkan" not in extra_list:
         if eff_runtime == "native" and renderer == "dx11":
             raise ValueError("Native Linux Dota 2 only supports Vulkan (omit --renderer dx11 or pass --runtime proton).")
@@ -924,6 +945,10 @@ def build_dota_launch_command(
             "-port", str(port),
             "+sv_lan", "1" if lan_only else "0",
             "+arcade_unlock_all", "1" if unlock_all else "0",
+        ])
+        if unlock_all and "+ot_live_mailbox" not in extra_list and "-ot_live_mailbox" not in extra_list:
+            game_args.extend(["+ot_live_mailbox", "1"])
+        game_args.extend([
             "+dota_launch_custom_game", addon_name, map_name,
         ])
     if fps_max is not None and "+fps_max" not in extra_list and "-fps_max" not in extra_list:
