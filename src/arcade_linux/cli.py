@@ -418,7 +418,7 @@ def cmd_play(args, extra: list[str]) -> int:
         raise SystemExit("Pass either --workshop-id ID (for subscribed Workshop maps) or --addon NAME (for custom addons).")
 
     game_dir = locate_native_game_dir(args.game_dir)
-    unlock_all = not args.normal
+    unlock_all = (args.mode != "normal") and (not args.normal)
     addon_slug = validate_addon_name(args.addon or f"ws_{args.workshop_id}")
 
     with AddonLock(game_dir / "dota_addons" / addon_slug):
@@ -719,7 +719,12 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--port", type=int, default=27015)
     p_play.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
     p_play.add_argument("--language", default="schinese", help="Dota 2 UI/localization language for playtesting (default: schinese)")
-    p_play.add_argument("--fps-max", type=int, default=60, help="Frame rate cap (+fps_max & +fps_max_ui; default: 60; 0 disables cap for FPS benchmarks)")
+    p_play.add_argument(
+        "--fps-max",
+        type=int,
+        default=None,
+        help="Optional frame rate cap (+fps_max & +fps_max_ui; omit to use native Dota 2 settings untouched; 0 disables cap explicitly)",
+    )
     p_play.add_argument(
         "--launch-mode",
         choices=["steam", "direct", "proton"],
@@ -734,7 +739,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_play.add_argument("--proton", help="Proton tool name or path when running Windows `dota2.exe` (default: Steam CompatToolMapping for 570, e.g. proton-cachyos-slr)")
     p_play.add_argument("--renderer", choices=["auto", "dx11", "vulkan"], default="auto", help="Graphics API override (-dx11 via DXVK or -vulkan; default: auto)")
-    p_play.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Play in Normal Progression mode (disable unlock-all & sandbox cheats; earn & save unlocks locally)")
+    p_play.add_argument("--mode", choices=["sandbox", "normal"], default="sandbox", help="Game mode: 'sandbox' (default: full testing tools & [F7] Forge) or 'normal' (roguelike progression, debug tools hidden/locked)")
+    p_play.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Play in Normal Progression mode (alias for --mode normal)")
     p_play.add_argument("--reset-progress", action="store_true", help="Reset saved local progression for this addon before starting")
     p_play.add_argument("--internet", action="store_true", help="Set sv_lan 0 instead of pure localhost sv_lan 1")
     p_play.add_argument("--prepare-only", action="store_true", help="Only build/patch the local addon without launching Dota")
@@ -772,7 +778,7 @@ def main(argv: list[str] | None = None) -> int:
         ("setup", "Alias for `tools update`: install/update Workshop Tools depots & relink shared game files"),
     ):
         p_upd = t_sub.add_parser(upd_name, help=upd_help)
-        p_upd.add_argument("--proton", help="Proton version to configure (default: Proton - Experimental)")
+        p_upd.add_argument("--proton", help="Proton version to configure (default: proton-cachyos-slr when installed, else Proton - Experimental)")
         p_upd.add_argument("--if-needed", action="store_true", help="Exit immediately if Workshop Tools match Dota 2's build and all compilers are healthy")
         p_upd.add_argument("--manual-console", action="store_true", help="Print `steam://open/console` `download_depot` instructions without auto-dispatching")
         p_upd.add_argument("--username", help="Optional Steam account username for DepotDownloader (otherwise uses running Steam client for 381450)")
@@ -863,7 +869,12 @@ def main(argv: list[str] | None = None) -> int:
     p_demo.add_argument("--port", type=int, default=0, help="Localhost GSI HTTP port (default: 0 = auto free port)")
     p_demo.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
     p_demo.add_argument("--language", default="schinese", help="Dota 2 UI/localization language (default: schinese)")
-    p_demo.add_argument("--fps-max", type=int, default=60, help="Frame rate cap (+fps_max & +fps_max_ui; default: 60)")
+    p_demo.add_argument(
+        "--fps-max",
+        type=int,
+        default=None,
+        help="Optional frame rate cap (+fps_max & +fps_max_ui; omit to use native Dota 2 settings untouched; 0 disables cap explicitly)",
+    )
     p_demo.add_argument("--launch-mode", choices=["direct", "steam", "proton"], default="direct", help="Launch via direct container (default), steam -applaunch 570, or explicit proton")
     p_demo.add_argument("--runtime", choices=["auto", "native", "proton"], default="auto", help="Auto-detect Native Linux vs. Proton Windows install, or force 'native' / 'proton'")
     p_demo.add_argument("--proton", help="Proton tool name or path for Proton launches")
@@ -944,6 +955,8 @@ def main(argv: list[str] | None = None) -> int:
             game_dir=args.game_dir,
             output_path=args.output,
             mode=args.mode,
+            uids=args.uids,
+            units_dir=args.units_dir,
             overwrite=False if args.export_automatons else overwrite_session,
             include_stock=args.include_stock,
             automaton=args.automaton,
@@ -959,7 +972,7 @@ def main(argv: list[str] | None = None) -> int:
             extra_args=extra,
             resume_cli_hint=" ".join(resume_parts),
         )
-        if outcome.interrupted:
+        if outcome.interrupted or outcome.exit_code != 0:
             return outcome.exit_code
         has_saved_rows = (
             outcome.recorded_count > 0

@@ -14,6 +14,11 @@ APP_ID = "570"
 DOTA_APPID = 570
 DOTA_WINDOWS_DEPOTS: tuple[int, ...] = (373302, 373303, 381450)
 RECOMMENDED_PROTON_APPID = 1493710  # Proton - Experimental
+PREFERRED_PROTON_NAMES: tuple[str, ...] = (
+    "proton-cachyos-slr",
+    "proton-cachyos",
+    "Proton - Experimental",
+)
 
 SOLDIER_APPID = 1391110
 SNIPER_APPID = 1628350
@@ -643,6 +648,21 @@ def steam_install_app(appid: int) -> None:
     )
 
 
+def select_preferred_proton(protons: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """Select preferred installed Proton (`proton-cachyos-slr`/`proton-cachyos` first, else `Proton - Experimental`)."""
+    for pref in PREFERRED_PROTON_NAMES:
+        pref_low = pref.lower()
+        for p in protons:
+            names_low = [
+                str(p.get("name", "")).lower(),
+                str(p.get("display_name", "")).lower(),
+                *(str(c).lower() for c in p.get("compat_names", ())),
+            ]
+            if pref_low in names_low or any(pref_low in n for n in names_low):
+                return p
+    return protons[0] if protons else None
+
+
 def resolve_proton_for_dota(
     game_dir: Path,
     *,
@@ -711,7 +731,7 @@ def resolve_proton_for_dota(
                 pass
 
     if chosen is None:
-        chosen = _match_query("Proton - Experimental") or (protons[0] if protons else None)
+        chosen = select_preferred_proton(protons)
 
     if chosen is None:
         raise FileNotFoundError("No Proton installation found in Steam libraries or compatibilitytools.d.")

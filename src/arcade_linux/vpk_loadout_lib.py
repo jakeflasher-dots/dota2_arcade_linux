@@ -252,6 +252,7 @@ class ModelIdleWargameMetrics:
     unscaled_core_torso_r: float
     unscaled_wingspan_xy: float
     unscaled_front_snout_x: float
+    unscaled_hitloc_z: float = 74.0
 
     def to_bbox_dict(self, *, model_override: str | None = None) -> dict[str, Any]:
         return {
@@ -967,6 +968,7 @@ class Source2ModelInspector:
                 unscaled_core_torso_r=28.0,
                 unscaled_wingspan_xy=56.0,
                 unscaled_front_snout_x=28.0,
+                unscaled_hitloc_z=74.0,
             )
             self._metrics_cache[norm] = wisp_m
             return wisp_m
@@ -1303,6 +1305,35 @@ class Source2ModelInspector:
             else:
                 front_snout_x = hb_snout_x
 
+        att_hitloc_val: dict[str, Any] | None = None
+        for md_att_src in (*mdats, *(src_blks.get("MDAT") or [])):
+            if isinstance(md_att_src, dict):
+                for att in md_att_src.get("m_attachments") or []:
+                    if isinstance(att, dict) and str(att.get("key") or "") == "attach_hitloc":
+                        cand_v = att.get("value")
+                        if isinstance(cand_v, dict):
+                            att_hitloc_val = cand_v
+                            break
+            if att_hitloc_val is not None:
+                break
+        if att_hitloc_val is not None:
+            att_bname = str((att_hitloc_val.get("m_influenceNames") or [""])[0] or "")
+            att_off_raw = (att_hitloc_val.get("m_vInfluenceOffsets") or [[0.0, 0.0, 0.0]])[0]
+            att_off = (float(att_off_raw[0]), float(att_off_raw[1]), float(att_off_raw[2]))
+            att_root_tf = bool((att_hitloc_val.get("m_bInfluenceRootTransform") or [False])[0])
+            if att_root_tf or not att_bname:
+                hitloc_z_val = att_off[2]
+            else:
+                att_bi = bidx.get(att_bname)
+                if att_bi is None:
+                    att_bi = bidx_low.get(att_bname.lower())
+                if att_bi is not None and att_bi < len(idle_wpos):
+                    hitloc_z_val = idle_wpos[att_bi][2] + _quat_rot(idle_wrot[att_bi], att_off)[2]
+                else:
+                    hitloc_z_val = 0.58 * max(32.0, crown_z)
+        else:
+            hitloc_z_val = 0.58 * max(32.0, crown_z)
+
         metrics = ModelIdleWargameMetrics(
             model=norm,
             vmdl_z_min=round(sz0, 2),
@@ -1313,6 +1344,7 @@ class Source2ModelInspector:
             unscaled_core_torso_r=round(max(16.0, core_torso_r), 2),
             unscaled_wingspan_xy=round(max(36.0, wingspan_xy), 2),
             unscaled_front_snout_x=round(front_snout_x, 2),
+            unscaled_hitloc_z=round(max(24.0, hitloc_z_val), 2),
         )
         self._metrics_cache[norm] = metrics
         return metrics
@@ -1498,13 +1530,24 @@ def resolve_ta_or_io_projectile(
 
 
 def resolve_io_ti7_extra_assets(wearables: list[str]) -> tuple[list[str], list[str], list[str]]:
-    if any("io_ti7" in wm.lower() for wm in wearables):
-        return (
-            ["models/items/io/io_ti7/io_ti7_heart.vmdl", "models/items/io/io_ti7/io_ti7_additive.vmdl"],
-            ["particles/econ/items/wisp/wisp_ambient_ti7.vpcf"],
-            ["particles/econ/items/wisp"],
-        )
-    return [], [], []
+    lows = [wm.lower() for wm in wearables if wm]
+    mdls: list[str] = []
+    pfxs: list[str] = []
+    pfolders: list[str] = []
+    if any("io_ti7" in wl for wl in lows):
+        mdls.extend(["models/items/io/io_ti7/io_ti7_heart.vmdl", "models/items/io/io_ti7/io_ti7_additive.vmdl"])
+        pfxs.append("particles/econ/items/wisp/wisp_ambient_ti7.vpcf")
+        pfolders.append("particles/econ/items/wisp")
+    if any("dark_carnival_io" in wl for wl in lows):
+        mdls.append("models/items/io/dark_carnival_io/dark_carnival_io_card.vmdl")
+        pfxs.extend([
+            "particles/econ/items/wisp/io_carnival/io_carnival_ambient.vpcf",
+            "particles/econ/items/wisp/io_carnival/io_carnival_guardian.vpcf",
+            "particles/econ/items/wisp/io_carnival/io_carnival_guardian_explosion.vpcf",
+            "particles/units/heroes/hero_wisp/wisp_attack_warmup.vpcf",
+        ])
+        pfolders.append("particles/econ/items/wisp/io_carnival")
+    return mdls, pfxs, pfolders
 
 
 def compute_unit_flags(
@@ -1525,9 +1568,11 @@ def compute_unit_flags(
         flags |= FLAG_TA_PSI_BLADES
     if hero_npc == "npc_dota_hero_night_stalker" or "nightstalker" in rig_low or day_night_swap:
         flags |= FLAG_NS_NIGHT_SWAP
-    if "heroes/wisp/wisp.vmdl" in rig_low and not any("io_ti7" in wl for wl in w_lows):
+    if "heroes/wisp/wisp.vmdl" in rig_low and not any(
+        tok in wl for wl in w_lows for tok in ("io_ti7", "dark_carnival_io", "io_calavera")
+    ):
         flags |= FLAG_WISP_ZERO_MESH
-    if any("io_ti7" in wl for wl in w_lows):
+    if any(tok in wl for wl in w_lows for tok in ("io_ti7", "dark_carnival_io", "io_calavera")):
         flags |= FLAG_IO_TI7_IDLE_SEQ
     if (hero_npc == "npc_dota_hero_troll_warlord" or rig_low == "models/heroes/troll_warlord/troll_warlord.vmdl") and is_melee:
         flags |= FLAG_TROLL_MELEE
@@ -1767,7 +1812,7 @@ def sanitize_short_cjk(
     hero_cjk = "".join(_CJK_ONLY_RE.findall(hero_zh or ""))[:6]
     raw = (skin_name_zh or "").strip()
     if raw in ("", "默认外观"):
-        return existing_cjk if (same_hero and existing_cjk) else (hero_cjk[:6] or existing_cjk or "无名统领")
+        return existing_cjk if (same_hero and existing_cjk) else (hero_cjk[:6] or existing_cjk or "无名英雄")
 
     cleaned = re.sub(r"[（(][^）)]*[）)]", "", raw)
     for pfx in (f"{hero_zh}·", f"{hero_zh} · ", f"{hero_zh}-", f"{hero_zh}—"):
@@ -2296,6 +2341,106 @@ def extract_unit_loadout(rec: dict[str, Any]) -> dict[str, Any]:
     })
 
 
+ZERO_VPK_COSMETIC_HEROES: frozenset[str] = frozenset({
+    "npc_dota_hero_kez",
+    "npc_dota_hero_largo",
+})
+
+
+def _is_default_hero_wearable(
+    raw_mdl: str,
+    def_i: int,
+    base_npc: str,
+    style_i: int,
+    mg_s: str,
+    mp_to_items: dict[str, list[dict[str, Any]]] | None,
+    default_models_by_hero: dict[str, set[str]] | None,
+) -> bool:
+    mdl_lc = raw_mdl.strip().lower()
+    if default_models_by_hero is not None and mdl_lc in default_models_by_hero.get(base_npc, ()):
+        if def_i <= 0 or mp_to_items is None:
+            return True
+    if mp_to_items is not None:
+        cands = mp_to_items.get(raw_mdl) or mp_to_items.get(mdl_lc) or []
+        if def_i > 0:
+            for c in cands:
+                if int(c.get("def_id", -1)) == def_i:
+                    return str(c.get("prefab") or "") == "default_item"
+        if cands:
+            hero_cands = [c for c in cands if base_npc in (c.get("heroes") or [])] or cands
+            return all(str(c.get("prefab") or "") == "default_item" for c in hero_cands)
+        if default_models_by_hero is not None and mdl_lc in default_models_by_hero.get(base_npc, ()):
+            return True
+        return False
+    return (
+        mdl_lc.startswith("models/heroes/")
+        and not any(tok in mdl_lc for tok in ("arcana", "persona", "_alt."))
+        and style_i == 0
+        and mg_s in ("", "default", "0")
+    )
+
+
+def compute_canonical_skinset_signature(
+    rec_or_loadout: dict[str, Any],
+    *,
+    mp_to_items: dict[str, list[dict[str, Any]]] | None = None,
+    default_models_by_hero: dict[str, set[str]] | None = None,
+) -> tuple[str, str, str, frozenset[tuple[str, int | str]]]:
+    """Compute canonical hero-rig skinset signature `(base_npc, rig_model, material_group, frozenset((mdl, style)))`."""
+    if (
+        isinstance(rec_or_loadout, dict)
+        and "loadout" not in rec_or_loadout
+        and "rig_model" in rec_or_loadout
+        and "items" in rec_or_loadout
+    ):
+        lo = validate_unit_loadout(rec_or_loadout)
+    else:
+        lo = extract_unit_loadout(rec_or_loadout)
+
+    base_npc = str(lo["base_npc"] or "").strip()
+    rig_model = str(lo["rig_model"] or "").strip().lower()
+    mat_group = str(lo["material_group"] or "").strip()
+    if mat_group == "default":
+        mat_group = ""
+
+    non_default: set[tuple[str, int | str]] = set()
+    for it in lo["items"]:
+        raw_mdl = str(it.get("model") or "").strip()
+        if not raw_mdl:
+            continue
+        mdl_lc = raw_mdl.lower()
+        if mdl_lc == rig_model or is_non_wearable_model(raw_mdl, base_npc):
+            continue
+        def_i = int(it.get("def", 0) or 0)
+        style_i = int(it.get("style", 0) or 0)
+        mg_s = str(it.get("material_group") or "").strip()
+        if _is_default_hero_wearable(raw_mdl, def_i, base_npc, style_i, mg_s, mp_to_items, default_models_by_hero):
+            continue
+        if mg_s and mg_s not in ("default", "0") and style_i == 0:
+            eff_style: int | str = int(mg_s) if mg_s.isdigit() else mg_s
+        else:
+            eff_style = style_i
+        non_default.add((mdl_lc, eff_style))
+
+    return (base_npc, rig_model, mat_group, frozenset(non_default))
+
+
+def extract_non_default_wearable_models(
+    rec_or_loadout: dict[str, Any],
+    *,
+    mp_to_items: dict[str, list[dict[str, Any]]] | None = None,
+    default_models_by_hero: dict[str, set[str]] | None = None,
+) -> frozenset[str]:
+    """Return lowercase `.vmdl` paths of all non-default wearables (plus custom Tiny Grow-4 body rig if applicable)."""
+    base_npc, rig_model, _mg, pairs = compute_canonical_skinset_signature(
+        rec_or_loadout, mp_to_items=mp_to_items, default_models_by_hero=default_models_by_hero
+    )
+    mdls = {m for m, _st in pairs}
+    if base_npc == "npc_dota_hero_tiny" and rig_model and rig_model != TINY_BASE_ANIM_MODEL.lower():
+        mdls.add(rig_model)
+    return frozenset(mdls)
+
+
 __all__ = [
     "ARCANA_RIG_ACT_MODIFIERS", "ARCANA_RIG_LEVEL", "DEFAULT_RIG_BODYGROUPS", "DEFAULT_RIG_MATERIAL_GROUPS",
     "DEFAULT_TINY_TREE_MODEL", "FLAG_IO_TI7_IDLE_SEQ", "FLAG_NS_NIGHT_SWAP", "FLAG_TA_PSI_BLADES",
@@ -2308,8 +2453,9 @@ __all__ = [
     "NT_INT8", "NT_NULL", "NT_OBJECT", "NT_STRING", "NT_UINT16", "NT_UINT32", "NT_UINT32_ONE",
     "NT_UINT32_ZERO", "NT_UINT64", "NT_UINT8", "NativeCompression", "PATCHED_MODEL_REMAP",
     "SUMMON_KIND_SUBSTRINGS", "Source2ModelInspector", "TINY_BASE_ANIM_MODEL", "VPK_CACHE_SUBDIR",
-    "ZERO_HITBOX_UNIT_MODELS", "align_offset", "clean_commander_skinset_zh",
-    "compute_prebaked_activity_modifiers", "compute_unit_flags", "decode_kv3_plain", "decode_quat48", "decode_typed_kv3",
+    "ZERO_HITBOX_UNIT_MODELS", "ZERO_VPK_COSMETIC_HEROES", "align_offset", "clean_commander_skinset_zh",
+    "compute_canonical_skinset_signature", "compute_prebaked_activity_modifiers", "compute_unit_flags",
+    "decode_kv3_plain", "decode_quat48", "decode_typed_kv3", "extract_non_default_wearable_models",
     "extract_unit_loadout", "filter_hero_wearables", "filter_unit_wearables", "get_native_codec",
     "is_crown_contributing_wearable", "is_non_wearable_model", "is_non_wearable_unit_model", "is_tiny_rig", "kvnode_to_plain",
     "load_econ_item_slots", "load_jsonl", "load_unit_scale_refs", "load_vmdl_bboxes", "load_vpk_cache_jsonl", "load_wearable_act_mods", "murmur2",

@@ -643,55 +643,6 @@ def write_patched_vpk_aligned(archive: VpkArchive, target: Path, replacements: d
     return archive.write_patched_aligned(target, replacements)
 
 
-def snapshot_user_dota_configs(game_dir: Path) -> dict[Path, bytes]:
-    """Snapshot `<steam_root>/userdata/*/570/local/cfg/{machine_convars.vcfg,video.txt}` in memory."""
-    candidate_roots = [
-        Path(game_dir).parents[2].parent,
-        Path.home() / ".local" / "share" / "Steam",
-        Path.home() / ".steam" / "steam",
-    ]
-    try:
-        candidate_roots.extend(steam_libraries())
-    except Exception:
-        pass
-
-    seen_roots: set[Path] = set()
-    snapshots: dict[Path, bytes] = {}
-    for root in candidate_roots:
-        try:
-            resolved_root = root.resolve()
-        except OSError:
-            continue
-        if resolved_root in seen_roots or not (resolved_root / "userdata").is_dir():
-            continue
-        seen_roots.add(resolved_root)
-        for cfg_name in ("machine_convars.vcfg", "video.txt"):
-            for cfg_path in sorted((resolved_root / "userdata").glob(f"*/570/local/cfg/{cfg_name}")):
-                if cfg_path.is_file() and not cfg_path.is_symlink():
-                    try:
-                        snapshots[cfg_path] = cfg_path.read_bytes()
-                    except OSError:
-                        continue
-    return snapshots
-
-
-def restore_user_dota_configs(snapshots: dict[Path, bytes] | None) -> None:
-    """Atomically restore snapshotted `machine_convars.vcfg` and `video.txt` files after Dota 2 exits."""
-    if not snapshots:
-        return
-    for cfg_path, raw_bytes in snapshots.items():
-        tmp = cfg_path.with_name(f".{cfg_path.name}.arcade_restore.{os.getpid()}.tmp")
-        try:
-            cfg_path.parent.mkdir(parents=True, exist_ok=True)
-            mode = cfg_path.stat().st_mode if cfg_path.exists() else None
-            tmp.write_bytes(raw_bytes)
-            if mode is not None:
-                os.chmod(tmp, mode & 0o777)
-            os.replace(tmp, cfg_path)
-        except OSError:
-            tmp.unlink(missing_ok=True)
-
-
 def cleanup_stale_mailboxes(addon: Path) -> None:
     """Remove leftover `scripts/ahb_*` session mailboxes and stale `playtest_cmd.kv` from previous runs."""
     scripts = Path(addon) / "scripts"
@@ -919,7 +870,7 @@ def build_dota_launch_command(
     port: int = 27015,
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int | None = 60,
+    fps_max: int | None = None,
     extra_args: list[str] | None = None,
 ) -> tuple[list[str], dict[str, str], Path, Path, str]:
     """Construct `(cmd, env, cwd, effective_game_dir, runtime_desc)` for Native Linux or Proton Windows Dota 2."""
@@ -946,6 +897,8 @@ def build_dota_launch_command(
             "+sv_lan", "1" if lan_only else "0",
             "+arcade_unlock_all", "1" if unlock_all else "0",
         ])
+        if "+ot_game_mode" not in extra_list and "-ot_game_mode" not in extra_list:
+            game_args.extend(["+ot_game_mode", "sandbox" if unlock_all else "normal"])
         if unlock_all and "+ot_live_mailbox" not in extra_list and "-ot_live_mailbox" not in extra_list:
             game_args.extend(["+ot_live_mailbox", "1"])
         game_args.extend([
@@ -1085,7 +1038,7 @@ def build_native_dota_command(
     port: int = 27015,
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int | None = 60,
+    fps_max: int | None = None,
     extra_args: list[str] | None = None,
 ) -> tuple[list[str], dict[str, str]]:
     """Backwards-compatible 2-tuple wrapper around `build_dota_launch_command`."""
@@ -1124,7 +1077,7 @@ def serve_arcade_session(
     port: int = 27015,
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int | None = 60,
+    fps_max: int | None = None,
     allowed_origins: list[str] | None = None,
     allow_loopback: bool = True,
     offline_mock: bool = False,
@@ -1147,7 +1100,6 @@ def serve_arcade_session(
     child: subprocess.Popen | None = None
     child_pgid: int | None = None
     tracked_via_proc = False
-    config_snapshots: dict[Path, bytes] = {}
     installed_sigterm = False
     prev_sigterm = None
 
@@ -1203,10 +1155,10 @@ def serve_arcade_session(
 
         if launch and launch_plan is not None:
             cmd, env, launch_cwd, _, launch_desc = launch_plan
-            config_snapshots = snapshot_user_dota_configs(game_dir)
             mode_tag = "UNLOCK_ALL" if unlock_all else "NORMAL_PROGRESSION"
+            fps_tag = "native" if fps_max is None else fps_max
             print(
-                f"[arcade] Launching Dota 2 [{launch_desc}] (mode={mode_tag}, fps_max={fps_max}) -> addon={addon_name} map={map_name}",
+                f"[arcade] Launching Dota 2 [{launch_desc}] (mode={mode_tag}, fps_max={fps_tag}) -> addon={addon_name} map={map_name}",
                 flush=True,
             )
             use_own_session = cmd[0] != "steam"
@@ -1289,5 +1241,3 @@ def serve_arcade_session(
         if local_server is not None:
             local_server.close()
         cleanup_stale_mailboxes(addon)
-        if config_snapshots:
-            restore_user_dota_configs(config_snapshots)

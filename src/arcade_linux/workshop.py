@@ -47,6 +47,7 @@ from .steam_locator import (
     resolve_dota_target_manifests,
     resolve_main_repo_root,
     resolve_slr_entrypoint,
+    select_preferred_proton,
     steam_roots,
     validate_addon_name,
 )
@@ -104,10 +105,12 @@ LEGACY_SETTINGS_DROP_KEYS: frozenset[str] = frozenset({"builds", "render"})
 
 def _default_settings(steam_root: Path | None = None) -> dict[str, Any]:
     sr = steam_root or (steam_roots()[0] if steam_roots() else (Path.home() / ".local" / "share" / "Steam"))
+    pref = select_preferred_proton(list_installed_protons(sr))
+    default_proton = str(pref["path"]) if pref else str(sr / "steamapps" / "common" / "Proton - Experimental" / "proton")
     return {
         "steam": str(sr),
         "native": "",
-        "proton": str(sr / "steamapps" / "common" / "Proton - Experimental" / "proton"),
+        "proton": default_proton,
         "username": "",
         "container": True,
         "auto_update": True,
@@ -284,11 +287,9 @@ class WorkshopTools:
         if p.is_file():
             return p
         protons = list_installed_protons(self.steam)
-        for cand in protons:
-            if cand.get("appid") == RECOMMENDED_PROTON_APPID or cand["name"] == "Proton - Experimental":
-                return Path(cand["path"])
-        if protons:
-            return Path(protons[0]["path"])
+        pref = select_preferred_proton(protons)
+        if pref is not None:
+            return Path(pref["path"])
         return p
 
     def runtime_problems(self) -> list[tuple[str, int | None]]:
@@ -1074,12 +1075,11 @@ def _prepare_rc_environment(
         STEAM_COMPAT_MOUNTS=mounts,
         PROTON_USE_XALIA="0",
     )
-    # CRITICAL DISCOVERY: Stripping `DISPLAY` works for single `.xml`/`.vmat` assets, but deadlocks `.vmap`
-    # world/Embree/D3D11 map compilation in `ntsync`! Keeping `DISPLAY` on XWayland compiles `.vmap` in ~7s.
+    # Keep XWayland `DISPLAY` intact for both `proton` prefix init and `resourcecompiler.exe` (`Proton 11` / `ntsync`
+    # hangs past 120s on `proton run cmd /c exit` and deadlocks `.vmap` builds when `DISPLAY` is stripped).
     env = apply_gpu_env(base_env, gpu=gpu, headless=not is_vmap, for_proton=True)
-    if not is_vmap:
-        env.pop("DISPLAY", None)
     env.pop("WAYLAND_DISPLAY", None)
+    env.setdefault("PROTON_ENABLE_WAYLAND", "0")
 
     sys32 = prefix / "pfx" / "drive_c" / "windows" / "system32"
     ver_stamp = prefix / ".arcade_proton_version"
@@ -1092,23 +1092,51 @@ def _prepare_rc_environment(
         or not (sys32 / "d3d11.dll").is_file()
         or (have_ver and have_ver != want_ver)
     ):
+        # Wipe disposable compiler prefix on Proton switches/upgrades or half-initialized failures so Proton never attempts slow/corrupt cross-build upgrades.
+        if (prefix / "pfx").exists():
+            wineserver_bin = files_dir / "bin" / "wineserver"
+            if wineserver_bin.is_file():
+                subprocess.run(
+                    [str(wineserver_bin), "-k"],
+                    env={**env, "WINEPREFIX": str(prefix / "pfx")},
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=10,
+                    check=False,
+                )
+            shutil.rmtree(prefix / "pfx", ignore_errors=True)
+
         _, rt_ep = resolve_runtime_entry(tools.steam, script)
         setup_cmd = [str(script), "run", "cmd", "/c", "exit"]
         setup_env = dict(env)
+        setup_env["PROTONFIXES_DISABLE"] = "1"
+        setup_env["PROTON_FSR4_UPGRADE"] = "0"
+        setup_env["PROTON_NO_D3D12"] = "1"
+        setup_env["WINEDEBUG"] = "-all"
         if rt_ep is not None:
             setup_env["STEAM_COMPAT_TOOL_PATHS"] = f"{pdir}:{rt_ep.parent}"
-            setup_cmd = [str(rt_ep), "--verb=waitforexitandrun", "--", *setup_cmd]
-        setup_proc = subprocess.run(
-            setup_cmd,
-            cwd=tools.win64,
-            env=setup_env,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=120,
-        )
+            setup_cmd = [str(rt_ep), "--verb=run", "--", *setup_cmd]
+
+        log_path = prefix / f".rc_init_{os.getpid()}.log"
+        try:
+            with log_path.open("w+", encoding="utf-8", errors="replace") as log_f:
+                setup_proc = subprocess.run(
+                    setup_cmd,
+                    cwd=tools.win64,
+                    env=setup_env,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log_f,
+                    stderr=subprocess.STDOUT,
+                    timeout=120,
+                )
+                log_f.seek(0)
+                setup_log = log_f.read()
+        finally:
+            log_path.unlink(missing_ok=True)
+
         if setup_proc.returncode != 0 or not (sys32 / "dxgi.dll").is_file() or not (sys32 / "d3d11.dll").is_file():
-            tail = "\n".join((setup_proc.stdout + setup_proc.stderr).splitlines()[-20:])
+            tail = "\n".join(setup_log.splitlines()[-20:])
             raise RuntimeError(f"Proton failed to initialize rc_prefix (rc={setup_proc.returncode}):\n{tail}")
         ver_stamp.write_text(want_ver + "\n", encoding="utf-8")
     elif not have_ver:
@@ -1323,12 +1351,20 @@ def _prune_synced_addon_orphans(
                 src_game / "panorama" / p_kind / "custom_game",
                 dst_game / "panorama" / p_kind / "custom_game",
             )
+        _prune_orphan_tree(src_game / "panorama" / "images", dst_game / "panorama" / "images")
+        _prune_orphan_tree(src_game / "particles", dst_game / "particles")
+        _prune_orphan_tree(src_game / "models" / "ot_terrains", dst_game / "models" / "ot_terrains")
+        _prune_orphan_tree(src_game / "maps", dst_game / "maps")
     if src_content is not None and dst_content is not None and dst_content.is_dir() and not dst_content.is_symlink():
         for p_kind in ("layout", "scripts", "styles"):
             _prune_orphan_tree(
                 src_content / "panorama" / p_kind / "custom_game",
                 dst_content / "panorama" / p_kind / "custom_game",
             )
+        _prune_orphan_tree(src_content / "panorama" / "images", dst_content / "panorama" / "images")
+        _prune_orphan_tree(src_content / "particles", dst_content / "particles")
+        _prune_orphan_tree(src_content / "models" / "ot_terrains", dst_content / "models" / "ot_terrains")
+        _prune_orphan_tree(src_content / "maps", dst_content / "maps")
 
 
 def _sync_tree_reflink(
@@ -1429,14 +1465,15 @@ def sync_repo_addon(
         _clean_addon_dir_preserving_lock(dst_game)
         _clean_addon_dir_preserving_lock(dst_content)
 
+    game_skip_dirs = frozenset({"maps"}) if (skip_maps and not clean) else frozenset()
     content_skip_dirs = frozenset({"maps"}) if (skip_maps and not clean) else frozenset()
-    _sync_tree_reflink(repo_game, dst_game)
+    _sync_tree_reflink(repo_game, dst_game, skip_top_dirs=game_skip_dirs)
     _sync_tree_reflink(repo_content, dst_content, file_filter=_not_kv2_vmap, skip_top_dirs=content_skip_dirs)
     _prune_synced_addon_orphans(repo_game, dst_game, repo_content, dst_content)
 
     if tools.root.is_dir():
         for kind, nat_dir, dst_sub, f_filt, skip_d in (
-            ("game", native_game_addons, dst_game, None, frozenset()),
+            ("game", native_game_addons, dst_game, None, game_skip_dirs),
             ("content", native_content_addons, dst_content, _not_kv2_vmap, content_skip_dirs),
         ):
             t_dir = tools.root / kind / "dota_addons"
@@ -1599,6 +1636,29 @@ def _hash_build_inputs(paths: list[Path]) -> str:
     return h.hexdigest()
 
 
+def _hash_dir_stat_stamp(script_files: list[Path], asset_dirs: list[Path]) -> str:
+    """Fast `<2ms` digest hashing small script/manifest bytes + `(name, size, mtime_ns)` of large source image dirs."""
+    h = hashlib.blake2b(digest_size=32)
+    for sf in script_files:
+        if sf.is_file():
+            rel = sf.relative_to(REPO_ROOT).as_posix()
+            data = sf.read_bytes()
+            h.update(f"F:{rel}:{len(data)}\0".encode("utf-8") + data + b"\0")
+    for ad in asset_dirs:
+        if ad.is_dir():
+            rel_dir = ad.relative_to(REPO_ROOT).as_posix()
+            entries: list[tuple[str, int, int]] = []
+            with os.scandir(ad) as it:
+                for de in it:
+                    if de.is_file():
+                        st = de.stat()
+                        entries.append((de.name, st.st_size, st.st_mtime_ns))
+            entries.sort(key=lambda item: item[0])
+            for name, sz, mt in entries:
+                h.update(f"D:{rel_dir}/{name}:{sz}:{mt}\0".encode("utf-8"))
+    return h.hexdigest()
+
+
 def _load_build_stamp(addon_name: str) -> dict:
     stamp_file = BUILD_STAMPS_DIR / f"{addon_name}.json"
     try:
@@ -1655,13 +1715,34 @@ def build_custom_addon(
         ).is_file():
             skip_panorama = False
 
+        crpg_sync_script = addon_dir / "scripts" / "sync_crpg_spellicons.py"
+        polished_512_dir = REPO_ROOT / "assets" / "hero_ability_icons_alt" / "rpg_crpg_rebuild_v5" / "polished_512"
+        if not skip_panorama and crpg_sync_script.is_file() and polished_512_dir.is_dir():
+            crpg_manifest_json = polished_512_dir.parent / "manifest.json"
+            crpg_manifest_css = addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_crpg_spellicons_manifest.css"
+            crpg_stat_digest = _hash_dir_stat_stamp([crpg_sync_script, crpg_manifest_json], [polished_512_dir])
+            crpg_up_to_date = (
+                not clean
+                and stamp.get("crpg_spellicons_stat_blake2b") == crpg_stat_digest
+                and crpg_manifest_css.is_file()
+            )
+            if not crpg_up_to_date:
+                print(f"[build:{addon_name}] Syncing mutated CRPG spellicons from `polished_512` (`sync_crpg_spellicons.py`)...", flush=True)
+                py_cmd = _resolve_venv_python()
+                if subprocess.run([py_cmd, str(crpg_sync_script)], cwd=REPO_ROOT).returncode != 0:
+                    raise RuntimeError("sync_crpg_spellicons.py failed.")
+                stamp["crpg_spellicons_stat_blake2b"] = crpg_stat_digest
+                _save_build_stamp(addon_name, stamp)
+
         tavern_kv_gen = addon_dir / "scripts" / "gen_tavern_kv.py"
         if tavern_kv_gen.is_file():
             tavern_kv_outputs = [
+                addon_dir / "game" / "scripts" / "shops.txt",
                 addon_dir / "game" / "scripts" / "npc" / "npc_units_custom.txt",
                 addon_dir / "game" / "scripts" / "npc" / "units" / "npc_units_roster.kv",
                 addon_dir / "game" / "scripts" / "npc" / "units" / "npc_abilities_units.kv",
                 addon_dir / "game" / "scripts" / "npc" / "npc_abilities_custom.txt",
+                addon_dir / "game" / "scripts" / "npc" / "npc_abilities_override.txt",
                 addon_dir / "game" / "scripts" / "npc" / "herolist.txt",
                 addon_dir / "game" / "scripts" / "npc" / "npc_heroes_custom.txt",
                 addon_dir / "game" / "scripts" / "npc" / "neutral_items.txt",
@@ -1674,21 +1755,20 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "units" / "data" / "roster_specs.d.ts",
                 addon_dir / "src" / "vscripts" / "units" / "data" / "ability_specs.d.ts",
                 addon_dir / "src" / "vscripts" / "units" / "data" / "precache_specs.d.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "ability_mutator_pools_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "balance_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "ai_cast_specs_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "factions_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "units_catalog_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "hero_birth_generated.ts",
-                addon_dir / "src" / "vscripts" / "data" / "talent_flags_generated.ts",
-                addon_dir / "src" / "vscripts" / "data" / "talents_server_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "items_server_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "heart_shop_config_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "omg_pool_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "encounters_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "balance_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "campaign_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "icon_fallbacks_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "items_ui_generated.ts",
-                addon_dir / "src" / "panorama" / "generated" / "talents_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "omg_ui_generated.ts",
                 addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_factions_generated.css",
                 addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_icon_precache.css",
@@ -1700,13 +1780,15 @@ def build_custom_addon(
                 )
             tavern_kv_inputs = [
                 tavern_kv_gen,
+                addon_dir / "scripts" / "codegen_common.py",
                 addon_dir / "scripts" / "gen_unit_roster.py",
                 addon_dir / "scripts" / "gen_encounters.py",
-                addon_dir / "scripts" / "handcrafted_common.py",
+                addon_dir / "scripts" / "home_sanctuary_vmap.py",
                 hud_typo_gen,
                 addon_dir / "data",
-                addon_dir / "content" / "panorama" / "images" / "custom_game" / "attribute_talent",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "warroom",
+                addon_dir / "content" / "panorama" / "images" / "items" / "ot_tw",
+                addon_dir / "content" / "panorama" / "images" / "spellicons" / "ot_crpg",
             ]
             tavern_kv_digest = _hash_build_inputs(tavern_kv_inputs)
             tavern_kv_up_to_date = (
@@ -1784,7 +1866,7 @@ def build_custom_addon(
                     out_js = out_js_dir / f"{entry_ts.stem}.js"
                     tmp_js = out_js.with_name(f".{entry_ts.stem}.{os.getpid()}.esbuild.tmp")
                     try:
-                        eb_cmd = [*esbuild_cmd, str(entry_ts), "--bundle", "--target=es2020", "--format=iife", f"--outfile={tmp_js}"]
+                        eb_cmd = [*esbuild_cmd, str(entry_ts), "--bundle", "--minify-syntax", "--minify-whitespace", "--target=es2020", "--format=iife", f"--outfile={tmp_js}"]
                         if subprocess.run(eb_cmd, cwd=REPO_ROOT).returncode != 0:
                             raise RuntimeError(f"esbuild failed on {entry_ts}")
                         new_bytes = tmp_js.read_bytes()
@@ -1852,6 +1934,32 @@ def build_custom_addon(
                 ok, out = compile_resources_batch(dirty_vmat, tools_dir=tools_dir)
                 if not ok:
                     raise RuntimeError(f"Batched Material resourcecompiler failed:\n{out}")
+                rc_compiled_any = True
+
+        src_models, out_models = tools_content_addon / "models", tools_game_addon / "models"
+        if src_models.is_dir():
+            folder_mesh_mtime: dict[Path, int] = {}
+            dirty_vmdl: list[Path] = []
+            for vmdl in sorted(src_models.rglob("*.vmdl")):
+                out_vmdl_c = out_models / vmdl.relative_to(src_models).with_suffix(".vmdl_c")
+                if _is_source_dirty(vmdl, out_vmdl_c, clean=clean):
+                    dirty_vmdl.append(vmdl)
+                    continue
+                parent_dir = vmdl.parent
+                max_sib_ns = folder_mesh_mtime.get(parent_dir)
+                if max_sib_ns is None:
+                    max_sib_ns = 0
+                    for sib in parent_dir.iterdir():
+                        if sib.is_file() and sib.suffix.lower() in (".dmx", ".fbx", ".smd"):
+                            max_sib_ns = max(max_sib_ns, sib.stat().st_mtime_ns)
+                    folder_mesh_mtime[parent_dir] = max_sib_ns
+                if max_sib_ns > out_vmdl_c.stat().st_mtime_ns:
+                    dirty_vmdl.append(vmdl)
+            if dirty_vmdl:
+                print(f"[build:{addon_name}] Compiling {len(dirty_vmdl)} Model `.vmdl` asset(s) in 1 batch...", flush=True)
+                ok, out = compile_resources_batch(dirty_vmdl, tools_dir=tools_dir, timeout=600)
+                if not ok:
+                    raise RuntimeError(f"Batched Model resourcecompiler failed:\n{out}")
                 rc_compiled_any = True
 
         src_maps, out_maps = tools_content_addon / "maps", tools_game_addon / "maps"

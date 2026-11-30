@@ -10,6 +10,7 @@ __pycache__/
 # Standalone local research archives & raw asset sandboxes (kept on disk, untracked in git)
 research/
 assets/
+assets_in_use/
 
 # Runtime state, logs, temporary VPK builds, and session mailboxes
 *.vpk.building
@@ -24,6 +25,7 @@ save_data/
 # Source 2 transient/lock/intermediate artifacts inside custom addons
 addons/*/content/maps/*_*_*.dmx
 addons/*/content/maps/*.kv2.vmap
+addons/outworld_tavern/content/maps/*/*.png
 addons/*/game/**/*.vpk.lock
 addons/*/game/**/readonly_tools_asset_info.bin
 addons/*/game/tools_asset_info.bin
@@ -48,6 +50,7 @@ addons/outworld_tavern/game/scripts/npc/units/*.kv
 addons/outworld_tavern/game/scripts/shops.txt
 addons/outworld_tavern/game/resource/addon_schinese.txt
 addons/outworld_tavern/src/vscripts/data/*_generated.ts
+addons/outworld_tavern/src/vscripts/shared/*_generated.ts
 addons/outworld_tavern/src/vscripts/units/data/*.d.ts
 addons/outworld_tavern/src/panorama/generated/
 addons/outworld_tavern/content/panorama/styles/custom_game/ot_factions_generated.css

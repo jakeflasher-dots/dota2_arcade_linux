@@ -21,6 +21,7 @@ import re
 import secrets
 import signal
 import subprocess
+import sys
 import threading
 import time
 from typing import Any
@@ -30,8 +31,6 @@ from .local_bridge import (
     SAVE_DIR,
     build_dota_launch_command,
     find_native_dota_pids,
-    restore_user_dota_configs,
-    snapshot_user_dota_configs,
 )
 from .steam_locator import is_dota_running, locate_native_game_dir
 from .vpk_reader import open_vpk
@@ -862,7 +861,7 @@ class EconSchemaResolver:
 
 
 class HeroDemoLoadoutRecorder:
-    """Thread-safe GSI frame debouncer, session deduplicator, and `.jsonl` exit writer."""
+    """Thread-safe GSI frame debouncer, real-time overlap validator, and `.jsonl` exit writer."""
 
     def __init__(
         self,
@@ -874,6 +873,7 @@ class HeroDemoLoadoutRecorder:
         include_stock: bool = False,
         overwrite: bool = True,
         settle_sec: float = 0.40,
+        live_validator: Any | None = None,
     ) -> None:
         if mode not in ("auto", "pair"):
             raise ValueError(f"Unsupported demo-logger mode {mode!r}; expected 'auto' or 'pair'.")
@@ -884,14 +884,21 @@ class HeroDemoLoadoutRecorder:
         self.include_stock = include_stock
         self.overwrite = overwrite
         self.settle_sec = settle_sec
+        self.live_validator = live_validator
 
         self._mu = threading.Lock()
         self._pending_sig: tuple[str, tuple[tuple[int, int], ...]] | None = None
         self._pending_facet: int = 0
         self._pending_since: float = 0.0
         self._committed_Pending_sig: tuple[str, tuple[tuple[int, int], ...]] | None = None
+        self._left_demo_since_commit: bool = True
+        self._last_committed_rejected: bool = False
+        self._last_rejected_demo_hash: str | None = None
 
         self.records: list[dict[str, Any]] = []
+        self.rejected_count: int = 0
+        self._preloaded_count: int = int(getattr(live_validator, "accepted_count", 0) or 0)
+        self._preloaded_hashes: set[str] = set(getattr(live_validator, "preloaded_hashes", ()) or ())
         self._seen_hashes: dict[str, int] = {}
         self._last_hash: str | None = None
         self.http_posts_seen: int = 0
@@ -915,6 +922,12 @@ class HeroDemoLoadoutRecorder:
         hero_blk = payload.get("hero")
         wear_blk = payload.get("wearables")
         if not isinstance(map_blk, dict):
+            with self._mu:
+                self._pending_sig = None
+                self._left_demo_since_commit = True
+                self._last_rejected_demo_hash = None
+                if self._last_committed_rejected:
+                    self._committed_Pending_sig = None
             return
         # Support both `hero_demo_main` ("试玩地形") and `dota` ("完整地图" FullMap Hero Demo, where matchid == "0")
         match_id_str = str(map_blk.get("matchid", "0") or "0")
@@ -963,10 +976,13 @@ class HeroDemoLoadoutRecorder:
         now = time.monotonic()
         sig_to_commit: tuple[str, tuple[tuple[int, int], ...]] | None = None
         hero_facet = 0
+        left_demo = False
         with self._mu:
             if self._pending_sig is not None and (force or (now - self._pending_since) >= self.settle_sec):
                 sig_to_commit = self._pending_sig
                 hero_facet = self._pending_facet
+                left_demo = self._left_demo_since_commit
+                self._left_demo_since_commit = False
                 self._committed_Pending_sig = sig_to_commit
                 self._pending_sig = None
 
@@ -989,29 +1005,74 @@ class HeroDemoLoadoutRecorder:
 
         l_hash = rec["loadout_hash"]
         with self._mu:
+            if l_hash == self._last_rejected_demo_hash:
+                return
             if self.mode == "pair":
-                if l_hash == self._last_hash and self.records:
+                if l_hash == self._last_hash and not left_demo and self.records:
                     self.records[-1]["captured_at"] = rec["captured_at"]
                     return
-                self._last_hash = l_hash
-                seq_no = len(self.records) + 1
-                self._seen_hashes.setdefault(l_hash, len(self.records))
-                self.records.append(rec)
-                self._write_checkpoint_locked()
             else:
                 if l_hash in self._seen_hashes:
                     idx = self._seen_hashes[l_hash]
                     self.records[idx]["captured_at"] = rec["captured_at"]
                     self._last_hash = l_hash
-                    print(f"[demo-logger] (Re-visited #{idx + 1}) {rec['summary_zh']}", flush=True)
+                    print(f"[demo-logger] (Re-visited #{self._preloaded_count + idx + 1}) {rec['summary_zh']}", flush=True)
                     return
-                self._last_hash = l_hash
-                seq_no = len(self.records) + 1
-                self._seen_hashes[l_hash] = len(self.records)
-                self.records.append(rec)
-                self._write_checkpoint_locked()
+                if l_hash in self._preloaded_hashes:
+                    print(f"[demo-logger] (Re-visited pre-loaded [{l_hash}]) {rec['summary_zh']}", flush=True)
+                    return
 
-        print(f"\n[demo-logger] ★ Recorded Loadout #{seq_no} [{l_hash}]: {rec['summary_zh']}", flush=True)
+        check_res = self.live_validator.validate_and_commit_row(rec) if self.live_validator is not None else None
+        if check_res is not None and not check_res.ok:
+            with self._mu:
+                self.rejected_count += 1
+                self._last_committed_rejected = True
+                self._last_rejected_demo_hash = l_hash
+                kept_n = self._preloaded_count + len(self.records)
+
+            print(
+                f"\n[demo-logger] ★ Recorded Loadout {check_res.slot_label} [{l_hash}]: {rec['summary_zh']}",
+                flush=True,
+            )
+            print(f"              EN: {rec['summary_en']}", flush=True)
+            for ci in rec["custom_items"]:
+                st_sfx = f" [款式: {ci['style_zh']} / {ci['style_en']}]" if (ci["style_zh"] or ci["style_en"]) else ""
+                bd_sfx = f"  (套装: {ci['bundle_zh']})" if ci["bundle_zh"] else ""
+                ci_mdl_lc = str(ci.get("model") or "").strip().lower()
+                ov_owners = check_res.overlaps_by_model.get(ci_mdl_lc)
+                ov_sfx = f"  <-- [OVERLAP: already used by {ov_owners}]" if ov_owners else ""
+                print(
+                    f"                • [{ci['slot_zh']}] {ci['name_zh']} / {ci['name_en']} (def={ci['item_def']}){st_sfx}{bd_sfx}{ov_sfx}",
+                    flush=True,
+                )
+            sys.stdout.flush()
+            for err_msg in check_res.errors:
+                print(f"[skinchanger] ERROR: {err_msg}", file=sys.stderr, flush=True)
+            sys.stderr.flush()
+
+            tgt_tot = getattr(self.live_validator, "target_total", None)
+            kept_desc = f"{kept_n}/{tgt_tot} valid loadout(s) kept" if tgt_tot is not None else f"{kept_n} valid loadout(s) kept"
+            print(
+                f"[demo-logger] ✗ Cleared Loadout {check_res.slot_label} [{l_hash}] due to duplication/validation error ({kept_desc}).\n"
+                f"              Please choose a new non-duplicating skinset in Armory and click '试玩英雄' again! ({check_res.next_hint})",
+                flush=True,
+            )
+            return
+
+        with self._mu:
+            self._last_committed_rejected = False
+            self._last_rejected_demo_hash = None
+            self._last_hash = l_hash
+            seq_no = self._preloaded_count + len(self.records) + 1
+            if self.mode == "pair":
+                self._seen_hashes.setdefault(l_hash, len(self.records))
+            else:
+                self._seen_hashes[l_hash] = len(self.records)
+            self.records.append(rec)
+            self._write_checkpoint_locked()
+
+        slot_hdr = check_res.slot_label if check_res is not None else f"#{seq_no}"
+        print(f"\n[demo-logger] ★ Recorded Loadout {slot_hdr} [{l_hash}]: {rec['summary_zh']}", flush=True)
         print(f"              EN: {rec['summary_en']}", flush=True)
         for ci in rec["custom_items"]:
             st_sfx = f" [款式: {ci['style_zh']} / {ci['style_en']}]" if (ci["style_zh"] or ci["style_en"]) else ""
@@ -1020,6 +1081,11 @@ class HeroDemoLoadoutRecorder:
                 f"                • [{ci['slot_zh']}] {ci['name_zh']} / {ci['name_en']} (def={ci['item_def']}){st_sfx}{bd_sfx}",
                 flush=True,
             )
+        if check_res is not None:
+            for warn_msg in check_res.warnings:
+                print(f"[skinchanger] WARNING: {warn_msg}", flush=True)
+            if check_res.next_hint:
+                print(f"[demo-logger]   {check_res.next_hint}", flush=True)
 
     def _write_checkpoint_locked(self) -> None:
         try:
@@ -1201,6 +1267,8 @@ def serve_demo_logger_session(
     game_dir: Path | None = None,
     output_path: Path | None = None,
     mode: str = "auto",
+    uids: list[str] | None = None,
+    units_dir: Path | None = None,
     overwrite: bool = True,
     include_stock: bool = False,
     automaton: str | None = None,
@@ -1211,7 +1279,7 @@ def serve_demo_logger_session(
     renderer: str = "auto",
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int | None = 60,
+    fps_max: int | None = None,
     port: int = 0,
     extra_args: list[str] | None = None,
     resume_cli_hint: str | None = None,
@@ -1221,6 +1289,25 @@ def serve_demo_logger_session(
     raw_output_arg = output_path or DEFAULT_OUTPUT_JSONL
     out_jsonl = raw_output_arg.expanduser().resolve()
     automaton_dispatch = resolve_automaton_dispatch_expr(automaton)
+
+    from .skinchanger import LiveSkinchangerValidator, SkinchangerValidationError
+
+    try:
+        live_validator = LiveSkinchangerValidator(
+            units_dir=units_dir,
+            game_dir=resolved_game_dir,
+            mode=mode,
+            uids=uids,
+            existing_jsonl=(out_jsonl if not overwrite else None),
+        )
+    except SkinchangerValidationError as exc:
+        print(f"[skinchanger] ERROR: {exc}", file=sys.stderr, flush=True)
+        return DemoSessionOutcome(
+            exit_code=1,
+            interrupted=False,
+            recorded_count=0,
+            output_path=out_jsonl,
+        )
 
     if is_dota_running():
         raise RuntimeError(
@@ -1237,6 +1324,7 @@ def serve_demo_logger_session(
         mode=mode,
         include_stock=include_stock,
         overwrite=overwrite,
+        live_validator=live_validator,
     )
 
     handler_cls = type("BoundGSIHandler", (_GSIHandler,), {"recorder": recorder})
@@ -1250,7 +1338,6 @@ def serve_demo_logger_session(
     child: subprocess.Popen | None = None
     child_pgid: int | None = None
     tracked_via_proc = False
-    config_snapshots: dict[Path, bytes] = {}
     installed_sigterm = False
     prev_sigterm = None
     interrupted = False
@@ -1273,6 +1360,8 @@ def serve_demo_logger_session(
             f"[demo-logger] Session output target: {out_jsonl} ({'overwrite' if overwrite else 'append'})",
             flush=True,
         )
+        for b_line in live_validator.describe_startup_banner():
+            print(b_line, flush=True)
         print(
             "[demo-logger] Workflow tip: In Armory -> Customize freely -> click '试玩英雄' (Demo Hero).\n"
             "              Automaton Personas (机关人身心 — hidden in Armory when unowned):\n"
@@ -1282,7 +1371,6 @@ def serve_demo_logger_session(
         )
 
         if launch:
-            config_snapshots = snapshot_user_dota_configs(resolved_game_dir)
             merged_extra = ["-gamestateintegration", "+exec", AUTOMATON_CFG_FILENAME]
             if automaton_dispatch is not None:
                 ev_expr, ev_label = automaton_dispatch
@@ -1305,7 +1393,8 @@ def serve_demo_logger_session(
             if eff_game_dir.resolve() != resolved_game_dir.resolve():
                 cfg_paths.append(write_ephemeral_gsi_cfg(eff_game_dir, bound_port, auth_token))
                 auto_cfg_paths.append(write_ephemeral_automaton_cfg(eff_game_dir))
-            print(f"[demo-logger] Launching Dota 2 [{launch_desc}] (language={language}, fps_max={fps_max})...", flush=True)
+            fps_tag = "native" if fps_max is None else fps_max
+            print(f"[demo-logger] Launching Dota 2 [{launch_desc}] (language={language}, fps_max={fps_tag})...", flush=True)
             use_own_session = cmd[0] != "steam"
             child = subprocess.Popen(cmd, cwd=launch_cwd, env=env, start_new_session=use_own_session)
             if use_own_session:
@@ -1378,13 +1467,17 @@ def serve_demo_logger_session(
                     cp.parent.rmdir()
             except OSError:
                 pass
-        if config_snapshots:
-            restore_user_dota_configs(config_snapshots)
 
         saved_path = recorder.flush_final_jsonl(allow_empty_overwrite=not interrupted)
         n_rec = len(recorder.records)
         if n_rec > 0:
             print(f"\n[demo-logger] Wrote {n_rec} customized hero loadout(s) -> {saved_path}", flush=True)
+        elif recorder.rejected_count > 0:
+            print(
+                f"\n[demo-logger] 0 valid loadouts saved ({recorder.rejected_count} duplicating/invalid loadout(s) "
+                "were cleared during session).",
+                flush=True,
+            )
         else:
             print(
                 f"\n[demo-logger] No customized loadouts were tested during this session "
