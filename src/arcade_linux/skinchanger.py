@@ -1425,6 +1425,8 @@ class SkinchangerWorkspace:
             bg_rules_for_item: list[dict[str, Any]] = []
             p_create: list[list[str]] = []
             p_repl: list[list[str]] = []
+            p_comb: list[list[str]] = []
+            p_snap: list[list[str]] = []
             attached_ps: list[str] = []
             entity_models: list[str] = []
 
@@ -1459,6 +1461,16 @@ class SkinchangerWorkspace:
                     md_p = str(vv.get("modifier", "") or "").strip()
                     if as_p and md_p:
                         p_repl.append([as_p, md_p, am_st])
+                elif am_t == "particle_combined":
+                    as_p = str(vv.get("asset", "") or "").strip()
+                    md_p = str(vv.get("modifier", "") or "").strip()
+                    if as_p and md_p:
+                        p_comb.append([as_p, md_p, am_st])
+                elif am_t == "particle_snapshot":
+                    as_p = str(vv.get("asset", "") or "").strip()
+                    md_p = str(vv.get("modifier", "") or "").strip()
+                    if as_p and md_p:
+                        p_snap.append([as_p, md_p, am_st])
                 elif am_t == "entity_model":
                     md_e = str(vv.get("modifier", "") or "").strip()
                     if md_e and md_e not in entity_models:
@@ -1494,8 +1506,16 @@ class SkinchangerWorkspace:
                     act_mod_models.add(mp_path.lower())
                     self.dirty_paths.add(self.wearable_act_mods_path)
 
-            if ds not in item_vfx_by_def and (p_create or p_repl or attached_ps):
-                new_iv_row = {
+            if ds in item_vfx_by_def:
+                existing_iv = item_vfx_by_def[ds]
+                if p_comb and existing_iv.get("p_comb") != p_comb:
+                    existing_iv["p_comb"] = p_comb
+                    self.dirty_paths.add(self.econ_vfx_path)
+                if p_snap and existing_iv.get("p_snap") != p_snap:
+                    existing_iv["p_snap"] = p_snap
+                    self.dirty_paths.add(self.econ_vfx_path)
+            elif p_create or p_repl or p_comb or p_snap or attached_ps:
+                new_iv_row: dict[str, Any] = {
                     "record_type": "item_vfx",
                     "def_id": ds,
                     "prefab": prefab,
@@ -1508,6 +1528,10 @@ class SkinchangerWorkspace:
                     "p_repl": p_repl,
                     "attached_ps": attached_ps,
                 }
+                if p_comb:
+                    new_iv_row["p_comb"] = p_comb
+                if p_snap:
+                    new_iv_row["p_snap"] = p_snap
                 self.econ_vfx.append(new_iv_row)
                 item_vfx_by_def[ds] = new_iv_row
                 self.dirty_paths.add(self.econ_vfx_path)

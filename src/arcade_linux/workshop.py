@@ -43,7 +43,6 @@ from .steam_locator import (
     is_steam_running,
     list_installed_protons,
     locate_dota_appmanifest,
-    proton_required_runtime_appid,
     resolve_dota_target_manifests,
     resolve_main_repo_root,
     resolve_slr_entrypoint,
@@ -180,11 +179,6 @@ def copy_reflink_or_copy2(src: str | os.PathLike, dst: str | os.PathLike) -> str
         return str(dst_p)
     except OSError:
         return shutil.copy2(src_p, dst_p)
-
-
-def required_runtime_appid(proton_script: str | Path) -> int | None:
-    """Read `<proton_dir>/toolmanifest.vdf` `require_tool_appid` (e.g. 4183110 for SLR4, 1628350 for Sniper)."""
-    return proton_required_runtime_appid(proton_script)
 
 
 def resolve_runtime_entry(steam_root: Path | None, proton_script: str | Path) -> tuple[int | None, Path | None]:
@@ -343,11 +337,6 @@ def get_workshop_tools(
     return tools
 
 
-def _load_tools(tools_dir: Path | None = None, *, require_installed: bool = False):
-    """Backward-compatible 3-tuple shim `(tools, None, None)`."""
-    return get_workshop_tools(tools_dir, require_installed=require_installed), None, None
-
-
 def configure_hyprland_defaults(tools: WorkshopTools) -> None:
     """Configure Hyprland-friendly kitty terminal in `.dota2_tools/settings.json` if unset."""
     s = tools.settings
@@ -481,11 +470,6 @@ def steam_depot_download_status(
         raw_dir = completes[-1].group(1).replace("\\", "/")
         return True, expected_files, Path(raw_dir)
     return False, expected_files, None
-
-
-def steam_depot_download_complete(steam_root: Path, depot: int | str, manifest: str | None = None) -> bool:
-    """Return True if Steam's `logs/console_log.txt` records completion for `(depot, manifest)`."""
-    return steam_depot_download_status(steam_root, depot, manifest)[0]
 
 
 def _is_depot_staging_valid(
@@ -1346,6 +1330,7 @@ def _prune_synced_addon_orphans(
             preserve_fn=_is_preserved_vscript_orphan,
         )
         _prune_orphan_tree(src_game / "scripts" / "npc", dst_game / "scripts" / "npc")
+        _prune_orphan_tree(src_game / "resource", dst_game / "resource")
         for p_kind in ("layout", "scripts", "styles"):
             _prune_orphan_tree(
                 src_game / "panorama" / p_kind / "custom_game",
@@ -1749,6 +1734,7 @@ def build_custom_addon(
                 addon_dir / "game" / "scripts" / "npc" / "npc_items_custom.txt",
                 addon_dir / "game" / "scripts" / "npc" / "npc_items_override.txt",
                 addon_dir / "game" / "resource" / "addon_schinese.txt",
+                addon_dir / "game" / "particles" / "units" / ".ot_econ_pfx_manifest.json",
                 addon_dir / "game" / "scripts" / "vscripts" / "units" / "data" / "roster_specs.lua",
                 addon_dir / "game" / "scripts" / "vscripts" / "units" / "data" / "ability_specs.lua",
                 addon_dir / "game" / "scripts" / "vscripts" / "units" / "data" / "precache_specs.lua",
@@ -1767,6 +1753,7 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "data" / "encounters_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "balance_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "campaign_ui_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "factions_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "icon_fallbacks_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "items_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "omg_ui_generated.ts",
@@ -1783,7 +1770,13 @@ def build_custom_addon(
                 addon_dir / "scripts" / "codegen_common.py",
                 addon_dir / "scripts" / "gen_unit_roster.py",
                 addon_dir / "scripts" / "gen_encounters.py",
-                addon_dir / "scripts" / "home_sanctuary_vmap.py",
+                addon_dir / "scripts" / "patch_unit_hitboxes.py",
+                *sorted(
+                    p
+                    for pkg in ("tavern", "roster", "encounters")
+                    if (addon_dir / "scripts" / pkg).is_dir()
+                    for p in (addon_dir / "scripts" / pkg).rglob("*.py")
+                ),
                 hud_typo_gen,
                 addon_dir / "data",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "warroom",
@@ -1866,7 +1859,7 @@ def build_custom_addon(
                     out_js = out_js_dir / f"{entry_ts.stem}.js"
                     tmp_js = out_js.with_name(f".{entry_ts.stem}.{os.getpid()}.esbuild.tmp")
                     try:
-                        eb_cmd = [*esbuild_cmd, str(entry_ts), "--bundle", "--minify-syntax", "--minify-whitespace", "--target=es2020", "--format=iife", f"--outfile={tmp_js}"]
+                        eb_cmd = [*esbuild_cmd, str(entry_ts), "--bundle", "--minify-syntax", "--minify-whitespace", "--charset=utf8", "--target=es2020", "--format=iife", f"--outfile={tmp_js}"]
                         if subprocess.run(eb_cmd, cwd=REPO_ROOT).returncode != 0:
                             raise RuntimeError(f"esbuild failed on {entry_ts}")
                         new_bytes = tmp_js.read_bytes()

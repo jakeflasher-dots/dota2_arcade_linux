@@ -21,6 +21,7 @@ settings.local.json
 runtime/
 logs/
 save_data/
+/profiling/
 
 # Source 2 transient/lock/intermediate artifacts inside custom addons
 addons/*/content/maps/*_*_*.dmx
@@ -61,3 +62,7 @@ addons/outworld_tavern/game/materials/overviews/*
 addons/outworld_tavern/game/panorama/layout/custom_game/*.vxml_c
 addons/outworld_tavern/game/panorama/scripts/custom_game/*.vjs_c
 addons/outworld_tavern/game/panorama/styles/custom_game/*.vcss_c
+addons/outworld_tavern/game/particles/units/
+addons/outworld_tavern/game/particles/status_fx/
+addons/outworld_tavern/game/particles/models/
+addons/outworld_tavern/game/particles/particle_snapshots/

@@ -1024,43 +1024,6 @@ def build_dota_launch_command(
     return cmd, env, game_dir, game_dir, "native-direct (SteamLinuxRuntime_sniper, api=vulkan)"
 
 
-def build_native_dota_command(
-    game_dir: Path,
-    addon_name: str | None = None,
-    map_name: str | None = None,
-    *,
-    launch_mode: str = "steam",
-    runtime: str = "auto",
-    proton_hint: str | None = None,
-    renderer: str = "auto",
-    lan_only: bool = True,
-    unlock_all: bool = True,
-    port: int = 27015,
-    gpu: str = "auto",
-    language: str = "schinese",
-    fps_max: int | None = None,
-    extra_args: list[str] | None = None,
-) -> tuple[list[str], dict[str, str]]:
-    """Backwards-compatible 2-tuple wrapper around `build_dota_launch_command`."""
-    cmd, env, _, _, _ = build_dota_launch_command(
-        game_dir,
-        addon_name,
-        map_name,
-        launch_mode=launch_mode,
-        runtime=runtime,
-        proton_hint=proton_hint,
-        renderer=renderer,
-        lan_only=lan_only,
-        unlock_all=unlock_all,
-        port=port,
-        gpu=gpu,
-        language=language,
-        fps_max=fps_max,
-        extra_args=extra_args,
-    )
-    return cmd, env
-
-
 def serve_arcade_session(
     game_dir: Path,
     addon_name: str,

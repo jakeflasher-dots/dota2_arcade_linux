@@ -200,9 +200,6 @@ class VConsole:
             time.sleep(0.25)
         return None
 
-    def wait_loaded(self, timeout: float = 900.0, alive: Callable[[], bool] = lambda: True) -> str | None:
-        return self.wait_for(r"signon state \w+ -> SIGNONSTATE_FULL", timeout=timeout, alive=alive)
-
     def close(self) -> None:
         if self.sock is not None:
             try:
