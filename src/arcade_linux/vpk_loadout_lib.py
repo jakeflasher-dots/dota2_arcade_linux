@@ -2357,6 +2357,8 @@ def _is_default_hero_wearable(
     default_models_by_hero: dict[str, set[str]] | None,
 ) -> bool:
     mdl_lc = raw_mdl.strip().lower()
+    if mdl_lc.startswith("models/items/"):
+        return False
     if default_models_by_hero is not None and mdl_lc in default_models_by_hero.get(base_npc, ()):
         if def_i <= 0 or mp_to_items is None:
             return True
@@ -2365,9 +2367,13 @@ def _is_default_hero_wearable(
         if def_i > 0:
             for c in cands:
                 if int(c.get("def_id", -1)) == def_i:
+                    if "persona" in str(c.get("slot") or "").lower():
+                        return False
                     return str(c.get("prefab") or "") == "default_item"
         if cands:
             hero_cands = [c for c in cands if base_npc in (c.get("heroes") or [])] or cands
+            if any("persona" in str(c.get("slot") or "").lower() for c in hero_cands):
+                return False
             return all(str(c.get("prefab") or "") == "default_item" for c in hero_cands)
         if default_models_by_hero is not None and mdl_lc in default_models_by_hero.get(base_npc, ()):
             return True
@@ -2431,12 +2437,15 @@ def extract_non_default_wearable_models(
     mp_to_items: dict[str, list[dict[str, Any]]] | None = None,
     default_models_by_hero: dict[str, set[str]] | None = None,
 ) -> frozenset[str]:
-    """Return lowercase `.vmdl` paths of all non-default wearables (plus custom Tiny Grow-4 body rig if applicable)."""
+    """Return lowercase `.vmdl` paths of all non-default wearables (plus custom item / Tiny Grow-4 body rig if applicable)."""
     base_npc, rig_model, _mg, pairs = compute_canonical_skinset_signature(
         rec_or_loadout, mp_to_items=mp_to_items, default_models_by_hero=default_models_by_hero
     )
     mdls = {m for m, _st in pairs}
-    if base_npc == "npc_dota_hero_tiny" and rig_model and rig_model != TINY_BASE_ANIM_MODEL.lower():
+    if rig_model and (
+        rig_model.startswith("models/items/")
+        or (base_npc == "npc_dota_hero_tiny" and rig_model != TINY_BASE_ANIM_MODEL.lower())
+    ):
         mdls.add(rig_model)
     return frozenset(mdls)
 
