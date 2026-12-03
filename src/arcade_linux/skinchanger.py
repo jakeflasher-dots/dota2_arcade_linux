@@ -9,7 +9,7 @@ Implements:
 - Mode 2 (`--mode pair`): Prints `#1..#N` loadout summary table and pairs against `--uids` or interactive TTY input
   (`CM*`/`CMD_*`/`cmd_default_*`, `AH*`, `EH*`, `EB*`, `AC*`, `EC*`, `-`/`SKIP`, `q`), enforcing roster guards:
     * `CM001..127`: 1:1 `hero_npc` match + `bound_summons` preservation/update
-    * `AH001..110` / `EH001..106`: same-hero or cross-hero swap, `SM01..20` summon orphan guard, melee<->ranged stats sync
+    * `EH001..216`: same-hero or cross-hero swap, `SM01..20` summon orphan guard, melee<->ranged stats sync
     * `EB001..022`: `HERO_SKIN_UNIT` boss update (`EB011`/`EB022` Sovereign preserved) + `EB001` `CREATURE_BOSS -> HERO_SKIN_UNIT` at `451.5u`
     * `AC001..180` / `EC001..078`: `HERO_CREEP_UNIT` conversion, `EC*` `gauntlet_role` guard, `UNIT_BENCH200_POOLS` (`16` ground + `8` air/side) guard
 - Unified `apply_loadout_to_unit_record(rec, loadout)` writing `rec["loadout"]` across all unit files while syncing
