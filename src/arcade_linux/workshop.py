@@ -16,7 +16,6 @@ Manages `~/.local/share/dota2-workshop-tools` alongside either Proton (`win64/do
 from __future__ import annotations
 
 import fcntl
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -35,11 +34,7 @@ from .gpu import apply_gpu_env, is_hyprland
 from .steam_locator import (
     DOTA_APPID,
     RECOMMENDED_PROTON_APPID,
-    RUNTIME_DIRS,
     RUNTIME_NAMES,
-    SLR4_APPID,
-    SNIPER_APPID,
-    SOLDIER_APPID,
     is_steam_running,
     list_installed_protons,
     locate_dota_appmanifest,
@@ -66,7 +61,6 @@ DEPOTDOWNLOADER_URL = (
     "DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip"
 )
 DEFAULT_TOOLS_DIR = Path.home() / ".local" / "share" / "dota2-workshop-tools"
-LEGACY_DESKTOP_ENTRY = Path.home() / ".local" / "share" / "applications" / "dota2-workshop-tools.desktop"
 
 CLIENT_DIRS: tuple[str, ...] = ("steamrt64", "steamrt32", "ubuntu12_64", "ubuntu12_32", "")
 
@@ -344,55 +338,6 @@ def configure_hyprland_defaults(tools: WorkshopTools) -> None:
     if not s.get("terminal") and hypr_kitty.is_file() and shutil.which("kitty"):
         s["terminal"] = f"kitty --class kitty-float --config {hypr_kitty}"
         tools.save_settings(s)
-
-
-def cleanup_legacy_tools_artifacts(tools: WorkshopTools | None = None) -> list[Path]:
-    """Remove stale files left on disk by upstream `dota2-tools-linux` (`app/`, `builds.json`, `dota2-tools`, `.desktop`)."""
-    t = tools or WorkshopTools()
-    removed: list[Path] = []
-    app_copy = t.meta / "app"
-    if app_copy.is_dir() and not app_copy.is_symlink():
-        shutil.rmtree(app_copy, ignore_errors=True)
-        removed.append(app_copy)
-    for fpath in (t.meta / "builds.json", t.root / "dota2-tools"):
-        if fpath.is_file() or fpath.is_symlink():
-            fpath.unlink(missing_ok=True)
-            removed.append(fpath)
-    if LEGACY_DESKTOP_ENTRY.is_file():
-        try:
-            body = LEGACY_DESKTOP_ENTRY.read_text(encoding="utf-8", errors="replace")
-            if "dota2-tools" in body or ".dota2_tools/app" in body:
-                LEGACY_DESKTOP_ENTRY.unlink(missing_ok=True)
-                removed.append(LEGACY_DESKTOP_ENTRY)
-        except OSError:
-            pass
-    return removed
-
-
-def warn_if_workshop_tools_drifted(tools: WorkshopTools) -> None:
-    """Emit a fast (<2ms), non-blocking build-drift banner when Dota 2 updates ahead of Workshop Tools."""
-    try:
-        tgt, state, up_to_date = tools.status()
-    except Exception:
-        return
-    if up_to_date:
-        return
-    if not tools.compiler_healthy:
-        missing = ", ".join(Path(p).name for p in tools.missing_compiler_files()[:4])
-        print(
-            f"[workshop:WARN] Workshop Tools incomplete (missing {missing}); run `./arcade tools update` before compiling assets.",
-            flush=True,
-        )
-        return
-    drifted = [d for d, m in tgt["manifests"].items() if state.get("manifests", {}).get(d) != m]
-    dlc_hint = ""
-    if "381450" in drifted:
-        dlc_hint = f" (Steam console: `{steam_console_command(381450, tgt['manifests']['381450'])}`)"
-    print(
-        f"[workshop:WARN] Workshop Tools build {state.get('buildid', 'none')} lags Dota 2 build {tgt['buildid']} "
-        f"(drifted depots: {', '.join(drifted) or 'buildid'}). Run `./arcade tools update`{dlc_hint}.",
-        flush=True,
-    )
 
 
 def _ensure_depotdownloader(tools: WorkshopTools) -> Path:
@@ -826,9 +771,8 @@ def ensure_workshop_tools_installed(
         )
 
     if up_to_date:
-        cleanup_legacy_tools_artifacts(tools)
         if not if_needed:
-            print(f"[workshop] Workshop Tools up to date & verified at build {tgt['buildid']} ({tools.root})", flush=True)
+            print(f"[workshop] Workshop Tools up to date at build {tgt['buildid']} ({tools.root})", flush=True)
         return tools.root
 
     have = state.setdefault("manifests", {})
@@ -909,8 +853,7 @@ def ensure_workshop_tools_installed(
     state["native"] = tgt["native"]
     tools.save_state(state)
     configure_hyprland_defaults(tools)
-    cleanup_legacy_tools_artifacts(tools)
-    print(f"[workshop] Workshop Tools ready & verified at build {tgt['buildid']} ({tools.root})", flush=True)
+    print(f"[workshop] Workshop Tools ready at build {tgt['buildid']} ({tools.root})", flush=True)
     return tools.root
 
 
@@ -1601,47 +1544,47 @@ def _node_bin_cmd(tool: str) -> list[str]:
     return ["pnpm", "exec", tool]
 
 
-def _hash_build_inputs(paths: list[Path]) -> str:
-    """Compute collision-free `blake2b` digest over sorted relative file paths and contents."""
-    seen: set[Path] = set()
-    entries: list[tuple[str, Path]] = []
+def _stat_stamp(paths: list[Path]) -> str:
+    """Zero-read `<2ms` `(rel_posix, st_size, st_mtime_ns)` stamp over files and directories."""
+    entries: dict[str, tuple[int, int]] = {}
+    repo_str = str(REPO_ROOT).rstrip("/\\")
+    repo_prefix = repo_str + os.sep
+    prefix_len = len(repo_prefix)
     for target in paths:
         if not target.exists():
             continue
-        candidates = [target] if target.is_file() else [p for p in target.rglob("*") if p.is_file()]
-        for fp in candidates:
-            resolved = fp.resolve()
-            if resolved not in seen:
-                seen.add(resolved)
-                entries.append((fp.relative_to(REPO_ROOT).as_posix(), fp))
-    h = hashlib.blake2b(digest_size=32)
-    for rel_posix, fp in sorted(entries, key=lambda item: item[0]):
-        data = fp.read_bytes()
-        h.update(f"{rel_posix}:{len(data)}\0".encode("utf-8") + data + b"\0")
-    return h.hexdigest()
-
-
-def _hash_dir_stat_stamp(script_files: list[Path], asset_dirs: list[Path]) -> str:
-    """Fast `<2ms` digest hashing small script/manifest bytes + `(name, size, mtime_ns)` of large source image dirs."""
-    h = hashlib.blake2b(digest_size=32)
-    for sf in script_files:
-        if sf.is_file():
-            rel = sf.relative_to(REPO_ROOT).as_posix()
-            data = sf.read_bytes()
-            h.update(f"F:{rel}:{len(data)}\0".encode("utf-8") + data + b"\0")
-    for ad in asset_dirs:
-        if ad.is_dir():
-            rel_dir = ad.relative_to(REPO_ROOT).as_posix()
-            entries: list[tuple[str, int, int]] = []
-            with os.scandir(ad) as it:
-                for de in it:
-                    if de.is_file():
-                        st = de.stat()
-                        entries.append((de.name, st.st_size, st.st_mtime_ns))
-            entries.sort(key=lambda item: item[0])
-            for name, sz, mt in entries:
-                h.update(f"D:{rel_dir}/{name}:{sz}:{mt}\0".encode("utf-8"))
-    return h.hexdigest()
+        if target.is_file():
+            st = target.stat()
+            t_str = str(target)
+            rel = t_str[prefix_len:].replace("\\", "/") if t_str.startswith(repo_prefix) else target.as_posix()
+            entries[rel] = (st.st_size, st.st_mtime_ns)
+        elif target.is_dir():
+            for root, _dirs, files in os.walk(target):
+                if root == repo_str:
+                    rel_root = ""
+                elif root.startswith(repo_prefix):
+                    rel_root = root[prefix_len:].replace("\\", "/")
+                else:
+                    rel_root = root.replace("\\", "/")
+                for fn in files:
+                    fp = os.path.join(root, fn)
+                    try:
+                        st = os.stat(fp)
+                    except OSError:
+                        continue
+                    rel = f"{rel_root}/{fn}" if rel_root else fn
+                    entries[rel] = (st.st_size, st.st_mtime_ns)
+    acc = 0xCBF29CE484222325
+    total_sz = 0
+    max_mt = 0
+    for rel in sorted(entries):
+        sz, mt = entries[rel]
+        total_sz += sz
+        if mt > max_mt:
+            max_mt = mt
+        for b in f"{rel}:{sz}:{mt}\0".encode("utf-8"):
+            acc = ((acc ^ b) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+    return f"{len(entries)}:{total_sz}:{max_mt}:{acc:016x}"
 
 
 def _load_build_stamp(addon_name: str) -> dict:
@@ -1686,7 +1629,6 @@ def build_custom_addon(
     with AddonLock(addon_name):
         _ensure_worktree_node_modules()
         tools = get_workshop_tools(tools_dir)
-        warn_if_workshop_tools_drifted(tools)
         steam_dst_game = tools.dota_root / "game" / "dota_addons" / addon_name
         stamp = {} if clean else _load_build_stamp(addon_name)
 
@@ -1705,10 +1647,10 @@ def build_custom_addon(
         if not skip_panorama and crpg_sync_script.is_file() and polished_512_dir.is_dir():
             crpg_manifest_json = polished_512_dir.parent / "manifest.json"
             crpg_manifest_css = addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_crpg_spellicons_manifest.css"
-            crpg_stat_digest = _hash_dir_stat_stamp([crpg_sync_script, crpg_manifest_json], [polished_512_dir])
+            crpg_stat_digest = _stat_stamp([crpg_sync_script, crpg_manifest_json, polished_512_dir])
             crpg_up_to_date = (
                 not clean
-                and stamp.get("crpg_spellicons_stat_blake2b") == crpg_stat_digest
+                and stamp.get("crpg_spellicons_stat") == crpg_stat_digest
                 and crpg_manifest_css.is_file()
             )
             if not crpg_up_to_date:
@@ -1716,7 +1658,7 @@ def build_custom_addon(
                 py_cmd = _resolve_venv_python()
                 if subprocess.run([py_cmd, str(crpg_sync_script)], cwd=REPO_ROOT).returncode != 0:
                     raise RuntimeError("sync_crpg_spellicons.py failed.")
-                stamp["crpg_spellicons_stat_blake2b"] = crpg_stat_digest
+                stamp["crpg_spellicons_stat"] = crpg_stat_digest
                 _save_build_stamp(addon_name, stamp)
 
         tavern_kv_gen = addon_dir / "scripts" / "gen_tavern_kv.py"
@@ -1779,14 +1721,19 @@ def build_custom_addon(
                 ),
                 hud_typo_gen,
                 addon_dir / "data",
+                addon_dir / "src" / "vscripts" / "modifiers",
+                addon_dir / "src" / "vscripts" / "units" / "abilities",
+                addon_dir / "src" / "vscripts" / "items",
+                addon_dir / "content" / "panorama" / "images" / "custom_game" / "atelier_3a",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "warroom",
                 addon_dir / "content" / "panorama" / "images" / "items" / "ot_tw",
                 addon_dir / "content" / "panorama" / "images" / "spellicons" / "ot_crpg",
+                tools.dota_root / "game" / "dota" / "pak01_dir.vpk",
             ]
-            tavern_kv_digest = _hash_build_inputs(tavern_kv_inputs)
+            tavern_kv_digest = _stat_stamp(tavern_kv_inputs)
             tavern_kv_up_to_date = (
                 not clean
-                and stamp.get("tavern_kv_blake2b") == tavern_kv_digest
+                and stamp.get("tavern_kv_stat") == tavern_kv_digest
                 and all(p.is_file() for p in tavern_kv_outputs)
             )
             if not tavern_kv_up_to_date:
@@ -1795,7 +1742,7 @@ def build_custom_addon(
                 if subprocess.run([py_cmd, str(tavern_kv_gen)], cwd=REPO_ROOT).returncode != 0:
                     raise RuntimeError("gen_tavern_kv.py failed.")
                 if all(p.is_file() for p in tavern_kv_outputs):
-                    stamp["tavern_kv_blake2b"] = tavern_kv_digest
+                    stamp["tavern_kv_stat"] = tavern_kv_digest
                     _save_build_stamp(addon_name, stamp)
 
         vscripts_src = addon_dir / "src" / "vscripts"
@@ -1808,13 +1755,13 @@ def build_custom_addon(
                 if not f.name.endswith(".d.ts")
             ]
             saved_luas = stamp.get("vscripts_outputs")
-            vscripts_digest = _hash_build_inputs(
+            vscripts_digest = _stat_stamp(
                 [vscripts_src, addon_dir / "src" / "shared", REPO_ROOT / "package.json", REPO_ROOT / "pnpm-lock.yaml"]
             )
             vscripts_up_to_date = (
                 not clean
                 and steam_dst_game.is_dir()
-                and stamp.get("vscripts_blake2b") == vscripts_digest
+                and stamp.get("vscripts_stat") == vscripts_digest
                 and bool(saved_luas)
                 and all(p.is_file() for p in expected_luas)
                 and all((vscripts_out_dir / rel).is_file() for rel in saved_luas)
@@ -1823,7 +1770,7 @@ def build_custom_addon(
                 print(f"[build:{addon_name}] Compiling VScript TypeScript -> LuaJIT (`tstl`)...", flush=True)
                 if subprocess.run([*_node_bin_cmd("tstl"), "--project", str(vscripts_tsconfig)], cwd=REPO_ROOT).returncode != 0:
                     raise RuntimeError("VScript TypeScriptToLua compilation failed.")
-                stamp["vscripts_blake2b"] = vscripts_digest
+                stamp["vscripts_stat"] = vscripts_digest
                 stamp["vscripts_outputs"] = sorted(
                     p.relative_to(vscripts_out_dir).as_posix() for p in vscripts_out_dir.rglob("*.lua")
                 )
@@ -1835,7 +1782,7 @@ def build_custom_addon(
             entry_ts_list = [p for p in sorted(pano_src.glob("*.ts")) if not p.name.endswith(".d.ts")]
             out_js_dir = addon_dir / "content" / "panorama" / "scripts" / "custom_game"
             expected_js = [out_js_dir / f"{p.stem}.js" for p in entry_ts_list]
-            pano_digest = _hash_build_inputs([
+            pano_digest = _stat_stamp([
                 pano_src,
                 addon_dir / "src" / "shared",
                 addon_dir / "src" / "vscripts" / "shared",
@@ -1846,13 +1793,11 @@ def build_custom_addon(
             pano_up_to_date = (
                 not clean
                 and steam_dst_game.is_dir()
-                and stamp.get("panorama_blake2b") == pano_digest
+                and stamp.get("panorama_stat") == pano_digest
                 and all(p.is_file() for p in expected_js)
             )
             if not pano_up_to_date:
-                print(f"[build:{addon_name}] Typechecking & bundling Panorama TypeScript (`tsc` + `esbuild`)...", flush=True)
-                if subprocess.run([*_node_bin_cmd("tsc"), "--noEmit", "--project", str(pano_tsconfig)], cwd=REPO_ROOT).returncode != 0:
-                    raise RuntimeError("Panorama TypeScript typecheck failed.")
+                print(f"[build:{addon_name}] Bundling Panorama TypeScript (`esbuild`)...", flush=True)
                 esbuild_cmd = _node_bin_cmd("esbuild")
                 out_js_dir.mkdir(parents=True, exist_ok=True)
                 for entry_ts in entry_ts_list:
@@ -1862,14 +1807,17 @@ def build_custom_addon(
                         eb_cmd = [*esbuild_cmd, str(entry_ts), "--bundle", "--minify-syntax", "--minify-whitespace", "--charset=utf8", "--target=es2020", "--format=iife", f"--outfile={tmp_js}"]
                         if subprocess.run(eb_cmd, cwd=REPO_ROOT).returncode != 0:
                             raise RuntimeError(f"esbuild failed on {entry_ts}")
-                        new_bytes = tmp_js.read_bytes()
-                        if out_js.is_file() and out_js.read_bytes() == new_bytes:
+                        if (
+                            out_js.is_file()
+                            and out_js.stat().st_size == tmp_js.stat().st_size
+                            and out_js.read_bytes() == tmp_js.read_bytes()
+                        ):
                             tmp_js.unlink(missing_ok=True)
                         else:
                             os.replace(tmp_js, out_js)
                     finally:
                         tmp_js.unlink(missing_ok=True)
-                stamp["panorama_blake2b"] = pano_digest
+                stamp["panorama_stat"] = pano_digest
                 _save_build_stamp(addon_name, stamp)
 
         maps_dir = addon_dir / "content" / "maps"

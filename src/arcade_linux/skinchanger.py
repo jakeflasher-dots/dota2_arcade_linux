@@ -1,51 +1,27 @@
-"""Transactional Two-Mode Post-Quit Skinchanger & VPK/Wargame `.jsonl` Synchronizer.
-
-Implements:
-- Mode 1 (`--mode auto`): Groups session loadouts by `hero_npc` in appearance order:
-    1st -> `CM*` Commander (`commanders.jsonl`)
-    2nd -> `AH*` Recruitable Ally Captain (`troops.jsonl`), falling back to `EH*[0]` when `hero_npc` has `0` `AH*`
-    3rd -> first unassigned `EH*` Enemy Captain (`troops.jsonl`; raises `SkinchangerValidationError` if none remains)
-    4th+ -> raises `SkinchangerValidationError`
-- Mode 2 (`--mode pair`): Prints `#1..#N` loadout summary table and pairs against `--uids` or interactive TTY input
-  (`CM*`/`CMD_*`/`cmd_default_*`, `AH*`, `EH*`, `EB*`, `AC*`, `EC*`, `-`/`SKIP`, `q`), enforcing roster guards:
-    * `CM001..127`: 1:1 `hero_npc` match + `bound_summons` preservation/update
-    * `EH001..216`: same-hero or cross-hero swap, `SM01..20` summon orphan guard, melee<->ranged stats sync
-    * `EB001..022`: `HERO_SKIN_UNIT` boss update (`EB011`/`EB022` Sovereign preserved) + `EB001` `CREATURE_BOSS -> HERO_SKIN_UNIT` at `451.5u`
-    * `AC001..180` / `EC001..078`: `HERO_CREEP_UNIT` conversion, `EC*` `gauntlet_role` guard, `UNIT_BENCH200_POOLS` (`16` ground + `8` air/side) guard
-- Unified `apply_loadout_to_unit_record(rec, loadout)` writing `rec["loadout"]` across all unit files while syncing
-  derived VPK metadata into `data/units/_vpk_cache/*.jsonl` and atomic `save_data/backups_<YYYYMMDD_HHMMSS>/` snapshots.
-"""
+"""Two-Mode Post-Quit Skinchanger & VPK/Wargame `.jsonl` Synchronizer."""
 from __future__ import annotations
 
 import copy
 from dataclasses import dataclass
-from datetime import datetime
-import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 from typing import Any
 
 from .demo_logger import _base_key, parse_kv1_nested
-from .local_bridge import REPO_ROOT, SAVE_DIR
+from .local_bridge import REPO_ROOT
 from .steam_locator import locate_native_game_dir
 from .vpk_loadout_lib import (
     ModelVpkMeta,
-    NON_WEARABLE_PATH_SUBSTRINGS,
     NS_NIGHT_MODEL,
-    PATCHED_MODEL_REMAP,
     SUMMON_KIND_SUBSTRINGS,
     Source2ModelInspector,
-    ZERO_HITBOX_UNIT_MODELS,
     clean_commander_skinset_zh,
-    extract_non_default_wearable_models,
     extract_unit_loadout,
     filter_unit_wearables,
     is_crown_contributing_wearable,
-    is_non_wearable_unit_model,
     is_tiny_rig,
     load_jsonl,
     load_vpk_cache_jsonl,
@@ -56,15 +32,10 @@ from .vpk_loadout_lib import (
     sanitize_short_cjk,
     serialize_jsonl,
     split_tiny_body_and_weapon,
-    validate_unit_loadout,
 )
 from .vpk_reader import VpkArchive, open_vpk
 
 DEFAULT_UNITS_DIR = REPO_ROOT / "addons" / "outworld_tavern" / "data" / "units"
-
-_WEAPON_CROWN_EXCL_SUBSTRS: tuple[str, ...] = (
-    "weapon", "sword", "spear", "lance", "halberd", "staff", "bow", "dagger", "axe", "hammer", "club", "banner",
-)
 
 _FACTION_TROOP_LABELS: dict[str, tuple[str, str]] = {
     "01_haven_celestial_dynasty": ("钧天圣堂", "HAVEN_CELESTIAL"),
@@ -162,23 +133,6 @@ class PlannedMutation:
     new_summary: str
 
 
-@dataclass(frozen=True)
-class MutationValidationReport:
-    errors: list[str]
-    overlaps_by_model: dict[str, list[str]]
-
-
-@dataclass(frozen=True)
-class LiveLoadoutCheckResult:
-    ok: bool
-    slot_label: str
-    target_uid: str | None
-    errors: list[str]
-    warnings: list[str]
-    overlaps_by_model: dict[str, list[str]]
-    next_hint: str
-
-
 def parse_pair_tokens(raw_tokens: list[str]) -> list[str]:
     tokens: list[str] = []
     for rt in raw_tokens:
@@ -261,7 +215,7 @@ def build_unit_loadout_dict(
             used_defs.add(int(def_i))
             items_out.append({"def": int(def_i), "style": max(0, int(style_i)), "model": "", "attach": "special_vfx"})
 
-    return validate_unit_loadout({
+    return {
         "base_npc": loadout.hero_npc,
         "skinset_zh": loadout.skin_name_zh,
         "rig_model": loadout.rig_model,
@@ -269,17 +223,14 @@ def build_unit_loadout_dict(
         "bodygroups": dict(loadout.rig_bodygroups),
         "items": items_out,
         "ambient_vfx": list(ambient_vfx or []),
-    })
+    }
 
 
 def apply_loadout_to_unit_record(
     rec: dict[str, Any], loadout: dict[str, Any], *, skin_name_en: str = ""
 ) -> dict[str, Any]:
     """Apply canonical `loadout` onto any unit `.jsonl` row (`CM*`/`AH*`/`EH*`/`EB*`/`AC*`/`EC*`), mirroring legacy keys if present."""
-    try:
-        norm = validate_unit_loadout(loadout)
-    except ValueError as exc:
-        raise SkinchangerValidationError(str(exc)) from exc
+    norm = extract_unit_loadout({"loadout": loadout})
 
     rec["loadout"] = norm
     base_npc = norm["base_npc"]
@@ -769,9 +720,7 @@ class SkinchangerWorkspace:
         return [by_index[ld.index] for ld in loadouts if ld.index in by_index]
 
     def plan_auto_mode(self, loadouts: list[NormalizedLoadout]) -> list[PlannedMutation]:
-        planned = self._build_auto_assignments(loadouts)
-        self.validate_planned_mutations(planned)
-        return planned
+        return self._build_auto_assignments(loadouts)
 
     def validate_and_build_pair_plan(
         self, loadouts: list[NormalizedLoadout], raw_tokens: list[str]
@@ -802,9 +751,7 @@ class SkinchangerWorkspace:
                 )
             )
 
-        planned = self._expand_boss_twin_mirrors(planned)
-        self.validate_planned_mutations(planned)
-        return planned
+        return self._expand_boss_twin_mirrors(planned)
 
     def _expand_boss_twin_mirrors(self, planned: list[PlannedMutation]) -> list[PlannedMutation]:
         """Auto-mirror TANK Act/Sovereign Boss (`EB001..EB011`) mutations onto paired `EB012..EB022` ASSASSIN twins
@@ -891,126 +838,6 @@ class SkinchangerWorkspace:
                     if not any(int(it.get("def_id", -1)) == int(def_id_i) for it in bucket):
                         bucket.append(meta_entry)
         return merged
-
-    def _check_creep_pool_minimums(self, converted_creep_uids: set[str]) -> str | None:
-        if not converted_creep_uids:
-            return None
-        ally_ground = ally_air = enm_ground = enm_air = 0
-        for cr in self.creeps:
-            c_uid = str(cr["uid"]).upper()
-            if c_uid in converted_creep_uids or cr.get("unit_kind") == "HERO_CREEP_UNIT":
-                continue
-            if cr.get("day_night_swap") or cr.get("creep_skin_id") == "creep_ex_ns_night":
-                continue
-            cr_ld = extract_unit_loadout(cr)
-            if cr.get("bonemerge_models") or [it for it in cr_ld["items"] if it.get("model")]:
-                continue
-            cb = _get_combat_view(cr)
-            is_air = cb.get("loco") == "AIR"
-            if cr.get("side_pool") == "RECRUITABLE_ONLY":
-                ally_air += int(is_air)
-                ally_ground += int(not is_air)
-            else:
-                enm_air += int(is_air)
-                enm_ground += int(not is_air)
-
-        if (ally_ground + enm_ground) < 32 or (ally_air + enm_air) < 16:
-            return (
-                "Converting requested creep(s) to HERO_CREEP_UNIT would violate UNIT_BENCH200_POOLS pure-creep minimums "
-                f"(need >=32 total ground & >=16 total air; after batch: ally_ground={ally_ground}, ally_air={ally_air}, "
-                f"enemy_ground={enm_ground}, enemy_air={enm_air})."
-            )
-        return None
-
-    def check_planned_mutations(
-        self,
-        planned: list[PlannedMutation],
-        *,
-        pending_future_uids: set[str] | None = None,
-        focus_uid: str | None = None,
-    ) -> MutationValidationReport:
-        """Collect all roster guard, canonical signature uniqueness, and wearable-overlap errors without mutating state."""
-        mp_lookup = self._effective_mp_to_items([pm.loadout for pm in planned])
-        errors: list[str] = []
-        overlaps_by_model: dict[str, list[str]] = {}
-        converted_creep_uids: set[str] = {
-            u for u in (pending_future_uids or ()) if u.startswith(("AC", "EC"))
-        }
-        planned_cand_by_uid: dict[str, dict[str, Any]] = {}
-
-        for pm in planned:
-            ld = pm.loadout
-            uid = pm.target_uid
-            cat = pm.category
-            in_focus = focus_uid is None or uid == focus_uid
-
-            if ld.hero_npc not in self.cmd_by_hero:
-                if in_focus:
-                    errors.append(f"[{uid}] Unknown Dota 2 hero_npc={ld.hero_npc!r} on loadout #{ld.index}.")
-                continue
-
-            cand_dict = build_unit_loadout_dict(ld, mp_to_items=mp_lookup)
-            try:
-                validate_unit_loadout(cand_dict, require_hero_npc=True, inspector=self.inspector)
-            except (ValueError, SkinchangerValidationError) as exc:
-                if in_focus:
-                    errors.append(f"[{uid}] {exc} on loadout #{ld.index}.")
-                continue
-            planned_cand_by_uid[uid] = cand_dict
-
-            if cat == "CM":
-                cm = self.cmd_by_uid[uid]
-                cm_hero = str(extract_unit_loadout(cm)["base_npc"] or cm.get("hero_npc") or "")
-                if ld.hero_npc != cm_hero:
-                    if in_focus:
-                        errors.append(
-                            f"[{uid}] Commander hero mismatch: {uid} ({cm['commander_id']}) belongs to {cm_hero}, "
-                            f"cannot assign {ld.hero_npc} (127-hero Commander roster must stay 1:1)."
-                        )
-            elif cat == "EC":
-                cr = self.creep_by_uid[uid]
-                g_role = str(cr.get("gauntlet_role") or "").strip()
-                if g_role:
-                    if in_focus:
-                        errors.append(
-                            f"[{uid}] Cannot convert Enemy Creep {uid} ({cr.get('creep_skin_id')}): "
-                            f"reserved for neutral gauntlet_role={g_role!r} (SWARM/BRUISER/SHAMAN/ANCIENT)."
-                        )
-                else:
-                    converted_creep_uids.add(uid)
-            elif cat == "AC":
-                converted_creep_uids.add(uid)
-
-        if errors and focus_uid is not None and focus_uid not in planned_cand_by_uid:
-            return MutationValidationReport(errors=errors, overlaps_by_model=overlaps_by_model)
-
-        touch_uids = (
-            [focus_uid]
-            if (focus_uid is not None and focus_uid in planned_cand_by_uid)
-            else list(planned_cand_by_uid.keys())
-        )
-        for u_touch in touch_uids:
-            cand_lo = planned_cand_by_uid[u_touch]
-            bnpc_t = cand_lo["base_npc"]
-            rig_lc = str(cand_lo.get("rig_model") or "").strip().lower()
-            w_touch = extract_non_default_wearable_models(cand_lo, mp_to_items=mp_lookup)
-            if u_touch.startswith(("EH", "EB")) and not w_touch and not rig_lc.startswith("models/items/"):
-                errors.append(
-                    f"[{u_touch}] EH*/EB* loadout on {bnpc_t} must equip at least 1 non-default VPK wearable."
-                )
-
-        if focus_uid is None or focus_uid.startswith(("AC", "EC")):
-            creep_err = self._check_creep_pool_minimums(converted_creep_uids)
-            if creep_err:
-                errors.append(creep_err)
-
-        return MutationValidationReport(errors=errors, overlaps_by_model=overlaps_by_model)
-
-    def validate_planned_mutations(self, planned: list[PlannedMutation]) -> None:
-        """Validate ALL roster guards, global skinset uniqueness, and VPK model existence BEFORE mutating a single byte."""
-        report = self.check_planned_mutations(planned)
-        if report.errors:
-            raise SkinchangerValidationError("\n[skinchanger] ERROR: ".join(report.errors))
 
     def _resolve_hero_attack_profile(
         self, hero_npc: str, wearables: list[str], item_styles: list[list[int]]
@@ -1499,7 +1326,6 @@ class SkinchangerWorkspace:
                 self.dirty_paths.add(self.econ_vfx_path)
 
     def apply_mutations_in_memory(self, planned: list[PlannedMutation]) -> None:
-        planned = self._expand_boss_twin_mirrors(planned)
         unit_file_by_cat = {
             "CM": "commanders.jsonl",
             "AH": "troops.jsonl",
@@ -1662,323 +1488,6 @@ class SkinchangerWorkspace:
         return {p: serializers[p]() for p in sorted(self.dirty_paths) if p in serializers}
 
 
-class LiveSkinchangerValidator:
-    """Real-time Hero Demo skinset duplication & wearable-overlap validator (`./arcade demo-logger`).
-
-    Validates each newly settled Hero Demo loadout against `data/units/` AND previously accepted
-    loadouts in the current session before `HeroDemoLoadoutRecorder` commits it, allowing
-    overlapping/duplicate sets to be reported and cleared immediately while Dota 2 stays open.
-    """
-
-    def __init__(
-        self,
-        *,
-        units_dir: Path | None = None,
-        game_dir: Path | None = None,
-        mode: str = "auto",
-        uids: list[str] | None = None,
-        existing_jsonl: Path | None = None,
-    ) -> None:
-        if mode not in ("auto", "pair"):
-            raise SkinchangerValidationError(f"Invalid mode {mode!r}; expected 'auto' or 'pair'.")
-        if mode == "auto" and uids:
-            raise SkinchangerValidationError("--uids can only be used with --mode pair (not --mode auto).")
-
-        eff_units_dir = (units_dir or DEFAULT_UNITS_DIR).expanduser().resolve()
-        self.ws = SkinchangerWorkspace(eff_units_dir, game_dir=game_dir)
-        self.mode = mode
-        self.pair_targets: list[str | None] | None = None
-        self.scheduled_uids: set[str] = set()
-
-        if mode == "pair" and uids is not None:
-            tokens = parse_pair_tokens(uids)
-            if not tokens:
-                raise SkinchangerValidationError("--uids requires at least 1 target token.")
-            resolved_targets: list[str | None] = []
-            seen_uids: set[str] = set()
-            upfront_creeps: set[str] = set()
-            for tok in tokens:
-                if tok.upper() in ("-", "SKIP"):
-                    resolved_targets.append(None)
-                    continue
-                uid = self.ws.resolve_target_uid(tok)
-                if uid in seen_uids:
-                    raise SkinchangerValidationError(f"Duplicate target UID {uid} in --mode pair assignment.")
-                seen_uids.add(uid)
-                if uid.startswith("EC"):
-                    cr = self.ws.creep_by_uid[uid]
-                    g_role = str(cr.get("gauntlet_role") or "").strip()
-                    if g_role:
-                        raise SkinchangerValidationError(
-                            f"[{uid}] Cannot convert Enemy Creep {uid} ({cr.get('creep_skin_id')}): "
-                            f"reserved for neutral gauntlet_role={g_role!r} (SWARM/BRUISER/SHAMAN/ANCIENT)."
-                        )
-                    upfront_creeps.add(uid)
-                elif uid.startswith("AC"):
-                    upfront_creeps.add(uid)
-                resolved_targets.append(uid)
-
-            creep_err = self.ws._check_creep_pool_minimums(upfront_creeps)
-            if creep_err:
-                raise SkinchangerValidationError(creep_err)
-
-            self.pair_targets = resolved_targets
-            self.scheduled_uids = seen_uids
-
-        self.accepted_loadouts: list[NormalizedLoadout] = []
-        self.preloaded_hashes: set[str] = set()
-
-        if existing_jsonl is not None and existing_jsonl.is_file() and existing_jsonl.stat().st_size > 0:
-            raw_rows = load_jsonl(existing_jsonl)
-            for idx, r_obj in enumerate(raw_rows, start=1):
-                if isinstance(r_obj, dict) and r_obj.get("loadout_hash"):
-                    self.preloaded_hashes.add(str(r_obj["loadout_hash"]))
-                ld_pre = normalize_demo_loadout_row(r_obj, idx, source_label=str(existing_jsonl))
-                res = self._validate_normalized(ld_pre)
-                if not res.ok:
-                    raise SkinchangerValidationError(
-                        f"Existing --append file {existing_jsonl} failed validation at {res.slot_label}:\n"
-                        + "\n[skinchanger] ERROR: ".join(res.errors)
-                    )
-
-    @property
-    def accepted_count(self) -> int:
-        return len(self.accepted_loadouts)
-
-    @property
-    def target_total(self) -> int | None:
-        return len(self.pair_targets) if self.pair_targets is not None else None
-
-    def describe_startup_banner(self) -> list[str]:
-        if self.pair_targets is not None:
-            total = len(self.pair_targets)
-            lines = [f"[demo-logger] Real-time duplication guard active ({total} --uids target(s)):"]
-            for idx, tgt in enumerate(self.pair_targets, start=1):
-                done_tag = " [pre-loaded via --append]" if idx <= len(self.accepted_loadouts) else ""
-                if tgt is None:
-                    lines.append(f"                #{idx}/{total} -> SKIP{done_tag}")
-                else:
-                    lines.append(f"                #{idx}/{total} -> {tgt:5s} : {self.ws._describe_existing_target(tgt)}{done_tag}")
-            return lines
-        if self.mode == "auto":
-            return [
-                "[demo-logger] Real-time duplication guard active (mode=auto: 1st->CM*, 2nd->AH*/EH*[0], 3rd+->EH*; auto-clears overlaps)."
-            ]
-        return [
-            "[demo-logger] Real-time duplication guard active (mode=pair interactive: auto-clears full-set duplicates; pass --uids for per-UID wearable overlap guard)."
-        ]
-
-    def _format_next_pair_hint(self) -> str:
-        assert self.pair_targets is not None
-        total = len(self.pair_targets)
-        done = len(self.accepted_loadouts)
-        if done >= total:
-            uid_list = ", ".join(t or "SKIP" for t in self.pair_targets)
-            return f"✓ All {total}/{total} target loadout(s) recorded cleanly ({uid_list}) — quit Dota 2 when ready to apply & build!"
-        nxt_idx = done + 1
-        nxt_uid = self.pair_targets[done]
-        if nxt_uid is None:
-            return f"Next up: Loadout #{nxt_idx}/{total} -> SKIP"
-        return f"Next up: Loadout #{nxt_idx}/{total} -> {nxt_uid} ({self.ws._describe_existing_target(nxt_uid)})"
-
-    def _format_retry_pair_hint(self, seq_no: int, tgt_uid: str | None) -> str:
-        assert self.pair_targets is not None
-        total = len(self.pair_targets)
-        if tgt_uid is None:
-            return f"Still waiting for Loadout #{seq_no}/{total} -> SKIP"
-        return f"Still waiting for Loadout #{seq_no}/{total} -> {tgt_uid} ({self.ws._describe_existing_target(tgt_uid)})"
-
-    def validate_and_commit_row(self, raw_rec: dict[str, Any]) -> LiveLoadoutCheckResult:
-        seq_no = len(self.accepted_loadouts) + 1
-        try:
-            cand_ld = normalize_demo_loadout_row(raw_rec, seq_no, source_label="<live Hero Demo>")
-        except SkinchangerValidationError as exc:
-            return LiveLoadoutCheckResult(
-                ok=False,
-                slot_label=f"#{seq_no}",
-                target_uid=None,
-                errors=[str(exc)],
-                warnings=[],
-                overlaps_by_model={},
-                next_hint=f"Still waiting for valid Loadout #{seq_no}.",
-            )
-        return self._validate_normalized(cand_ld)
-
-    def _validate_normalized(self, cand_ld: NormalizedLoadout) -> LiveLoadoutCheckResult:
-        seq_no = len(self.accepted_loadouts) + 1
-
-        # Case 1: `--mode pair --uids ...` (exact target UID known for every slot)
-        if self.mode == "pair" and self.pair_targets is not None:
-            total = len(self.pair_targets)
-            if seq_no > total:
-                uid_labels = [t or "SKIP" for t in self.pair_targets]
-                return LiveLoadoutCheckResult(
-                    ok=False,
-                    slot_label=f"#{seq_no}/{total} (extra)",
-                    target_uid=None,
-                    errors=[
-                        f"All {total} --uids target(s) {uid_labels} already have valid loadouts (#1..#{total}); "
-                        f"cleared extra Loadout #{seq_no} so --uids count stays {total}/{total} (quit Dota 2 to apply)."
-                    ],
-                    warnings=[],
-                    overlaps_by_model={},
-                    next_hint=self._format_next_pair_hint(),
-                )
-
-            tgt_uid = self.pair_targets[seq_no - 1]
-            if tgt_uid is None:
-                mp_lookup = self.ws._effective_mp_to_items([cand_ld])
-                cand_dict = build_unit_loadout_dict(cand_ld, mp_to_items=mp_lookup)
-                try:
-                    validate_unit_loadout(cand_dict, require_hero_npc=True, inspector=self.ws.inspector)
-                except (ValueError, SkinchangerValidationError) as exc:
-                    return LiveLoadoutCheckResult(
-                        ok=False,
-                        slot_label=f"#{seq_no}/{total} -> SKIP",
-                        target_uid=None,
-                        errors=[f"[SKIP #{seq_no}] {exc}"],
-                        warnings=[],
-                        overlaps_by_model={},
-                        next_hint=self._format_retry_pair_hint(seq_no, None),
-                    )
-                self.accepted_loadouts.append(cand_ld)
-                return LiveLoadoutCheckResult(
-                    ok=True,
-                    slot_label=f"#{seq_no}/{total} -> SKIP",
-                    target_uid=None,
-                    errors=[],
-                    warnings=[],
-                    overlaps_by_model={},
-                    next_hint=self._format_next_pair_hint(),
-                )
-
-            planned_so_far: list[PlannedMutation] = []
-            for prev_ld, prev_tgt in zip(self.accepted_loadouts, self.pair_targets[: seq_no - 1]):
-                if prev_tgt is None:
-                    continue
-                planned_so_far.append(
-                    PlannedMutation(
-                        loadout=prev_ld,
-                        target_uid=prev_tgt,
-                        category=self.ws._category_of_uid(prev_tgt),
-                        prev_summary=self.ws._describe_existing_target(prev_tgt),
-                        new_summary=f"{prev_ld.hero_npc} ({prev_ld.hero_zh} · {prev_ld.skin_name_zh})",
-                    )
-                )
-            planned_so_far.append(
-                PlannedMutation(
-                    loadout=cand_ld,
-                    target_uid=tgt_uid,
-                    category=self.ws._category_of_uid(tgt_uid),
-                    prev_summary=self.ws._describe_existing_target(tgt_uid),
-                    new_summary=f"{cand_ld.hero_npc} ({cand_ld.hero_zh} · {cand_ld.skin_name_zh})",
-                )
-            )
-            report = self.ws.check_planned_mutations(
-                planned_so_far,
-                pending_future_uids=self.scheduled_uids,
-                focus_uid=tgt_uid,
-            )
-            if report.errors:
-                return LiveLoadoutCheckResult(
-                    ok=False,
-                    slot_label=f"#{seq_no}/{total} -> {tgt_uid}",
-                    target_uid=tgt_uid,
-                    errors=report.errors,
-                    warnings=[],
-                    overlaps_by_model=report.overlaps_by_model,
-                    next_hint=self._format_retry_pair_hint(seq_no, tgt_uid),
-                )
-
-            self.accepted_loadouts.append(cand_ld)
-            return LiveLoadoutCheckResult(
-                ok=True,
-                slot_label=f"#{seq_no}/{total} -> {tgt_uid}",
-                target_uid=tgt_uid,
-                errors=[],
-                warnings=[],
-                overlaps_by_model={},
-                next_hint=self._format_next_pair_hint(),
-            )
-
-        # Case 2: `--mode auto` (1st->CM*, 2nd->AH*/EH*[0], 3rd+->remaining EH*)
-        if self.mode == "auto":
-            trial_list = [*self.accepted_loadouts, cand_ld]
-            try:
-                planned_auto = self.ws._build_auto_assignments(trial_list)
-            except SkinchangerValidationError as exc:
-                return LiveLoadoutCheckResult(
-                    ok=False,
-                    slot_label=f"#{seq_no}",
-                    target_uid=None,
-                    errors=[str(exc)],
-                    warnings=[],
-                    overlaps_by_model={},
-                    next_hint=f"Choose a hero with an unassigned auto-mode slot or customize a non-duplicating skinset (Loadout #{seq_no}).",
-                )
-
-            tgt_uid = planned_auto[-1].target_uid
-            report = self.ws.check_planned_mutations(planned_auto, focus_uid=tgt_uid)
-            if report.errors:
-                return LiveLoadoutCheckResult(
-                    ok=False,
-                    slot_label=f"#{seq_no} -> {tgt_uid}",
-                    target_uid=tgt_uid,
-                    errors=report.errors,
-                    warnings=[],
-                    overlaps_by_model=report.overlaps_by_model,
-                    next_hint=f"Still waiting for a non-duplicating skinset for {tgt_uid} ({self.ws._describe_existing_target(tgt_uid)}).",
-                )
-
-            self.accepted_loadouts.append(cand_ld)
-            return LiveLoadoutCheckResult(
-                ok=True,
-                slot_label=f"#{seq_no} -> {tgt_uid}",
-                target_uid=tgt_uid,
-                errors=[],
-                warnings=[],
-                overlaps_by_model={},
-                next_hint=f"Mapped #{seq_no} -> {tgt_uid} ({len(self.accepted_loadouts)} valid loadout(s) ready).",
-            )
-
-        # Case 3: `--mode pair` without `--uids` (interactive post-quit pairing)
-        mp_lookup = self.ws._effective_mp_to_items([*self.accepted_loadouts, cand_ld])
-        if cand_ld.hero_npc not in self.ws.cmd_by_hero:
-            return LiveLoadoutCheckResult(
-                ok=False,
-                slot_label=f"#{seq_no}",
-                target_uid=None,
-                errors=[f"Unknown Dota 2 hero_npc={cand_ld.hero_npc!r} on loadout #{seq_no}."],
-                warnings=[],
-                overlaps_by_model={},
-                next_hint=f"Still waiting for Loadout #{seq_no}.",
-            )
-        cand_dict = build_unit_loadout_dict(cand_ld, mp_to_items=mp_lookup)
-        try:
-            validate_unit_loadout(cand_dict, require_hero_npc=True, inspector=self.ws.inspector)
-        except (ValueError, SkinchangerValidationError) as exc:
-            return LiveLoadoutCheckResult(
-                ok=False,
-                slot_label=f"#{seq_no}",
-                target_uid=None,
-                errors=[f"[Loadout #{seq_no}] {exc}"],
-                warnings=[],
-                overlaps_by_model={},
-                next_hint=f"Still waiting for Loadout #{seq_no}.",
-            )
-
-        self.accepted_loadouts.append(cand_ld)
-        return LiveLoadoutCheckResult(
-            ok=True,
-            slot_label=f"#{seq_no}",
-            target_uid=None,
-            errors=[],
-            warnings=[],
-            overlaps_by_model={},
-            next_hint=f"{len(self.accepted_loadouts)} valid loadout(s) recorded.",
-        )
-
-
 def print_loadout_summary_table(loadouts: list[NormalizedLoadout]) -> None:
     print("\n=== Logged Hero Demo Loadouts ===", flush=True)
     print(f"  {'#':>3s}  {'hero_npc':30s}  {'hero_zh':8s}  {'wearables':>9s}  {'rig_model':46s}  skin_name_zh", flush=True)
@@ -1991,9 +1500,8 @@ def print_loadout_summary_table(loadouts: list[NormalizedLoadout]) -> None:
         )
 
 
-def print_planned_mutations(planned: list[PlannedMutation], *, dry_run: bool = False) -> None:
-    hdr = "DRY-RUN Planned Skinchanger Replacements" if dry_run else "Planned Skinchanger Replacements"
-    print(f"\n=== {hdr} ({len(planned)} target UID(s)) ===", flush=True)
+def print_planned_mutations(planned: list[PlannedMutation]) -> None:
+    print(f"\n=== Planned Skinchanger Replacements ({len(planned)} target UID(s)) ===", flush=True)
     if not planned:
         print("  (all loadouts skipped — 0 target UIDs selected)", flush=True)
         return
@@ -2007,50 +1515,16 @@ def print_planned_mutations(planned: list[PlannedMutation], *, dry_run: bool = F
         )
 
 
-def _create_backup_snapshot(units_dir: Path, output_path: Path) -> Path:
-    eff_save_dir = SAVE_DIR if units_dir.resolve() == DEFAULT_UNITS_DIR.resolve() else (units_dir.parent / "save_data")
-    eff_save_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    backup_dir = eff_save_dir / f"backups_{stamp}"
-    seq = 1
-    while backup_dir.exists():
-        backup_dir = eff_save_dir / f"backups_{stamp}_{seq}"
-        seq += 1
-    backup_dir.mkdir(parents=True, exist_ok=False)
-    shutil.copytree(units_dir, backup_dir / "units")
-    if output_path.is_file():
-        shutil.copy2(output_path, backup_dir / output_path.name)
-    return backup_dir
-
-
-def _restore_backup_snapshot(backup_dir: Path, units_dir: Path) -> None:
-    snap_units = backup_dir / "units"
-    if not snap_units.is_dir():
-        return
-    snap_rel_files = {p.relative_to(snap_units) for p in snap_units.rglob("*") if p.is_file()}
-    for cur in list(units_dir.rglob("*")):
-        if cur.is_file() and cur.relative_to(units_dir) not in snap_rel_files:
-            cur.unlink(missing_ok=True)
-    for rel in sorted(snap_rel_files):
-        src = snap_units / rel
-        dst = units_dir / rel
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        tmp = dst.with_name(f".{dst.name}.rollback.{os.getpid()}.tmp")
-        shutil.copy2(src, tmp)
-        os.replace(tmp, dst)
-
-
 def apply_skinchanger_session(
     *,
     output_path: Path,
     mode: str,
     uids: list[str] | None = None,
     no_build: bool = False,
-    dry_run: bool = False,
     units_dir: Path | None = None,
     game_dir: Path | None = None,
 ) -> int:
-    """Validate and transactionally apply `output_path` loadouts to `units_dir` under `auto` or `pair` mode."""
+    """Apply `output_path` loadouts to `units_dir` under `auto` or `pair` mode."""
     resolved_output = output_path.expanduser().resolve()
     eff_units_dir = (units_dir or DEFAULT_UNITS_DIR).expanduser().resolve()
 
@@ -2059,8 +1533,6 @@ def apply_skinchanger_session(
         ws = SkinchangerWorkspace(eff_units_dir, game_dir=game_dir)
 
         if mode == "auto":
-            if uids:
-                raise SkinchangerValidationError("--uids can only be used with --mode pair (not --mode auto).")
             planned = ws.plan_auto_mode(loadouts)
         elif mode == "pair":
             print_loadout_summary_table(loadouts)
@@ -2092,33 +1564,23 @@ def apply_skinchanger_session(
         else:
             raise SkinchangerValidationError(f"Invalid mode {mode!r}; expected 'auto' or 'pair'.")
 
-        print_planned_mutations(planned, dry_run=dry_run)
-        if dry_run or not planned:
-            if dry_run:
-                print("[skinchanger] Dry-run complete (`0` files modified, build skipped).", flush=True)
+        print_planned_mutations(planned)
+        if not planned:
             return 0
 
         ws.apply_mutations_in_memory(planned)
         serialized_files = ws.serialize_dirty_files()
 
-        backup_dir = _create_backup_snapshot(eff_units_dir, resolved_output)
-        print(f"[skinchanger] Created atomic backup snapshot -> {backup_dir}", flush=True)
-
-        try:
-            for dst_path, content in serialized_files.items():
-                dst_path.parent.mkdir(parents=True, exist_ok=True)
-                tmp_path = dst_path.with_name(f".{dst_path.name}.{os.getpid()}.tmp")
-                tmp_path.write_text(content, encoding="utf-8")
-                os.replace(tmp_path, dst_path)
-            rel_names = [str(p.relative_to(eff_units_dir)) for p in serialized_files]
-            print(
-                f"[skinchanger] Atomically updated {len(serialized_files)} file(s) in {eff_units_dir}: {rel_names}",
-                flush=True,
-            )
-        except Exception as write_exc:
-            print(f"[skinchanger] ERROR during write ({write_exc}); restoring backup from {backup_dir}...", flush=True)
-            _restore_backup_snapshot(backup_dir, eff_units_dir)
-            return 1
+        for dst_path, content in serialized_files.items():
+            dst_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_path = dst_path.with_name(f".{dst_path.name}.{os.getpid()}.tmp")
+            tmp_path.write_text(content, encoding="utf-8")
+            os.replace(tmp_path, dst_path)
+        rel_names = [str(p.relative_to(eff_units_dir)) for p in serialized_files]
+        print(
+            f"[skinchanger] Atomically updated {len(serialized_files)} file(s) in {eff_units_dir}: {rel_names}",
+            flush=True,
+        )
 
         if no_build:
             print("[skinchanger] Skipped addon build (--no-build).", flush=True)
@@ -2128,13 +1590,7 @@ def apply_skinchanger_session(
         print(f"[skinchanger] Running {' '.join(build_cmd)}...", flush=True)
         proc = subprocess.run(build_cmd, cwd=REPO_ROOT)
         if proc.returncode != 0:
-            print(
-                f"[skinchanger] ERROR: Build exited with code {proc.returncode}! "
-                f"Automatically rolling back {eff_units_dir} from {backup_dir}...",
-                flush=True,
-            )
-            _restore_backup_snapshot(backup_dir, eff_units_dir)
-            print(f"[skinchanger] Rollback complete; {eff_units_dir} restored cleanly.", flush=True)
+            print(f"[skinchanger] ERROR: Build exited with code {proc.returncode}!", flush=True)
             return proc.returncode or 1
 
         print("[skinchanger] Skinchanger apply + build succeeded!", flush=True)

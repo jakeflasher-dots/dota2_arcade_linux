@@ -5,11 +5,10 @@ Single canonical implementation shared by `skinchanger.py`, `gen_unit_roster.py`
 - `Source2ModelInspector` (`DATA`, `RERL`, `MDAT` meshgroup, material-group, bbox, hitbox & attachment reader)
 - `NON_WEARABLE_PATH_SUBSTRINGS`, wearable slot deduplication, and Tiny / Night Stalker / TA / Io / Troll rig helpers
 - `data/units/_vpk_cache/*.jsonl` path resolver (with fallback to `data/units/*.jsonl`)
-- `validate_unit_loadout` & `extract_unit_loadout` for the unified `loadout` `.jsonl` schema
+- `extract_unit_loadout` for the unified `loadout` `.jsonl` schema
 """
 from __future__ import annotations
 
-import copy
 import ctypes
 import ctypes.util
 from dataclasses import dataclass, field
@@ -629,7 +628,6 @@ def decode_typed_kv3(block: bytes, codec: NativeCompression | None = None) -> tu
         nonlocal pos
         if comp_method == 0:
             out = block[pos : pos + uncomp_sz]; pos += uncomp_sz; return out
-        assert eff_codec is not None
         if comp_method == 1:
             out = eff_codec.decompress_lz4(block[pos : pos + comp_sz], uncomp_sz); pos += comp_sz; return out
         if comp_method == 2:
@@ -704,7 +702,6 @@ def decode_typed_kv3(block: bytes, codec: NativeCompression | None = None) -> tu
             for blen in blob_lengths:
                 blobs.append(block[pos : pos + blen]); pos += blen
         elif comp_method == 1:
-            assert eff_codec is not None
             fs_pos, dict_tail = 0, b""
             for blen in blob_lengths:
                 chunks: list[bytes] = []
@@ -718,7 +715,6 @@ def decode_typed_kv3(block: bytes, codec: NativeCompression | None = None) -> tu
                     dict_tail = (dict_tail + dec_chunk)[-65536:]
                 blobs.append(b"".join(chunks))
         elif comp_method == 2:
-            assert eff_codec is not None
             if version >= 5:
                 comp_blobs_sz = size_comp_total - size_comp_buf1 - size_comp_buf2
                 blobs = eff_codec.decompress_zstd_blobs(block[pos : pos + comp_blobs_sz], blob_lengths)
@@ -1833,9 +1829,7 @@ def sanitize_short_cjk(
         merged = (cjk[:4] + hero_cjk[-2:])[:6]
         if _VALID_SHORT_CJK_RE.fullmatch(merged):
             return merged
-    out = cjk[:6]
-    assert _VALID_SHORT_CJK_RE.fullmatch(out), f"Invalid CJK short name {out!r}"
-    return out
+    return cjk[:6]
 
 
 def clean_commander_skinset_zh(skin_name_zh: str) -> str:
@@ -2040,8 +2034,6 @@ def sync_unit_row_scale_bounds(
     else:
         return
 
-    assert cur_sc > 0.0, f"Unit {uid} scale must be > 0, got {cur_sc}"
-
     if ref_sc is not None and ref_sc > 0.0 and abs(cur_sc - ref_sc) <= 1e-5:
         return
 
@@ -2206,98 +2198,25 @@ def sync_unit_row_scale_bounds(
 
 
 # ---------------------------------------------------------------------------
-# Unified Unit `loadout` Validator & Legacy Extractor
+# Unified Unit `loadout` Extractor
 # ---------------------------------------------------------------------------
-def validate_unit_loadout(
-    loadout: dict[str, Any],
-    *,
-    require_hero_npc: bool = False,
-    inspector: Source2ModelInspector | None = None,
-) -> dict[str, Any]:
-    """Validate and normalize a unit `loadout` dict into canonical schema."""
-    if not isinstance(loadout, dict):
-        raise ValueError(f"Expected unit loadout dict, got {type(loadout).__name__}")
-    base_npc = str(loadout.get("base_npc") or "").strip()
-    if require_hero_npc and not base_npc.startswith("npc_dota_hero_"):
-        raise ValueError(f"Unit loadout requires valid hero base_npc ('npc_dota_hero_*'), got {base_npc!r}")
-    rig_model = str(loadout.get("rig_model") or "").strip()
-    if not rig_model or not rig_model.endswith(".vmdl"):
-        raise ValueError(f"Unit loadout requires non-empty '.vmdl' rig_model, got {rig_model!r}")
-
-    skinset_zh = str(loadout.get("skinset_zh") or "").strip()
-    mat_group = str(loadout.get("material_group") or "").strip()
-    if mat_group == "default":
-        mat_group = ""
-
-    raw_bgs = loadout.get("bodygroups") or {}
-    if not isinstance(raw_bgs, dict):
-        raise ValueError(f"Unit loadout bodygroups must be a dict, got {type(raw_bgs).__name__}")
-    bodygroups: dict[str, int] = {}
-    for bk, bv in raw_bgs.items():
-        if isinstance(bv, bool) or not str(bv).lstrip("-").isdigit():
-            raise ValueError(f"Invalid bodygroup value for {bk!r}: {bv!r}")
-        bodygroups[str(bk)] = int(bv)
-
-    raw_items = loadout.get("items") if loadout.get("items") is not None else []
-    if not isinstance(raw_items, list):
-        raise ValueError(f"Unit loadout items must be a list, got {type(raw_items).__name__}")
-
-    norm_items: list[dict[str, Any]] = []
-    for idx, it in enumerate(raw_items):
-        if not isinstance(it, dict):
-            raise ValueError(f"loadout.items[{idx}] must be a dict, got {type(it).__name__}")
-        raw_def, raw_style = it.get("def", 0), it.get("style", 0)
-        if isinstance(raw_def, bool) or isinstance(raw_style, bool):
-            raise ValueError(f"loadout.items[{idx}] def/style cannot be boolean")
-        try:
-            def_i, style_i = int(raw_def), int(raw_style)
-        except (TypeError, ValueError) as exc:
-            raise ValueError(f"loadout.items[{idx}] invalid def/style: {it!r}") from exc
-        if def_i < 0 or style_i < 0:
-            raise ValueError(f"loadout.items[{idx}] negative def/style: def={def_i}, style={style_i}")
-        mdl_s = str(it.get("model") or "").strip()
-        if mdl_s and not mdl_s.endswith(".vmdl"):
-            raise ValueError(f"loadout.items[{idx}] model must end with '.vmdl' when non-empty, got {mdl_s!r}")
-
-        item_out: dict[str, Any] = {"def": def_i, "style": style_i, "model": mdl_s}
-        if it.get("attach"):
-            item_out["attach"] = str(it["attach"]).strip()
-        if it.get("material_group") and str(it["material_group"]).strip() not in ("", "default"):
-            item_out["material_group"] = str(it["material_group"]).strip()
-        if isinstance(it.get("bodygroups"), dict) and it["bodygroups"]:
-            item_out["bodygroups"] = {str(k): int(v) for k, v in it["bodygroups"].items()}
-        norm_items.append(item_out)
-
-    raw_vfx = loadout.get("ambient_vfx") if loadout.get("ambient_vfx") is not None else []
-    if not isinstance(raw_vfx, list) or not all(isinstance(v, (str, dict)) for v in raw_vfx):
-        raise ValueError("Unit loadout ambient_vfx must be a list of strings or dicts")
-
-    if inspector is not None:
-        wearables_chk = [it["model"] for it in norm_items if it["model"]]
-        eff_rig, eff_w, _ = (
-            split_tiny_body_and_weapon(rig_model, wearables_chk, ensure_default_tree=True)
-            if is_tiny_rig(base_npc, rig_model)
-            else (rig_model, wearables_chk, [])
-        )
-        for m_chk in [eff_rig, *eff_w]:
-            if not inspector.model_exists(m_chk):
-                raise inspector.error_cls(f"Missing VPK model in unit loadout: {m_chk!r}")
-
-    return {
-        "base_npc": base_npc,
-        "skinset_zh": skinset_zh,
-        "rig_model": rig_model,
-        "material_group": mat_group,
-        "bodygroups": bodygroups,
-        "items": norm_items,
-        "ambient_vfx": copy.deepcopy(raw_vfx),
-    }
-
-
 def extract_unit_loadout(rec: dict[str, Any]) -> dict[str, Any]:
-    """Return validated `loadout` from `rec['loadout']` if present, or synthesize it from legacy unit fields."""
-    if isinstance(rec.get("loadout"), dict):
-        return validate_unit_loadout(rec["loadout"])
+    """Return `loadout` from `rec['loadout']` if present, or synthesize it from legacy unit fields."""
+    lo = rec.get("loadout")
+    if isinstance(lo, dict):
+        mg = str(lo.get("material_group") or "").strip()
+        raw_bg = lo.get("bodygroups")
+        raw_items = lo.get("items")
+        raw_vfx = lo.get("ambient_vfx")
+        return {
+            "base_npc": str(lo.get("base_npc") or "").strip(),
+            "skinset_zh": str(lo.get("skinset_zh") or "").strip(),
+            "rig_model": str(lo.get("rig_model") or "").strip(),
+            "material_group": "" if mg == "default" else mg,
+            "bodygroups": dict(raw_bg) if isinstance(raw_bg, dict) else {},
+            "items": [dict(it) for it in raw_items if isinstance(it, dict)] if isinstance(raw_items, list) else [],
+            "ambient_vfx": list(raw_vfx) if isinstance(raw_vfx, list) else [],
+        }
     if isinstance(rec.get("hero_captains"), list) and rec["hero_captains"] and isinstance(rec["hero_captains"][0], dict):
         return extract_unit_loadout(rec["hero_captains"][0])
 
@@ -2335,119 +2254,15 @@ def extract_unit_loadout(rec: dict[str, Any]) -> dict[str, Any]:
     if rec.get("ambient_fx") and rec["ambient_fx"] not in raw_vfx:
         raw_vfx.append(str(rec["ambient_fx"]))
 
-    return validate_unit_loadout({
-        "base_npc": base_npc, "skinset_zh": skinset_zh, "rig_model": rig_model,
-        "material_group": mat_group, "bodygroups": bodygroups, "items": items, "ambient_vfx": raw_vfx,
-    })
-
-
-ZERO_VPK_COSMETIC_HEROES: frozenset[str] = frozenset({
-    "npc_dota_hero_kez",
-    "npc_dota_hero_largo",
-})
-
-
-def _is_default_hero_wearable(
-    raw_mdl: str,
-    def_i: int,
-    base_npc: str,
-    style_i: int,
-    mg_s: str,
-    mp_to_items: dict[str, list[dict[str, Any]]] | None,
-    default_models_by_hero: dict[str, set[str]] | None,
-) -> bool:
-    mdl_lc = raw_mdl.strip().lower()
-    if mdl_lc.startswith("models/items/"):
-        return False
-    if default_models_by_hero is not None and mdl_lc in default_models_by_hero.get(base_npc, ()):
-        if def_i <= 0 or mp_to_items is None:
-            return True
-    if mp_to_items is not None:
-        cands = mp_to_items.get(raw_mdl) or mp_to_items.get(mdl_lc) or []
-        if def_i > 0:
-            for c in cands:
-                if int(c.get("def_id", -1)) == def_i:
-                    if "persona" in str(c.get("slot") or "").lower():
-                        return False
-                    return str(c.get("prefab") or "") == "default_item"
-        if cands:
-            hero_cands = [c for c in cands if base_npc in (c.get("heroes") or [])] or cands
-            if any("persona" in str(c.get("slot") or "").lower() for c in hero_cands):
-                return False
-            return all(str(c.get("prefab") or "") == "default_item" for c in hero_cands)
-        if default_models_by_hero is not None and mdl_lc in default_models_by_hero.get(base_npc, ()):
-            return True
-        return False
-    return (
-        mdl_lc.startswith("models/heroes/")
-        and not any(tok in mdl_lc for tok in ("arcana", "persona", "_alt."))
-        and style_i == 0
-        and mg_s in ("", "default", "0")
-    )
-
-
-def compute_canonical_skinset_signature(
-    rec_or_loadout: dict[str, Any],
-    *,
-    mp_to_items: dict[str, list[dict[str, Any]]] | None = None,
-    default_models_by_hero: dict[str, set[str]] | None = None,
-) -> tuple[str, str, str, frozenset[tuple[str, int | str]]]:
-    """Compute canonical hero-rig skinset signature `(base_npc, rig_model, material_group, frozenset((mdl, style)))`."""
-    if (
-        isinstance(rec_or_loadout, dict)
-        and "loadout" not in rec_or_loadout
-        and "rig_model" in rec_or_loadout
-        and "items" in rec_or_loadout
-    ):
-        lo = validate_unit_loadout(rec_or_loadout)
-    else:
-        lo = extract_unit_loadout(rec_or_loadout)
-
-    base_npc = str(lo["base_npc"] or "").strip()
-    rig_model = str(lo["rig_model"] or "").strip().lower()
-    mat_group = str(lo["material_group"] or "").strip()
-    if mat_group == "default":
-        mat_group = ""
-
-    non_default: set[tuple[str, int | str]] = set()
-    for it in lo["items"]:
-        raw_mdl = str(it.get("model") or "").strip()
-        if not raw_mdl:
-            continue
-        mdl_lc = raw_mdl.lower()
-        if mdl_lc == rig_model or is_non_wearable_model(raw_mdl, base_npc):
-            continue
-        def_i = int(it.get("def", 0) or 0)
-        style_i = int(it.get("style", 0) or 0)
-        mg_s = str(it.get("material_group") or "").strip()
-        if _is_default_hero_wearable(raw_mdl, def_i, base_npc, style_i, mg_s, mp_to_items, default_models_by_hero):
-            continue
-        if mg_s and mg_s not in ("default", "0") and style_i == 0:
-            eff_style: int | str = int(mg_s) if mg_s.isdigit() else mg_s
-        else:
-            eff_style = style_i
-        non_default.add((mdl_lc, eff_style))
-
-    return (base_npc, rig_model, mat_group, frozenset(non_default))
-
-
-def extract_non_default_wearable_models(
-    rec_or_loadout: dict[str, Any],
-    *,
-    mp_to_items: dict[str, list[dict[str, Any]]] | None = None,
-    default_models_by_hero: dict[str, set[str]] | None = None,
-) -> frozenset[str]:
-    """Return lowercase `.vmdl` paths of all non-default wearables (plus custom item / Tiny Grow-4 body rig if applicable)."""
-    base_npc, rig_model, _mg, pairs = compute_canonical_skinset_signature(
-        rec_or_loadout, mp_to_items=mp_to_items, default_models_by_hero=default_models_by_hero
-    )
-    mdls = {m for m, _st in pairs}
-    if rig_model and (
-        rig_model.startswith("models/items/")
-        or (base_npc == "npc_dota_hero_tiny" and rig_model != TINY_BASE_ANIM_MODEL.lower())
-    ):
-        mdls.add(rig_model)
-    return frozenset(mdls)
+    return {
+        "base_npc": base_npc,
+        "skinset_zh": skinset_zh,
+        "rig_model": rig_model,
+        "material_group": mat_group,
+        "bodygroups": bodygroups,
+        "items": items,
+        "ambient_vfx": raw_vfx,
+    }
 
 
 __all__ = [
@@ -2462,9 +2277,9 @@ __all__ = [
     "NT_INT8", "NT_NULL", "NT_OBJECT", "NT_STRING", "NT_UINT16", "NT_UINT32", "NT_UINT32_ONE",
     "NT_UINT32_ZERO", "NT_UINT64", "NT_UINT8", "NativeCompression", "PATCHED_MODEL_REMAP",
     "SUMMON_KIND_SUBSTRINGS", "Source2ModelInspector", "TINY_BASE_ANIM_MODEL", "VPK_CACHE_SUBDIR",
-    "ZERO_HITBOX_UNIT_MODELS", "ZERO_VPK_COSMETIC_HEROES", "align_offset", "clean_commander_skinset_zh",
-    "compute_canonical_skinset_signature", "compute_prebaked_activity_modifiers", "compute_unit_flags",
-    "decode_kv3_plain", "decode_quat48", "decode_typed_kv3", "extract_non_default_wearable_models",
+    "ZERO_HITBOX_UNIT_MODELS", "align_offset", "clean_commander_skinset_zh",
+    "compute_prebaked_activity_modifiers", "compute_unit_flags",
+    "decode_kv3_plain", "decode_quat48", "decode_typed_kv3",
     "extract_unit_loadout", "filter_hero_wearables", "filter_unit_wearables", "get_native_codec",
     "is_crown_contributing_wearable", "is_non_wearable_model", "is_non_wearable_unit_model", "is_tiny_rig", "kvnode_to_plain",
     "load_econ_item_slots", "load_jsonl", "load_unit_scale_refs", "load_vmdl_bboxes", "load_vpk_cache_jsonl", "load_wearable_act_mods", "murmur2",
@@ -2472,5 +2287,5 @@ __all__ = [
     "render_model", "render_models", "resolve_io_ti7_extra_assets", "resolve_itemdef_for_wearable",
     "resolve_ns_night_wearables", "resolve_parent_rig_bodygroups", "resolve_ta_or_io_projectile",
     "resolve_vpk_cache_path", "resolve_wearable_bodygroups", "sanitize_short_cjk", "serialize_jsonl",
-    "serialize_resource_container", "split_tiny_body_and_weapon", "sync_unit_row_scale_bounds", "validate_unit_loadout",
+    "serialize_resource_container", "split_tiny_body_and_weapon", "sync_unit_row_scale_bounds",
 ]

@@ -4,15 +4,12 @@ Supports:
 1. Subscribed Workshop Arcade maps (e.g. Aghanim's Labyrinth III `2483181385`) by building a patched
    local addon in `game/dota_addons/<addon_name>` using 4 KiB-aligned Btrfs `FICLONERANGE` CoW extents
    (near-zero extra disk space and <50ms build time on CachyOS Btrfs!) with the AHB/1 HTTP adapter.
-2. Static VPK playability inspection (`inspect_workshop_vpk`) to tell before launching whether a Workshop
-   map works natively on localhost, needs AHB/1 HTTP forwarding, or is author-locked via `GetDedicatedServerKey*`.
-3. Local custom Arcade addons (e.g. `outworld_tavern`) in 100%-localhost Sandbox mode (`UNLOCK_ALL = true`)
+2. Local custom Arcade addons (e.g. `outworld_tavern`) in 100%-localhost Sandbox mode (`UNLOCK_ALL = true`)
    with optional persistence via both LKV/1 (`[LKV_SAVE]` -> `LoadKeyValues`) and loopback HTTP.
 """
 from __future__ import annotations
 
 import fcntl
-import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -38,19 +35,17 @@ from .ahb_bridge import (
     keyvalues,
 )
 from .gpu import apply_gpu_env
-from . import steam_locator as _steam_locator
 from .steam_locator import (
     RUNTIME_NAMES,
     argv_has_dota_binary,
     detect_dota_client_binaries,
-    extract_addoninfo_maps,
     extract_archive_maps,
     is_dota_running,
     locate_native_game_dir,
     locate_workshop_vpk,
     read_proc_argv,
     read_steam_compat_tool_for_app,
-    read_workshop_title,
+    resolve_main_repo_root,
     resolve_proton_for_dota,
     steam_libraries,
     validate_addon_name,
@@ -67,27 +62,8 @@ LOCK_FILE = ".ahb-operation.lock"
 
 
 def _effective_main_repo_root() -> Path:
-    """Resolve the primary git repository root (for secondary git worktrees), delegating to `steam_locator` when available."""
-    fn = getattr(_steam_locator, "resolve_main_repo_root", None)
-    if callable(fn):
-        try:
-            return Path(fn())
-        except Exception:
-            pass
-    try:
-        res = subprocess.run(
-            ["git", "-C", str(REPO_ROOT), "rev-parse", "--git-common-dir"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        if res.returncode == 0 and res.stdout.strip():
-            common_dir = (REPO_ROOT / res.stdout.strip()).resolve()
-            if common_dir.is_dir():
-                return common_dir.parent
-    except Exception:
-        pass
-    return REPO_ROOT
+    """Resolve the primary git repository root (for secondary git worktrees)."""
+    return resolve_main_repo_root()
 
 _HELD_ADDON_LOCKS: dict[Path, list] = {}
 _HELD_ADDON_LOCKS_MU = threading.Lock()
@@ -243,7 +219,8 @@ def _write_executable_if_changed(path: Path, content: str) -> Path:
     raw = content.encode("utf-8")
     if path.is_file():
         try:
-            if path.read_bytes() == raw and (path.stat().st_mode & 0o777) == 0o755:
+            st = path.stat()
+            if st.st_size == len(raw) and (st.st_mode & 0o777) == 0o755 and path.read_bytes() == raw:
                 return path
         except OSError:
             pass
@@ -427,11 +404,6 @@ class LKVStoreDaemon:
                 "progression_mode": "unlock_all" if self.unlock_all else "normal",
             },
         )
-        if self.unlock_all and not (self.lkv_dir / "playtest_cmd.kv").is_file():
-            atomic_bytes(
-                self.lkv_dir / "playtest_cmd.kv",
-                b'"OTCmd"\n{\n\t"seq"\t\t"0"\n\t"cmd"\t\t""\n}\n',
-            )
 
     def _write_kv(self, path: Path, data: dict) -> None:
         atomic_bytes(path, (keyvalues({"lkv": data}) + "\n").encode("utf-8"))
@@ -483,7 +455,6 @@ class LKVStoreDaemon:
 
     def close(self) -> None:
         (self.lkv_dir / "session.kv").unlink(missing_ok=True)
-        (self.lkv_dir / "playtest_cmd.kv").unlink(missing_ok=True)
 
 
 class AddonLock:
@@ -546,105 +517,13 @@ def detect_default_map(archive) -> str:
     raise ValueError("Could not determine map name from Workshop VPK; pass --map explicitly.")
 
 
-def _decode_lua_decimal_escapes(raw: bytes) -> str:
-    return re.sub(r"\\(\d{1,3})", lambda m: chr(min(255, int(m.group(1)))), raw.decode("latin-1"))
-
-
-def inspect_workshop_vpk(
-    workshop_id: str,
-    *,
-    game_dir: Path | None = None,
-    source_vpk: Path | None = None,
-    full_scan: bool = False,
-) -> dict:
-    """Statically inspect a subscribed Workshop VPK for localhost playability & server-lock patterns."""
-    game = locate_native_game_dir(game_dir) if source_vpk is None else None
-    vpk_path = locate_workshop_vpk(workshop_id, game_dir=game, explicit=source_vpk)
-    arc = VpkArchive(vpk_path)
-
-    title = read_workshop_title(vpk_path, f"Workshop {workshop_id}")
-    addoninfo_maps: list[str] = []
-    addoninfo_format = "missing"
-    if "addoninfo.txt" in arc.entries:
-        info_txt = arc.read("addoninfo.txt").decode("utf-8", errors="replace")
-        addoninfo_format = "KV3" if "<!-- kv3" in info_txt else "KV1"
-        addoninfo_maps = extract_addoninfo_maps(info_txt)
-
-    vpk_maps = sorted(Path(e).stem for e in arc.entries if e.startswith("maps/") and e.endswith(".vpk"))
-    lua_files = [e for e in arc.entries if e.endswith(".lua")]
-
-    markers = {
-        "CreateHTTPRequest": 0,
-        "GetDedicatedServerKey": 0,
-        "scripts_dedicated": 0,
-        "decryptModule": 0,
-        "XDecrypt": 0,
-        "CustomServerGate": 0,
-    }
-    prioritized = sorted(
-        lua_files,
-        key=lambda p: (
-            0 if p.endswith(("addon_game_mode.lua", "decrypt.lua", "encrypt.lua", "http.lua")) else 1,
-            arc.entries[p].length,
-        ),
-    )
-    scanned_files = prioritized if full_scan else prioritized[:400]
-    for lf in scanned_files:
-        decoded = _decode_lua_decimal_escapes(arc.read(lf))
-        if "CreateHTTPRequest" in decoded:
-            markers["CreateHTTPRequest"] += 1
-        if "GetDedicatedServerKey" in decoded:
-            markers["GetDedicatedServerKey"] += 1
-        if "scripts_dedicated/" in decoded:
-            markers["scripts_dedicated"] += 1
-        if "decryptModule(" in decoded:
-            markers["decryptModule"] += 1
-        if "XDecrypt(" in decoded:
-            markers["XDecrypt"] += 1
-        if "Arcade/localhost/official server blocked" in decoded or "__CUSTOM_SERVER_KEY_OK" in decoded:
-            markers["CustomServerGate"] += 1
-
-    if markers["CustomServerGate"] or (markers["GetDedicatedServerKey"] and markers["XDecrypt"]):
-        verdict = "BLOCKED_BY_AUTHOR_SERVER_KEY"
-        summary = (
-            "Map encrypts Lua modules with Valve's GetDedicatedServerKey and/or enforces a scripts_dedicated/ "
-            "server gate. Cannot run full gameplay on localhost without the author's private dedicated server key."
-        )
-    elif markers["decryptModule"] or markers["CreateHTTPRequest"]:
-        verdict = "PLAYABLE_WITH_AHB_BRIDGE"
-        summary = (
-            "Self-contained gameplay scripts run on localhost; outbound HTTP calls require `./arcade play -w "
-            f"{workshop_id}` (AHB/1 console/KeyValues HTTP bridge)."
-        )
-    else:
-        verdict = "PLAYABLE_LOCALHOST"
-        summary = f"No dedicated-key script locks detected; playable on localhost via `./arcade play -w {workshop_id}`."
-
-    return {
-        "workshop_id": str(workshop_id),
-        "title": title,
-        "vpk_path": str(vpk_path),
-        "size_mib": vpk_path.stat().st_size >> 20,
-        "addoninfo_format": addoninfo_format,
-        "addoninfo_maps": addoninfo_maps,
-        "all_map_vpks": vpk_maps[:25],
-        "total_map_vpks": len(vpk_maps),
-        "total_lua_files": len(lua_files),
-        "scanned_lua_files": len(scanned_files),
-        "scan_mode": "full" if len(scanned_files) == len(lua_files) else "heuristic_400",
-        "markers": markers,
-        "verdict": verdict,
-        "summary": summary,
-    }
-
-
-def write_patched_vpk_aligned(archive: VpkArchive, target: Path, replacements: dict[str, bytes]) -> tuple[str, bool]:
+def write_patched_vpk_aligned(archive: VpkArchive, target: Path, replacements: dict[str, bytes]) -> bool:
     """Build a patched VPK using 4 KiB-aligned Btrfs `FICLONERANGE` zero-copy extents when supported."""
     return archive.write_patched_aligned(target, replacements)
 
 
 def cleanup_stale_mailboxes(addon: Path) -> None:
-    """Remove leftover `scripts/ahb_*` session mailboxes and stale `playtest_cmd.kv` from previous runs."""
+    """Remove leftover `scripts/ahb_*` session mailboxes from previous runs."""
     scripts = Path(addon) / "scripts"
     if not scripts.is_dir():
         return
@@ -652,7 +531,6 @@ def cleanup_stale_mailboxes(addon: Path) -> None:
         if item.is_dir() and item.name.startswith("ahb_") and len(item.name) == 36:
             shutil.rmtree(item, ignore_errors=True)
     (scripts / "aghs_http_bridge.txt").unlink(missing_ok=True)
-    (scripts / "lkv" / "playtest_cmd.kv").unlink(missing_ok=True)
 
 
 def prepare_workshop_addon(
@@ -670,11 +548,26 @@ def prepare_workshop_addon(
     addon.mkdir(parents=True, exist_ok=True)
 
     owner = addon / OWNER_FILE
-    if not owner.exists() and any(p.name != LOCK_FILE for p in addon.iterdir()):
-        raise ValueError(f"Addon folder {addon} already contains unmanaged files. Choose a different --addon-name.")
     previous = json.loads(owner.read_text(encoding="utf-8")) if owner.exists() else {}
-    if previous and previous.get("project") not in ("aghs-launcher-public", "dota2-arcade-linux"):
-        raise ValueError(f"Addon folder {addon} belongs to another tool ({previous.get('project')}).")
+    src_stat = source.stat()
+    entry_lua = LUA_DIR / "entry.lua"
+    bridge_lua = LUA_DIR / "http_bridge.lua"
+    inputs = {
+        "size": src_stat.st_size,
+        "mtime_ns": src_stat.st_mtime_ns,
+        "entry_mtime_ns": entry_lua.stat().st_mtime_ns,
+        "bridge_mtime_ns": bridge_lua.stat().st_mtime_ns,
+    }
+    target = addon / "pak01_dir.vpk"
+    if (
+        previous.get("inputs") == inputs
+        and previous.get("default_map")
+        and target.is_file()
+        and (addon / "addoninfo.txt").is_file()
+    ):
+        default_map = str(previous["default_map"])
+        print(f"[arcade] Addon '{addon_slug}' is already current (map: {default_map}).", flush=True)
+        return addon, default_map, previous
 
     archive = VpkArchive(source)
     default_map = detect_default_map(archive)
@@ -682,60 +575,35 @@ def prepare_workshop_addon(
     has_entry_lua = "scripts/vscripts/addon_game_mode.lua" in archive.entries
     replacements: dict[str, bytes] = {}
     if has_entry_lua:
-        if any(n in archive.entries for n in ("scripts/vscripts/ahb_bridge.lua", "scripts/vscripts/ahb_workshop.lua")):
-            raise ValueError("Source VPK already contains AHB bridge files; point to the clean Steam Workshop VPK.")
         replacements = {
-            "scripts/vscripts/addon_game_mode.lua": (LUA_DIR / "entry.lua").read_bytes(),
+            "scripts/vscripts/addon_game_mode.lua": entry_lua.read_bytes(),
             "scripts/vscripts/ahb_workshop.lua": archive.read("scripts/vscripts/addon_game_mode.lua"),
-            "scripts/vscripts/ahb_bridge.lua": (LUA_DIR / "http_bridge.lua").read_bytes(),
+            "scripts/vscripts/ahb_bridge.lua": bridge_lua.read_bytes(),
         }
 
-    digest = hashlib.sha256()
-    for name, content in sorted(replacements.items()):
-        digest.update(name.encode())
-        digest.update(content)
-    inputs = {
-        "size": archive.stat.st_size,
-        "mtime_ns": archive.stat.st_mtime_ns,
-        "directory_sha256": archive.tree_hash,
-        "patch_sha256": digest.hexdigest(),
-    }
-    target = addon / "pak01_dir.vpk"
     info = (
         archive.read("addoninfo.txt")
         if "addoninfo.txt" in archive.entries
         else f'"AddonInfo"\n{{\n\t"maps"\t\t"{default_map}"\n\t"IsPlayable"\t"1"\n}}\n'.encode("utf-8")
     )
 
-    if (
-        previous.get("inputs") == inputs
-        and target.is_file()
-        and (addon / "addoninfo.txt").is_file()
-        and (addon / "addoninfo.txt").read_bytes() == info
-    ):
-        installed = VpkArchive(target)
-        if all(installed.read(k) == v for k, v in replacements.items()):
-            print(f"[arcade] Addon '{addon_slug}' is already current (map: {default_map}, build: {previous['build_id'][:16]}).", flush=True)
-            return addon, default_map, previous
-
     t0 = time.monotonic()
-    print(f"[arcade] Preparing local addon '{addon_slug}' from Workshop {workshop_id} ({source.stat().st_size >> 20} MiB)...", flush=True)
-    build_id, used_reflink = write_patched_vpk_aligned(archive, target, replacements)
+    print(f"[arcade] Preparing local addon '{addon_slug}' from Workshop {workshop_id} ({src_stat.st_size >> 20} MiB)...", flush=True)
+    used_reflink = write_patched_vpk_aligned(archive, target, replacements)
     atomic_bytes(addon / "addoninfo.txt", info)
     manifest = {
         "project": "dota2-arcade-linux",
-        "schema": 1,
+        "schema": 2,
         "workshop_id": str(workshop_id),
         "default_map": default_map,
         "patched_http": has_entry_lua,
         "btrfs_reflink": used_reflink,
-        "build_id": build_id,
         "inputs": inputs,
     }
     atomic_bytes(owner, (json.dumps(manifest, indent=2) + "\n").encode("utf-8"))
     dt_ms = int((time.monotonic() - t0) * 1000)
     mode_str = "Btrfs zero-copy reflink" if used_reflink else "streaming VPK copy"
-    print(f"[arcade] Addon '{addon_slug}' ready in {dt_ms}ms ({mode_str}, map: {default_map}, build: {build_id[:16]}).", flush=True)
+    print(f"[arcade] Addon '{addon_slug}' ready in {dt_ms}ms ({mode_str}, map: {default_map}).", flush=True)
     return addon, default_map, manifest
 
 
@@ -819,9 +687,6 @@ def find_native_dota_pids(expected_addon: str | None = None, *, include_proton: 
     ]
 
 
-find_dota_pids = find_native_dota_pids
-
-
 def resolve_effective_dota_runtime(
     game_dir: Path,
     *,
@@ -899,8 +764,6 @@ def build_dota_launch_command(
         ])
         if "+ot_game_mode" not in extra_list and "-ot_game_mode" not in extra_list:
             game_args.extend(["+ot_game_mode", "sandbox" if unlock_all else "normal"])
-        if unlock_all and "+ot_live_mailbox" not in extra_list and "-ot_live_mailbox" not in extra_list:
-            game_args.extend(["+ot_live_mailbox", "1"])
         game_args.extend([
             "+dota_launch_custom_game", addon_name, map_name,
         ])

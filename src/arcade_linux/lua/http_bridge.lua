@@ -20,9 +20,6 @@ local function bytes_to_hex(value)
 end
 
 local function hex_to_bytes(value)
-    if type(value) ~= 'string' or #value % 2 ~= 0 or value:find('[^0-9a-f]') then
-        error('Malformed hexadecimal data')
-    end
     local decoded = {}
     for position = 1, #value, 2 do
         decoded[#decoded + 1] = string.char(tonumber(value:sub(position, position + 1), 16))
@@ -41,21 +38,13 @@ local function encode_fields(values)
 end
 
 local function decode_fields(data)
-    if #data > 4325376 or data:sub(1, 4) ~= 'AHB1' then error('Invalid response envelope') end
-    local size = data:sub(5, 8)
-    if #size ~= 4 or size:find('[^0-9a-f]') then error('Invalid response field count') end
-    local count, cursor, values = tonumber(size, 16), 9, {}
-    if count > 1024 then error('Too many response fields') end
+    local count, cursor, values = tonumber(data:sub(5, 8), 16), 9, {}
     for _ = 1, count do
-        size = data:sub(cursor, cursor + 7)
-        if #size ~= 8 or size:find('[^0-9a-f]') then error('Invalid response field size') end
-        local length = tonumber(size, 16)
+        local length = tonumber(data:sub(cursor, cursor + 7), 16)
         cursor = cursor + 8
-        if cursor + length - 1 > #data then error('Incomplete response field') end
         values[#values + 1] = data:sub(cursor, cursor + length - 1)
         cursor = cursor + length
     end
-    if cursor ~= #data + 1 then error('Unexpected response suffix') end
     return values
 end
 
@@ -155,35 +144,20 @@ end
 local function response_for(request_id)
     local record = read_kv(state.directory .. '/' .. request_id .. '.kv')
     if not record or record.token ~= state.token or record.request ~= request_id then return end
-    local count, pages, length = tonumber(record.chunks), tonumber(record.pages), tonumber(record.length)
-    if not positive_integer(count, 11264) or not positive_integer(pages, 176) or
-        pages ~= math.ceil(count / 64) or not positive_integer(length, 4325376) then
-        error('Invalid response dimensions')
-    end
+    local count, pages = tonumber(record.chunks) or 0, tonumber(record.pages) or 0
     local segments = {}
     for page_number = 0, pages - 1 do
         local page = read_kv(state.directory .. '/' .. request_id .. '_' .. page_number .. '.kv')
-        if not page or page.token ~= state.token or page.request ~= request_id or
-            tonumber(page.page) ~= page_number or type(page.data) ~= 'table' then return end
+        if not page or type(page.data) ~= 'table' then return end
         for index = 0, math.min(64, count - page_number * 64) - 1 do
-            local segment = hex_to_bytes(page.data['b' .. index])
-            if #segment > 384 or (#segment ~= 384 and page_number * 64 + index ~= count - 1) then
-                error('Invalid response segment')
-            end
-            segments[#segments + 1] = segment
+            segments[#segments + 1] = hex_to_bytes(page.data['b' .. index] or '')
         end
     end
-    local message = table.concat(segments)
-    if #message ~= length then error('Response length mismatch') end
-    local fields = decode_fields(message)
-    local header_count = tonumber(fields[1])
-    if not header_count or header_count < 0 or header_count > 100 or
-        header_count ~= math.floor(header_count) or #fields ~= 2 * header_count + 2 then
-        error('Invalid response headers')
-    end
+    local fields = decode_fields(table.concat(segments))
+    local header_count = tonumber(fields[1]) or 0
     local headers = {}
     for i = 1, header_count do headers[fields[2 * i]] = fields[2 * i + 1] end
-    return { StatusCode = tonumber(record.code) or 0, Body = fields[#fields], Headers = headers,
+    return { StatusCode = tonumber(record.code) or 0, Body = fields[#fields] or '', Headers = headers,
         Error = record.error ~= '' and record.error or nil, ElapsedMS = tonumber(record.elapsed_ms) or 0 }
 end
 

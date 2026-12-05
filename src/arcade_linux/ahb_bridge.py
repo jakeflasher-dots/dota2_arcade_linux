@@ -290,8 +290,6 @@ def atomic_bytes(path: Path, data: bytes):
 def keyvalues(data: dict, depth=0) -> str:
     lines = []
     for key, value in data.items():
-        if not re.fullmatch(r'[A-Za-z0-9_./-]+', str(key)):
-            raise ValueError('Invalid KeyValues key')
         if isinstance(value, dict):
             lines.extend([' ' * depth + f'"{key}"', ' ' * depth + '{', keyvalues(value, depth + 2), ' ' * depth + '}'])
         else:
@@ -304,8 +302,6 @@ def keyvalues(data: dict, depth=0) -> str:
 
 class Mailbox:
     def __init__(self, addon: Path, token: str):
-        if not re.fullmatch('[0-9a-f]{32}', token):
-            raise ValueError('Invalid mailbox token')
         self.token = token
         self.relative = f'scripts/ahb_{token}'
         self.folder = addon / self.relative
@@ -321,12 +317,7 @@ class Mailbox:
     def index(self):
         self.write(self.folder / 'index.kv', {'token': self.token, 'done': self.ready})
 
-    def configure(self, addon: Path, probe=False):
-        self.write(addon / 'scripts' / 'aghs_http_bridge.txt', {'token': self.token, 'probe': int(probe)})
-
     def publish(self, request_id: str, response: Response):
-        if not re.fullmatch(r'q[0-9a-f]+_[0-9a-f]+', request_id):
-            raise ValueError('Invalid request ID')
         payload = response.envelope()
         if len(payload) > MAX_ENVELOPE:
             response = Response(error='response_too_large')

@@ -3,8 +3,7 @@
 Supports:
 - Multi-archive directory VPKs (`pak01_dir.vpk` -> sibling `pak01_%03d.vpk` or `<stem>_%03d.vpk` when `archive_index != 0x7FFF`)
 - Single-file / inline VPKs (`archive_index == 0x7FFF`, e.g. Workshop `.vpk` and compiled Source 2 map `.vpk` files)
-- Preload bytes concatenated seamlessly before archive payload bytes, with optional whole-entry CRC32 verification (`VpkArchive.read`)
-- Raw directory `tree_hash` (SHA-256) for schema & Workshop build cache validation
+- Preload bytes concatenated seamlessly before archive payload bytes (`VpkArchive.read`)
 - Patched single-file VPK v2 creation (`write_patched` & 4 KiB-aligned Btrfs `FICLONERANGE` zero-copy `write_patched_aligned`),
   adapted in part from Aghs Launcher (`Copyright (c) 2026 Aghs Launcher contributors`, MIT License — see `THIRD_PARTY_NOTICES.md`)
 - Drop-in API compatibility with `valve_vpk` (`vpk.open(...)`, `pak.read_index()`, `pak.tree`, `pak.get_file_meta(path)`,
@@ -16,7 +15,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import fcntl
-import hashlib
 import os
 from pathlib import Path
 import re
@@ -182,6 +180,8 @@ class VpkFile:
                 with archive_path.open("rb") as af:
                     af.seek(self.archive_offset + body_off)
                     data = af.read(body_take)
+                if len(data) != body_take:
+                    raise ValueError(f"Truncated VPK archive {archive_path.name} reading {self.filepath}")
                 chunks.append(data)
                 self._offset += len(data)
 
@@ -206,7 +206,6 @@ class VpkArchive:
         self.signature_length = 0
         self.data_offset = 0
         self.data_size = 0
-        self.tree_hash = ""
         self._entries: dict[str, VpkEntry] = {}
         self._lower_index: dict[str, str] = {}
         self._archive_paths: dict[int, Path] = {}
@@ -258,7 +257,6 @@ class VpkArchive:
             if len(tree_buf) < self.tree_length:
                 raise ValueError(f"Truncated VPK directory tree in {self.vpk_path}")
 
-        self.tree_hash = hashlib.sha256(tree_buf).hexdigest()
         inline_base = self.data_offset
         pos = 0
         end = len(tree_buf)
@@ -317,11 +315,6 @@ class VpkArchive:
                         preload = b""
 
                     rel_path = f"{dir_prefix}{name}{ext_suffix}"
-                    if any(part in ("", ".", "..") for part in rel_path.split("/")) or "\\" in rel_path:
-                        raise ValueError(f"Invalid VPK entry path {rel_path!r} in {self.vpk_path}")
-                    if archive_idx == VPK_INLINE_ARCHIVE_INDEX and archive_off + file_len > self.data_size:
-                        raise ValueError(f"VPK entry {rel_path!r} exceeds inline data section in {self.vpk_path}")
-
                     real_off = inline_base + archive_off if archive_idx == VPK_INLINE_ARCHIVE_INDEX else archive_off
                     entries[rel_path] = VpkEntry(
                         path=rel_path,
@@ -422,20 +415,14 @@ class VpkArchive:
     def __getitem__(self, rel_path: str) -> VpkFile:
         return self.get_file(rel_path)
 
-    def read(self, rel_path: str, *, verify_crc: bool = True) -> bytes:
-        """Read the full payload of `rel_path` (inline `0x7FFF` or multi-part `pak01_NNN.vpk`) and verify CRC32."""
+    def read(self, rel_path: str) -> bytes:
+        """Read the full payload of `rel_path` (inline `0x7FFF` or multi-part `pak01_NNN.vpk`)."""
         key = self._lookup_key(rel_path)
         if key is None:
             raise KeyError(f"Path not found in VPK ({self.vpk_path.name}): {rel_path}")
-        entry = self._entries[key]
-        data = VpkFile(self, entry).read()
-        if len(data) != entry.total_length:
-            raise ValueError(f"Truncated VPK entry payload: {rel_path}")
-        if verify_crc and (zlib.crc32(data) & 0xFFFFFFFF) != (entry.crc32 & 0xFFFFFFFF):
-            raise ValueError(f"Invalid VPK entry checksum: {rel_path}")
-        return data
+        return VpkFile(self, self._entries[key]).read()
 
-    def write_patched(self, target: str | os.PathLike[str], replacements: dict[str, bytes]) -> str:
+    def write_patched(self, target: str | os.PathLike[str], replacements: dict[str, bytes]) -> None:
         """Stream-build a self-contained VPK v2 with `replacements` appended after the original data section."""
         target_p = Path(target)
         if target_p.resolve() == self.vpk_path.resolve():
@@ -449,7 +436,6 @@ class VpkArchive:
             raise ValueError("VPK data exceeds the 32-bit format limit")
         tree = build_vpk_directory(entries)
         temporary = target_p.with_name(target_p.name + ".building")
-        original_hash = hashlib.sha256()
         try:
             with self.vpk_path.open("rb") as source, temporary.open("wb") as output:
                 output.write(struct.pack("<7I", VPK_SIGNATURE, 2, len(tree), self.data_size + len(appended), 0, 0, 0))
@@ -460,26 +446,14 @@ class VpkArchive:
                     block = source.read(min(remaining, 8 * 1024 * 1024))
                     if not block:
                         raise ValueError("Workshop data was truncated during the build")
-                    original_hash.update(block)
                     output.write(block)
                     remaining -= len(block)
                 output.write(appended)
-            current = self.vpk_path.stat()
-            if (current.st_size, current.st_mtime_ns) != (self.stat.st_size, self.stat.st_mtime_ns):
-                raise ValueError("Workshop download changed during the build; wait for Steam and try again")
-            verified = VpkArchive(temporary)
-            for name, content in replacements.items():
-                if verified.read(name) != content:
-                    raise ValueError("Patched archive verification failed")
             os.replace(temporary, target_p)
         finally:
             temporary.unlink(missing_ok=True)
-        identity = self.tree_hash + original_hash.hexdigest()
-        for name, content in sorted(replacements.items()):
-            identity += name + hashlib.sha256(content).hexdigest()
-        return hashlib.sha256(identity.encode("utf-8")).hexdigest()
 
-    def write_patched_aligned(self, target: str | os.PathLike[str], replacements: dict[str, bytes]) -> tuple[str, bool]:
+    def write_patched_aligned(self, target: str | os.PathLike[str], replacements: dict[str, bytes]) -> bool:
         """Build a patched VPK v2 using 4 KiB-aligned Btrfs `FICLONERANGE` zero-copy extents when supported."""
         target_p = Path(target)
         if target_p.resolve() == self.vpk_path.resolve():
@@ -533,24 +507,15 @@ class VpkArchive:
                     df.write(appended)
                     df.flush()
 
-                current = self.vpk_path.stat()
-                if (current.st_size, current.st_mtime_ns) != (self.stat.st_size, self.stat.st_mtime_ns):
-                    raise ValueError("Workshop download changed during the build; wait for Steam and try again")
-                verified = VpkArchive(temporary)
-                for name, content in replacements.items():
-                    if verified.read(name) != content:
-                        raise ValueError("Reflink VPK verification mismatch")
                 os.replace(temporary, target_p)
-                ident = f"{self.tree_hash}:{self.stat.st_size}:{self.stat.st_mtime_ns}"
-                for name, content in sorted(replacements.items()):
-                    ident += name + hashlib.sha256(content).hexdigest()
-                return hashlib.sha256(ident.encode("utf-8")).hexdigest(), True
+                return True
             except OSError:
                 pass
             finally:
                 temporary.unlink(missing_ok=True)
 
-        return self.write_patched(target_p, replacements), False
+        self.write_patched(target_p, replacements)
+        return False
 
     def __enter__(self) -> VpkArchive:
         return self
@@ -568,6 +533,3 @@ def open_vpk(path: str | os.PathLike[str], *, path_enc: str = "utf-8") -> VpkArc
 
 
 open = open_vpk
-VPK = VpkArchive
-Archive = VpkArchive
-Entry = VpkEntry

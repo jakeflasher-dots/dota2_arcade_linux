@@ -9,7 +9,6 @@ import functools
 import os
 from pathlib import Path
 import shutil
-import subprocess
 
 VULKAN_ICD_DIR = Path("/usr/share/vulkan/icd.d")
 NVIDIA_ICD = VULKAN_ICD_DIR / "nvidia_icd.json"
@@ -106,24 +105,3 @@ def apply_gpu_env(
 
     return out
 
-
-def hyprland_summary() -> dict[str, str]:
-    """Collect active Hyprland session & GPU metadata for `arcade doctor`."""
-    gpus = detect_gpus()
-    info = {
-        "compositor": "Hyprland" if is_hyprland() else os.environ.get("XDG_CURRENT_DESKTOP", "unknown"),
-        "wayland_display": os.environ.get("WAYLAND_DISPLAY", ""),
-        "xwayland_display": os.environ.get("DISPLAY", ""),
-        "nvidia_available": str(gpus["nvidia"]),
-        "amd_available": str(gpus["amd"]),
-        "hybrid_gpu": str(gpus["hybrid"]),
-    }
-    if shutil.which("hyprctl") and is_hyprland():
-        try:
-            res = subprocess.run(["hyprctl", "version"], capture_output=True, text=True, timeout=3)
-            first = res.stdout.splitlines()[0] if res.stdout else ""
-            if first:
-                info["hyprland_version"] = first.strip()
-        except (OSError, subprocess.SubprocessError):
-            pass
-    return info

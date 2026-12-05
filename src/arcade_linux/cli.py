@@ -2,51 +2,36 @@
 from __future__ import annotations
 
 import argparse
-import json
 from pathlib import Path
-import re
 import sys
-import time
 
 from .demo_logger import (
     AUTOMATON_CHOICES,
     export_all_automaton_personas,
     serve_demo_logger_session,
 )
-from .gpu import detect_gpus, hyprland_summary
 from .local_bridge import (
     AddonLock,
-    inspect_workshop_vpk,
     prepare_workshop_addon,
-    resolve_effective_dota_runtime,
     serve_arcade_session,
 )
 from .skinchanger import apply_skinchanger_session
 from .steam_locator import (
-    detect_dota_client_binaries,
     extract_addoninfo_maps,
-    is_dota_running,
-    is_steam_running,
     list_installed_protons,
     list_installed_workshop_items,
     locate_native_game_dir,
-    read_steam_compat_tool_for_app,
-    resolve_proton_for_dota,
     steam_install_app,
-    steam_libraries,
     validate_addon_name,
 )
 from .vconsole import (
-    dispatch_arcade_command,
     open_vconsole_terminal,
-    resolve_active_console_log,
     run_vconsole_shell,
 )
 from .workshop import (
     ADDONS_ROOT,
     RUNTIME_NAMES,
     build_custom_addon,
-    cleanup_legacy_tools_artifacts,
     compile_resource,
     dmxconvert_vmap,
     ensure_workshop_tools_installed,
@@ -59,308 +44,6 @@ from .workshop import (
 )
 
 RECOMMENDED_PROTON_APPID = 1493710  # Proton Experimental
-
-_CHECK_FAST_CANDIDATE_RE = re.compile(
-    rb"Script Runtime Error|LUA_ERR|PanoramaScript|unknown modifier type|"
-    rb"ERROR_BADREQUEST|Failed to load|Error loading resource|slow.*think|took \d+\.\d+\s*ms|"
-    rb"\[OT_PERF\]|\[OT_PERF_CLIENT\]|\[OT_BENCH_200V200\]",
-    re.IGNORECASE,
-)
-_PANORAMA_EXCEPTION_RE = re.compile(
-    r"(?:Uncaught|TypeError|ReferenceError|SyntaxError|RangeError|URIError|EvalError|"
-    r"CompileError|Exception|JS Error|\.js:\d+)",
-    re.IGNORECASE,
-)
-_SLOW_THINK_RE = re.compile(
-    r"(?:slow\s+(?:script\s+)?think|think(?:er)?\s+.*\btook\s+\d+(?:\.\d+)?\s*ms)",
-    re.IGNORECASE,
-)
-_KV_NUM_PAIR_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)=([-+]?\d+(?:\.\d+)?)")
-
-
-def _append_unique_sample(bucket: list[str], line: str, limit: int = 8) -> None:
-    if len(bucket) < limit and line not in bucket:
-        bucket.append(line)
-
-
-def inspect_console_log(log_path: Path, *, max_tail_bytes: int = 16 << 20) -> dict:
-    """Fast `<20ms` single-pass offline audit of `console.log` for runtime errors, asset warnings & `[OT_*]` telemetry."""
-    t0 = time.perf_counter()
-    if not log_path.is_file():
-        return {
-            "ok": False,
-            "exists": False,
-            "log_path": str(log_path),
-            "size_bytes": 0,
-            "scanned_bytes": 0,
-            "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-            "error": f"Log file not found: {log_path}",
-        }
-
-    size_bytes = log_path.stat().st_size
-    start_pos = max(0, size_bytes - max_tail_bytes)
-    with log_path.open("rb") as fh:
-        if start_pos > 0:
-            fh.seek(start_pos)
-            fh.readline()
-        raw = fh.read()
-
-    counts = {
-        "script_runtime_errors": 0,
-        "lua_errors": 0,
-        "panorama_exceptions": 0,
-        "unknown_modifiers": 0,
-        "asset_warnings": 0,
-        "slow_thinkers": 0,
-    }
-    samples: dict[str, list[str]] = {k: [] for k in counts}
-
-    ot_perf_lines: list[str] = []
-    ot_perf_client_lines: list[str] = []
-    ot_bench_lines: list[str] = []
-
-    for m in _CHECK_FAST_CANDIDATE_RE.finditer(raw):
-        line_start = raw.rfind(b"\n", 0, m.start()) + 1
-        line_end = raw.find(b"\n", m.end())
-        if line_end < 0:
-            line_end = len(raw)
-        line_bytes = raw[line_start:line_end]
-        # Avoid double-counting a single line when multiple keywords match on the same line:
-        if m.start() > line_start and _CHECK_FAST_CANDIDATE_RE.search(raw, line_start, m.start()) is not None:
-            continue
-
-        line = line_bytes.decode("utf-8", errors="replace").strip()
-        if not line:
-            continue
-
-        low = line.lower()
-        if "[ot_perf]" in low:
-            ot_perf_lines.append(line)
-            continue
-        if "[ot_perf_client]" in low:
-            ot_perf_client_lines.append(line)
-            continue
-        if "[ot_bench_200v200]" in low:
-            ot_bench_lines.append(line)
-            continue
-
-        if "script runtime error" in low:
-            counts["script_runtime_errors"] += 1
-            _append_unique_sample(samples["script_runtime_errors"], line)
-        if "lua_err" in low:
-            counts["lua_errors"] += 1
-            _append_unique_sample(samples["lua_errors"], line)
-        if "panoramascript" in low and _PANORAMA_EXCEPTION_RE.search(line):
-            counts["panorama_exceptions"] += 1
-            _append_unique_sample(samples["panorama_exceptions"], line)
-        if "unknown modifier type" in low:
-            counts["unknown_modifiers"] += 1
-            _append_unique_sample(samples["unknown_modifiers"], line)
-        if "error_badrequest" in low or "failed to load" in low or "error loading resource" in low:
-            counts["asset_warnings"] += 1
-            _append_unique_sample(samples["asset_warnings"], line)
-        if _SLOW_THINK_RE.search(line):
-            counts["slow_thinkers"] += 1
-            _append_unique_sample(samples["slow_thinkers"], line)
-
-    def _summarize_kv_telemetry(lines: list[str], keys: tuple[str, ...]) -> dict:
-        if not lines:
-            return {"count": 0, "latest": None, "averages": {}, "peaks": {}}
-        sums: dict[str, float] = {}
-        hits: dict[str, int] = {}
-        peaks: dict[str, float] = {}
-        want = set(keys)
-        for ln in lines:
-            for k, v_str in _KV_NUM_PAIR_RE.findall(ln):
-                if k in want:
-                    val = float(v_str)
-                    sums[k] = sums.get(k, 0.0) + val
-                    hits[k] = hits.get(k, 0) + 1
-                    peaks[k] = max(peaks.get(k, val), val)
-        avgs = {k: round(sums[k] / hits[k], 2) for k in keys if k in hits}
-        pks = {k: round(peaks[k], 2) for k in keys if k in peaks}
-        return {
-            "count": len(lines),
-            "latest": lines[-1],
-            "averages": avgs,
-            "peaks": pks,
-        }
-
-    runtime_error_total = (
-        counts["script_runtime_errors"]
-        + counts["lua_errors"]
-        + counts["panorama_exceptions"]
-        + counts["unknown_modifiers"]
-    )
-    warning_total = counts["asset_warnings"] + counts["slow_thinkers"]
-
-    return {
-        "ok": runtime_error_total == 0,
-        "exists": True,
-        "log_path": str(log_path),
-        "size_bytes": size_bytes,
-        "scanned_bytes": len(raw),
-        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
-        "runtime_error_total": runtime_error_total,
-        "warning_total": warning_total,
-        "counts": counts,
-        "samples": samples,
-        "telemetry": {
-            "ot_perf": _summarize_kv_telemetry(
-                ot_perf_lines,
-                ("simRatio", "units", "mods", "aiMs", "mainMs", "dmgMs", "hubMs", "luaKB"),
-            ),
-            "ot_perf_client": _summarize_kv_telemetry(
-                ot_perf_client_lines,
-                ("fps", "avgFps", "minFps", "maxFps", "avgMs", "maxMs", "frameMs", "maxFrameMs", "frames"),
-            ),
-            "ot_bench_200v200": {
-                **_summarize_kv_telemetry(
-                    ot_bench_lines,
-                    ("liveUnits", "dmgPerSec", "ordersPerSec", "aiTickMs", "lastAiTickMs"),
-                ),
-                "completed": any("COMPLETE" in ln for ln in ot_bench_lines),
-            },
-        },
-    }
-
-
-def cmd_send_command(args) -> int:
-    try:
-        channel, seq, delta_text = dispatch_arcade_command(
-            args.command,
-            addon_name=args.addon,
-            wait_sec=args.wait,
-            port=args.port,
-            game_dir=args.game_dir,
-        )
-    except Exception as exc:
-        print(f"[cmd] ERROR: {exc}", file=sys.stderr, flush=True)
-        return 1
-
-    seq_tag = f" seq={seq}" if seq is not None else ""
-    print(f"[cmd:{channel}{seq_tag}] {args.command}", flush=True)
-    if delta_text.strip():
-        sys.stdout.write(delta_text if delta_text.endswith("\n") else delta_text + "\n")
-        sys.stdout.flush()
-    else:
-        print(f"[cmd] (no new console.log lines within {args.wait:.2f}s)", flush=True)
-    return 0
-
-
-def cmd_check(args) -> int:
-    log_path = args.log if args.log is not None else resolve_active_console_log(args.game_dir)
-    report = inspect_console_log(Path(log_path))
-    if args.json:
-        print(json.dumps(report, indent=2, ensure_ascii=False))
-        return 0 if report.get("ok") else 1
-
-    if not report.get("exists"):
-        print(f"[check] ERROR: {report.get('error')}", file=sys.stderr)
-        return 1
-
-    status_str = "CLEAN" if report["ok"] else "ERRORS_FOUND"
-    print(
-        f"=== Console Health Check [{status_str}] ({report['elapsed_ms']:.2f}ms, "
-        f"{report['scanned_bytes'] >> 10} KiB scanned) ==="
-    )
-    print(f"  log_path              : {report['log_path']}")
-    for key, val in report["counts"].items():
-        print(f"  {key:22s}: {val}")
-        for sample in report["samples"].get(key, ()):
-            print(f"    -> {sample[:200]}")
-
-    tel = report["telemetry"]
-    for label, block in (
-        ("[OT_PERF]", tel["ot_perf"]),
-        ("[OT_PERF_CLIENT]", tel["ot_perf_client"]),
-        ("[OT_BENCH_200V200]", tel["ot_bench_200v200"]),
-    ):
-        if block["count"] > 0:
-            print(f"  {label:22s}: {block['count']} sample(s) | avg={block['averages']} | peak={block['peaks']}")
-            print(f"    latest: {block['latest']}")
-        else:
-            print(f"  {label:22s}: (none)")
-
-    return 0 if report["ok"] else 1
-
-
-def cmd_doctor(_args) -> int:
-    print("=== System & Display (CachyOS / Hyprland / GPU) ===")
-    for k, v in hyprland_summary().items():
-        print(f"  {k:20s}: {v}")
-    gpus = detect_gpus()
-    print(f"  recommended_gpu     : {'nvidia' if gpus['nvidia'] else ('amd' if gpus['amd'] else 'host')}")
-
-    print("\n=== Steam & Dota 2 Client (Native Linux & Proton Windows) ===")
-    print(f"  steam_running       : {is_steam_running()}")
-    print(f"  dota_running        : {is_dota_running()}")
-    libs = steam_libraries()
-    print(f"  steam_libraries     : {[str(p) for p in libs]}")
-    try:
-        game = locate_native_game_dir()
-        bins = detect_dota_client_binaries(game)
-        steam_root = game.parents[2].parent if len(game.parents) >= 3 else None
-        compat_570 = read_steam_compat_tool_for_app(steam_root)
-        eff_rt = resolve_effective_dota_runtime(game, launch_mode="direct", runtime="auto")
-        print(f"  dota_game_dir       : {game}")
-        print(f"  native_linux_bin    : {bins['native_bin'] or 'not installed (Steam switched to Proton)'}")
-        print(f"  proton_win64_exe    : {bins['proton_exe'] or bins['workshop_exe'] or 'not installed'}")
-        print(f"  steam_compat_570    : {compat_570 or '(none — Native Linux)'}")
-        print(f"  auto_play_runtime   : {eff_rt}")
-        if eff_rt == "proton" or bins["proton_exe"] or bins["workshop_exe"]:
-            try:
-                ps, plabel, rt_id, rt_ep = resolve_proton_for_dota(game)
-                print(f"  proton_play_target  : {plabel} ({ps}) -> {RUNTIME_NAMES.get(rt_id or 0, 'host')} ({'OK' if rt_ep else 'host'})")
-            except Exception as p_exc:
-                print(f"  proton_play_target  : ERROR ({p_exc})")
-        protons = list_installed_protons(steam_root)
-        print(f"  installed_protons   : {[p['name'] for p in protons]}")
-    except Exception as exc:
-        print(f"  dota_game_dir       : ERROR ({exc})")
-
-    print("\n=== Dota 2 Workshop Tools (Hybrid Proton + Native Links) ===")
-    try:
-        tools = get_workshop_tools()
-        tgt, state, current = tools.status()
-        missing_compilers = tools.missing_compiler_files()
-        print(f"  tools_dir           : {tools.root}")
-        print(f"  installed           : {tools.installed}")
-        print(f"  compiler_healthy    : {tools.compiler_healthy}")
-        if missing_compilers:
-            print(f"  missing_compilers   : {missing_compilers}")
-        print(f"  native_buildid      : {tgt['buildid']} (up_to_date={current})")
-        print(f"  tools_buildid       : {state.get('buildid', 'not installed')}")
-        script = tools.proton_script()
-        rt_appid, rt_ep = resolve_runtime_entry(tools.steam, script)
-        print(f"  selected_proton     : {script}")
-        print(f"  matched_runtime     : {RUNTIME_NAMES.get(rt_appid or 0, rt_appid)} ({'installed' if rt_ep else 'MISSING'})")
-        for d, m in tgt["manifests"].items():
-            print(f"  depot {d}        : target={m} installed={state.get('manifests', {}).get(d)}")
-        if not current or not tools.compiler_healthy:
-            m_381450 = tgt["manifests"].get("381450", "")
-            print("  action_needed       : run `./arcade tools update`")
-            if m_381450:
-                print(f"  steam_console_cmd   : steam://open/console -> download_depot 570 381450 {m_381450}")
-    except Exception as t_exc:
-        print(f"  tools_status        : ERROR ({t_exc})")
-
-    print("\n=== Downloaded Workshop Arcade VPKs ===")
-    items = list_installed_workshop_items()
-    if not items:
-        print("  (none)")
-    for item in items:
-        print(
-            f"  [{item.workshop_id}] {item.title} ({item.size_bytes >> 20} MiB) "
-            f"maps={item.maps} -> {item.vpk_path}"
-        )
-
-    print("\n=== Repo Custom Addons (`addons/`) ===")
-    if ADDONS_ROOT.is_dir():
-        for sub in sorted(ADDONS_ROOT.iterdir()):
-            if (sub / "game" / "addoninfo.txt").is_file():
-                print(f"  {sub.name} -> {sub}")
-    return 0
 
 
 def cmd_build(args) -> int:
@@ -389,28 +72,6 @@ def cmd_vmap(args) -> int:
     if ok:
         print(f"[vmap] Wrote {out}")
     return 0 if ok else 1
-
-
-def cmd_inspect(args) -> int:
-    info = inspect_workshop_vpk(
-        args.workshop_id,
-        game_dir=args.game_dir,
-        source_vpk=args.source,
-        full_scan=args.full_scan,
-    )
-    if args.json:
-        print(json.dumps(info, indent=2))
-        return 0
-    print(f"=== Workshop Map Inspection: [{info['workshop_id']}] {info['title']} ===")
-    print(f"  VPK Path          : {info['vpk_path']} ({info['size_mib']} MiB)")
-    print(f"  AddonInfo Format  : {info['addoninfo_format']}")
-    print(f"  Playable Maps     : {info['addoninfo_maps']}")
-    print(f"  Map VPK Count     : {info['total_map_vpks']} (sample: {info['all_map_vpks'][:8]})")
-    print(f"  Lua Script Count  : {info['scanned_lua_files']}/{info['total_lua_files']} scanned ({info['scan_mode']})")
-    print(f"  Script Markers    : {info['markers']}")
-    print(f"  Localhost Verdict : {info['verdict']}")
-    print(f"  Summary           : {info['summary']}")
-    return 0
 
 
 def cmd_play(args, extra: list[str]) -> int:
@@ -559,10 +220,6 @@ def _cmd_tools_proton(tools, args) -> int:
 def cmd_tools(args, extra: list[str]) -> int:
     sub = args.tools_cmd or "status"
     if sub in ("update", "setup"):
-        tools = get_workshop_tools(args.dir)
-        pruned = cleanup_legacy_tools_artifacts(tools)
-        if pruned:
-            print(f"[workshop] Cleaned {len(pruned)} legacy dota2-tools artifact(s).", flush=True)
         root = ensure_workshop_tools_installed(
             args.dir,
             proton_name=args.proton,
@@ -606,11 +263,8 @@ def cmd_tools(args, extra: list[str]) -> int:
 
     if sub == "link":
         tools = get_workshop_tools(args.dir)
-        pruned = cleanup_legacy_tools_artifacts(tools)
         stats = relink_workshop_tools(tools)
         print(f"[workshop] Relinked Workshop Tools ({tools.root}): {stats}")
-        if pruned:
-            print(f"[workshop] Cleaned {len(pruned)} legacy dota2-tools artifact(s).")
         return 0
 
     if sub == "launch":
@@ -682,33 +336,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="cmd")
 
-    sub.add_parser("doctor", help="Inspect CachyOS/Hyprland/GPU, Steam, Dota 2, Workshop Tools, and addons")
     sub.add_parser("list-workshop", help="List downloaded Dota 2 Workshop VPKs and their map names")
-
-    p_insp = sub.add_parser("inspect", help="Statically inspect a Workshop VPK for localhost playability & server-key locks")
-    p_insp.add_argument("workshop_id", help="Subscribed Steam Workshop ID (e.g. 2483181385)")
-    p_insp.add_argument("--game-dir", type=Path)
-    p_insp.add_argument("--source", type=Path)
-    p_insp.add_argument("--full-scan", action="store_true", help="Scan every Lua file in the VPK instead of top-400 heuristic")
-    p_insp.add_argument("--json", action="store_true")
-
-    p_cmd = sub.add_parser(
-        "cmd",
-        help="Send a live playtest/VConsole command (`playtest_cmd.kv` primary + TCP `:29000` fallback) and tail delta `console.log`",
-    )
-    p_cmd.add_argument("command", help='Playtest or console command string (e.g. "ot_cmd_perf_trace dump" or "ot_bookmark_save s1")')
-    p_cmd.add_argument("--addon", "-a", default="outworld_tavern", help="Target addon folder name (default: outworld_tavern)")
-    p_cmd.add_argument("--wait", "-w", type=float, default=0.8, help="Seconds to wait for mailbox ack / console.log output (default: 0.8)")
-    p_cmd.add_argument("--port", type=int, default=29000, help="Fallback VConsole TCP port (default: 29000)")
-    p_cmd.add_argument("--game-dir", type=Path, help="Explicit Dota 2 game/ directory")
-
-    p_check = sub.add_parser(
-        "check",
-        help="Offline `<20ms` audit of `console.log` for Lua/Panorama errors, unknown modifiers, asset warnings, and `[OT_*]` telemetry",
-    )
-    p_check.add_argument("--log", type=Path, help="Explicit path to `console.log` (default: auto-detected Dota 2 `game/dota/console.log`)")
-    p_check.add_argument("--game-dir", type=Path, help="Explicit Dota 2 game/ directory when `--log` is omitted")
-    p_check.add_argument("--json", action="store_true", help="Output structured JSON health & telemetry report")
 
     p_play = sub.add_parser("play", help="Prepare & launch a subscribed Workshop map or local custom addon on Native Linux or Proton Dota 2")
     p_play.add_argument("--workshop-id", "-w", help="Subscribed Steam Workshop ID (e.g. 2483181385)")
@@ -849,10 +477,6 @@ def main(argv: list[str] | None = None) -> int:
         help="Skip running `./arcade build outworld_tavern --skip-maps` after mutating `data/units/`",
     )
     p_demo.add_argument(
-        "--dry-run", action="store_true",
-        help="Validate and print exact planned UID replacements without mutating `data/units/` or running a build",
-    )
-    p_demo.add_argument(
         "--units-dir", type=Path, default=None,
         help="Optional override path to `data/units/` directory (defaults to `addons/outworld_tavern/data/units`)",
     )
@@ -884,19 +508,14 @@ def main(argv: list[str] | None = None) -> int:
     args, unknown = parser.parse_known_args(argv)
     extra = unknown + extra
 
-    if args.cmd in (None, "doctor"):
-        return cmd_doctor(args)
+    if args.cmd is None:
+        parser.print_help()
+        return 0
     if args.cmd == "list-workshop":
         items = list_installed_workshop_items()
         for item in items:
             print(f"{item.workshop_id:12s}  {item.size_bytes >> 20:5d} MiB  maps=[{', '.join(item.maps)}]  {item.title}")
         return 0
-    if args.cmd == "inspect":
-        return cmd_inspect(args)
-    if args.cmd == "cmd":
-        return cmd_send_command(args)
-    if args.cmd == "check":
-        return cmd_check(args)
     if args.cmd == "play":
         return cmd_play(args, extra)
     if args.cmd == "build":
@@ -920,7 +539,6 @@ def main(argv: list[str] | None = None) -> int:
                 mode=args.mode,
                 uids=args.uids,
                 no_build=args.no_build,
-                dry_run=args.dry_run,
                 units_dir=args.units_dir,
                 game_dir=args.game_dir,
             )
@@ -938,7 +556,6 @@ def main(argv: list[str] | None = None) -> int:
                     mode=args.mode,
                     uids=args.uids,
                     no_build=args.no_build,
-                    dry_run=args.dry_run,
                     units_dir=args.units_dir,
                     game_dir=args.game_dir,
                 )
@@ -948,15 +565,11 @@ def main(argv: list[str] | None = None) -> int:
             resume_parts.extend(["--uids", *args.uids])
         if args.no_build:
             resume_parts.append("--no-build")
-        if args.dry_run:
-            resume_parts.append("--dry-run")
 
         outcome = serve_demo_logger_session(
             game_dir=args.game_dir,
             output_path=args.output,
             mode=args.mode,
-            uids=args.uids,
-            units_dir=args.units_dir,
             overwrite=False if args.export_automatons else overwrite_session,
             include_stock=args.include_stock,
             automaton=args.automaton,
@@ -986,7 +599,6 @@ def main(argv: list[str] | None = None) -> int:
             mode=args.mode,
             uids=args.uids,
             no_build=args.no_build,
-            dry_run=args.dry_run,
             units_dir=args.units_dir,
             game_dir=args.game_dir,
         )
