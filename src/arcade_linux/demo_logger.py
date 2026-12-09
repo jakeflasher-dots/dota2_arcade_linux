@@ -1213,7 +1213,6 @@ def serve_demo_logger_session(
     renderer: str = "auto",
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int | None = None,
     port: int = 0,
     extra_args: list[str] | None = None,
     resume_cli_hint: str | None = None,
@@ -1299,14 +1298,12 @@ def serve_demo_logger_session(
                 renderer=renderer,
                 gpu=gpu,
                 language=language,
-                fps_max=fps_max,
                 extra_args=merged_extra,
             )
             if eff_game_dir.resolve() != resolved_game_dir.resolve():
                 cfg_paths.append(write_ephemeral_gsi_cfg(eff_game_dir, bound_port, auth_token))
                 auto_cfg_paths.append(write_ephemeral_automaton_cfg(eff_game_dir))
-            fps_tag = "native" if fps_max is None else fps_max
-            print(f"[demo-logger] Launching Dota 2 [{launch_desc}] (language={language}, fps_max={fps_tag})...", flush=True)
+            print(f"[demo-logger] Launching Dota 2 [{launch_desc}] (language={language})...", flush=True)
             use_own_session = cmd[0] != "steam"
             child = subprocess.Popen(cmd, cwd=launch_cwd, env=env, start_new_session=use_own_session)
             if use_own_session:

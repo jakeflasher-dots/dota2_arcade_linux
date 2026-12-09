@@ -2,13 +2,13 @@
 
 CachyOS + Hyprland + NVIDIA/AMD toolkit and custom Dota 2 Arcade studio:
 1. **Proton `dx11` (`DXVK`) Primary Baseline + Self-Healing Headless Workshop Tools + Native Linux Fallback** — launches `win64/dota2.exe` (`-dx11` $\rightarrow$ DXVK) or native Linux Dota 2 alongside headless Proton `resourcecompiler.exe` and `dmxconvert.exe` (`./arcade tools update` auto-dispatches & verifies Steam Console `download_depot 570 381450` + Proton `800 MB` Btrfs `FICLONE` fast-path, `0` GUI/third-party Python deps).
-2. **Pure-Stdlib Localhost Arcade Launcher, Bridge & Automated Skinchanger (`./arcade`)** — `100%` Python `3.11+` stdlib (`0` `vendor/` dependencies): runs local custom addons (`100% SANDBOX` default) and inline or multi-chunk Steam Workshop VPKs (`AHB/1` HTTP + `LKV/1` KeyValues bridge) with `-language schinese`, `60 FPS` default cap, automatic `machine_convars.vcfg` / `video.txt` snapshot & restore, port `29000` VConsole shell, and post-quit Hero Demo cosmetic replacement (`./arcade demo-logger`).
+2. **Pure-Stdlib Localhost Arcade Launcher, Bridge & Automated Skinchanger (`./arcade`)** — `100%` Python `3.11+` stdlib (`0` `vendor/` dependencies): runs local custom addons (`100% SANDBOX` default) and inline or multi-chunk Steam Workshop VPKs (`AHB/1` HTTP + `LKV/1` KeyValues bridge) with `-language schinese`, native in-game video settings untouched, port `29000` VConsole shell, and post-quit Hero Demo cosmetic replacement (`./arcade demo-logger`).
 3. **`outworld_tavern` (*幽冥酒馆：虚空试炼 / Outworld Tavern: Sovereign's Trial*)** — 34-round 5-Act 10-Faction Sandbox Roguelite OMG + 3-Pillar Hero Card Auto-Battler Tactical RPG built with TypeScriptToLua (`luaTarget: "JIT"`) and 4-layer Panorama TypeScript (`esbuild` syntax/whitespace-minified bundles with readable VConsole symbols).
 
 ## Quick Start
 
 ```bash
-# Play Outworld Tavern (Proton dx11 primary baseline, Simplified Chinese, 60 FPS cap; pass `--runtime native` for native Linux):
+# Play Outworld Tavern (Proton dx11 primary baseline, Simplified Chinese; pass `--runtime native` for native Linux):
 ./arcade play --addon outworld_tavern --language schinese
 
 # Fast incremental KV + VScript LuaJIT + Panorama build & Btrfs sync (preserves compiled map .vpk outputs):
@@ -18,11 +18,12 @@ CachyOS + Hyprland + NVIDIA/AMD toolkit and custom Dota 2 Arcade studio:
 # and sync VPK/wargame specs + rebuild `outworld_tavern` when Dota 2 quits:
 ./arcade demo-logger -o save_data/hero_demo_loadouts.jsonl -m auto
 ./arcade demo-logger -o save_data/hero_demo_loadouts.jsonl -m pair
-./arcade demo-logger -o save_data/hero_demo_loadouts.jsonl -m pair --apply-only --uids CM100 EH079 AC056 EB001 -
+./arcade demo-logger -o save_data/hero_demo_loadouts.jsonl -m pair --apply-only --uids CM100 EC244 EB001 -
 ./arcade demo-logger -o save_data/cm024.jsonl --mode pair --uids CM024
 
-# Regenerate Outworld Tavern unit/ability KV tables or 12-submap .vmap arenas (Official 7.42 + Overthrow 3) and full-compile:
+# Regenerate Outworld Tavern unit/ability KV tables, fast-rebuild the Home Sanctuary `.vmap`, or full-rebuild all 3-Location `.vmap` arenas:
 .venv/bin/python addons/outworld_tavern/scripts/gen_tavern_kv.py
+.venv/bin/python addons/outworld_tavern/scripts/build_dota742_maps.py --host-only && ./arcade build outworld_tavern
 .venv/bin/python addons/outworld_tavern/scripts/build_dota742_maps.py && .venv/bin/python addons/outworld_tavern/scripts/build_overthrow_maps.py && ./arcade build outworld_tavern
 
 # Workshop Tools compiler update, VConsole `--probe` launch & subscribed Steam Workshop map playback:
@@ -36,9 +37,9 @@ CachyOS + Hyprland + NVIDIA/AMD toolkit and custom Dota 2 Arcade studio:
 Every unit and commander in `outworld_tavern` displays its Roman tier (`I..VI`) or role title directly in the in-game `#unitname` header (e.g. `★ 主帅 · 马格纳斯`, `VI · 圣坛幽魂`, `II · 蛇行之石`, `◈ 时空 · 时空棱镜`). Both `-o / --output <path.jsonl>` and `-m / --mode {auto,pair}` are mandatory on every run:
 
 - **Mode 1 (`--mode auto` — Hero-Ordered)**: Groups `--output` loadouts by `hero_npc` in appearance order:
-  - **1st skin** $\rightarrow$ `CM*` Commander (`commanders.jsonl`)
-  - **2nd+ skin** $\rightarrow$ first unassigned `EH*` Enemy Hero (`troops.jsonl`; errors transactionally if none remains)
-- **Mode 2 (`--mode pair` — Explicit UID Pairing)**: Prints `#1..#N` logged loadouts on normal Dota 2 exit (or immediately under `--apply-only`) and pairs them 1-by-1 with `--uids` or interactive TTY input (`CM001..127` / `CMD_<short>`, `EH001..216`, `EB001..022`, `AC001..180`, `EC001..078`, `-`/`SKIP` to skip, `q` to cancel).
+  - **1st..Kth skin** $\rightarrow$ matching `CM*` Commander(s) (`commanders.jsonl`, including multi-kit heroes such as Kez `CM022` / `CM137`)
+  - **Next skin(s)** $\rightarrow$ matching `HERO_CREEP_UNIT` `EC*` (`units_creeps.jsonl`; errors transactionally if none remains)
+- **Mode 2 (`--mode pair` — Explicit UID Pairing)**: Prints `#1..#N` logged loadouts on normal Dota 2 exit (or immediately under `--apply-only`) and pairs them 1-by-1 with `--uids` or interactive TTY input (`CM002..137` / `CMD_<short>`, `EB001..026`, `EC001..265`, `-`/`SKIP` to skip, `q` to cancel).
 - **GSI Fidelity & VPK Sync**: Resolves `items_game.txt` `"type": "model_skin"` rig material groups, suppresses `prop_null.vmdl` refits, captures Tiny `model_player3` (`tiny_04`), inspects `.vmdl_c` / `.vpcf_c` via `/usr/bin/source2viewer-cli` (with pure-stdlib `vpk_loadout_lib.py` + `VpkArchive` fallback) to sync `data/units/_vpk_cache/{model_meshgroups,econ_itemdefs,econ_vfx,wearable_act_mods,vmdl_bboxes}.jsonl` and consolidated single-row unit `.jsonl` schemas (`rig_and_vfx_rules.jsonl`), and runs `./arcade build outworld_tavern --skip-maps` (`Ctrl+C` flushes `--output` safely without mutating `data/units/`).
 
 ## Changing Hero / Unit Model Size & Recompiling Collision Hulls (`碰撞体积`)
@@ -49,23 +50,22 @@ In `outworld_tavern`, visual model scale (`SetModelScale` / KV `ModelScale`) and
 
 | Unit Category | UID Range | Canonical Data File | Primary Scale Field | Collision Hull Fields (`碰撞体积`) |
 |---|---|---|---|---|
-| **Commanders & Hero Cards** (`主帅 / 护法英雄卡`) | `CM001..CM127` | `addons/outworld_tavern/data/units/commanders.jsonl` | `combat.new_scale` | `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
-| **Enemy Hero Leaders** (`敌方统领：TANK / ASSASSIN`) | `EH001..EH216` | `addons/outworld_tavern/data/units/troops.jsonl` | `combat.new_scale` | `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
-| **Enemy Squad Creeps** (`敌方随从兵`) | `AC001..AC180`, `EC001..EC078` | `addons/outworld_tavern/data/units/units_creeps.jsonl` | `combat.new_scale` | `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
-| **Act Bosses & Sovereign** (`镇界/终局首领`) | `EB001..EB022` | `addons/outworld_tavern/data/units/units_bosses.jsonl` | `combat.new_scale` | `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
-| **Constructs, Guardians & Summons** | `TW001..007`, `NG001..002`, `SB001`, `DUMMY`, `SM*` | `addons/outworld_tavern/data/units/units_constructs.jsonl` | `scale` & `combat.new_scale` | `hull_radius`, `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
+| **Commanders & Hero Cards** (`主帅 / 助战英雄卡`) | `CM002..CM137` (`118` Commanders across `117` unique heroes) | `addons/outworld_tavern/data/units/commanders.jsonl` | `combat.new_scale` | `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
+| **Unified Faction Creeps** (`阵营魔物与英雄兵种`) | `EC001..EC265` (`163` Creep + `102` Hero-Creep) | `addons/outworld_tavern/data/units/units_creeps.jsonl` | `combat.new_scale` | `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
+| **Act Bosses & Sovereign** (`章节/终局首领`) | `EB001..EB026` (`26` Bosses) | `addons/outworld_tavern/data/units/units_bosses.jsonl` | `combat.new_scale` | `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
+| **Constructs, Guardians & Summons** | `TW001..007`, `NG001`, `SB001`, `DUMMY`, `SM01..04`, `UT1` | `addons/outworld_tavern/data/units/units_constructs.jsonl` | `scale` & `combat.new_scale` | `hull_radius`, `combat.set_hull_radius_arg`, `combat.effective_padded_hull_radius` |
 | **Board Star-Rank Multipliers** (`1★ / 2★ / 3★`) | Deployed `CM*` Pillars | `addons/outworld_tavern/data/balance/combat_and_scaling.jsonl` | `starModelScale` (`[1.0, 1.0, 1.1, 1.2]`) | Multiplies dressed `baseModelScale` in `ApplyStarVisuals` (bench clamped `<= 0.96`) |
 
 ### 2. Workflow A — Change Hero Size & Auto-Recompute Collision Hull (`Recommended`)
 
-Whenever `combat.new_scale` differs from the baseline `unit_scale_ref` cached in `data/units/_vpk_cache/vmdl_bboxes.jsonl`, `gen_unit_roster.py` automatically invokes `sync_unit_row_scale_bounds()` (`src/arcade_linux/vpk_loadout_lib.py`) during build to recompute all `7` physical/spatial bounds from the model's unscaled frame-0 `ACT_DOTA_IDLE` skeleton/mesh bounding box:
+Whenever `combat.new_scale` differs from the baseline `unit_scale_ref` cached in `data/units/_vpk_cache/vmdl_bboxes.jsonl`, `scripts/roster/` (`gen_tavern_kv.py`) automatically invokes `sync_unit_row_scale_bounds()` (`src/arcade_linux/vpk_loadout_lib.py`) during build to recompute all `7` physical/spatial bounds from the model's unscaled frame-0 `ACT_DOTA_IDLE` skeleton/mesh bounding box:
 
 1. **`set_hull_radius_arg` & `effective_padded_hull_radius` (`CGridNav` Pathfinding & Body Collision Radius)**:
    - **Air units** (`loco == "AIR"` / `fly_z > 0`): `0.0` (uses `sep_radius` `76..116` for air flock separation)
    - **Bosses** (`EB*`): `clamp(round(28.0 + 0.22 * core_torso_r), 46, 58)`
    - **Commanders** (`CM*`): `clamp(round(19.0 + 0.17 * core_torso_r), 24, 36)`
-   - **Enemy Hero Leaders & Constructs** (`EH*`, `TW*`, `NG*`): `clamp(2 * round((18.5 + 0.18 * core_torso_r - (1.0 if ranged else 0.0)) / 2), 24, 36)`
-   - **Creeps & Ground Summons** (`AC*`, `EC*`, `SM*`): `clamp(2 * round((10.5 + 0.20 * core_torso_r - (1.0 if ranged else 0.0)) / 2), 16, 28|32)`
+   - **Constructs & Guardians** (`TW*`, `NG*`): `clamp(2 * round((18.5 + 0.18 * core_torso_r - (1.0 if ranged else 0.0)) / 2), 24, 36)`
+   - **Creeps & Ground Summons** (`EC*`, `SM*`): `clamp(2 * round((10.5 + 0.20 * core_torso_r - (1.0 if ranged else 0.0)) / 2), 16, 28|32)`
 2. **`body_vis_r`**, **`world_z`**, & **`world_xy`**: Scaled torso/crown/wingspan dimensions used by `10 Hz` IAUS steering (`rts_combat_steering.ts`) and tier aura radius (`unit_dresser.ts`).
 3. **Melee `attack_range` floor**: Auto-increases `combat.attack_range` if `max(front_snout_x, 0.95 * core_torso_r) - set_hull + 16` exceeds base range so upscaled melee heroes never get blocked by their own hull.
 4. **`proj_collision_size`**, **`ring_radius`**, & **`health_bar_offset`**: Auto-scales linear projectile hit width (`20..68`), selection ring (`44..150`), and overhead HP bar Z-offset (`world_z + 37`).
@@ -88,13 +88,13 @@ bboxes = load_vmdl_bboxes(units_dir)
 scale_refs = load_unit_scale_refs(units_dir)
 econ_slots = load_econ_item_slots(units_dir)
 
-# Example: set exact `new_scale` by UID (works across commanders.jsonl, troops.jsonl, units_creeps.jsonl, units_bosses.jsonl)
+# Example: set exact `new_scale` by UID (works across commanders.jsonl, units_creeps.jsonl, units_bosses.jsonl, units_constructs.jsonl)
 TARGET_SCALES = {
-    "CM001": 1.05,
-    "EH001": 1.12,
+    "CM002": 1.05,
+    "EC244": 1.12,
 }
 
-for fname in ("commanders.jsonl", "troops.jsonl", "units_creeps.jsonl", "units_bosses.jsonl", "units_constructs.jsonl"):
+for fname in ("commanders.jsonl", "units_creeps.jsonl", "units_bosses.jsonl", "units_constructs.jsonl"):
     fpath = units_dir / fname
     rows = load_jsonl(fpath)
     changed = False
@@ -123,28 +123,28 @@ PY
 
 Notice two engine details enforced by `unit_dresser.ts` (`applyExactPaddedHull`) and `vpk_loadout_lib.py`:
 1. **`unit_scale_ref` Lock**: `sync_unit_row_scale_bounds()` skips auto-overwriting `combat.*` fields **only** when `combat.new_scale` equals the unit's `ref_scale` in `data/units/_vpk_cache/vmdl_bboxes.jsonl` (`record_type == "unit_scale_ref"`). Therefore, if you want a custom manual hull radius (for example `set_hull_radius_arg = 18.0` or `42.0`, outside the default `24..36` hero clamp) to survive `gen_tavern_kv.py`, sync that UID's `unit_scale_ref` to match `combat.new_scale` first, then set `combat.set_hull_radius_arg` and `combat.effective_padded_hull_radius` to your target radius.
-2. **Automatic C++ Hull Padding Compensation (`3.0u` Hero vs `0.0u` `HUGE` Creature)**: Native `CDOTA_BaseNPC_Hero` entities (`CM001..127` Commanders & Phantom Hero Cards) add `+3.0u` internal C++ collision padding (`GetPaddedCollisionRadius() - GetHullRadius() == 3.0`), whereas `DOTA_HULL_SIZE_HUGE` creatures (`EH*`, `EB*`, `AC*`, `EC*`) add `0.0u`. You do **not** need to subtract `3.0` manually in JSONL — `applyExactPaddedHull()` in `src/vscripts/units/unit_dresser.ts` measures `livePad` at spawn/respawn/model-swap via FFI, calls `SetHullRadius(effective_padded_hull_radius - livePad)`, and invalidates the IAUS spatial cache so in-game `CGridNav` collision matches `effective_padded_hull_radius` to `0.01u`.
+2. **Automatic C++ Hull Padding Compensation (`3.0u` Hero vs `0.0u` `HUGE` Creature)**: Native `CDOTA_BaseNPC_Hero` entities (`CM002..137` Commanders, Wingman Phantoms & Off-Faction Enemy Heroes) add `+3.0u` internal C++ collision padding (`GetPaddedCollisionRadius() - GetHullRadius() == 3.0`), whereas `DOTA_HULL_SIZE_HUGE` creatures (`EC*`) add `0.0u` (`EB*` Bosses use `"BoundsHullName" "DOTA_HULL_SIZE_HERO"`). You do **not** need to subtract `3.0` manually in JSONL — `applyExactPaddedHull()` in `src/vscripts/units/unit_dresser.ts` measures `livePad` at spawn/respawn/model-swap via FFI, calls `SetHullRadius(effective_padded_hull_radius - livePad)`, and invalidates the IAUS spatial cache so in-game `CGridNav` collision matches `effective_padded_hull_radius` to `0.01u`.
 
 ```bash
-# Lock a manual collision hull (e.g. `EH001` scale=1.15, exact collision hull=30.0u) without formula overwrite:
+# Lock a manual collision hull (e.g. `EC244` scale=1.15, exact collision hull=30.0u) without formula overwrite:
 .venv/bin/python - <<'PY'
 from pathlib import Path
 import sys
 sys.path.insert(0, "src")
 from arcade_linux.vpk_loadout_lib import load_jsonl, write_jsonl
 
-UID, NEW_SCALE, MANUAL_HULL = "EH001", 1.15, 30.0
+UID, NEW_SCALE, MANUAL_HULL = "EC244", 1.15, 30.0
 units_dir = Path("addons/outworld_tavern/data/units")
 
 # 1. Update `new_scale` + manual hull fields in the unit `.jsonl`:
-troops_path = units_dir / "troops.jsonl"
-rows = load_jsonl(troops_path)
+creeps_path = units_dir / "units_creeps.jsonl"
+rows = load_jsonl(creeps_path)
 for r in rows:
     if r.get("uid") == UID:
         r["combat"]["new_scale"] = NEW_SCALE
         r["combat"]["set_hull_radius_arg"] = MANUAL_HULL
         r["combat"]["effective_padded_hull_radius"] = MANUAL_HULL
-write_jsonl(troops_path, rows)
+write_jsonl(creeps_path, rows)
 
 # 2. Match `ref_scale` in `_vpk_cache/vmdl_bboxes.jsonl` so `sync_unit_row_scale_bounds` preserves manual hull:
 bbox_path = units_dir / "_vpk_cache" / "vmdl_bboxes.jsonl"
@@ -171,20 +171,34 @@ Source 2 automatically scales `.vmdl_c` bone hitboxes (`default`, `select_low`, 
 ./arcade build outworld_tavern --skip-maps
 ```
 
+### 5. Mandatory `"DisableWearables" "1"` Invariant & Composite `.vmdl_c` Synthesis for `C_OP_RenderModels` Afterimages
+
+1. **Never Set `"DisableWearables" "0"` on Any Hero (`scripts/tavern/kv_heroes.py`)**:
+   - Every `npc_dota_hero_*_ot` entry in `npc_heroes_custom.txt` **must** keep `"DisableWearables" "1"` and `"Model" "models/props_gameplay/dummy/dummy_large.vmdl"`.
+   - Enabling engine wearables (`"DisableWearables" "0"`) causes Dota 2's C++ client/server econ pipeline to spawn the player's equipped Steam Armory / default `dota_item_wearable` (`C_EconWearable` / `m_hMyWearables`) entities, which double-render on top of `outworld_tavern`'s custom `loadout` cosmetics (or break as soon as Valve releases new cosmetics for a previously cosmetic-less hero).
+2. **Why `C_OP_RenderModels` Ability Phantoms / Afterimages Miss `prop_dynamic` Wearables**:
+   - At spawn, `unit_dresser.ts` calls `hero.SetOriginalModel(spec.rig)` + `hero.SetModel(spec.rig)` and attaches `spec.w` cosmetics as Lua `prop_dynamic` children.
+   - Certain C++ ability particles — such as Kez's Echo Slash (`kez_katana_echo_strike_{hero,cast_hero,cast_image}.vpcf_c`) and Falcon Rush (`kez_sai_afterimage_*.vpcf_c`) — render 3D translucent afterimages via Source 2's `C_OP_RenderModels` operator (`m_modelInput: PM_TYPE_CONTROL_POINT`, `m_bOriginalModel: true`).
+   - In C++, `C_OP_RenderModels` reads **only** the target entity's root `.vmdl_c` (`m_szOriginalModelName` / `GetModelName()`) plus `m_hMyWearables`, completely ignoring Lua `prop_dynamic` children. When a hero's base rig (e.g. `kez_base.vmdl`) only contains a partial body (upper torso + head + arms) and puts legs/tail/weapons in separate wearable `.vmdl`s, the phantom would otherwise render half-naked.
+3. **Canonical Fix — Build-Time Content-Addressed Composite `.vmdl_c` (`synthesize_composite_hero_vmdl`)**:
+   - Instead of touching `"DisableWearables" "1"`, `RosterBuilder.add_hero_creature_npc()` (`addons/outworld_tavern/scripts/roster/builder.py`) calls `synthesize_composite_hero_vmdl()` in `addons/outworld_tavern/scripts/patch_unit_hitboxes.py` during `gen_tavern_kv.py`.
+   - `synthesize_composite_hero_vmdl()` losslessly merges the skin's `rig_model` + all `loadout.items` wearable `.vmdl_c` containers into a single multi-mesh `.vmdl_c` (`game/models/ot_hitbox_units/<hero>_composite_<sha1>.vmdl_c`): unpacking older `MBUF` (VBIB) buffers into `MVTX`/`MIDX` blocks alongside modern `MVTX`/`MIDX` wearables, baking active material-group styles (`w_mg`) and bodygroup masks (`w_bg`), appending any extra cosmetic jiggle/cloth child bones, merging wearable attachments onto base `MDAT`s, preserving 64-bit `RERL` resource IDs and `MRPH` facial morph textures, and building per-mesh `[bone_remap, flex_controller_remap, fe_cloth_tail]` tables in `DATA.m_remappingTable`.
+   - `builder.py` then sets `spec.rig` to the composite model and `spec.w = []` (saving `prop_dynamic` edicts while preventing double-rendering). Because the output filename hashes `(rig, mg, bgs, wearables, w_mg, w_bg)`, updating `CM022` or `CM137` with custom cosmetics in `commanders.jsonl` (even distinct sets per UID) automatically emits separate composite `.vmdl_c` files and prunes stale hashes via `prune_stale_composite_vmdls()`. To extend this to another hero whose C++ `C_OP_RenderModels` VFX exhibits partial-body phantoms, add that `hero_npc` to the `synthesize_composite_hero_vmdl` check in `scripts/roster/builder.py`.
+
 ## Tuning Hero Card Phantom Cooldowns, Body Forge & Shop Items (`.jsonl`)
 
-Gameplay balance for Wingman Phantoms, Body Forge (`玄炉锻体`), and `[F4]` Timewarped Shop Items is configured directly in `.jsonl` files under `addons/outworld_tavern/data/` and compiled into server + Panorama UI catalogs by `./arcade build outworld_tavern --skip-maps`:
+Gameplay balance for Wingman Phantoms, Body Forge (`锻体 [N]`), Attribute/Item-Potency scaling (`器威`), and `[F4]` Shop Items is configured directly in `.jsonl` files under `addons/outworld_tavern/data/` and compiled into server + Panorama UI catalogs by `./arcade build outworld_tavern --skip-maps`:
 
 | Subsystem | Canonical `.jsonl` File | Key Fields & Scope |
 |---|---|---|
-| **Hero Card Phantom Cooldowns** (`392` `CM001..127` skills) | `addons/outworld_tavern/data/units/phantom_ability_cooldowns.jsonl` | `vpk_cd` (7.42 reference), `cd_override` (`null`, scalar seconds, or per-level `[cd1..cd4]`), `cd_mult_pct` (`100` default). Applies **only to deployed Board Wingman Phantoms** (`modifier_ot_phantom_companion`), leaving Main Commander cooldowns untouched; automatically overrides `"AbilityChargeRestoreTime"` on charge-based abilities and `"AbilityCooldown"` otherwise. |
-| **Global Wingman Phantom Knobs** | `addons/outworld_tavern/data/balance/hero_card_pool.jsonl` | `phantomCastFlashSec` (`1.25`s cast + brief auto-attack window), `phantomStatSharePct` (`50`% Commander STR/AGI/INT, Attack Damage, Bonus AS, Spell Amp, CDR, Cast Range & AoE share), `phantomMeleeBonusAtkRange` (`350`u melee strike reach while visible), `phantomAutoCastCdMultPct` (`100`% global Phantom CD scale), `phantomMinAutoCastCdSec` (`0.5`s floor). |
-| **Body Forge (`玄炉锻体`) & `10` Keystones** | `addons/outworld_tavern/data/balance/body_forge_specs.jsonl` | `90` rows: `41` `"section": "bodyForge"` furnace/odds/crit/reroll/cap settings + `18` `"record_type": "stat_affix"` rows (`baseA`, `baseA2`, `capA`, `capA2`, overflow conversion ratios, archetype weights) + `21` `"record_type": "dual_pair"` combo rows + `10` `"record_type": "keystone"` (`27/27` faction ultimate proc parameters). Updates server gameplay, modifier tooltips, `#OtBodyForgeModal`, and `#OtHeroExtraStatsCard` `1:1`. |
-| **Timewarped `[F4]` Shop & Neutral Relics** | `addons/outworld_tavern/data/items/{timewarped_shop_items,historical_items}.jsonl` | `74` `太古` `[F4]` gold shop items + `77` gold neutral relics (`goldCost`, `kvOverrides`, `customLua.abilityValues`, `traits`, Chinese `desc` / `tooltipDescZh`). |
+| **Hero Card Phantom Cooldowns** (`501` `CM002..137` skills) | `addons/outworld_tavern/data/units/phantom_ability_cooldowns.jsonl` | `vpk_cd` (7.42 reference), `cd_override` (`null`, scalar seconds, or per-level `[cd1..cd4]`), `cd_mult_pct` (`100` default). Applies **only to deployed Board Wingman Phantoms** (`modifier_ot_phantom_companion`), leaving Main Commander cooldowns untouched; automatically overrides `"AbilityChargeRestoreTime"` on charge-based abilities and `"AbilityCooldown"` otherwise. |
+| **Global Wingman Phantom Knobs** | `addons/outworld_tavern/data/balance/hero_card_pool.jsonl` | `phantomCastFlashSec` (`1.25`s cast + brief auto-attack window), `phantomStatShareByStar` (`[0, 48, 58, 72]`% `1★/2★/3★` Commander STR/AGI/INT, Attack Damage, Bonus AS, Spell Amp, CDR, Cast Range & AoE share; `[0, 75, 82, 90]`% Spell Amp under `机械` `27/27`), `phantomMeleeBonusAtkRange` (`350`u melee strike reach while visible), `phantomAutoCastCdMultPct` (`75`% global Phantom CD scale), `phantomMinAutoCastCdSec` (`0.5`s floor). |
+| **Body Forge (`锻体 [N]`) & `10` Keystones** | `addons/outworld_tavern/data/balance/body_forge_specs.jsonl` | `90` rows: `41` `"section": "bodyForge"` tier/odds/crit/reroll/cap settings (`锻体等级 I–VI`, `强锻 ×1.5` / `暴锻 ×2.0`) + `18` `"record_type": "stat_affix"` rows (`baseA`, `baseA2`, `capA`, `capA2`, overflow conversion ratios, archetype weights) + `21` `"record_type": "dual_pair"` combo rows + `10` `"record_type": "keystone"` (`27/27` faction ultimate proc parameters). Updates server gameplay, modifier tooltips, `#OtBodyForgeModal`, and `#OtHeroExtraStatsCard` `1:1`. |
+| **Shop Items & Historical Relics (`[F4]`)** | `addons/outworld_tavern/data/items/{timewarped_shop_items,historical_items}.jsonl` | `70` `[F4]` gold shop items + `77` gold historical/neutral relics (`goldCost`, `kvOverrides`, `customLua.abilityValues`, `traits`, plain-Chinese `name` / `desc` / `tooltipDescZh`, independent `Item Potency` [`器威`] scaling). |
 
-Effective Wingman Phantom auto-cast cooldown (displayed live on `#OtSlot0..2`, card hover tooltips, and the `1/3/9`-copy skill choice popup):
+Effective Wingman Phantom auto-cast cooldown (displayed live on `#OtSlot0..2`, card hover tooltips, and the `1/3/9`-copy skill choice popup, with star share $S_\star \in \{0.48, 0.58, 0.72\}$):
 
-$$\text{CD}_{\text{phantom}} = \max\!\left(\text{phantomMinAutoCastCdSec},\ \text{BaseOrOverride} \times \frac{\text{cd\_mult\_pct}}{100} \times \frac{\text{phantomAutoCastCdMultPct}}{100}\right) \times (1 - \text{EddaCDR}) \times \big(1 - \min(0.75,\, 0.50 \times \text{CDR}_{\text{CM}})\big)$$
+$$\text{CD}_{\text{phantom}} = \max\!\left(\text{phantomMinAutoCastCdSec},\ \text{BaseOrOverride} \times \frac{\text{cd\_mult\_pct}}{100} \times \frac{\text{phantomAutoCastCdMultPct}}{100}\right) \times (1 - \text{EddaCDR}) \times \big(1 - \min(0.75,\, S_\star \times \text{CDR}_{\text{CM}})\big)$$
 
 where $\text{EddaCDR} = 22\%$ on `1`-copy `:T1` skills and $18\%$ on `3`/`9`-copy `:L*` mutated skills.
 
@@ -217,9 +231,9 @@ After a TSTL bump, diff the generated Lua (gitignored, so snapshot `addons/outwo
 
 ## `outworld_tavern` Architecture
 
-- **Unified UIDs & Data-Oriented (`DoD`) Roster/Dresser Pipeline**: Single-source `data/units/*.jsonl` (`CM001..127` Commanders & Tavern Hero Cards across `10` Factions and Roman Tiers `I..VI`, `216` Enemy Heroes [`108` `EH001..108` `TANK` + `108` `EH109..216` `ASSASSIN` twins across `108` zero-repeat `EH` encounters] + `EC001..078` / `AC001..180` Creeps, `22` `451.5u` Bosses [`11` `EB001..011` `TANK` + `11` `EB012..022` `ASSASSIN` twins], and `TW001..007` / `NG001..002` / `SB001` / `SM*` Constructs & Summons) compile via `gen_tavern_kv.py` into flat UID-keyed `roster_specs.lua` (`628` roster entries + `127` commanders, pre-merged `rbg`/`wbg` bodygroups, pre-baked `am` activity modifiers, integer `flags` bitmasks, and `wi` wearable-slot VFX indices) driving `IsServer()`-gated `entindex` `UnitStateSoA` (`0..16382` + unified `safeRemoveManagedNpc` teardown), `DresserSoA` (`unit_dresser.ts`), `EnemyStatBaker` / `FightFrenzy` / `FurArmyGuard` (`core/{enemy_stat_baker,fight_frenzy,fur_army_guard}.ts`), and `10 Hz` `512`-slot `TeamSpatialCache` IAUS AI (`iaus_core.ts`, `963` `AI_CAST_SPECS` + micro/kit drivers).
-- **3-Pillar Hero Cards, `1..10` Match Faction Pool, 4-Innate + Birth-Only OMG, `1.25s` Attacking Wingman Phantoms, Sanctuary Anvil (`[N]`) & 10-Set Pure Commander Armory (`[F9]`)**: Static-DOM 4-layer Panorama (`hud_faction_select` with `1..10` enabled match faction stepper [default `5`: Commander's faction + `4` random], `tavern/` + `warroom/` + `shared/{ui_helpers,armory_ui_shared,mutator_ui_shared,extra_stats_shared}.ts`, `data/ui/hud_fontsizes.kv` -> `ot_fontsizes_generated.css` `@define fs_*` tokens, `0` `$.CreatePanel` churn) pairs `3` equal-height `Z = 272u` Sanctuary Triangle Podium Pillars + `8` `暂存区` bench stacks (`1..9` single-stack hero copies per slot, `[0, 3, 3, 6, 9, 9, 9]` tavern copy caps, `[6, 15, 27]` faction synergies culminating in `10` `27/27` Faction Ultimate Signature Keystones) with `PhantomMutatorDraftEngine` (strict own-kit `x = 1/3/9` skill choice popups + configurable `phantom_ability_cooldowns.jsonl` powering up to `3` item-less, invincible `2 Hz` invisible Wingman Phantoms that flash visible for `1.25s` on cast to briefly auto-attack while inheriting `50%` of Main Commander's STR/AGI/INT, Attack Damage, Bonus Attack Speed, Spell Amp, CDR, Cast Range `+320u`, AoE & All-Dmg % + Scepter/Shard, plus `8`-slot pooled 3D hero clones for `L03` `1+2=3` flanking multi-casts), `8`-slot Main-Commander OMG (`4` Innate Slots `[先天1..4]` drawing from `76` audited passive innates [incl. `6` `ot_innate_*` Olden Era Lua innates] with bought `[先天2..4]` shown as independent skills at `#abilities` indices `>= 6`, plus birth-only `Q/W/E/R` `:L* -> :H*` upgrades across `29` Orthogonal Ability Mutators and `844` `YCoCg-DXT5` `spellicons/ot_crpg/` icons in the Score-only `[F7]` Timewarped Bazaar), JSONL-driven `BodyForgeEngine` (`body_forge_specs.jsonl`: `18` Commander Legend stat affixes, `21` dual pairs, `10` Keystones, `炉温 I–VI`, `200g` rerolls, `150分` Score token exchanges), `442` `ot_u_*` unit abilities (`UnitEventHub`), `151` `太古` Gold `[F4]` Shop Items (`74` Timewarped Shop Items + `77` Gold Neutral Relics across `54` custom `item_lua` classes), `#OtDpsMeter` source/damage-taken/healing breakdown, and `SquadArmoryManager` + `CommanderItemSets` (`10` shared-reference Commander Item Sets `set_0..set_9` + `#OtItemSetQuickBar` + `7` Gold Consumed Blessings + `120`-slot [`4×30`] War-Chest).
-- **12 Submaps (Official Dota 2 7.42 + Unified Overthrow 3 Arena) & 34-Round 5-Act Campaign**: Home Tavern Sanctuary `(0, 0, 128)` + `12` Submaps (`1` Static `WOODLAND_SHRINE` + `10` Modular Official Dota 2 7.42 `10,624 × 7,040u` Terrain Submaps `ot_biome_1..10` via `build_dota742_maps.py` + `1` Unified Overthrow 3 Milestone Arena `ot_biome_11` [`OVERTHROW_GARDENS` / `ot3_gardens_duo`] shared by `R7/R14/R21/R28` via `build_overthrow_maps.py`, per-biome `models/ot_terrains/biome_0..11/`, `0`-edict swaying trees & GPU-instanced groundcover with `0` `ent_dota_tree`), `CREEP_WAVE` (`魔潮猎场`) farming encounters in Acts 1–2, `4` Pre-Timewarp `451.5u` Act Boss Encounters (`R6, R13, R20, R27` from `EB001..010` + `EB012..021` `ASSASSIN` twins + `1/2/3/3` destructible `TW001..007` constructs), `4` Overthrow Timewarped Milestone + 4-Act Bazaar rounds (`R7, R14, R21, R28` offering a 2-Door choice between `MILESTONE_GAUNTLET` and `MIRAGE` Commander Self-Duel), and Kalman/KKT `AmonDirector` (`leanV = 108`) culminating in the `R34` 3-Phase Sovereign (`EB011` + `EB022` twin + `3` `TW` constructs on `#2 FROSTSPIRE_GLACIER`).
+- **Unified UIDs & Data-Oriented (`DoD`) Roster/Dresser Pipeline**: Single-source `data/units/*.jsonl` (`CM002..137`: `118` Commanders & Tavern Hero Cards [`1` chosen Main Commander + `117` Hero Cards across `117` unique playable heroes incl. `2` Kez kits `CM022` + `CM137`, `0` Multi-Faction Invokers, `10` 2-char Factions (`圣堂 / 森林 / 虫巢 / 亡灵 / 恶魔 / 机械 / 暗影 / 蛮族 / 深海 / 星界`), and Roman Tiers `I..VI`]; `265` unified `100% BADGUYS` `EC001..265` Faction Creeps [`0` allied creeps; `163` `CREEP_SKIN_UNIT` + `102` `HERO_CREEP_UNIT` incl. `22` Persona/Arcana Champions `EC244..265` & repurposed hero skinsets] backing `6`-Tier Off-Faction `CM*` Real-Hero Encounters, `EB*` Boss Retinue Legions (`boss_retinue_spawner.ts`), & `CREEP_WAVE` trials; `26` `451.5u` Bosses [`13` `EB001..013` `TANK` + `13` `EB014..026` `<= 50%` HP `ASSASSIN` twins]; and `TW001..007` / `NG001` / `SB001` / `DUMMY` / `SM01..04` / `UT1` Constructs, Guardians & Summons) compile via `gen_tavern_kv.py` into flat UID-keyed `roster_specs.lua` (pre-merged `rbg`/`wbg` bodygroups, pre-baked `am` activity modifiers, integer `flags` bitmasks, and `wi` wearable-slot VFX indices) driving `IsServer()`-gated `entindex` `UnitStateSoA` (`0..16382` + safe entity/item teardown in `unit_roster_bridge.ts`), `DresserSoA` (`unit_dresser.ts`), `EnemyStatBaker` / `FurArmyGuard` (`core/{enemy_stat_baker,fur_army_guard}.ts`), attribute-to-Spell-Amp & independent **Item Potency (`器威`)** scaling (`shared/attr_damage_scaling_shared.ts`), and `10 Hz` `512`-slot `TeamSpatialCache` IAUS AI (`iaus_core.ts`, `1019` `AI_CAST_SPECS` + micro/kit drivers).
+- **3-Pillar Hero Cards, `1..6` Match Faction Pool, 4-Passive + Birth-Only OMG, `1.25s` Attacking Wingman Phantoms, 3D Sanctuary Shrines (`[N]` & `[F7]`) & 10-Set Pure Commander Armory (`[F9]`)**: Streamlined static-DOM 4-layer Panorama (`hud_faction_select` with `1..6` enabled match faction stepper [default `5`: Commander's faction + `4` random] & direct inspector hover preview, `#OtRoundPill` folding active encounter telemetry, `#OtManualCmBtn` manual Commander AI toggle & `#OtResetHeroSelectBtn` Sandbox Hero-Select reset, `tavern/` + `warroom/` + `shared/{ui_helpers,armory_ui_shared,mutator_ui_shared,extra_stats_shared}.ts`, `data/ui/hud_fontsizes.kv` -> `ot_fontsizes_generated.css` `@define fs_*` tokens, `0` `$.CreatePanel` churn, concise plain-Chinese copy) pairs `3` equal-height `Z = 272u` Sanctuary Triangle Podium Pillars + `8` `暂存区` bench stacks (`1..9` single-stack hero copies per slot, `[0, 3, 3, 6, 9, 9, 9]` tavern copy caps, `[6, 15, 27]` faction synergies culminating in `10` `27/27` Faction Ultimate Keystones) with `PhantomMutatorDraftEngine` (strict own-kit `x = 1/3/9` skill choice popups + configurable `phantom_ability_cooldowns.jsonl` powering up to `3` item-less, invincible `2 Hz` invisible Wingman Phantoms that flash visible for `1.25s` on cast to briefly auto-attack while inheriting star-scaled `48% / 58% / 72%` of Main Commander's STR/AGI/INT, Attack Damage, Bonus Attack Speed, Spell Amp, CDR, Cast Range `+320u`, AoE & All-Dmg % + Commander's Aghanim's Scepter/Shard blessings, plus `8`-slot pooled 3D hero clones for `L03` echo casts), `8`-slot Main-Commander OMG (`4` Passive Slots `[被动1..4]` with bought `[被动2..4]` shown as independent skills at `#abilities` indices `>= 6`, plus birth-only `Q/W/E/R` `:L* -> :H*` upgrades across `26` Orthogonal Ability Mutators [`ALL_MUTATOR_INDICES`], `171` hero ability overhauls, and `839` active `YCoCg-DXT5` `spellicons/ot_crpg/` icons in the Score-only `[F7]` Skill Bazaar accessed via the 3D `Obscene Eye Ball` Tormentor Shrine at `(-670, +45)`, clickable `#OtScorePill`, or `[F7]`, with 1-step `#OtTwUndoBtn` revert), JSONL-driven `BodyForgeEngine` (`body_forge_specs.jsonl` accessed via the 3D Golden Hero Effigy at `(-780, -210)` or `[N]`: `18` Commander Legend stat affixes, `21` dual pairs, `10` Keystones, `锻体等级 I–VI`, `200g` rerolls, `150分` Score `锻体令` exchanges), `442` `ot_u_*` unit abilities (`UnitEventHub`), `147` Gold `[F4]` Shop Items (`70` Shop Items + `77` Historical Relics across `56` custom `item_lua` classes using clean official Dota 2 Chinese names), `#OtDpsMeter` source/damage-taken/healing breakdown, and `SquadArmoryManager` + `CommanderItemSets` (`10` shared-reference Commander Item Sets `set_0..set_9` + `#OtItemSetQuickBar` + innate Aghs Scepter/Shard + `5` Gold Consumed Blessings + `120`-slot [`4×30`] War-Chest).
+- **3-Location Session Terrain Architecture & 34-Round 5-Act Campaign**: `outworld_tavern.vmap` bakes the `[-1488..+1488] × [-920..+760]` Home Tavern Sanctuary `(0, 0, 128)` alongside `2` per-session pre-mounted submaps inside `±16,384u` `CGridNav` (`0` `UnloadSpawnGroupByHandle` calls, full arena vision from combat start): **West `(-10880, 0)`** locks `1` startup-selected official Valve 7.42 `10,624 × 7,040u` terrain (`ot_biome_0..10.vmap` via `build_dota742_maps.py`, `+ot_terrain_skin` / `./arcade play --terrain <skin>`, decoupled from factions & `R34`) for all `6`-Tier Off-Faction `CM*` Real-Hero Encounters (`hero_encounter_tiers.jsonl`, procedural `8`-archetype `[F4]`/Neutral loadouts, `:T1`+`:L*` mutators, `<= 50%` HP TI2022 Assassin Twin on Tiers `III..VI`), `4` Pre-Timewarp `451.5u` Act Boss Encounters (`R6, R13, R20, R27` from `EB001..010` + `EB014..023` `ASSASSIN` twins + `1/2/3/3` destructible `TW001..007` constructs + `EB*` Boss Retinue Legions), and 2-Stage `R34` Final Sovereign (Stage 1 `EB011` Puppet King + `EB024` twin -> Stage 2 `EB012` Bane + `EB013` Enigma Void Sovereign Duo + `EB025`/`EB026` twins, with `3` `TW` constructs + 3-Phase `modifier_ot_sovereign_authority`); **East `(+10880, 0)`** mounts the unified Overthrow 3 8-Octa Arena (`ot_biome_11.vmap` [`OVERTHROW_GARDENS` / `ot3_gardens_duo`] via `build_overthrow_maps.py`, per-biome `models/ot_terrains/biome_0..11/`, `0`-edict swaying trees & GPU-instanced groundcover with `0` `ent_dota_tree`) shared by clear-triggered `CREEP_WAVE` (`限时刷金关`) farming encounters in Acts 1–2 and `4` Overthrow Timewarped Milestone + 4-Act Bazaar rounds (`R7, R14, R21, R28` offering a 2-Door choice between `MILESTONE_GAUNTLET` [`限时刷分关`] and `MIRAGE` Commander Self-Duel [`主帅镜像挑战`]), driven by sawtooth R1–R34 scaling and Kalman/KKT `AmonDirector`.
 
 ## Repository Layout
 

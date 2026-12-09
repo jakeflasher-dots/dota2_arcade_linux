@@ -37,60 +37,6 @@ from .vpk_reader import VpkArchive, open_vpk
 
 DEFAULT_UNITS_DIR = REPO_ROOT / "addons" / "outworld_tavern" / "data" / "units"
 
-_FACTION_TROOP_LABELS: dict[str, tuple[str, str]] = {
-    "01_haven_celestial_dynasty": ("钧天圣堂", "HAVEN_CELESTIAL"),
-    "02_sylvan_verdant_rampart": ("翠微灵森", "SYLVAN"),
-    "03_fortress_primeval_hive": ("瘴泽蛊巢", "FORTRESS"),
-    "04_necropolis_carnival_crypt": ("幽都诡园", "NECROPOLIS_CARNIVAL"),
-    "05_inferno_hellforge_pit": ("劫火魔渊", "INFERNO"),
-    "06_academy_clockwork_oasis": ("蜃楼机枢", "ACADEMY_FACTORY"),
-    "07_dungeon_underdark_shadow": ("九渊影庭", "DUNGEON"),
-    "08_stronghold_savage_clans": ("大荒战庭", "STRONGHOLD"),
-    "09_glacial_abyss_cove": ("北溟霜湾", "FROST_COVE"),
-    "10_conflux_astral_sanctum": ("太虚星垣", "CONFLUX"),
-}
-_TROOP_RANK_ZH: dict[str, str] = {"NORMAL": "普通", "ELITE": "精英", "CHAMPION": "王牌"}
-_TROOP_RANK_EN: dict[str, str] = {"NORMAL": "Normal", "ELITE": "Elite", "CHAMPION": "Champion"}
-
-
-def _slugify_ascii(text: str, fallback: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")
-    return slug or fallback
-
-
-def _build_captain_unit_id(uid: str, ld: NormalizedLoadout, taken_ids: set[str]) -> str:
-    hero_short = ld.hero_npc.replace("npc_dota_hero_", "", 1)
-    skin_slug = _slugify_ascii(ld.skin_name_en.split("+")[0], uid.lower())[:28].rstrip("_")
-    cand = f"skin_{hero_short}_{skin_slug}"
-    return f"{cand}_{uid.lower()}" if cand in taken_ids else cand
-
-
-def _format_troop_names(tr: dict[str, Any], ld: NormalizedLoadout) -> tuple[str, str]:
-    fid = str(tr.get("fid") or "")
-    def_zh_pfx, def_en_code = _FACTION_TROOP_LABELS.get(fid, ("幽冥战团", "FACTION"))
-    is_rec = bool(tr.get("is_recruit", True))
-    rk = str(tr.get("troop_rank") or "NORMAL").upper()
-    tr_tier = int(tr.get("troop_tier") or 1)
-
-    cur_zh = str(tr.get("troop_name_zh") or "")
-    zh_pfx = cur_zh.split("·", 1)[0].strip() if "·" in cur_zh else def_zh_pfx
-    zh_sfx = "(" + cur_zh.rsplit("(", 1)[1] if "(" in cur_zh else f"({'可招募' if is_rec else '敌方'}{_TROOP_RANK_ZH.get(rk, '普通')}战团)"
-    zh_skin = clean_commander_skinset_zh(ld.skin_name_zh)
-    zh_head = f"{ld.hero_zh}·{zh_skin}" if zh_skin in ("默认外观", "传世统帅战甲") else zh_skin
-
-    cur_en = str(tr.get("troop_name_en") or "")
-    en_sfx = (
-        "(" + cur_en.rsplit("(", 1)[1]
-        if "(" in cur_en
-        else f"({def_en_code} T{tr_tier} {_TROOP_RANK_EN.get(rk, 'Normal')} {'Recruitable' if is_rec else 'Enemy'})"
-    )
-    en_parts = [p.strip() for p in ld.skin_name_en.split("+")[:2] if p.strip()]
-    en_head = " + ".join(en_parts)[:56] if en_parts else f"{ld.hero_en} Loadout"
-    if en_head.lower() == "default loadout":
-        en_head = f"{ld.hero_en} — Default Loadout"
-
-    return f"{zh_pfx}·{zh_head} {zh_sfx}", f"{en_head} {en_sfx}"
-
 
 class SkinchangerError(Exception):
     """Base error for skinchanger validation or execution failures."""
@@ -128,7 +74,7 @@ class NormalizedLoadout:
 class PlannedMutation:
     loadout: NormalizedLoadout
     target_uid: str
-    category: str  # "CM" | "AH" | "EH" | "EB" | "AC" | "EC"
+    category: str  # "CM" | "EB" | "EC"
     prev_summary: str
     new_summary: str
 
@@ -229,7 +175,7 @@ def build_unit_loadout_dict(
 def apply_loadout_to_unit_record(
     rec: dict[str, Any], loadout: dict[str, Any], *, skin_name_en: str = ""
 ) -> dict[str, Any]:
-    """Apply canonical `loadout` onto any unit `.jsonl` row (`CM*`/`AH*`/`EH*`/`EB*`/`AC*`/`EC*`), mirroring legacy keys if present."""
+    """Apply canonical `loadout` onto any unit `.jsonl` row (`CM*`/`EB*`/`EC*`), mirroring legacy keys if present."""
     norm = extract_unit_loadout({"loadout": loadout})
 
     rec["loadout"] = norm
@@ -340,11 +286,6 @@ def apply_loadout_to_unit_record(
         rec["skin_name_zh"] = skinset_zh
     if "skin_name_en" in rec and eff_skin_en:
         rec["skin_name_en"] = eff_skin_en
-
-    if isinstance(rec.get("hero_captains"), list) and rec["hero_captains"]:
-        cap0 = rec["hero_captains"][0]
-        if isinstance(cap0, dict) and cap0 is not rec:
-            apply_loadout_to_unit_record(cap0, norm, skin_name_en=eff_skin_en)
 
     return rec
 
@@ -533,7 +474,6 @@ class SkinchangerWorkspace:
         self.vpk_econ = _LazyVpkEconLookup(self.pak)
 
         self.commanders = load_jsonl(self.units_dir / "commanders.jsonl")
-        self.troops = load_jsonl(self.units_dir / "troops.jsonl")
         self.bosses = load_jsonl(self.units_dir / "units_bosses.jsonl")
         self.creeps = load_jsonl(self.units_dir / "units_creeps.jsonl")
         self.constructs = load_jsonl(self.units_dir / "units_constructs.jsonl") if (self.units_dir / "units_constructs.jsonl").is_file() else []
@@ -554,36 +494,23 @@ class SkinchangerWorkspace:
         self.construct_by_uid: dict[str, dict[str, Any]] = {str(r["uid"]).upper(): r for r in self.constructs if "uid" in r}
         self.cmd_by_uid: dict[str, dict[str, Any]] = {}
         self.cmd_by_hero: dict[str, dict[str, Any]] = {}
+        self.cmds_by_hero: dict[str, list[str]] = {}
         self.alias_to_uid: dict[str, str] = {}
         for cm in self.commanders:
             uid = str(cm["uid"]).upper()
             h_npc = str(extract_unit_loadout(cm)["base_npc"] or cm.get("hero_npc") or "")
-            short = h_npc.replace("npc_dota_hero_", "", 1).lower()
             cid = str(cm["commander_id"]).lower()
             self.cmd_by_uid[uid] = cm
-            self.cmd_by_hero[h_npc] = cm
+            if h_npc:
+                self.cmds_by_hero.setdefault(h_npc, []).append(uid)
             self.alias_to_uid[uid.lower()] = uid
             self.alias_to_uid[cid] = uid
-            self.alias_to_uid[f"cmd_{short}"] = uid
-
-        self.troop_cap_by_uid: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {}
-        self.ah_by_hero: dict[str, list[str]] = {}
-        self.eh_by_hero: dict[str, list[str]] = {}
-        for tr in self.troops:
-            if isinstance(tr.get("hero_captains"), list) and tr["hero_captains"]:
-                for idx_c, cap in enumerate(tr["hero_captains"]):
-                    uid = str(cap["uid"]).upper()
-                    self.troop_cap_by_uid[uid] = (tr, cap)
-                    self.alias_to_uid[uid.lower()] = uid
-                    if idx_c == 0:
-                        h_npc = str(extract_unit_loadout(cap)["base_npc"] or cap.get("source_hero_npc") or "")
-                        (self.ah_by_hero if tr.get("is_recruit") else self.eh_by_hero).setdefault(h_npc, []).append(uid)
-            else:
-                uid = str(tr.get("captain_uid") or tr["uid"]).upper()
-                self.troop_cap_by_uid[uid] = (tr, tr)
-                self.alias_to_uid[uid.lower()] = uid
-                h_npc = str(extract_unit_loadout(tr)["base_npc"] or tr.get("source_hero_npc") or "")
-                (self.ah_by_hero if tr.get("is_recruit") else self.eh_by_hero).setdefault(h_npc, []).append(uid)
+        for h_npc, cm_uids in self.cmds_by_hero.items():
+            cm_uids.sort(key=lambda u: int(u[2:]))
+            first_uid = cm_uids[0]
+            self.cmd_by_hero[h_npc] = self.cmd_by_uid[first_uid]
+            short = h_npc.replace("npc_dota_hero_", "", 1).lower()
+            self.alias_to_uid[f"cmd_{short}"] = first_uid
 
         self.boss_by_uid: dict[str, dict[str, Any]] = {}
         for bs in self.bosses:
@@ -592,14 +519,19 @@ class SkinchangerWorkspace:
             self.alias_to_uid[uid.lower()] = uid
 
         self.creep_by_uid: dict[str, dict[str, Any]] = {}
+        self.ec_by_hero: dict[str, list[str]] = {}
         for cr in self.creeps:
             uid = str(cr["uid"]).upper()
             self.creep_by_uid[uid] = cr
             self.alias_to_uid[uid.lower()] = uid
+            base_npc = str(extract_unit_loadout(cr)["base_npc"] or cr.get("hero_npc") or "")
+            if base_npc and (cr.get("unit_kind") == "HERO_CREEP_UNIT" or base_npc.startswith("npc_dota_hero_")):
+                self.ec_by_hero.setdefault(base_npc, []).append(uid)
+        for ec_uids in self.ec_by_hero.values():
+            ec_uids.sort(key=lambda u: int(u[2:]))
 
         self.unit_rec_by_uid: dict[str, dict[str, Any]] = {
             **self.cmd_by_uid,
-            **{u: cap for u, (_tr, cap) in self.troop_cap_by_uid.items()},
             **self.boss_by_uid,
             **self.creep_by_uid,
         }
@@ -611,13 +543,6 @@ class SkinchangerWorkspace:
             if h_npc and cb:
                 self.s5_combat_by_hero[h_npc] = cb
 
-        self.s4b_wz_by_hero: dict[str, list[float]] = {}
-        for uid, (_tr, cap) in self.troop_cap_by_uid.items():
-            h_npc = str(extract_unit_loadout(cap)["base_npc"] or cap.get("source_hero_npc") or "")
-            cb = _get_combat_view(cap)
-            if h_npc and cb.get("world_z"):
-                self.s4b_wz_by_hero.setdefault(h_npc, []).append(float(cb["world_z"]))
-
         self.hero_kits_by_npc: dict[str, dict[str, Any]] = {
             str(r["hero_npc"]): r for r in self.hero_kits_raw if r.get("record_type") == "hero_kit"
         }
@@ -627,15 +552,6 @@ class SkinchangerWorkspace:
             if r.get("record_type") == "mp_to_items"
         }
 
-        self.card_stats_by_tier_ranged: dict[tuple[int, bool], dict[str, int]] = {}
-        for tr in self.troops:
-            if tr.get("is_recruit") and isinstance(tr.get("card_stats"), dict):
-                cap0 = tr["hero_captains"][0] if isinstance(tr.get("hero_captains"), list) and tr["hero_captains"] else tr
-                cb0 = _get_combat_view(cap0)
-                is_rng = "RANGED" in str(cb0.get("attack_cap", ""))
-                key = (int(tr.get("tavern_tier", 1)), is_rng)
-                self.card_stats_by_tier_ranged.setdefault(key, dict(tr["card_stats"]))
-
         self.dirty_paths: set[Path] = set()
 
     def resolve_target_uid(self, raw_token: str) -> str:
@@ -643,15 +559,15 @@ class SkinchangerWorkspace:
         if low in self.alias_to_uid:
             return self.alias_to_uid[low]
         raise SkinchangerValidationError(
-            f"Unknown target UID {raw_token!r} (expected CM001..CM127 / CMD_<hero> / cmd_default_<hero>, "
-            "AH001..AH110, EH001..EH106, EB001..EB022, AC001..AC180, EC001..EC078, or '-' / 'SKIP')."
+            f"Unknown target UID {raw_token!r} (expected CM002..CM137 / CMD_<hero> / cmd_default_<hero>, "
+            "EB001..EB022, EC001..EC265, or '-' / 'SKIP')."
         )
 
     def _category_of_uid(self, uid: str) -> str:
-        for pfx in ("CM", "AH", "EH", "EB", "AC", "EC"):
+        for pfx in ("CM", "EB", "EC"):
             if uid.startswith(pfx):
                 return pfx
-        raise SkinchangerValidationError(f"UID {uid!r} is not a mutable unit category (CM/AH/EH/EB/AC/EC).")
+        raise SkinchangerValidationError(f"UID {uid!r} is not a mutable unit category (CM/EB/EC).")
 
     def _describe_existing_target(self, uid: str) -> str:
         rec = self.unit_rec_by_uid[uid]
@@ -667,48 +583,21 @@ class SkinchangerWorkspace:
 
         by_index: dict[int, PlannedMutation] = {}
         for hero_npc, h_list in grouped.items():
-            if hero_npc not in self.cmd_by_hero:
+            cm_uids = list(self.cmds_by_hero.get(hero_npc, []))
+            ec_uids = list(self.ec_by_hero.get(hero_npc, []))
+            slots = [*cm_uids, *ec_uids]
+            if not slots:
                 raise SkinchangerValidationError(
-                    f"Hero {hero_npc!r} (row #{h_list[0].index}) does not exist in commanders.jsonl."
+                    f"Hero {hero_npc!r} (row #{h_list[0].index}) has 0 CM* Commanders and 0 EC* HERO_CREEP_UNIT creeps."
                 )
-            cm_uid = str(self.cmd_by_hero[hero_npc]["uid"]).upper()
-            ah_uids = sorted(self.ah_by_hero.get(hero_npc, []))
-            eh_uids = sorted(self.eh_by_hero.get(hero_npc, []), key=lambda u: int(u[2:]))
-            max_slots = 1 + len(ah_uids) + len(eh_uids)
-            if len(h_list) > max_slots:
+            if len(h_list) > len(slots):
                 raise SkinchangerValidationError(
                     f"--mode auto received {len(h_list)} loadouts for {hero_npc} "
-                    f"(rows {[x.index for x in h_list]}); maximum is {max_slots} "
-                    f"(1st->CM*, 2nd->AH*/EH*[0], 3rd+->remaining EH*)."
+                    f"(rows {[x.index for x in h_list]}); maximum is {len(slots)} "
+                    f"(1st..{len(cm_uids)}th->CM* {cm_uids}, next->EC* {ec_uids})."
                 )
 
-            used_eh: set[str] = set()
-
-            for rank_idx, ld in enumerate(h_list, start=1):
-                if rank_idx == 1:
-                    tgt_uid = cm_uid
-                elif rank_idx == 2:
-                    if ah_uids:
-                        tgt_uid = ah_uids[0]
-                    elif eh_uids:
-                        tgt_uid = eh_uids[0]
-                        used_eh.add(tgt_uid)
-                    else:
-                        raise SkinchangerValidationError(
-                            f"--mode auto cannot assign 2nd loadout for {hero_npc} (row #{ld.index}): "
-                            f"{hero_npc} has 0 AH* Ally Captains and 0 EH* Enemy Captains in troops.jsonl."
-                        )
-                else:
-                    rem_eh = [u for u in eh_uids if u not in used_eh]
-                    if not rem_eh:
-                        raise SkinchangerValidationError(
-                            f"--mode auto cannot assign #{rank_idx} loadout for {hero_npc} (row #{ld.index}): "
-                            f"no unassigned EH* Enemy Captain remains for {hero_npc} "
-                            f"(AH={ah_uids}, EH={eh_uids})."
-                        )
-                    tgt_uid = rem_eh[0]
-                    used_eh.add(tgt_uid)
-
+            for ld, tgt_uid in zip(h_list, slots):
                 by_index[ld.index] = PlannedMutation(
                     loadout=ld,
                     target_uid=tgt_uid,
@@ -919,15 +808,6 @@ class SkinchangerWorkspace:
                                 if isinstance(c_bs.get("combat"), dict):
                                     self._sync_summon_combat(c_bs["combat"], custom_mdl)
                                 self.dirty_paths.add(self.units_dir / "commanders.jsonl")
-                    for tr in self.troops:
-                        caps = tr.get("hero_captains") or [tr]
-                        for c_cap in caps:
-                            for t_bs in c_cap.get("bound_summons") or []:
-                                if str(t_bs.get("summon_uid", "")).upper() == sm_uid:
-                                    t_bs["model"] = custom_mdl
-                                    if isinstance(t_bs.get("combat"), dict):
-                                        self._sync_summon_combat(t_bs["combat"], custom_mdl)
-                                    self.dirty_paths.add(self.units_dir / "troops.jsonl")
                     if sm_uid in self.construct_by_uid:
                         sm_rec = self.construct_by_uid[sm_uid]
                         sm_rec["model"] = custom_mdl
@@ -1028,21 +908,18 @@ class SkinchangerWorkspace:
 
         if category == "EB":
             target_world_z = 451.5
-        elif category in ("AC", "EC"):
-            target_world_z = 118.0
         elif category == "CM":
             cur_wz = float(cb0.get("world_z") or 180.0)
             target_world_z = cur_wz if 110.0 <= cur_wz <= 290.0 else 180.0
-        else:
-            if loadout.hero_npc == prev_hero_npc and 105.0 <= float(cb0.get("world_z") or 0.0) <= 260.0:
+        elif rec.get("unit_kind") == "HERO_CREEP_UNIT" or cb0.get("wargame_tier") in ("S4-A", "S4-B"):
+            if loadout.hero_npc == prev_hero_npc and 105.0 <= float(cb0.get("world_z") or 0.0) <= 290.0:
                 target_world_z = float(cb0["world_z"])
-            elif s4b_list := self.s4b_wz_by_hero.get(loadout.hero_npc):
-                s_sorted = sorted(s4b_list)
-                target_world_z = round(s_sorted[len(s_sorted) // 2], 1)
             elif s5_ref and s5_ref.get("world_z"):
                 target_world_z = round(max(132.0, min(220.0, float(s5_ref["world_z"]) * 0.895)), 1)
             else:
                 target_world_z = 160.0
+        else:
+            target_world_z = 118.0
 
         new_scale = round(max(0.25, min(4.0, target_world_z / max(60.0, unscaled_crown_z))), 3)
         world_z = round(max(32.0, new_scale * unscaled_crown_z), 1)
@@ -1058,8 +935,6 @@ class SkinchangerWorkspace:
             atk_rng = hero_arng
         elif category == "EB":
             atk_rng = max(580, hero_arng) if is_ranged else 240
-        elif category in ("AH", "EH"):
-            atk_rng = max(350, hero_arng) if is_ranged else (175 if hero_arng >= 200 else 155)
         else:
             atk_rng = max(450, min(600, hero_arng)) if is_ranged else 155
 
@@ -1067,7 +942,7 @@ class SkinchangerWorkspace:
 
         for cb in targets:
             cb["npc_name"] = f"npc_ot_u_{uid.lower()}"
-            if category in ("AC", "EC") and cb.get("wargame_tier") != "S4-A":
+            if category == "EC" and cb.get("wargame_tier") not in ("S4-A", "S4-B"):
                 cb.update({
                     "wargame_tier": "S4-A",
                     "tier_int": 1,
@@ -1091,7 +966,7 @@ class SkinchangerWorkspace:
                 cb["effective_padded_hull_radius"] = 54.0
                 cb["loco"] = "COLOSSAL"
 
-            set_hull = float(cb.get("set_hull_radius_arg") or (54.0 if category == "EB" else (19.0 if category in ("AC", "EC") else 24.0)))
+            set_hull = float(cb.get("set_hull_radius_arg") or (54.0 if category == "EB" else (19.0 if category == "EC" else 24.0)))
             loco = str(cb.get("loco") or "COMPACT")
             is_air = (loco == "AIR") or (int(cb.get("fly_z") or 0) > 0)
             cb["model"] = render_model(eff_rig)
@@ -1328,10 +1203,7 @@ class SkinchangerWorkspace:
     def apply_mutations_in_memory(self, planned: list[PlannedMutation]) -> None:
         unit_file_by_cat = {
             "CM": "commanders.jsonl",
-            "AH": "troops.jsonl",
-            "EH": "troops.jsonl",
             "EB": "units_bosses.jsonl",
-            "AC": "units_creeps.jsonl",
             "EC": "units_creeps.jsonl",
         }
 
@@ -1343,11 +1215,8 @@ class SkinchangerWorkspace:
             prev_ld = extract_unit_loadout(rec)
             prev_hero = prev_ld["base_npc"]
             was_creature_boss = cat == "EB" and rec.get("unit_kind") == "CREATURE_BOSS"
-            was_pure_creep = cat in ("AC", "EC") and rec.get("unit_kind") != "HERO_CREEP_UNIT"
+            was_pure_creep = cat == "EC" and rec.get("unit_kind") != "HERO_CREEP_UNIT"
             same_hero = (not was_creature_boss) and (not was_pure_creep) and (ld.hero_npc == prev_hero)
-
-            prev_cb = _get_combat_view(rec)
-            was_ranged = "RANGED" in str(prev_cb.get("attack_cap", ""))
 
             # Sync VPK tables first so `mp_to_items_index` includes any newly discovered item_defs
             sync_mdls = self._sync_unit_combat_geometry(
@@ -1358,7 +1227,7 @@ class SkinchangerWorkspace:
             )
             self._sync_vpk_metadata_tables(uid, ld, sync_mdls + sum_mdls)
 
-            # Build & apply unified `rec["loadout"]` across ALL 4 unit categories via 1 mutator
+            # Build & apply unified `rec["loadout"]` across all 3 unit categories (`CM`/`EB`/`EC`)
             keep_prev_vfx = same_hero and ld.rig_model == prev_ld["rig_model"]
             canonical_ld = build_unit_loadout_dict(
                 ld,
@@ -1371,7 +1240,7 @@ class SkinchangerWorkspace:
             now_cb = _get_combat_view(rec)
             now_ranged = "RANGED" in str(now_cb.get("attack_cap", ""))
 
-            # Update localized metadata & melee<->ranged card stats where applicable
+            # Update localized metadata where applicable
             if was_creature_boss or "source_hero_zh" in rec:
                 rec["source_hero_zh"] = ld.hero_zh
             if was_creature_boss or "source_hero_en" in rec:
@@ -1390,92 +1259,29 @@ class SkinchangerWorkspace:
             if "bundle_def_id" in rec:
                 rec["bundle_def_id"] = ld.bundle_def_id if ld.bundle_def_id is not None else ""
 
-            if cat in ("AC", "EC"):
+            if cat == "EC":
                 if "ranged" in rec:
                     rec["ranged"] = now_ranged
                 if "tactical_role" in rec:
                     rec["tactical_role"] = "RANGED" if now_ranged else "MELEE"
-                if "notint" in rec:
-                    rec["notint"] = cat == "AC"
-
-            if cat in ("AH", "EH"):
-                tr, cap = self.troop_cap_by_uid[uid]
-                if tr is not rec:
-                    if "skin_name_zh" in tr:
-                        tr["skin_name_zh"] = ld.skin_name_zh
-                    if "skin_name_en" in tr:
-                        tr["skin_name_en"] = ld.skin_name_en
-                    if "source_hero_npc" in tr:
-                        tr["source_hero_npc"] = ld.hero_npc
-                    if "source_hero_zh" in tr:
-                        tr["source_hero_zh"] = ld.hero_zh
-                    if "source_hero_en" in tr:
-                        tr["source_hero_en"] = ld.hero_en
-                if not same_hero:
-                    taken_cap_ids = {
-                        str(t.get("captain_unit_id") or t.get("unit_id") or "")
-                        for t in self.troops
-                        if t is not tr
-                    }
-                    new_cap_id = _build_captain_unit_id(uid, ld, taken_cap_ids)
-                    if "captain_unit_id" in tr:
-                        tr["captain_unit_id"] = new_cap_id
-                    if "unit_id" in cap:
-                        cap["unit_id"] = new_cap_id
-                    new_tr_zh, new_tr_en = _format_troop_names(tr, ld)
-                    if "troop_name_zh" in tr:
-                        tr["troop_name_zh"] = new_tr_zh
-                    if "troop_name_en" in tr:
-                        tr["troop_name_en"] = new_tr_en
-                if now_ranged != was_ranged:
-                    if cat == "AH" and isinstance(tr.get("card_stats"), dict):
-                        tav_tier = int(tr.get("tavern_tier", 1))
-                        ref_cs = self.card_stats_by_tier_ranged.get((tav_tier, now_ranged))
-                        if ref_cs:
-                            tr["card_stats"] = dict(ref_cs)
-                        else:
-                            cs = dict(tr["card_stats"])
-                            if now_ranged:
-                                cs["base_hp"] = max(480, int(round(cs.get("base_hp", 680) * 0.92)))
-                                cs["base_atk"] = int(round(cs.get("base_atk", 54) * 1.10))
-                                cs["base_armor"] = max(2, int(cs.get("base_armor", 5)) - 2)
-                            else:
-                                cs["base_hp"] = int(round(cs.get("base_hp", 650) * 1.08))
-                                cs["base_atk"] = max(40, int(round(cs.get("base_atk", 60) * 0.92)))
-                                cs["base_armor"] = int(cs.get("base_armor", 3)) + 2
-                            tr["card_stats"] = cs
-                    if isinstance(cap.get("stats"), dict) and "attack_range" in cap["stats"]:
-                        cap["stats"]["attack_range"] = int(now_cb["attack_range"])
 
             if cat != "CM":
-                prefer_cap = cat in ("AH", "EH", "EB")
                 short_zh = sanitize_short_cjk(
                     ld.skin_name_zh,
                     ld.hero_zh,
                     str(rec.get("short_name_zh") or ""),
                     same_hero=same_hero,
-                    prefer_captain_suffix=prefer_cap,
+                    prefer_captain_suffix=(cat == "EB"),
                 )
                 if cat == "EB" and str(rec.get("combat_role") or "").upper() == "ASSASSIN" and not short_zh.endswith("死士"):
                     short_zh = (short_zh[:4] + "死士")[:6]
                 rec["short_name_zh"] = short_zh
-                if cat in ("AH", "EH"):
-                    tr, _cap = self.troop_cap_by_uid[uid]
-                    if "troop_short_zh" in tr:
-                        tr["troop_short_zh"] = sanitize_short_cjk(
-                            ld.skin_name_zh,
-                            ld.hero_zh,
-                            str(tr.get("troop_short_zh") or ""),
-                            same_hero=same_hero,
-                            prefer_captain_suffix=(cat == "EH"),
-                        )
 
             self.dirty_paths.add(self.units_dir / unit_file_by_cat[cat])
 
     def serialize_dirty_files(self) -> dict[Path, str]:
         serializers: dict[Path, Any] = {
             self.units_dir / "commanders.jsonl": lambda: serialize_jsonl(self.commanders),
-            self.units_dir / "troops.jsonl": lambda: serialize_jsonl(self.troops),
             self.units_dir / "units_bosses.jsonl": lambda: serialize_jsonl(self.bosses),
             self.units_dir / "units_creeps.jsonl": lambda: serialize_jsonl(self.creeps),
             self.units_dir / "units_constructs.jsonl": lambda: serialize_jsonl(self.constructs),
@@ -1547,7 +1353,7 @@ def apply_skinchanger_session(
                     try:
                         raw_in = input(
                             f"\n[skinchanger] Enter {len(loadouts)} target UID(s) "
-                            "(space/comma-separated: CM*, AH*, EH*, EB*, AC*, EC*, '-'/'SKIP' to skip, 'q' to cancel): "
+                            "(space/comma-separated: CM*, EB*, EC*, '-'/'SKIP' to skip, 'q' to cancel): "
                         ).strip()
                     except EOFError as exc:
                         raise SkinchangerCancelledError() from exc

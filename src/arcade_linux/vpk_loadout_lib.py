@@ -1,6 +1,6 @@
 """Shared pure-stdlib Source 2 BinaryKV3 / `.vmdl_c` inspector, VPK cache resolver, rig helpers & loadout validator.
 
-Single canonical implementation shared by `skinchanger.py`, `gen_unit_roster.py`, and `patch_unit_hitboxes.py`:
+Single canonical implementation shared by `skinchanger.py`, `scripts/roster/`, and `patch_unit_hitboxes.py`:
 - Pure-stdlib `ctypes` (`liblz4` / `libzstd`) decompression + Source 2 resource container & BinaryKV3 (v1..v5) codec
 - `Source2ModelInspector` (`DATA`, `RERL`, `MDAT` meshgroup, material-group, bbox, hitbox & attachment reader)
 - `NON_WEARABLE_PATH_SUBSTRINGS`, wearable slot deduplication, and Tiny / Night Stalker / TA / Io / Troll rig helpers
@@ -142,7 +142,7 @@ _LC_DUALWIELD_WEAPON_SUBSTRS: tuple[str, ...] = (
 )
 
 NON_WEARABLE_PATH_SUBSTRINGS: tuple[str, ...] = (
-    "invisiblebox.vmdl", "error.vmdl", "prop_null.vmdl", "/pedestal/",
+    "invisiblebox.vmdl", "/error.vmdl", "prop_null.vmdl", "/pedestal/",
     "/bear/", "spirit_bear", "viciouskrait_panda", "true_form",
     "/boar/", "beast_boar", "warhound", "fotw_wolf",
     "/hawk/", "fotw_eagle", "_raven.vmdl", "_owl.vmdl", "telepathy_hawk",
@@ -1351,7 +1351,7 @@ class Source2ModelInspector:
 # ---------------------------------------------------------------------------
 def is_non_wearable_model(mdl: str, hero_npc: str = "") -> bool:
     ml = (mdl or "").strip().lower()
-    if not ml:
+    if not ml or ml == "error.vmdl":
         return True
     if hero_npc == "npc_dota_hero_techies" and "_arms/" in ml:
         return True
@@ -1834,7 +1834,7 @@ def sanitize_short_cjk(
 
 def clean_commander_skinset_zh(skin_name_zh: str) -> str:
     parts = [p.strip() for p in (skin_name_zh or "").split("+") if p.strip()]
-    return " · ".join(parts[:2])[:42] if parts else "传世统帅战甲"
+    return " · ".join(parts[:2])[:42] if parts else "默认外观"
 
 
 # ---------------------------------------------------------------------------
@@ -1863,14 +1863,10 @@ def serialize_jsonl(rows: list[dict[str, Any]]) -> str:
 
 
 def resolve_vpk_cache_path(units_dir: Path, filename: str, *, for_write: bool = False) -> Path:
-    """Resolve `data/units/_vpk_cache/<filename>` first, falling back to `data/units/<filename>`."""
+    """Resolve `data/units/_vpk_cache/<filename>`."""
     fname = filename if filename.endswith((".jsonl", ".json")) else f"{filename}.jsonl"
-    cache_dir = units_dir / VPK_CACHE_SUBDIR
-    cache_path = cache_dir / fname
-    legacy_path = units_dir / fname
-    if cache_path.is_file() or (for_write and (cache_dir.is_dir() or not legacy_path.is_file())):
-        return cache_path
-    return legacy_path if legacy_path.is_file() else cache_path
+    del for_write
+    return units_dir / VPK_CACHE_SUBDIR / fname
 
 
 def load_vpk_cache_jsonl(units_dir: Path, filename: str, *, required: bool = True) -> list[dict[str, Any]]:
@@ -1883,7 +1879,7 @@ def load_vpk_cache_jsonl(units_dir: Path, filename: str, *, required: bool = Tru
 
 
 def load_wearable_act_mods(units_dir: Path) -> tuple[dict[str, list[str]], dict[str, list[tuple[int, int]]]]:
-    """Load `(wearable_act_mods_by_model_lower, special_attach_by_uid)` from `_vpk_cache/wearable_act_mods.jsonl` or fallback JSON."""
+    """Load `(wearable_act_mods_by_model_lower, special_attach_by_uid)` from `_vpk_cache/wearable_act_mods.jsonl`."""
     act_mods: dict[str, list[str]] = {}
     special_attach: dict[str, list[tuple[int, int]]] = {}
     jsonl_path = resolve_vpk_cache_path(units_dir, "wearable_act_mods.jsonl")
@@ -1905,13 +1901,6 @@ def load_wearable_act_mods(units_dir: Path) -> tuple[dict[str, list[str]], dict[
             mods = row.get("act_mods") or row.get("modifiers") or row.get("mods") or []
             if mdl and isinstance(mods, list):
                 act_mods[mdl] = [str(x) for x in mods if str(x)]
-        return act_mods, special_attach
-
-    legacy_json = units_dir / "wearable_activity_modifiers.json"
-    if legacy_json.is_file():
-        doc = json.loads(legacy_json.read_text(encoding="utf-8"))
-        act_mods = {str(m).lower(): [str(x) for x in mods] for m, mods in (doc.get("wearable_act_mods") or {}).items()}
-        special_attach = {str(u): [(int(it[0]), int(it[1])) for it in pairs] for u, pairs in (doc.get("special_attach_itemdefs") or {}).items()}
     return act_mods, special_attach
 
 
@@ -1937,26 +1926,6 @@ def load_vmdl_bboxes(units_dir: Path) -> dict[str, dict[str, float]]:
                     "unscaled_core_torso_r": core_r,
                     "unscaled_wingspan_xy": float(r.get("unscaled_wingspan_xy", uxy)),
                     "unscaled_front_snout_x": float(r.get("unscaled_front_snout_x", core_r)),
-                }
-        return out
-    legacy_ws = units_dir / "wargame_unit_specs.jsonl"
-    if legacy_ws.is_file():
-        for r in load_jsonl(legacy_ws):
-            mdl = str(r.get("model") or "").strip()
-            if mdl and mdl not in out and "vmdl_z_max" in r:
-                sc = float(r.get("new_scale") or 1.0) or 1.0
-                z_max = float(r.get("vmdl_z_max", 165.0))
-                uxy = round(float(r.get("world_xy") or 140.0) / sc, 2) if sc > 0 else 140.0
-                core_r = round(max(16.0, 0.35 * uxy), 2)
-                out[mdl] = {
-                    "vmdl_z_min": float(r.get("vmdl_z_min", 0.0)),
-                    "vmdl_z_max": z_max,
-                    "unscaled_crown_z": float(r.get("unscaled_crown_z", z_max)),
-                    "unscaled_xy": uxy,
-                    "idle_root_dz": 0.0,
-                    "unscaled_core_torso_r": core_r,
-                    "unscaled_wingspan_xy": uxy,
-                    "unscaled_front_snout_x": core_r,
                 }
     return out
 
@@ -2095,11 +2064,11 @@ def sync_unit_row_scale_bounds(
     is_boss = (
         row.get("enemy_rank") == "BOSS"
         or uid.startswith("EB")
-        or role in ("SOVEREIGN_CRYSTAL", "TRAINING_DUMMY", "WARGAME_RULER")
+        or role in ("SOVEREIGN_CRYSTAL", "TRAINING_DUMMY")
     )
     is_cmd = uid.startswith("CM")
-    is_hero_leader = (
-        uid.startswith(("EH", "AH", "TW", "NG"))
+    is_construct_or_guardian = (
+        uid.startswith(("TW", "NG"))
         or role in ("TIMEWARPED_CONSTRUCT", "NEUTRAL_GUARDIAN", "BENCH_CAPTAIN")
     )
 
@@ -2113,7 +2082,7 @@ def sync_unit_row_scale_bounds(
     elif is_cmd:
         loco = "COLOSSAL" if orig_loco == "COLOSSAL" else "BASTION"
         set_hull = float(max(24, min(36, int(round(19.0 + 0.17 * core_torso_r)))))
-    elif is_hero_leader:
+    elif is_construct_or_guardian:
         loco = "BASTION"
         raw_h = 18.5 + 0.18 * core_torso_r - (1.0 if is_ranged else 0.0)
         set_hull = float(max(24, min(36, 2 * int(round(raw_h / 2.0)))))
@@ -2160,7 +2129,7 @@ def sync_unit_row_scale_bounds(
         ring_radius = max(46, min(78, int(round(35.0 + 0.068 * world_xy))))
     elif is_boss:
         ring_radius = max(110, min(150, int(round(68.0 + 0.55 * core_torso_r))))
-    elif is_hero_leader or is_cmd:
+    elif is_construct_or_guardian or is_cmd:
         ring_radius = max(64, min(116, int(round(49.0 + 0.55 * core_torso_r))))
     else:
         ring_radius = max(44, min(110, int(round(23.0 + 0.72 * core_torso_r))))
@@ -2217,8 +2186,6 @@ def extract_unit_loadout(rec: dict[str, Any]) -> dict[str, Any]:
             "items": [dict(it) for it in raw_items if isinstance(it, dict)] if isinstance(raw_items, list) else [],
             "ambient_vfx": list(raw_vfx) if isinstance(raw_vfx, list) else [],
         }
-    if isinstance(rec.get("hero_captains"), list) and rec["hero_captains"] and isinstance(rec["hero_captains"][0], dict):
-        return extract_unit_loadout(rec["hero_captains"][0])
 
     base_npc = str(rec.get("hero_npc") or rec.get("source_hero_npc") or "").strip()
     rig_model = str(rec.get("rig_model") or rec.get("base_model") or rec.get("model") or "").strip()

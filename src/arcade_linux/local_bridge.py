@@ -735,7 +735,7 @@ def build_dota_launch_command(
     port: int = 27015,
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int | None = None,
+    terrain_skin: str = "random",
     extra_args: list[str] | None = None,
 ) -> tuple[list[str], dict[str, str], Path, Path, str]:
     """Construct `(cmd, env, cwd, effective_game_dir, runtime_desc)` for Native Linux or Proton Windows Dota 2."""
@@ -764,12 +764,11 @@ def build_dota_launch_command(
         ])
         if "+ot_game_mode" not in extra_list and "-ot_game_mode" not in extra_list:
             game_args.extend(["+ot_game_mode", "sandbox" if unlock_all else "normal"])
+        if terrain_skin and "+ot_terrain_skin" not in extra_list and "-ot_terrain_skin" not in extra_list:
+            game_args.extend(["+ot_terrain_skin", str(terrain_skin).strip()])
         game_args.extend([
             "+dota_launch_custom_game", addon_name, map_name,
         ])
-    if fps_max is not None and "+fps_max" not in extra_list and "-fps_max" not in extra_list:
-        fps_val = "0" if fps_max <= 0 else str(fps_max)
-        game_args.extend(["+fps_max", fps_val, "+fps_max_ui", fps_val])
     if extra_list:
         game_args.extend(extra_list)
 
@@ -903,7 +902,7 @@ def serve_arcade_session(
     port: int = 27015,
     gpu: str = "auto",
     language: str = "schinese",
-    fps_max: int | None = None,
+    terrain_skin: str = "random",
     allowed_origins: list[str] | None = None,
     allow_loopback: bool = True,
     offline_mock: bool = False,
@@ -972,7 +971,8 @@ def serve_arcade_session(
                 game_dir, addon_name, map_name,
                 launch_mode=launch_mode, runtime=runtime, proton_hint=proton_hint, renderer=renderer,
                 lan_only=lan_only, unlock_all=unlock_all,
-                port=port, gpu=gpu, language=language, fps_max=fps_max, extra_args=extra_args,
+                port=port, gpu=gpu, language=language,
+                terrain_skin=terrain_skin, extra_args=extra_args,
             )
             effective_game_dir = launch_plan[3]
 
@@ -982,9 +982,8 @@ def serve_arcade_session(
         if launch and launch_plan is not None:
             cmd, env, launch_cwd, _, launch_desc = launch_plan
             mode_tag = "UNLOCK_ALL" if unlock_all else "NORMAL_PROGRESSION"
-            fps_tag = "native" if fps_max is None else fps_max
             print(
-                f"[arcade] Launching Dota 2 [{launch_desc}] (mode={mode_tag}, fps_max={fps_tag}) -> addon={addon_name} map={map_name}",
+                f"[arcade] Launching Dota 2 [{launch_desc}] (mode={mode_tag}, terrain={terrain_skin}) -> addon={addon_name} map={map_name}",
                 flush=True,
             )
             use_own_session = cmd[0] != "steam"

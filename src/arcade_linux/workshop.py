@@ -15,10 +15,11 @@ Manages `~/.local/share/dota2-workshop-tools` alongside either Proton (`win64/do
 """
 from __future__ import annotations
 
+import bisect
 import fcntl
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shlex
 import shutil
@@ -28,6 +29,7 @@ import sys
 import time
 from typing import Any
 import urllib.request
+import xml.etree.ElementTree as ET
 import zipfile
 
 from .gpu import apply_gpu_env, is_hyprland
@@ -54,7 +56,6 @@ BUILD_STAMPS_DIR = REPO_ROOT / ".cache" / "build_stamps"
 FICLONE = 0x40049409
 LINK_MIN = 1 << 20  # 1 MiB: >= linked as symlink, < cloned/copied so tools never mutate Steam's files
 
-DEPOTS: tuple[int, ...] = (373302, 373303, 381450)
 LOGIN_DEPOTS: frozenset[int] = frozenset({381450})
 DEPOTDOWNLOADER_URL = (
     "https://github.com/SteamRE/DepotDownloader/releases/download/"
@@ -863,6 +864,7 @@ def _build_tools_game_command(
     addon: str = "",
     map_name: str = "",
     vconsole: bool = True,
+    terrain_skin: str | None = None,
     extra_args: list[str] | None = None,
 ) -> tuple[str, list[str]]:
     extra = list(extra_args or [])
@@ -874,6 +876,8 @@ def _build_tools_game_command(
     if vconsole:
         argv.append("-vconsole")
     if addon and map_name:
+        if terrain_skin and "+ot_terrain_skin" not in extra and "-ot_terrain_skin" not in extra:
+            argv += ["+ot_terrain_skin", str(terrain_skin).strip()]
         argv += ["+dota_launch_custom_game", addon, map_name]
     argv.extend(extra)
     return "dota2.exe", argv
@@ -935,6 +939,7 @@ def launch_workshop_tools(
     vconsole: bool = True,
     vconsole_terminal: bool = False,
     no_update: bool = False,
+    terrain_skin: str | None = None,
     extra_args: list[str] | None = None,
 ) -> subprocess.Popen:
     """Launch Dota 2 Workshop Tools (`dota2cfg.exe` or `dota2.exe -tools`) via Proton + matching SLR runtime."""
@@ -961,6 +966,7 @@ def launch_workshop_tools(
         addon=addon,
         map_name=map_name,
         vconsole=vconsole,
+        terrain_skin=terrain_skin,
         extra_args=extra,
     )
     cmd, env, cwd = _build_tools_proton_launch(tools, exe, game_argv, gpu=gpu, ui_scale=ui_scale)
@@ -1155,9 +1161,14 @@ def compile_resource(
     sync_addon: bool = True,
 ) -> tuple[bool, str]:
     """Compile a Source 2 asset (`.vmap`, `.xml`, `.css`, `.js`, `.vpcf`, `.vmat`) using `resourcecompiler.exe`."""
-    tools = get_workshop_tools(tools_dir, require_compiler=True)
-
     raw_abs = Path(os.path.abspath(os.path.expanduser(str(content_file))))
+    raw_suf = raw_abs.suffix.lower()
+    if raw_suf == ".css" and raw_abs.is_file():
+        validate_panorama_css_text(raw_abs.read_text(encoding="utf-8"), str(raw_abs))
+    elif raw_suf == ".xml" and raw_abs.is_file():
+        validate_panorama_xml_text(raw_abs.read_text(encoding="utf-8"), str(raw_abs))
+
+    tools = get_workshop_tools(tools_dir, require_compiler=True)
     synced_addon: str | None = None
     try:
         parts = raw_abs.relative_to(ADDONS_ROOT).parts
@@ -1464,6 +1475,703 @@ def _is_source_dirty(src_file: Path, compiled_file: Path, *, clean: bool = False
     return clean or not compiled_file.is_file() or src_file.stat().st_mtime_ns > compiled_file.stat().st_mtime_ns
 
 
+_FORBIDDEN_PANO_GLYPHS: frozenset[str] = frozenset({"\u2726", "\u21bb"})
+_CSS_COMMENT_OR_STR_RE = re.compile(
+    r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|/\*.*?\*/|/\*[\s\S]*$',
+    re.DOTALL,
+)
+_CSS_PUNCT_RE = re.compile(
+    r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|url\(\s*(?:"(?:\\.|[^"\\\n])*"\s*|\'(?:\\.|[^\'\\\n])*\'\s*|[^)"\'\n]*)\)|[{};]|"|\'',
+    re.IGNORECASE,
+)
+_CSS_COMMA_SPLIT_RE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[(),]|"|\'')
+_CSS_SEG_SCAN_RE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[()>+~\[\]\s]|::|"|\'')
+_CSS_STR_OR_URL_RE = re.compile(
+    r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|url\(\s*(?:"(?:\\.|[^"\\\n])*"\s*|\'(?:\\.|[^\'\\\n])*\'\s*|[^)"\'\n]*)\)',
+    re.IGNORECASE,
+)
+_CSS_STR_RE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
+_NON_WS_RE = re.compile(r"\S")
+_CSS_IDENT_RE = re.compile(r"^[A-Za-z_-][A-Za-z0-9_-]*$")
+_CSS_AT_KW_RE = re.compile(r"([A-Za-z_-][A-Za-z0-9_-]*)")
+_CSS_KEYFRAME_HDR_RE = re.compile(r"^@keyframes\s+(?:'([^'\n]*\S[^'\n]*)'|\"([^\"\n]*\S[^\"\n]*)\")$")
+_CSS_KEYFRAME_STEP_RE = re.compile(r"^(?:from|to|(?:\d+(?:\.\d+)?|\.\d+)%)$", re.IGNORECASE)
+_CSS_FORBIDDEN_PROPS: frozenset[str] = frozenset({"clip-path", "backdrop-filter"})
+_CSS_FORBIDDEN_FUNC_RE = re.compile(r"(?:\b(?:var|calc|clamp)|(?<![A-Za-z0-9_-])blur)\s*\(", re.IGNORECASE)
+_CSS_NOT_SPACE_RE = re.compile(r":not\s+\(", re.IGNORECASE)
+_CSS_NOT_CASE_RE = re.compile(r":not\(", re.IGNORECASE)
+_CSS_PSEUDO_FUNC_SUFFIX_RE = re.compile(r"(:[A-Za-z_-][A-Za-z0-9_-]*)$")
+_CSS_NTH_ARG_RE = re.compile(r"^(?:odd|even|[+]?\d+)$", re.IGNORECASE)
+_CSS_SIMPLE_TOKEN_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"^\.[A-Za-z_-][A-Za-z0-9_-]*$"),
+    re.compile(r"^#[A-Za-z_-][A-Za-z0-9_-]*$"),
+    re.compile(r"^:[A-Za-z_-][A-Za-z0-9_-]*$"),
+    re.compile(r"^[A-Za-z][A-Za-z0-9_]*$"),
+)
+_XML_COMMENT_OR_CDATA_RE = re.compile(r"<!\[CDATA\[.*?\]\]>|<!--.*?-->", re.DOTALL)
+_XML_SNIPPET_TAG_RE = re.compile(r"<snippet\b")
+_XML_INCLUDE_TAG_RE = re.compile(r"<include\b")
+_XML_CUSTOM_UI_TAG_RE = re.compile(r"<CustomUIElement\b")
+
+
+def _build_nl_offsets(text: str) -> list[int]:
+    offsets: list[int] = []
+    pos = -1
+    while True:
+        pos = text.find("\n", pos + 1)
+        if pos == -1:
+            return offsets
+        offsets.append(pos)
+
+
+def _line_at_offset(nl_offsets: list[int], pos: int) -> int:
+    return bisect.bisect_right(nl_offsets, pos) + 1
+
+
+def _skip_ws(text: str, pos: int, end: int | None = None) -> int:
+    limit = len(text) if end is None else end
+    m = _NON_WS_RE.search(text, pos, limit)
+    return m.start() if m is not None else limit
+
+
+def _check_forbidden_pano_glyphs(active_text: str, source_label: str, nl_offsets: list[int], kind: str) -> None:
+    if "\u2726" not in active_text and "\u21bb" not in active_text:
+        return
+    for ch in _FORBIDDEN_PANO_GLYPHS:
+        idx = active_text.find(ch)
+        if idx != -1:
+            line = _line_at_offset(nl_offsets, idx)
+            raise RuntimeError(
+                f"{source_label}:{line}: Forbidden missing-font glyph {ch!r} (U+{ord(ch):04X}) in active {kind}"
+            )
+
+
+def _strip_css_comments(text: str, source_label: str) -> str:
+    """Strip CSS `/* ... */` comments outside quotes while preserving exact 1-based line numbers."""
+    def _repl(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        if tok[0] in ("'", '"'):
+            return tok
+        if not tok.endswith("*/"):
+            line = text.count("\n", 0, m.start()) + 1
+            raise RuntimeError(f"{source_label}:{line}: Unclosed CSS comment '/*'")
+        nl = tok.count("\n")
+        if nl > 0:
+            return "\n" * nl
+        # Preserve token separation only when comment sits directly between word chars (e.g. `1px/*c*/solid`).
+        before = text[m.start() - 1] if m.start() > 0 else " "
+        after = text[m.end()] if m.end() < len(text) else " "
+        if (before.isalnum() or before in "_-") and (after.isalnum() or after in "_-"):
+            return " "
+        return ""
+
+    return _CSS_COMMENT_OR_STR_RE.sub(_repl, text)
+
+
+def _strip_css_quotes(text: str) -> str:
+    return _CSS_STR_RE.sub(" ", text)
+
+
+def _normalize_css_value(val: str) -> str:
+    if '"' not in val and "'" not in val:
+        return " ".join(val.split())
+    parts: list[str] = []
+    last = 0
+    for m in _CSS_STR_RE.finditer(val):
+        chunk = " ".join(val[last : m.start()].split())
+        if chunk:
+            parts.append(chunk)
+        parts.append(m.group(0))
+        last = m.end()
+    tail = " ".join(val[last:].split())
+    if tail:
+        parts.append(tail)
+    return " ".join(parts).strip()
+
+
+def _validate_css_not_clause(seg: str, source_label: str, sel_line: int, full_sel: str) -> None:
+    if _CSS_NOT_SPACE_RE.search(seg):
+        raise RuntimeError(
+            f"{source_label}:{sel_line}: Invalid ':not (' whitespace in selector {full_sel!r}"
+        )
+    not_matches = list(_CSS_NOT_CASE_RE.finditer(seg))
+    if len(not_matches) > 1:
+        raise RuntimeError(
+            f"{source_label}:{sel_line}: Chained ':not()' in compound selector segment is unsupported by Panorama "
+            f"(max 1 per segment): {seg!r}"
+        )
+    if not not_matches:
+        return
+    m = not_matches[0]
+    pdepth = 1
+    idx = m.end()
+    while idx < len(seg) and pdepth > 0:
+        ch = seg[idx]
+        if ch == "(":
+            pdepth += 1
+        elif ch == ")":
+            pdepth -= 1
+        idx += 1
+    if pdepth != 0:
+        raise RuntimeError(f"{source_label}:{sel_line}: Unclosed ':not(' in selector {full_sel!r}")
+    arg = seg[m.end() : idx - 1].strip()
+    if not arg or not any(pat.fullmatch(arg) for pat in _CSS_SIMPLE_TOKEN_PATTERNS):
+        raise RuntimeError(
+            f"{source_label}:{sel_line}: Invalid ':not(...)' argument {arg!r} in selector {full_sel!r}"
+        )
+
+
+def _validate_css_functional_pseudos(seg: str, source_label: str, sel_line: int, full_sel: str) -> None:
+    if "(" not in seg:
+        return
+    idx = 0
+    n = len(seg)
+    while idx < n:
+        lp = seg.find("(", idx)
+        if lp == -1:
+            break
+        m_pseudo = _CSS_PSEUDO_FUNC_SUFFIX_RE.search(seg, 0, lp)
+        if m_pseudo is None:
+            raise RuntimeError(
+                f"{source_label}:{sel_line}: Unsupported functional syntax '(' in Panorama CSS selector {full_sel!r}"
+            )
+        pseudo = m_pseudo.group(1)
+        pseudo_l = pseudo.lower()
+        if pseudo_l not in (":not", ":nth-child", ":nth-last-child"):
+            raise RuntimeError(
+                f"{source_label}:{sel_line}: Unsupported W3C functional pseudo-class '{pseudo}(...)' "
+                f"in Panorama CSS selector {full_sel!r}"
+            )
+        pdepth = 1
+        cur = lp + 1
+        while cur < n and pdepth > 0:
+            ch = seg[cur]
+            if ch == "(":
+                pdepth += 1
+            elif ch == ")":
+                pdepth -= 1
+            cur += 1
+        if pdepth != 0:
+            raise RuntimeError(f"{source_label}:{sel_line}: Unclosed '{pseudo}(' in selector {full_sel!r}")
+        if pseudo_l in (":nth-child", ":nth-last-child"):
+            arg = seg[lp + 1 : cur - 1].strip()
+            if not arg or not _CSS_NTH_ARG_RE.fullmatch(arg):
+                raise RuntimeError(
+                    f"{source_label}:{sel_line}: Invalid '{pseudo}(...)' argument {arg!r} "
+                    f"(expected odd, even, or integer) in selector {full_sel!r}"
+                )
+        idx = cur
+
+
+def _validate_single_css_selector(sel: str, source_label: str, sel_line: int) -> None:
+    if len(sel) >= 240:
+        raise RuntimeError(
+            f"{source_label}:{sel_line}: Selector exceeds temp buffer size ({len(sel)} >= 240 chars): {sel[:80]!r}"
+        )
+    if (
+        "(" not in sel
+        and ")" not in sel
+        and "+" not in sel
+        and "~" not in sel
+        and "[" not in sel
+        and "]" not in sel
+        and "::" not in sel
+        and ">" not in sel
+        and '"' not in sel
+        and "'" not in sel
+        and ":not" not in sel.lower()
+    ):
+        return
+    if _CSS_NOT_SPACE_RE.search(sel):
+        raise RuntimeError(
+            f"{source_label}:{sel_line}: Invalid ':not (' whitespace in selector {sel!r}"
+        )
+    pdepth = 0
+    seg_start = 0
+    tokens: list[str] = []
+    for m in _CSS_SEG_SCAN_RE.finditer(sel):
+        tok = m.group(0)
+        if tok in ('"', "'"):
+            raise RuntimeError(f"{source_label}:{sel_line}: Unclosed string in selector {sel!r}")
+        if tok[0] in ('"', "'"):
+            continue
+        if tok == "(":
+            pdepth += 1
+            continue
+        if tok == ")":
+            pdepth -= 1
+            if pdepth < 0:
+                raise RuntimeError(f"{source_label}:{sel_line}: Unbalanced ')' in selector {sel!r}")
+            continue
+        if pdepth > 0:
+            continue
+        if tok in ("+", "~"):
+            raise RuntimeError(
+                f"{source_label}:{sel_line}: Unsupported combinator in selector ({tok!r}): {sel!r}"
+            )
+        if tok in ("[", "]"):
+            raise RuntimeError(
+                f"{source_label}:{sel_line}: Unsupported attribute selector in Panorama CSS: {sel!r}"
+            )
+        if tok == "::":
+            raise RuntimeError(
+                f"{source_label}:{sel_line}: Unsupported pseudo-element '::' in Panorama CSS: {sel!r}"
+            )
+        if tok == ">" or tok.isspace():
+            seg = sel[seg_start : m.start()]
+            if seg:
+                tokens.append(seg)
+            if tok == ">":
+                tokens.append(">")
+            seg_start = m.end()
+    if pdepth != 0:
+        raise RuntimeError(f"{source_label}:{sel_line}: Unbalanced '(' in selector {sel!r}")
+    tail = sel[seg_start:]
+    if tail:
+        tokens.append(tail)
+    if not tokens:
+        raise RuntimeError(f"{source_label}:{sel_line}: Empty selector")
+    prev_was_gt = False
+    for i, tok in enumerate(tokens):
+        if tok == ">":
+            if i == 0 or i == len(tokens) - 1 or prev_was_gt:
+                raise RuntimeError(f"{source_label}:{sel_line}: Invalid '>' combinator in selector {sel!r}")
+            prev_was_gt = True
+            continue
+        prev_was_gt = False
+        _validate_css_not_clause(tok, source_label, sel_line, sel)
+        _validate_css_functional_pseudos(tok, source_label, sel_line, sel)
+
+
+def _validate_css_selector_list(hdr: str, hdr_start: int, source_label: str, nl_offsets: list[int]) -> None:
+    if "," not in hdr and "(" not in hdr and ")" not in hdr and '"' not in hdr and "'" not in hdr:
+        ws_skipped = _skip_ws(hdr, 0)
+        sel = hdr.strip()
+        sel_line = _line_at_offset(nl_offsets, hdr_start + ws_skipped)
+        if not sel:
+            raise RuntimeError(f"{source_label}:{sel_line}: Empty selector in selector list")
+        _validate_single_css_selector(sel, source_label, sel_line)
+        return
+    pdepth = 0
+    seg_start = 0
+    pieces: list[tuple[str, int]] = []
+    for m in _CSS_COMMA_SPLIT_RE.finditer(hdr):
+        tok = m.group(0)
+        if tok in ('"', "'"):
+            raise RuntimeError(
+                f"{source_label}:{_line_at_offset(nl_offsets, hdr_start + m.start())}: Unclosed string in selector"
+            )
+        if tok[0] in ('"', "'"):
+            continue
+        if tok == "(":
+            pdepth += 1
+        elif tok == ")":
+            pdepth -= 1
+            if pdepth < 0:
+                raise RuntimeError(
+                    f"{source_label}:{_line_at_offset(nl_offsets, hdr_start + m.start())}: Unbalanced ')' in selector"
+                )
+        elif tok == "," and pdepth == 0:
+            pieces.append((hdr[seg_start : m.start()], hdr_start + seg_start))
+            seg_start = m.end()
+    if pdepth != 0:
+        raise RuntimeError(
+            f"{source_label}:{_line_at_offset(nl_offsets, hdr_start)}: Unbalanced '(' in selector"
+        )
+    pieces.append((hdr[seg_start:], hdr_start + seg_start))
+
+    for raw_piece, piece_offset in pieces:
+        ws_skipped = _skip_ws(raw_piece, 0)
+        sel = raw_piece.strip()
+        sel_line = _line_at_offset(nl_offsets, piece_offset + ws_skipped)
+        if not sel:
+            raise RuntimeError(f"{source_label}:{sel_line}: Empty selector in selector list")
+        _validate_single_css_selector(sel, source_label, sel_line)
+
+
+def _validate_css_declaration(
+    stmt: str, stmt_offset: int, cleaned: str, source_label: str, nl_offsets: list[int]
+) -> None:
+    def _err_line() -> int:
+        return _line_at_offset(nl_offsets, _skip_ws(cleaned, stmt_offset))
+
+    colon_idx = stmt.find(":")
+    if colon_idx == -1:
+        raise RuntimeError(f"{source_label}:{_err_line()}: Missing colon in declaration {stmt!r}")
+    prop = stmt[:colon_idx].strip()
+    val = stmt[colon_idx + 1 :].strip()
+    if not _CSS_IDENT_RE.fullmatch(prop):
+        raise RuntimeError(f"{source_label}:{_err_line()}: Invalid CSS property name {prop!r}")
+    if prop.lower() in _CSS_FORBIDDEN_PROPS:
+        raise RuntimeError(f"{source_label}:{_err_line()}: Unsupported browser CSS property '{prop}'")
+    if not val:
+        raise RuntimeError(f"{source_label}:{_err_line()}: Missing value for CSS property '{prop}'")
+    # Unquoted ':' outside `url(...)` in a value indicates a missing semicolon between two properties.
+    if ":" in val:
+        val_no_str_url = _CSS_STR_OR_URL_RE.sub(" ", val)
+        if ":" in val_no_str_url:
+            raise RuntimeError(f"{source_label}:{_err_line()}: Missing semicolon after property '{prop}'")
+    if "(" in val:
+        val_l = val.lower()
+        if "var" in val_l or "calc" in val_l or "clamp" in val_l or "blur" in val_l:
+            val_unquoted = _strip_css_quotes(val)
+            func_m = _CSS_FORBIDDEN_FUNC_RE.search(val_unquoted)
+            if func_m is not None:
+                raise RuntimeError(
+                    f"{source_label}:{_err_line()}: Unsupported browser CSS function '{func_m.group(0).strip()}' in '{prop}'"
+                )
+
+
+def _validate_css_at_statement(
+    stmt: str,
+    kw: str,
+    stmt_line: int,
+    source_label: str,
+    defines: dict[str, tuple[int, str]],
+) -> None:
+    if "@" in _CSS_STR_OR_URL_RE.sub(" ", stmt[1:]):
+        raise RuntimeError(f"{source_label}:{stmt_line}: @{kw} missing semicolon")
+    after_kw = stmt[1 + len(kw) :]
+    if not after_kw or not after_kw[0].isspace():
+        raise RuntimeError(f"{source_label}:{stmt_line}: Invalid @{kw} syntax: {stmt!r}")
+    body = after_kw.strip()
+    if kw == "import":
+        if not body:
+            raise RuntimeError(f"{source_label}:{stmt_line}: Empty @import target")
+        return
+    if ":" not in body:
+        raise RuntimeError(f"{source_label}:{stmt_line}: @define missing colon: {stmt!r}")
+    name_raw, val_raw = body.split(":", 1)
+    name = name_raw.strip()
+    val = val_raw.strip()
+    if not _CSS_IDENT_RE.fullmatch(name):
+        raise RuntimeError(f"{source_label}:{stmt_line}: Invalid @define identifier {name!r}")
+    if not val:
+        raise RuntimeError(f"{source_label}:{stmt_line}: Empty @define value for '{name}'")
+    if ":" in val:
+        val_no_str_url = _CSS_STR_OR_URL_RE.sub(" ", val)
+        if ":" in val_no_str_url:
+            raise RuntimeError(f"{source_label}:{stmt_line}: @define missing semicolon after '{name}'")
+    if "(" in val:
+        val_l = val.lower()
+        if "var" in val_l or "calc" in val_l or "clamp" in val_l or "blur" in val_l:
+            func_m = _CSS_FORBIDDEN_FUNC_RE.search(_strip_css_quotes(val))
+            if func_m is not None:
+                raise RuntimeError(
+                    f"{source_label}:{stmt_line}: Unsupported browser CSS function '{func_m.group(0).strip()}' in @define '{name}'"
+                )
+    norm_val = _normalize_css_value(val)
+    if name in defines:
+        prev_line, prev_val = defines[name]
+        if prev_val != norm_val:
+            raise RuntimeError(
+                f"{source_label}:{stmt_line}: Conflicting duplicate @define '{name}' "
+                f"(previously defined on line {prev_line})"
+            )
+    defines[name] = (stmt_line, norm_val)
+
+
+def validate_panorama_css_text(text: str, source_label: str) -> dict[str, tuple[int, str]]:
+    """Validate one Panorama CSS buffer against `panorama.dll` (`stylefile.cpp`) rules and return `@define` tokens."""
+    cleaned = _strip_css_comments(text, source_label)
+    nl_offsets = _build_nl_offsets(cleaned)
+    _check_forbidden_pano_glyphs(cleaned, source_label, nl_offsets, "CSS")
+
+    defines: dict[str, tuple[int, str]] = {}
+    # state: 0 = top-level, 1 = inside @keyframes, 2 = style declarations, 3 = keyframe step declarations
+    state = 0
+    last_pos = 0
+    block_line = 1
+    kf_line = 1
+
+    for m in _CSS_PUNCT_RE.finditer(cleaned):
+        tok = m.group(0)
+        if tok in ('"', "'"):
+            raise RuntimeError(f"{source_label}:{_line_at_offset(nl_offsets, m.start())}: Unclosed string in CSS")
+        if tok not in ("{", "}", ";"):
+            continue
+
+        if state == 0:
+            if tok == "}":
+                raise RuntimeError(f"{source_label}:{_line_at_offset(nl_offsets, m.start())}: Unmatched '}}' in CSS")
+            if tok == ";":
+                stmt = cleaned[last_pos : m.start()].strip()
+                if not stmt:
+                    raise RuntimeError(
+                        f"{source_label}:{_line_at_offset(nl_offsets, m.start())}: Unexpected top-level ';'"
+                    )
+                if not stmt.startswith("@"):
+                    raise RuntimeError(
+                        f"{source_label}:{_line_at_offset(nl_offsets, m.start())}: Unexpected ';' in selector header"
+                    )
+                stmt_line = _line_at_offset(nl_offsets, _skip_ws(cleaned, last_pos, m.start()))
+                kw_m = _CSS_AT_KW_RE.match(stmt, 1)
+                kw = kw_m.group(1) if kw_m else ""
+                if kw == "keyframes":
+                    raise RuntimeError(f"{source_label}:{stmt_line}: Invalid @keyframes rule (missing '{{')")
+                if kw not in ("define", "import"):
+                    raise RuntimeError(
+                        f"{source_label}:{stmt_line}: Unsupported CSS at-rule '@{kw}' "
+                        "(only @define, @keyframes, @import are supported in Panorama)"
+                    )
+                _validate_css_at_statement(stmt, kw, stmt_line, source_label, defines)
+                last_pos = m.end()
+            elif tok == "{":
+                hdr_raw = cleaned[last_pos : m.start()]
+                hdr = hdr_raw.strip()
+                if hdr.startswith("@"):
+                    stmt_line = _line_at_offset(nl_offsets, _skip_ws(cleaned, last_pos, m.start()))
+                    kw_m = _CSS_AT_KW_RE.match(hdr, 1)
+                    kw = kw_m.group(1) if kw_m else ""
+                    if kw == "keyframes":
+                        if not _CSS_KEYFRAME_HDR_RE.fullmatch(hdr):
+                            raise RuntimeError(
+                                f"{source_label}:{stmt_line}: Invalid @keyframe name (missing quotes or empty): {hdr!r}"
+                            )
+                        state = 1
+                        kf_line = stmt_line
+                    elif kw in ("define", "import"):
+                        raise RuntimeError(f"{source_label}:{stmt_line}: @{kw} missing semicolon")
+                    else:
+                        raise RuntimeError(
+                            f"{source_label}:{stmt_line}: Unsupported CSS at-rule '@{kw}' "
+                            "(only @define, @keyframes, @import are supported in Panorama)"
+                        )
+                else:
+                    _validate_css_selector_list(hdr_raw, last_pos, source_label, nl_offsets)
+                    state = 2
+                    block_line = _line_at_offset(nl_offsets, m.start())
+                last_pos = m.end()
+        elif state == 1:
+            if tok == "}":
+                if cleaned[last_pos : m.start()].strip():
+                    raise RuntimeError(
+                        f"{source_label}:{_line_at_offset(nl_offsets, m.start())}: "
+                        "Invalid @keyframes step (expected '{')"
+                    )
+                state = 0
+                last_pos = m.end()
+            elif tok == ";":
+                raise RuntimeError(
+                    f"{source_label}:{_line_at_offset(nl_offsets, m.start())}: Invalid @keyframes step (expected '{{')"
+                )
+            elif tok == "{":
+                step_hdr = cleaned[last_pos : m.start()].strip()
+                step_line = _line_at_offset(nl_offsets, _skip_ws(cleaned, last_pos, m.start()))
+                step_parts = [p.strip() for p in step_hdr.split(",")]
+                if not step_parts or any(not p or not _CSS_KEYFRAME_STEP_RE.fullmatch(p) for p in step_parts):
+                    raise RuntimeError(f"{source_label}:{step_line}: Invalid @keyframes step header {step_hdr!r}")
+                state = 3
+                block_line = _line_at_offset(nl_offsets, m.start())
+                last_pos = m.end()
+        else:
+            if tok == "{":
+                raise RuntimeError(
+                    f"{source_label}:{_line_at_offset(nl_offsets, m.start())}: "
+                    "Unexpected '{' inside declaration block (missing '}' or nested rules unsupported)"
+                )
+            if tok == ";":
+                stmt = cleaned[last_pos : m.start()].strip()
+                if stmt:
+                    _validate_css_declaration(stmt, last_pos, cleaned, source_label, nl_offsets)
+                last_pos = m.end()
+            elif tok == "}":
+                tail = cleaned[last_pos : m.start()].strip()
+                if tail:
+                    tail_line = _line_at_offset(nl_offsets, _skip_ws(cleaned, last_pos, m.start()))
+                    raise RuntimeError(f"{source_label}:{tail_line}: Missing semicolon in declaration {tail!r}")
+                state = 1 if state == 3 else 0
+                last_pos = m.end()
+
+    if state in (1, 3):
+        raise RuntimeError(f"{source_label}:{kf_line}: Unclosed @keyframes block '{{'")
+    if state == 2:
+        raise RuntimeError(f"{source_label}:{block_line}: Unclosed '{{' in style block")
+    tail = cleaned[last_pos:].strip()
+    if tail:
+        tail_line = _line_at_offset(nl_offsets, _skip_ws(cleaned, last_pos))
+        if tail.startswith("@"):
+            kw_m = _CSS_AT_KW_RE.match(tail, 1)
+            kw = kw_m.group(1) if kw_m else ""
+            if kw in ("define", "import"):
+                raise RuntimeError(f"{source_label}:{tail_line}: @{kw} missing semicolon")
+            if kw == "keyframes":
+                raise RuntimeError(f"{source_label}:{tail_line}: Unclosed @keyframes rule (missing '{{')")
+            raise RuntimeError(
+                f"{source_label}:{tail_line}: Unsupported CSS at-rule '@{kw}' "
+                "(only @define, @keyframes, @import are supported in Panorama)"
+            )
+        raise RuntimeError(f"{source_label}:{tail_line}: Unexpected trailing selector without '{{'")
+
+    return defines
+
+
+def _strip_xml_comments(text: str, *, strip_cdata: bool = False) -> str:
+    def _repl(m: re.Match[str]) -> str:
+        tok = m.group(0)
+        if strip_cdata or tok.startswith("<!--"):
+            return "".join("\n" if ch == "\n" else " " for ch in tok)
+        return tok
+
+    return _XML_COMMENT_OR_CDATA_RE.sub(_repl, text)
+
+
+def _normalize_panorama_include_rel(src: str) -> str | None:
+    s = src.strip()
+    if s.startswith("s2r://panorama/"):
+        rel = s[len("s2r://panorama/") :]
+    elif s.startswith("file://{resources}/"):
+        rel = s[len("file://{resources}/") :]
+    else:
+        return None
+    rel = rel.lstrip("/").replace("\\", "/")
+    lower_rel = rel.lower()
+    for ext, mapped in (
+        (".vcss_c", ".css"),
+        (".vcss", ".css"),
+        (".vjs_c", ".js"),
+        (".vjs", ".js"),
+        (".vxml_c", ".xml"),
+        (".vxml", ".xml"),
+    ):
+        if lower_rel.endswith(ext):
+            rel = rel[: -len(ext)] + mapped
+            break
+    return rel
+
+
+def _is_custom_game_panorama_rel(rel: str) -> bool:
+    parts = PurePosixPath(rel).parts
+    return len(parts) >= 3 and parts[0] in ("styles", "scripts", "layout") and "custom_game" in parts[1:]
+
+
+def validate_panorama_xml_text(
+    text: str,
+    source_label: str,
+    *,
+    pano_root: Path | None = None,
+    css_defines_by_rel: dict[str, dict[str, tuple[int, str]]] | None = None,
+) -> None:
+    """Validate one Panorama layout XML buffer against `panorama.dll` (`layoutfile.cpp`) and repo invariants."""
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as exc:
+        line, col = exc.position
+        raise RuntimeError(f"{source_label}:{line}: Malformed Panorama XML (col {col}): {exc}") from exc
+
+    active_xml = _strip_xml_comments(text)
+    nl_offsets = _build_nl_offsets(active_xml)
+    _check_forbidden_pano_glyphs(active_xml, source_label, nl_offsets, "XML")
+    tag_xml = _strip_xml_comments(active_xml, strip_cdata=True)
+
+    if root.tag == "root" and "id" in root.attrib:
+        m_root = re.search(r"<root\b", tag_xml)
+        rline = _line_at_offset(nl_offsets, m_root.start()) if m_root else 1
+        raise RuntimeError(f"{source_label}:{rline}: <root> must not define an 'id' attribute")
+
+    seen_snippets: dict[str, int] = {}
+    for snip, m in zip(root.iter("snippet"), _XML_SNIPPET_TAG_RE.finditer(tag_xml)):
+        sname = snip.attrib.get("name")
+        if sname is None:
+            continue
+        sline = _line_at_offset(nl_offsets, m.start())
+        if sname in seen_snippets:
+            raise RuntimeError(
+                f"{source_label}:{sline}: Duplicate snippet name {sname!r} "
+                f"(first defined on line {seen_snippets[sname]})"
+            )
+        seen_snippets[sname] = sline
+
+    include_lines = {
+        id(el): _line_at_offset(nl_offsets, m.start())
+        for el, m in zip(root.iter("include"), _XML_INCLUDE_TAG_RE.finditer(tag_xml))
+    }
+
+    seen_style_includes: dict[str, int] = {}
+    for styles_el in root.findall(".//styles"):
+        for inc in styles_el.findall(".//include"):
+            raw_src = (inc.attrib.get("src") or "").strip()
+            if not raw_src:
+                continue
+            iline = include_lines.get(id(inc), 1)
+            norm_rel = _normalize_panorama_include_rel(raw_src)
+            dedup_key = norm_rel if norm_rel is not None else raw_src
+            if dedup_key in seen_style_includes:
+                raise RuntimeError(
+                    f"{source_label}:{iline}: Duplicate stylesheet <include> {raw_src!r} "
+                    f"(first included on line {seen_style_includes[dedup_key]})"
+                )
+            seen_style_includes[dedup_key] = iline
+
+    included_css_rels: list[tuple[str, int]] = []
+    for inc in root.iter("include"):
+        raw_src = (inc.attrib.get("src") or "").strip()
+        if not raw_src:
+            continue
+        rel = _normalize_panorama_include_rel(raw_src)
+        if rel is None or not _is_custom_game_panorama_rel(rel):
+            continue
+        iline = include_lines.get(id(inc), 1)
+        if pano_root is not None and not (pano_root / rel).is_file():
+            raise RuntimeError(
+                f"{source_label}:{iline}: Missing Panorama include target '{rel}' (from {raw_src!r})"
+            )
+        if rel.lower().endswith(".css"):
+            included_css_rels.append((rel, iline))
+
+    if pano_root is not None:
+        for ui_el, m in zip(root.iter("CustomUIElement"), _XML_CUSTOM_UI_TAG_RE.finditer(tag_xml)):
+            raw_layout = (ui_el.attrib.get("layoutfile") or "").strip()
+            if not raw_layout:
+                continue
+            rel = _normalize_panorama_include_rel(raw_layout)
+            if rel is not None and _is_custom_game_panorama_rel(rel) and not (pano_root / rel).is_file():
+                uline = _line_at_offset(nl_offsets, m.start())
+                raise RuntimeError(
+                    f"{source_label}:{uline}: Missing CustomUIElement layout target '{rel}' (from {raw_layout!r})"
+                )
+
+    if css_defines_by_rel is not None and included_css_rels:
+        seen_defines: dict[str, tuple[str, int, str]] = {}
+        for rel, inc_line in included_css_rels:
+            defs = css_defines_by_rel.get(rel)
+            if not defs:
+                continue
+            for d_name, (d_line, d_val) in defs.items():
+                norm_val = _normalize_css_value(d_val)
+                prev = seen_defines.get(d_name)
+                if prev is not None:
+                    prev_rel, prev_line, prev_val = prev
+                    if prev_val != norm_val:
+                        raise RuntimeError(
+                            f"{source_label}:{inc_line}: Conflicting @define value for '{d_name}': "
+                            f"{prev_rel}:{prev_line} ({prev_val!r}) vs {rel}:{d_line} ({norm_val!r})"
+                        )
+                else:
+                    seen_defines[d_name] = (rel, d_line, norm_val)
+
+
+def validate_panorama_sources(pano_dir: Path) -> None:
+    """Validate all Panorama `.css` and `.xml` sources under `pano_dir`, raising `RuntimeError` on any violation."""
+    if not pano_dir.is_dir():
+        raise FileNotFoundError(f"Panorama directory missing: {pano_dir}")
+    css_defines_by_rel: dict[str, dict[str, tuple[int, str]]] = {}
+    for css_file in sorted(pano_dir.rglob("*.css")):
+        if css_file.name.startswith("."):
+            continue
+        rel = css_file.relative_to(pano_dir).as_posix()
+        css_defines_by_rel[rel] = validate_panorama_css_text(css_file.read_text(encoding="utf-8"), str(css_file))
+    for xml_file in sorted(pano_dir.rglob("*.xml")):
+        if xml_file.name.startswith("."):
+            continue
+        validate_panorama_xml_text(
+            xml_file.read_text(encoding="utf-8"),
+            str(xml_file),
+            pano_root=pano_dir,
+            css_defines_by_rel=css_defines_by_rel,
+        )
+
+
 def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool = False) -> list[Path]:
     """Return dirty Panorama source files under `src_pano` in dependency order (`.vtex` -> `.css` -> `.js` -> `.xml`)."""
     if not src_pano.is_dir():
@@ -1710,8 +2418,6 @@ def build_custom_addon(
             tavern_kv_inputs = [
                 tavern_kv_gen,
                 addon_dir / "scripts" / "codegen_common.py",
-                addon_dir / "scripts" / "gen_unit_roster.py",
-                addon_dir / "scripts" / "gen_encounters.py",
                 addon_dir / "scripts" / "patch_unit_hitboxes.py",
                 *sorted(
                     p
@@ -1820,6 +2526,9 @@ def build_custom_addon(
                 stamp["panorama_stat"] = pano_digest
                 _save_build_stamp(addon_name, stamp)
 
+        if not skip_panorama and (addon_dir / "content" / "panorama").is_dir():
+            validate_panorama_sources(addon_dir / "content" / "panorama")
+
         maps_dir = addon_dir / "content" / "maps"
         if compile_maps and maps_dir.is_dir():
             for kv2_map in sorted(maps_dir.glob("*.kv2.vmap")):
@@ -1909,6 +2618,11 @@ def build_custom_addon(
                 vt
                 for vt in sorted(src_maps.rglob("*.vtex"))
                 if _is_source_dirty(vt, out_maps / vt.relative_to(src_maps).with_suffix(".vtex_c"), clean=clean)
+                or any(
+                    _is_source_dirty(img, out_maps / vt.relative_to(src_maps).with_suffix(".vtex_c"), clean=clean)
+                    for img in (vt.with_suffix(".tga"), vt.with_suffix(".png"))
+                    if img.is_file()
+                )
             ]
             if dirty_map_vtex:
                 ok, out = compile_resources_batch(dirty_map_vtex, tools_dir=tools_dir)

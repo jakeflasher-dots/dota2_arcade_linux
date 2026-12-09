@@ -132,7 +132,7 @@ def cmd_play(args, extra: list[str]) -> int:
             port=args.port,
             gpu=args.gpu,
             language=args.language,
-            fps_max=args.fps_max,
+            terrain_skin=args.terrain,
             allowed_origins=args.allow_origin,
             allow_loopback=True,
             offline_mock=args.offline_mock,
@@ -282,6 +282,7 @@ def cmd_tools(args, extra: list[str]) -> int:
             vconsole=not args.no_vconsole,
             vconsole_terminal=args.vconsole_terminal,
             no_update=args.no_update,
+            terrain_skin=args.terrain,
             extra_args=extra,
         )
         return proc.wait()
@@ -348,12 +349,6 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
     p_play.add_argument("--language", default="schinese", help="Dota 2 UI/localization language for playtesting (default: schinese)")
     p_play.add_argument(
-        "--fps-max",
-        type=int,
-        default=None,
-        help="Optional frame rate cap (+fps_max & +fps_max_ui; omit to use native Dota 2 settings untouched; 0 disables cap explicitly)",
-    )
-    p_play.add_argument(
         "--launch-mode",
         choices=["steam", "direct", "proton"],
         default="steam",
@@ -369,6 +364,11 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--renderer", choices=["auto", "dx11", "vulkan"], default="auto", help="Graphics API override (-dx11 via DXVK or -vulkan; default: auto)")
     p_play.add_argument("--mode", choices=["sandbox", "normal"], default="sandbox", help="Game mode: 'sandbox' (default: full testing tools & [F7] Forge) or 'normal' (roguelike progression, debug tools hidden/locked)")
     p_play.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Play in Normal Progression mode (alias for --mode normal)")
+    p_play.add_argument(
+        "--terrain",
+        default="random",
+        help="7.42 encounter terrain skin (+ot_terrain_skin): random|default|dota|journey|reef|winter|cavern|carnival|coloseum|ti10|spring|jungle|desert|0..10 (default: random)",
+    )
     p_play.add_argument("--reset-progress", action="store_true", help="Reset saved local progression for this addon before starting")
     p_play.add_argument("--internet", action="store_true", help="Set sv_lan 0 instead of pure localhost sv_lan 1")
     p_play.add_argument("--prepare-only", action="store_true", help="Only build/patch the local addon without launching Dota")
@@ -425,6 +425,11 @@ def main(argv: list[str] | None = None) -> int:
     p_launch.add_argument("--no-vconsole", action="store_true")
     p_launch.add_argument("--vconsole-terminal", action="store_true", help="Open live terminal VConsole client alongside tools")
     p_launch.add_argument("--no-update", action="store_true")
+    p_launch.add_argument(
+        "--terrain",
+        default=None,
+        help="Optional 7.42 encounter terrain skin (+ot_terrain_skin): random|default|dota|journey|reef|winter|cavern|carnival|coloseum|ti10|spring|jungle|desert|0..10",
+    )
 
     p_comp = t_sub.add_parser("compile", help="Headlessly compile a content file (.vmap, .xml, .vpcf, .vmat) via resourcecompiler.exe")
     p_comp.add_argument("file", help="Path to content source file")
@@ -458,11 +463,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_demo.add_argument(
         "--mode", "-m", choices=["auto", "pair"], required=True,
-        help="Required post-quit skinchanger mode: 'auto' (1st->CM*, 2nd->AH*/EH*[0], 3rd->EH*) or 'pair' (#1..#N -> UIDs)",
+        help="Required post-quit skinchanger mode: 'auto' (1st..Kth->CM*, next->EC* hero creeps) or 'pair' (#1..#N -> UIDs)",
     )
     p_demo.add_argument(
         "--uids", nargs="+",
-        help="Pre-supplied target UIDs for `--mode pair` (e.g. CM072 AH079 AC056 EB001 -); prompts interactively on TTY if omitted",
+        help="Pre-supplied target UIDs for `--mode pair` (e.g. CM072 EC244 EB001 -); prompts interactively on TTY if omitted",
     )
     p_demo.add_argument(
         "--apply-only", action="store_true",
@@ -493,12 +498,6 @@ def main(argv: list[str] | None = None) -> int:
     p_demo.add_argument("--port", type=int, default=0, help="Localhost GSI HTTP port (default: 0 = auto free port)")
     p_demo.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
     p_demo.add_argument("--language", default="schinese", help="Dota 2 UI/localization language (default: schinese)")
-    p_demo.add_argument(
-        "--fps-max",
-        type=int,
-        default=None,
-        help="Optional frame rate cap (+fps_max & +fps_max_ui; omit to use native Dota 2 settings untouched; 0 disables cap explicitly)",
-    )
     p_demo.add_argument("--launch-mode", choices=["direct", "steam", "proton"], default="direct", help="Launch via direct container (default), steam -applaunch 570, or explicit proton")
     p_demo.add_argument("--runtime", choices=["auto", "native", "proton"], default="auto", help="Auto-detect Native Linux vs. Proton Windows install, or force 'native' / 'proton'")
     p_demo.add_argument("--proton", help="Proton tool name or path for Proton launches")
@@ -580,7 +579,6 @@ def main(argv: list[str] | None = None) -> int:
             renderer=args.renderer,
             gpu=args.gpu,
             language=args.language,
-            fps_max=args.fps_max,
             port=args.port,
             extra_args=extra,
             resume_cli_hint=" ".join(resume_parts),

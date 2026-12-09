@@ -3,10 +3,10 @@
   "private": true,
   "description": "Shared TypeScriptToLua (LuaJIT) + Panorama TypeScript (esbuild) toolchain for agentic Dota 2 custom Arcade maps",
   "scripts": {
-    "build:tavern:codegen": "python3 addons/outworld_tavern/scripts/sync_crpg_spellicons.py && python3 addons/outworld_tavern/scripts/gen_tavern_kv.py",
+    "build:tavern:codegen": ".venv/bin/python addons/outworld_tavern/scripts/sync_crpg_spellicons.py && .venv/bin/python addons/outworld_tavern/scripts/gen_tavern_kv.py",
     "build:tavern:vscripts": "tstl --project addons/outworld_tavern/src/vscripts/tsconfig.json",
     "build:tavern:panorama": "esbuild addons/outworld_tavern/src/panorama/hud_faction_select.ts --bundle --minify-syntax --minify-whitespace --charset=utf8 --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/hud_faction_select.js && esbuild addons/outworld_tavern/src/panorama/hud_tavern.ts --bundle --minify-syntax --minify-whitespace --charset=utf8 --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/hud_tavern.js && esbuild addons/outworld_tavern/src/panorama/hud_omg_forge.ts --bundle --minify-syntax --minify-whitespace --charset=utf8 --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/hud_omg_forge.js && esbuild addons/outworld_tavern/src/panorama/tooltip_ot_title_text.ts --bundle --minify-syntax --minify-whitespace --charset=utf8 --target=es2020 --format=iife --outfile=addons/outworld_tavern/content/panorama/scripts/custom_game/tooltip_ot_title_text.js",
-    "build:tavern": "pnpm run build:tavern:codegen && pnpm run build:tavern:vscripts && pnpm run build:tavern:panorama"
+    "build:tavern": "./arcade build outworld_tavern --skip-maps"
   },
   "devDependencies": {
     "@moddota/dota-lua-types": "^4.38.2",
