@@ -463,11 +463,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_demo.add_argument(
         "--mode", "-m", choices=["auto", "pair"], required=True,
-        help="Required post-quit skinchanger mode: 'auto' (1st..Kth->CM*, next->EC* hero creeps) or 'pair' (#1..#N -> UIDs)",
+        help="Required post-quit skinchanger mode: 'auto' (1st..Kth->CM*, next->ED*/EC* hero creeps) or 'pair' (#1..#N -> UIDs)",
     )
     p_demo.add_argument(
         "--uids", nargs="+",
-        help="Pre-supplied target UIDs for `--mode pair` (e.g. CM072 EC244 EB001 -); prompts interactively on TTY if omitted",
+        help="Pre-supplied target UIDs for `--mode pair` (e.g. CM072 EC047 EB001 -); prompts interactively on TTY if omitted",
     )
     p_demo.add_argument(
         "--apply-only", action="store_true",

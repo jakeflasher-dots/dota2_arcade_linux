@@ -32,9 +32,42 @@ ZERO_HITBOX_UNIT_MODELS: tuple[str, ...] = (
     "models/heroes/techies/fx_techies_remote_cart_elephant.vmdl",
     "models/items/techies/farming_techies_cart/farming_techies_cart.vmdl",
 )
+ATTACHMENT_PATCH_UNIT_MODELS: tuple[str, ...] = (
+    "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_flagbearer_melee.vmdl",
+    "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee.vmdl",
+    "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee_flagbearer_mega.vmdl",
+    "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee_mega.vmdl",
+    "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_ranged.vmdl",
+    "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_ranged_mega.vmdl",
+    "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_siege.vmdl",
+    "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_flagbearer_melee.vmdl",
+    "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_flagbearer_melee_mega.vmdl",
+    "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee.vmdl",
+    "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee_mega.vmdl",
+    "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_ranged.vmdl",
+    "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_ranged_mega.vmdl",
+    "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_siege.vmdl",
+    "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_ranged_mega.vmdl",
+    "models/items/wraith_king/arcana/wk_arcana_skeleton.vmdl",
+)
+# Animation-less Cavernite Dire & Mushroom Radiant creep `.vmdl_c`s grafted onto animated base rigs (`base_active_mask = 0`):
+COMPOSITE_CREEP_ANIM_GRAFT_SPECS: dict[str, str] = {
+    "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_cavern.vmdl": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee.vmdl",
+    "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_cavern_mega.vmdl": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_mega.vmdl",
+    "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_flagbearer_cavern.vmdl": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_flagbearer.vmdl",
+    "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_flagbearer_cavern_mega.vmdl": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_flagbearer_mega.vmdl",
+    "models/creeps/lane_creeps/creep_bad_ranged/creep_bad_ranged_cavern.vmdl": "models/creeps/lane_creeps/creep_bad_ranged/lane_dire_ranged.vmdl",
+    "models/creeps/lane_creeps/creep_bad_ranged/creep_bad_ranged_cavern_mega.vmdl": "models/creeps/lane_creeps/creep_bad_ranged/lane_dire_ranged_mega.vmdl",
+    "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mushroom.vmdl": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee.vmdl",
+    "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mushroom_mega.vmdl": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mega.vmdl",
+    "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_flagbearer_mushroom.vmdl": "models/creeps/lane_creeps/creep_radiant_melee/radiant_flagbearer.vmdl",
+    "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_flagbearer_mushroom_mega.vmdl": "models/creeps/lane_creeps/creep_radiant_melee/radiant_flagbearer_mega.vmdl",
+    "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mushroom.vmdl": "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged.vmdl",
+    "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mushroom_mega.vmdl": "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mega.vmdl",
+}
 PATCHED_MODEL_REMAP: dict[str, str] = {
     mdl: f"models/ot_hitbox_units/{re.sub(r'[^a-zA-Z0-9_]', '_', Path(mdl).stem.lower())}.vmdl"
-    for mdl in ZERO_HITBOX_UNIT_MODELS
+    for mdl in (*ZERO_HITBOX_UNIT_MODELS, *ATTACHMENT_PATCH_UNIT_MODELS, *COMPOSITE_CREEP_ANIM_GRAFT_SPECS.keys())
 }
 
 DEFAULT_TINY_TREE_MODEL = "models/heroes/tiny/tiny_tree/tiny_tree.vmdl"
@@ -1993,7 +2026,10 @@ def sync_unit_row_scale_bounds(
         cb_sc = float(cb["new_scale"])
         if "scale" in row:
             top_sc = float(row["scale"])
-            cur_sc = top_sc if (ref_sc is not None and abs(top_sc - ref_sc) > 1e-5 and abs(cb_sc - ref_sc) <= 1e-5) else cb_sc
+            if ref_sc is not None:
+                cur_sc = top_sc if (abs(top_sc - ref_sc) > 1e-5 and abs(cb_sc - ref_sc) <= 1e-5) else cb_sc
+            else:
+                cur_sc = top_sc if abs(top_sc - cb_sc) > 1e-5 else cb_sc
             row["scale"] = cur_sc
         else:
             cur_sc = cb_sc
@@ -2061,31 +2097,28 @@ def sync_unit_row_scale_bounds(
     is_air = (orig_loco == "AIR") or (fly_z > 0)
     is_ranged = "RANGED" in atk_cap
     is_melee = "MELEE" in atk_cap
+    is_dire_heart = role == "DIRE_HEART_CONSTRUCT" or uid.startswith("HT")
     is_boss = (
         row.get("enemy_rank") == "BOSS"
         or uid.startswith("EB")
         or role in ("SOVEREIGN_CRYSTAL", "TRAINING_DUMMY")
     )
     is_cmd = uid.startswith("CM")
-    is_construct_or_guardian = (
-        uid.startswith(("TW", "NG"))
-        or role in ("TIMEWARPED_CONSTRUCT", "NEUTRAL_GUARDIAN", "BENCH_CAPTAIN")
-    )
 
     # 1. `loco` & `set_hull` (`== effective_padded_hull_radius`)
     if is_air:
         loco = "AIR"
         set_hull = 0.0
+    elif is_dire_heart:
+        loco = "COLOSSAL"
+        explicit_hull = float(row.get("hull_radius") or (cb or {}).get("set_hull_radius_arg") or 96.0)
+        set_hull = explicit_hull if explicit_hull >= 48.0 else 96.0
     elif is_boss:
         loco = "COLOSSAL"
         set_hull = float(max(46, min(58, int(round(28.0 + 0.22 * core_torso_r)))))
     elif is_cmd:
         loco = "COLOSSAL" if orig_loco == "COLOSSAL" else "BASTION"
         set_hull = float(max(24, min(36, int(round(19.0 + 0.17 * core_torso_r)))))
-    elif is_construct_or_guardian:
-        loco = "BASTION"
-        raw_h = 18.5 + 0.18 * core_torso_r - (1.0 if is_ranged else 0.0)
-        set_hull = float(max(24, min(36, 2 * int(round(raw_h / 2.0)))))
     else:
         raw_h = 10.5 + 0.20 * core_torso_r - (1.0 if is_ranged else 0.0)
         max_c_hull = 28 if is_ranged else 32
@@ -2121,21 +2154,27 @@ def sync_unit_row_scale_bounds(
     # 5. `proj_collision_size`
     if is_air:
         proj_col = max(22, min(38, int(round(17.0 + 0.29 * core_torso_r))))
+    elif is_dire_heart:
+        proj_col = int(row.get("proj_collision_size") or max(68, int(round(set_hull))))
     else:
         proj_col = max(20, min(68, int(round(0.75 * set_hull + 0.165 * core_torso_r + 4.0))))
 
     # 6. `ring_radius`
     if is_air:
         ring_radius = max(46, min(78, int(round(35.0 + 0.068 * world_xy))))
+    elif is_dire_heart:
+        ring_radius = int(row.get("ring_radius") or 160)
     elif is_boss:
         ring_radius = max(110, min(150, int(round(68.0 + 0.55 * core_torso_r))))
-    elif is_construct_or_guardian or is_cmd:
+    elif is_cmd:
         ring_radius = max(64, min(116, int(round(49.0 + 0.55 * core_torso_r))))
     else:
         ring_radius = max(44, min(110, int(round(23.0 + 0.72 * core_torso_r))))
 
     # 7. `health_bar_offset` (raw world Z; never add `fly_z` because VisualZDelta already lifts m_vecAbsOrigin.z)
     hbo = max(130, min(900, int(round(world_z + 37.0))))
+    if is_dire_heart and int(row.get("hb_offset") or 0) > 0:
+        hbo = max(hbo, int(row["hb_offset"]))
 
     if cb is not None:
         cb["unscaled_crown_z"] = round(eff_crown_z, 2)
@@ -2233,7 +2272,8 @@ def extract_unit_loadout(rec: dict[str, Any]) -> dict[str, Any]:
 
 
 __all__ = [
-    "ARCANA_RIG_ACT_MODIFIERS", "ARCANA_RIG_LEVEL", "DEFAULT_RIG_BODYGROUPS", "DEFAULT_RIG_MATERIAL_GROUPS",
+    "ARCANA_RIG_ACT_MODIFIERS", "ARCANA_RIG_LEVEL", "ATTACHMENT_PATCH_UNIT_MODELS", "COMPOSITE_CREEP_ANIM_GRAFT_SPECS",
+    "DEFAULT_RIG_BODYGROUPS", "DEFAULT_RIG_MATERIAL_GROUPS",
     "DEFAULT_TINY_TREE_MODEL", "FLAG_IO_TI7_IDLE_SEQ", "FLAG_NS_NIGHT_SWAP", "FLAG_TA_PSI_BLADES",
     "FLAG_TINY_DEFAULT_TREE", "FLAG_TINY_PALM", "FLAG_TINY_PRESTIGE", "FLAG_TINY_RIG", "FLAG_TROLL_MELEE",
     "FLAG_WISP_ZERO_MESH", "KV3_FORMAT_GENERIC", "KV3_MAGIC4", "KVNode", "ModelIdleWargameMetrics", "ModelVpkMeta",

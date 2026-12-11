@@ -559,15 +559,17 @@ class SkinchangerWorkspace:
         if low in self.alias_to_uid:
             return self.alias_to_uid[low]
         raise SkinchangerValidationError(
-            f"Unknown target UID {raw_token!r} (expected CM002..CM137 / CMD_<hero> / cmd_default_<hero>, "
-            "EB001..EB022, EC001..EC265, or '-' / 'SKIP')."
+            f"Unknown target UID {raw_token!r} (expected CM002..CM138 / CMD_<hero> / cmd_default_<hero>, "
+            "EB001..EB026, ED001..ED026 / EC001..EC047, or '-' / 'SKIP')."
         )
 
     def _category_of_uid(self, uid: str) -> str:
+        if uid.startswith("ED"):
+            return "EC"
         for pfx in ("CM", "EB", "EC"):
             if uid.startswith(pfx):
                 return pfx
-        raise SkinchangerValidationError(f"UID {uid!r} is not a mutable unit category (CM/EB/EC).")
+        raise SkinchangerValidationError(f"UID {uid!r} is not a mutable unit category (CM/EB/ED/EC).")
 
     def _describe_existing_target(self, uid: str) -> str:
         rec = self.unit_rec_by_uid[uid]
@@ -643,7 +645,7 @@ class SkinchangerWorkspace:
         return self._expand_boss_twin_mirrors(planned)
 
     def _expand_boss_twin_mirrors(self, planned: list[PlannedMutation]) -> list[PlannedMutation]:
-        """Auto-mirror TANK Act/Sovereign Boss (`EB001..EB011`) mutations onto paired `EB012..EB022` ASSASSIN twins
+        """Auto-mirror TANK Act/Sovereign Boss (`EB001..EB013`) mutations onto paired `EB014..EB026` ASSASSIN twins
         unless the twin is already explicitly targeted in the same batch."""
         explicit_uids = {pm.target_uid for pm in planned}
         expanded: list[PlannedMutation] = []

@@ -2350,25 +2350,6 @@ def build_custom_addon(
         ).is_file():
             skip_panorama = False
 
-        crpg_sync_script = addon_dir / "scripts" / "sync_crpg_spellicons.py"
-        polished_512_dir = REPO_ROOT / "assets" / "hero_ability_icons_alt" / "rpg_crpg_rebuild_v5" / "polished_512"
-        if not skip_panorama and crpg_sync_script.is_file() and polished_512_dir.is_dir():
-            crpg_manifest_json = polished_512_dir.parent / "manifest.json"
-            crpg_manifest_css = addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_crpg_spellicons_manifest.css"
-            crpg_stat_digest = _stat_stamp([crpg_sync_script, crpg_manifest_json, polished_512_dir])
-            crpg_up_to_date = (
-                not clean
-                and stamp.get("crpg_spellicons_stat") == crpg_stat_digest
-                and crpg_manifest_css.is_file()
-            )
-            if not crpg_up_to_date:
-                print(f"[build:{addon_name}] Syncing mutated CRPG spellicons from `polished_512` (`sync_crpg_spellicons.py`)...", flush=True)
-                py_cmd = _resolve_venv_python()
-                if subprocess.run([py_cmd, str(crpg_sync_script)], cwd=REPO_ROOT).returncode != 0:
-                    raise RuntimeError("sync_crpg_spellicons.py failed.")
-                stamp["crpg_spellicons_stat"] = crpg_stat_digest
-                _save_build_stamp(addon_name, stamp)
-
         tavern_kv_gen = addon_dir / "scripts" / "gen_tavern_kv.py"
         if tavern_kv_gen.is_file():
             tavern_kv_outputs = [
@@ -2432,8 +2413,6 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "items",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "atelier_3a",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "warroom",
-                addon_dir / "content" / "panorama" / "images" / "items" / "ot_tw",
-                addon_dir / "content" / "panorama" / "images" / "spellicons" / "ot_crpg",
                 tools.dota_root / "game" / "dota" / "pak01_dir.vpk",
             ]
             tavern_kv_digest = _stat_stamp(tavern_kv_inputs)
