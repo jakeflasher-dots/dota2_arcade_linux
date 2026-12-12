@@ -1508,7 +1508,9 @@ def split_tiny_body_and_weapon(
     weap_mdls: list[str] = []
     for wm in wearables:
         wl = wm.lower()
-        if "tiny_01" in wl or "tiny_02" in wl or "tiny_03" in wl:
+        # Crystal Dryad lives under tiny_01/ but fits the grown Tree_1 skeleton.
+        filename = wl.rsplit("/", 1)[-1]
+        if "tiny_01" in filename or "tiny_02" in filename or "tiny_03" in filename:
             continue
         if any(tok in wl for tok in ("weapon", "sword", "_tree", "club", "palm", "haunted_tree", "crystal_vine")):
             weap_mdls.append(wm)

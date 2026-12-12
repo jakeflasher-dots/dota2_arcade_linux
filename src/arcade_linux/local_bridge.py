@@ -373,6 +373,7 @@ class LKVStoreDaemon:
         *,
         unlock_all: bool = True,
         reset_progress: bool = False,
+        terrain_skin: str = "random",
     ):
         self.addon = Path(addon)
         self.token = token
@@ -402,6 +403,7 @@ class LKVStoreDaemon:
                 "enabled": "1",
                 "unlocked_all": "1" if self.unlock_all else "0",
                 "progression_mode": "unlock_all" if self.unlock_all else "normal",
+                "terrain_skin": terrain_skin,
             },
         )
 
@@ -765,7 +767,8 @@ def build_dota_launch_command(
         if "+ot_game_mode" not in extra_list and "-ot_game_mode" not in extra_list:
             game_args.extend(["+ot_game_mode", "sandbox" if unlock_all else "normal"])
         if terrain_skin and "+ot_terrain_skin" not in extra_list and "-ot_terrain_skin" not in extra_list:
-            game_args.extend(["+ot_terrain_skin", str(terrain_skin).strip()])
+            skin = str(terrain_skin).strip()
+            game_args.extend(["-ot_terrain_skin", skin, "+ot_terrain_skin", skin])
         game_args.extend([
             "+dota_launch_custom_game", addon_name, map_name,
         ])
@@ -944,7 +947,15 @@ def serve_arcade_session(
             addon / "scripts" / "aghs_http_bridge.txt",
             {"token": token, "probe": int(probe), "local_origin": local_server.origin, "unlocked_all": 1 if unlock_all else 0},
         )
-        lkv_daemon = LKVStoreDaemon(addon, addon_name, token, unlock_all=unlock_all, reset_progress=reset_progress)
+        # The server chooses its two startup mounts before addon console commands can run.
+        extra = extra_args or []
+        session_skin = next(
+            (value for key, value in zip(extra, extra[1:]) if key in ("+ot_terrain_skin", "-ot_terrain_skin")),
+            terrain_skin,
+        )
+        lkv_daemon = LKVStoreDaemon(
+            addon, addon_name, token, unlock_all=unlock_all, reset_progress=reset_progress, terrain_skin=session_skin,
+        )
         policy = DestinationPolicy(allowed_origins or (), test_loopback=allow_loopback)
 
         fetch_fn = ahb_fetch

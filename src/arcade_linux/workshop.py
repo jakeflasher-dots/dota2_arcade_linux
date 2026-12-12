@@ -877,7 +877,8 @@ def _build_tools_game_command(
         argv.append("-vconsole")
     if addon and map_name:
         if terrain_skin and "+ot_terrain_skin" not in extra and "-ot_terrain_skin" not in extra:
-            argv += ["+ot_terrain_skin", str(terrain_skin).strip()]
+            skin = str(terrain_skin).strip()
+            argv += ["-ot_terrain_skin", skin, "+ot_terrain_skin", skin]
         argv += ["+dota_launch_custom_game", addon, map_name]
     argv.extend(extra)
     return "dota2.exe", argv
@@ -2353,6 +2354,7 @@ def build_custom_addon(
         tavern_kv_gen = addon_dir / "scripts" / "gen_tavern_kv.py"
         if tavern_kv_gen.is_file():
             tavern_kv_outputs = [
+                addon_dir / "docs" / "item-values.md",
                 addon_dir / "game" / "scripts" / "shops.txt",
                 addon_dir / "game" / "scripts" / "npc" / "npc_units_custom.txt",
                 addon_dir / "game" / "scripts" / "npc" / "units" / "npc_units_roster.kv",
@@ -2377,9 +2379,13 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "data" / "ai_cast_specs_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "factions_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "units_catalog_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "cosmetic_vfx_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "hero_birth_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "items_server_generated.ts",
-                addon_dir / "src" / "vscripts" / "data" / "heart_shop_config_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "item_base_values_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "item_potency_specials_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "item_traits_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "boss_relics_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "omg_pool_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "encounters_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "balance_ui_generated.ts",
@@ -2411,6 +2417,7 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "modifiers",
                 addon_dir / "src" / "vscripts" / "units" / "abilities",
                 addon_dir / "src" / "vscripts" / "items",
+                addon_dir / "content" / "particles" / "outworld_tavern",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "atelier_3a",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "warroom",
                 tools.dota_root / "game" / "dota" / "pak01_dir.vpk",
