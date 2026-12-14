@@ -65,7 +65,9 @@ For a full geometry rebuild, the scripts read local inputs under `research/unpac
 
 The sanctuary occupies the center. One western 7.42 terrain and the eastern Overthrow arena mount at startup. The [terrain diagram](addons/outworld_tavern/docs/ARCADE_TERRAIN.svg) and [runtime layout](addons/outworld_tavern/src/vscripts/data/battleground_layout.ts) describe the locations.
 
-## Manual play
+## Manual play and live testing
+
+**No scripted tests:** Scripted/mocked offline test suites (`tests/`, Node/LuaJIT/Python mock harnesses) are strictly forbidden. Structural and data invariants are enforced by the build-time validators (`./arcade build outworld_tavern --skip-maps`), and gameplay, rendering, and runtime behavior are verified strictly through live Dota 2 testing — either by the user directly or via explicitly user-authorized live testing in-game.
 
 These commands launch the client. Agents run them only on explicit request. Keep builds, resource compiler runs and clients sequential. Leave Dota 2 video settings untouched.
 

@@ -219,18 +219,10 @@ def apply_loadout_to_unit_record(
             if eff_skin_en:
                 rec["skin_name_en"] = eff_skin_en
             rec.setdefault("bound_summons", [])
-            st = dict(rec.get("stats") or {})
-            st["level"] = 18
-            st["bat"] = 1.35
-            st["mana"] = 2400
-            st["mana_regen"] = max(60, int(st.get("mana_regen", 60)))
-            st["hp"] = max(6500, int(st.get("hp", 6500)))
-            st["hp_regen"] = max(12, int(st.get("hp_regen", 12)))
-            st["atk_min"] = max(185, int(st.get("atk_min", 185)))
-            st["atk_max"] = max(225, int(st.get("atk_max", 225)))
-            st["armor"] = max(12, int(st.get("armor", 12)))
-            st.setdefault("mr", 25)
-            rec["stats"] = st
+            # Act Boss stats come solely from BOSS_BASES in data/encounters/boss_and_gauntlets.jsonl;
+            # never stamp per-body `stats` or `unit_tier` (rejected by tavern/boss_templates.py).
+            rec.pop("stats", None)
+            rec.pop("unit_tier", None)
         elif rec.get("unit_kind") == "CREEP_SKIN_UNIT":
             rec["unit_kind"] = "HERO_CREEP_UNIT"
             rec["hero_npc"] = base_npc
@@ -241,7 +233,7 @@ def apply_loadout_to_unit_record(
             st_c.setdefault("atk_min", 115)
             st_c.setdefault("atk_max", 135)
             st_c.setdefault("armor", 8)
-            st_c.setdefault("mr", 25)
+            st_c.pop("mr", None)
             st_c.setdefault("mana", 800)
             st_c.setdefault("mana_regen", 30)
             st_c["bat"] = 1.35

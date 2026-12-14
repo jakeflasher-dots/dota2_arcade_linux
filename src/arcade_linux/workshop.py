@@ -2658,14 +2658,14 @@ def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool
             else:
                 raw_img_dirty_without_vtex = True
 
+    shared_css_names = (
+        "ot_fontsizes_generated.css",
+        "ot_tokens.css",
+        "ot_factions_generated.css",
+        "ot_icon_precache.css",
+    )
     shared_css_dirty = any(
-        df.suffix.lower() == ".css"
-        and df.name.lower() in (
-            "ot_fontsizes_generated.css",
-            "ot_tokens.css",
-            "ot_factions_generated.css",
-            "ot_icon_precache.css",
-        )
+        df.suffix.lower() == ".css" and df.name.lower() in shared_css_names
         for df in dirty_set
     )
     if raw_img_dirty_without_vtex or shared_css_dirty:
@@ -2675,10 +2675,7 @@ def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool
         suf, name_l = p.suffix.lower(), p.name.lower()
         if suf == ".vtex":
             prio = 0
-        elif suf == ".css" and (
-            "precache" in name_l
-            or name_l in ("ot_fontsizes_generated.css", "ot_tokens.css", "ot_factions_generated.css")
-        ):
+        elif suf == ".css" and ("precache" in name_l or name_l in shared_css_names):
             prio = 1
         elif suf == ".css":
             prio = 2
@@ -2873,6 +2870,7 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "shared" / "ability_projections_generated.ts",
                 addon_dir / "src" / "vscripts" / "shared" / "attr_damage_scaling_generated.ts",
                 addon_dir / "src" / "vscripts" / "shared" / "client_modifier_tuning_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "innate_vfx_generated.ts",
                 addon_dir / "src" / "vscripts" / "shared" / "rpg_attributes_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "balance_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "ai_cast_specs_generated.ts",
@@ -2925,12 +2923,16 @@ def build_custom_addon(
                 hud_typo_gen,
                 addon_dir / "data",
                 addon_dir / "src" / "panorama" / "shared" / "hud_catalog_data.ts",
+                addon_dir / "src" / "vscripts" / "addon_game_mode.ts",
+                addon_dir / "src" / "vscripts" / "addon_game_mode_client.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "amount_modifier.ts",
                 addon_dir / "src" / "vscripts" / "shared" / "item_potency_specials_shared.ts",
                 addon_dir / "src" / "vscripts" / "modifiers",
                 addon_dir / "src" / "vscripts" / "units" / "abilities",
                 addon_dir / "src" / "vscripts" / "items",
                 addon_dir / "content" / "particles" / "outworld_tavern",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "atelier_3a",
+                addon_dir / "content" / "panorama" / "images" / "custom_game" / "boss_relics",
                 addon_dir / "content" / "panorama" / "images" / "custom_game" / "warroom",
                 tools.dota_root / "game" / "dota" / "pak01_dir.vpk",
             ]
