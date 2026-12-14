@@ -3,4 +3,6 @@ allowBuilds:
 
 peerDependencyRules:
   allowedVersions:
-    typescript: "6"
+    # Allow TS 6 for the declarations only. Keep the compiler's exact peer check.
+    "@moddota/dota-lua-types>typescript": "6"
+    "@moddota/panorama-types>typescript": "6"

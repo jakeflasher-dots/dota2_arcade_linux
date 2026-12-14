@@ -4,7 +4,7 @@ Single canonical implementation shared by `skinchanger.py`, `scripts/roster/`, a
 - Pure-stdlib `ctypes` (`liblz4` / `libzstd`) decompression + Source 2 resource container & BinaryKV3 (v1..v5) codec
 - `Source2ModelInspector` (`DATA`, `RERL`, `MDAT` meshgroup, material-group, bbox, hitbox & attachment reader)
 - `NON_WEARABLE_PATH_SUBSTRINGS`, wearable slot deduplication, and Tiny / Night Stalker / TA / Io / Troll rig helpers
-- `data/units/_vpk_cache/*.jsonl` path resolver (with fallback to `data/units/*.jsonl`)
+- `data/units/_vpk_cache/*.jsonl` path resolver
 - `extract_unit_loadout` for the unified `loadout` `.jsonl` schema
 """
 from __future__ import annotations

@@ -30,6 +30,8 @@ import queue
 import re
 import socket
 import ssl
+import sys
+import threading
 import time
 from urllib.parse import urlencode, urljoin, urlsplit, urlunsplit
 import zlib
@@ -271,13 +273,42 @@ def fetch(request: Request, policy: DestinationPolicy) -> Response:
         return Response(error='request_failed', elapsed_ms=int((time.monotonic() - started) * 1000))
 
 
-def atomic_bytes(path: Path, data: bytes):
-    temporary = path.with_name(path.name + '.partial')
+def _fsync_dir(directory: Path) -> None:
+    flags = os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0)
     try:
-        temporary.write_bytes(data)
+        dir_fd = os.open(directory, flags)
+    except OSError as exc:
+        print(f"[ahb_bridge] WARN: directory open for fsync failed for {directory}: {exc}", file=sys.stderr)
+        return
+    try:
+        os.fsync(dir_fd)
+    except OSError as exc:
+        print(f"[ahb_bridge] WARN: directory fsync failed for {directory}: {exc}", file=sys.stderr)
+    finally:
+        os.close(dir_fd)
+
+
+def atomic_bytes(path: Path, data: bytes, *, mode: int | None = None):
+    path = Path(path)
+    temporary = path.with_name(f'.{path.name}.{os.getpid()}.{threading.get_ident()}.partial')
+    open_mode = mode if mode is not None else 0o666
+    try:
+        fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, open_mode)
+        try:
+            fh = os.fdopen(fd, 'wb')
+        except BaseException:
+            os.close(fd)
+            raise
+        with fh:
+            fh.write(data)
+            fh.flush()
+            os.fsync(fh.fileno())
+        if mode is not None:
+            os.chmod(temporary, mode)
         for attempt in range(6):
             try:
                 os.replace(temporary, path)
+                _fsync_dir(path.parent)
                 return
             except PermissionError:
                 if attempt == 5:
@@ -311,8 +342,8 @@ class Mailbox:
         self.index()
 
     @staticmethod
-    def write(path: Path, data: dict):
-        atomic_bytes(path, (keyvalues({'ahb': data}) + '\n').encode('ascii'))
+    def write(path: Path, data: dict, *, mode: int | None = None):
+        atomic_bytes(path, (keyvalues({'ahb': data}) + '\n').encode('ascii'), mode=mode)
 
     def index(self):
         self.write(self.folder / 'index.kv', {'token': self.token, 'done': self.ready})

@@ -753,8 +753,10 @@ class EconSchemaResolver:
                         model_kind = f"{am_type}:{am_asset}"
                         break
 
-            # Track complete unit cosmetic assembly (`custom` items + kept stock `default` slots that carry a mesh)
-            include_in_homm = (not im.is_default) or bool(eff_mp)
+            # Persona defaults can own a spell or summon even without a wearable mesh.
+            include_in_homm = not im.is_default or bool(eff_mp) or (
+                has_active_persona and im.slot.endswith("_persona_1")
+            )
             if include_in_homm and im.slot not in NON_HOMM_EXPORT_SLOTS and def_id not in seen_homm_defs:
                 seen_homm_defs.add(def_id)
                 homm_item_defs.append(str(def_id))

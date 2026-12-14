@@ -326,6 +326,17 @@ def cmd_tools(args, extra: list[str]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv[:1] == ["demo-logger"]:
+        # Keep relic-only switches out of the permissive hero launch parser,
+        # including a mistaken mixed-mode invocation. Respect launch arguments
+        # after the explicit "--" separator in existing auto and pair sessions.
+        options = argv[:argv.index("--")] if "--" in argv else argv
+        relic_actions = {"--set", "--undo", "--batch", "--list", "--search", "--show", "--courier",
+                         "--form", "--team", "--style", "--dry-run"}
+        if any(arg.partition("=")[0] in relic_actions or arg in ("--mode=relic", "-mrelic", "-m=relic") or
+               (arg in ("-m", "--mode") and options[i+1:i+2] == ["relic"]) for i, arg in enumerate(options)):
+            from .relic_logger import main as relic_main
+            return relic_main(argv[1:])
     extra: list[str] = []
     if "--" in argv:
         idx = argv.index("--")
@@ -333,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(
         prog="arcade",
-        description="CachyOS + Hyprland toolkit for Dota 2 Workshop Tools & 100%-localhost Arcade maps.",
+        description="Build and run local Dota 2 Arcade addons and Workshop maps on Linux.",
     )
     sub = parser.add_subparsers(dest="cmd")
 
@@ -362,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_play.add_argument("--proton", help="Proton tool name or path when running Windows `dota2.exe` (default: Steam CompatToolMapping for 570, e.g. proton-cachyos-slr)")
     p_play.add_argument("--renderer", choices=["auto", "dx11", "vulkan"], default="auto", help="Graphics API override (-dx11 via DXVK or -vulkan; default: auto)")
-    p_play.add_argument("--mode", choices=["sandbox", "normal"], default="sandbox", help="Game mode: 'sandbox' (default: full testing tools & [F7] Forge) or 'normal' (roguelike progression, debug tools hidden/locked)")
+    p_play.add_argument("--mode", choices=["sandbox", "normal"], default="sandbox", help="Sandbox enables testing controls by default. Normal uses separate progression and disables sandbox controls.")
     p_play.add_argument("--normal", "--no-unlock-all", dest="normal", action="store_true", help="Play in Normal Progression mode (alias for --mode normal)")
     p_play.add_argument(
         "--terrain",
@@ -378,14 +389,14 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--probe", action="store_true", help="Run AHB/1 HTTP callback self-test on map activation")
     p_play.add_argument("--skip-maps", action="store_true", help="Skip `.vmap` -> `.vpk` map compilation when building custom addon")
     p_play.add_argument("--skip-vscripts", action="store_true", help="Skip VScript TypeScriptToLua (`tstl`) compilation when building custom addon")
-    p_play.add_argument("--skip-panorama", action="store_true", help="Skip Panorama `tsc`/`esbuild` & `.xml/.css/.js` compilation when building custom addon")
+    p_play.add_argument("--skip-panorama", action="store_true", help="Reuse compiled Panorama scripts and resources when available")
     p_play.add_argument("--no-build", action="store_true", help="Skip running `build_custom_addon` before launching custom addon (sync only)")
 
-    p_build = sub.add_parser("build", help="Full agentic build: TSTL LuaJIT + esbuild Panorama TS + resourcecompiler + Btrfs sync")
+    p_build = sub.add_parser("build", help="Build and sync the addon, including maps unless --skip-maps is set")
     p_build.add_argument("addon_name", nargs="?", default="outworld_tavern", help="Repo addon name under `addons/`")
     p_build.add_argument("--skip-maps", action="store_true", help="Skip `.vmap` -> `.vpk` map compilation")
     p_build.add_argument("--skip-vscripts", action="store_true", help="Skip VScript TypeScriptToLua (`tstl`) compilation")
-    p_build.add_argument("--skip-panorama", action="store_true", help="Skip Panorama `tsc`/`esbuild` & `.xml/.css/.js` compilation")
+    p_build.add_argument("--skip-panorama", action="store_true", help="Reuse compiled Panorama scripts and resources when available")
     p_build.add_argument("--clean", action="store_true", help="Force clean rebuild of all compiled resources")
     p_build.add_argument("--vis", action="store_true", help="Include visibility (`-vis`) stage during map compile")
     p_build.add_argument("--full-lighting", action="store_true", help="Include VRad baked lighting during map compile")
@@ -455,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_demo = sub.add_parser(
         "demo-logger",
-        help="Launch Dota 2 Armory & Hero Demo ('试玩英雄'), log customized loadouts to JSONL, and run transactional auto/pair skinchanger on exit",
+        help="Use -m relic --help for offline pedestal edits. Launch Dota 2 Armory & Hero Demo ('试玩英雄'), log customized loadouts to JSONL, and run transactional auto/pair skinchanger on exit",
     )
     p_demo.add_argument(
         "--output", "-o", type=Path, required=True,

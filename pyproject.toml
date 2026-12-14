@@ -1,7 +1,7 @@
 [project]
 name = "dota2-arcade-linux"
 version = "0.1.0"
-description = "Linux (CachyOS + Hyprland) toolkit for running & creating custom Dota 2 Arcade maps 100% on localhost alongside Proton or native Dota 2"
+description = "Linux toolkit for building and running local Dota 2 Arcade addons and Workshop maps with Proton or native Dota 2"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

@@ -2386,10 +2386,12 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "shared" / "item_potency_specials_generated.ts",
                 addon_dir / "src" / "vscripts" / "shared" / "item_traits_generated.ts",
                 addon_dir / "src" / "vscripts" / "shared" / "boss_relics_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "relic_models_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "omg_pool_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "encounters_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "balance_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "campaign_ui_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "commander_portraits_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "factions_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "icon_fallbacks_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "items_ui_generated.ts",
@@ -2404,6 +2406,7 @@ def build_custom_addon(
                 )
             tavern_kv_inputs = [
                 tavern_kv_gen,
+                REPO_ROOT / "src" / "arcade_linux" / "relic_appearances.py",
                 addon_dir / "scripts" / "codegen_common.py",
                 addon_dir / "scripts" / "patch_unit_hitboxes.py",
                 *sorted(
@@ -2475,6 +2478,7 @@ def build_custom_addon(
             out_js_dir = addon_dir / "content" / "panorama" / "scripts" / "custom_game"
             expected_js = [out_js_dir / f"{p.stem}.js" for p in entry_ts_list]
             pano_digest = _stat_stamp([
+                Path(__file__),
                 pano_src,
                 addon_dir / "src" / "shared",
                 addon_dir / "src" / "vscripts" / "shared",
@@ -2497,6 +2501,10 @@ def build_custom_addon(
                     tmp_js = out_js.with_name(f".{entry_ts.stem}.{os.getpid()}.esbuild.tmp")
                     try:
                         eb_cmd = [*esbuild_cmd, str(entry_ts), "--bundle", "--minify-syntax", "--minify-whitespace", "--charset=utf8", "--target=es2020", "--format=iife", f"--outfile={tmp_js}"]
+                        if addon_name == "outworld_tavern":
+                            # Shorten private bindings only. Panorama API names and panel IDs stay intact.
+                            # Keep diagnostics readable within the native 16 KiB console line buffer.
+                            eb_cmd.extend(["--minify-identifiers", "--line-limit=512"])
                         if subprocess.run(eb_cmd, cwd=REPO_ROOT).returncode != 0:
                             raise RuntimeError(f"esbuild failed on {entry_ts}")
                         if (

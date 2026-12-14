@@ -9,9 +9,14 @@ Supports:
 """
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
 import fcntl
+import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import logging
+import math
 import os
 from pathlib import Path
 import re
@@ -23,6 +28,7 @@ import subprocess
 import threading
 import time
 from urllib.parse import unquote, urlsplit
+import zlib
 
 from .ahb_bridge import (
     DestinationPolicy,
@@ -241,18 +247,272 @@ def ensure_sniper_lsof_shim() -> tuple[Path, Path]:
     return lsof_path.parent, exec_wrapper
 
 
-LKV_SAVE_LINE = re.compile(rb"\[LKV_SAVE\] ([0-9a-f]{32}):([A-Za-z0-9_]{1,64}):([0-9a-f]{1,16}):(\d+)/(\d+):([0-9a-f]*)\s*$")
+LKV_PROTOCOL_VERSION = "v2"
+LKV_FRAME_HEX_CHARS = 768
+LKV_MAX_RAW_BYTES = 65536
+LKV_MAX_FRAMES = 256
+LKV_ACK_FILENAME = "ot_lkv_ack.kv"
+LKV_RESERVED_SLOTS = frozenset({"session", "ot_lkv_ack"})
+
+LKV_SAVE_LINE = re.compile(
+    rb"\[LKV_SAVE\] ([0-9a-f]{32}) v2 ([A-Za-z0-9_-]{1,32}) (\d{1,16}) "
+    rb"([A-Za-z0-9_]{1,64}) (\d{1,6}) (\d{1,5}) ([0-9a-f]{8}) "
+    rb"(\d{1,3}) (\d{1,3})(?: ([0-9a-f]*))?[ \t\r]*$"
+)
+
+_LKV_NUMBER = re.compile(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", re.ASCII)
+_LKV_KEY_RE = re.compile(r"[A-Za-z0-9_./-]+")
+_LKV_SLOT_RE = re.compile(r"[A-Za-z0-9_]{1,64}")
+_LKV_SESSION_GEN_RE = re.compile(r"[A-Za-z0-9_-]{1,32}")
+_LKV_CRC32_RE = re.compile(r"[0-9a-f]{8}")
+_KV_TOKEN_RE = re.compile(r'[ \t\r\n]+|//[^\r\n]*|"([^"\r\n\x00\\]*)"|(\{)|(\})')
+_HTTP_KEY_RE = re.compile(r"^[A-Za-z0-9_./-]{1,128}$")
+
+
+class CorruptedStoreError(RuntimeError):
+    """Raised when an existing persisted store file cannot be decoded or validated."""
+
+
+def _reject_json_constant(token: str):
+    raise ValueError(f"Invalid JSON constant: {token}")
+
+
+def _crc32_hex(raw_bytes: bytes) -> str:
+    return f"{zlib.crc32(raw_bytes) & 0xFFFFFFFF:08x}"
+
+
+def _canonical_lkv_raw(data: dict[str, str]) -> bytes:
+    if not data:
+        return b""
+    entries = sorted((f"{k}\x1f{v}" for k, v in data.items()), key=lambda s: s.encode("utf-8"))
+    return "\x1e".join(entries).encode("utf-8")
+
+
+def _validate_lkv_entry(key: str, value: str) -> None:
+    if not isinstance(key, str) or not _LKV_KEY_RE.fullmatch(key):
+        raise ValueError("invalid LKV key")
+    if not isinstance(value, str) or any(c in value for c in '\r\n\x00\x1f"\\'):
+        raise ValueError("invalid KeyValues text")
+    if value.startswith("~n:"):
+        text = value[3:]
+        if not _LKV_NUMBER.fullmatch(text):
+            raise ValueError("invalid tagged LKV number")
+        number = float(text)
+        if not math.isfinite(number) or (not number and re.search(r"[1-9]", text.lower().partition("e")[0])):
+            raise ValueError("unrepresentable LKV number")
+
+
+def _decode_lkv_raw(raw_bytes: bytes) -> dict[str, str]:
+    """Validate all fields in raw LKV bytes before replacing either copy of a slot."""
+    if len(raw_bytes) > LKV_MAX_RAW_BYTES:
+        raise ValueError("LKV snapshot too large")
+    raw = raw_bytes.decode("utf-8")
+    if not raw:
+        return {}
+    data: dict[str, str] = {}
+    for pair in raw.split("\x1e"):
+        key, sep, value = pair.partition("\x1f")
+        if not sep or not _LKV_KEY_RE.fullmatch(key) or key in data:
+            raise ValueError("missing or duplicate LKV field")
+        _validate_lkv_entry(key, value)
+        data[key] = value
+    return data
+
+
+def _decode_lkv_frame(wire: bytes) -> dict[str, str]:
+    """Validate all fields before replacing either copy of an LKV slot."""
+    if len(wire) > LKV_MAX_RAW_BYTES * 2:
+        raise ValueError("LKV snapshot too large")
+    return _decode_lkv_raw(bytes.fromhex(wire.decode("ascii")))
+
+
+def _parse_kv_text(text: str) -> dict[str, object]:
+    """Parse strict KV1 text produced by `keyvalues()`, rejecting syntax defects and duplicates."""
+    tokens: list[tuple[str, str]] = []
+    pos = 0
+    length = len(text)
+    while pos < length:
+        match = _KV_TOKEN_RE.match(text, pos)
+        if not match:
+            raise ValueError(f"unexpected KV1 syntax at offset {pos}")
+        pos = match.end()
+        if match.group(1) is not None:
+            tokens.append(("STR", match.group(1)))
+        elif match.group(2) is not None:
+            tokens.append(("LBRACE", "{"))
+        elif match.group(3) is not None:
+            tokens.append(("RBRACE", "}"))
+
+    idx = 0
+
+    def parse_block(expect_rbrace: bool) -> dict[str, object]:
+        nonlocal idx
+        out: dict[str, object] = {}
+        while idx < len(tokens):
+            kind, value = tokens[idx]
+            if kind == "RBRACE":
+                if not expect_rbrace:
+                    raise ValueError("unexpected closing brace in KV1")
+                idx += 1
+                return out
+            if kind != "STR":
+                raise ValueError("expected quoted key in KV1")
+            key = value
+            idx += 1
+            if idx >= len(tokens):
+                raise ValueError("truncated KV1 entry")
+            val_kind, val_text = tokens[idx]
+            if val_kind == "STR":
+                idx += 1
+                parsed_val: object = val_text
+            elif val_kind == "LBRACE":
+                idx += 1
+                parsed_val = parse_block(expect_rbrace=True)
+            else:
+                raise ValueError("expected string or block value in KV1")
+            if key in out:
+                raise ValueError(f"duplicate KV1 key: {key}")
+            out[key] = parsed_val
+        if expect_rbrace:
+            raise ValueError("unclosed KV1 block")
+        return out
+
+    root = parse_block(expect_rbrace=False)
+    if not root:
+        raise ValueError("empty KV1 document")
+    return root
+
+
+def _parse_decimal_int(value: object, *, minimum: int = 0) -> int:
+    if not isinstance(value, str) or not value.isascii() or not value.isdigit():
+        raise ValueError("invalid integer field in KV1 metadata")
+    num = int(value, 10)
+    if num < minimum:
+        raise ValueError("integer field below minimum in KV1 metadata")
+    return num
+
+
+@dataclass(frozen=True)
+class _ValidatedSlot:
+    slot: str
+    version: int
+    session_gen: str
+    seq: int
+    commit_gen: int
+    entry_count: int
+    expected_raw_bytes: int
+    crc32: str
+    mtime_ns: int
+    raw_file_bytes: bytes
+    data: dict[str, str]
+
+    @property
+    def rank(self) -> tuple[int, int, int, int]:
+        return (self.version, self.commit_gen, self.seq, self.mtime_ns)
+
+
+def _validate_lkv_file(path: Path, expected_slot: str) -> _ValidatedSlot:
+    raw_file_bytes = path.read_bytes()
+    st = path.stat()
+    text = raw_file_bytes.decode("utf-8")
+    root = _parse_kv_text(text)
+    if len(root) != 1 or "lkv" not in root or not isinstance(root["lkv"], dict):
+        raise ValueError("missing root lkv block")
+    body = root["lkv"]
+    if "slot" in body and body["slot"] != expected_slot:
+        raise ValueError("mismatched slot name")
+    raw_data = body.get("data")
+    if not isinstance(raw_data, dict):
+        raise ValueError("missing data block")
+    data: dict[str, str] = {}
+    for k, v in raw_data.items():
+        if not isinstance(v, str):
+            raise ValueError("nested block inside flat LKV data")
+        _validate_lkv_entry(k, v)
+        data[k] = v
+    if expected_slot == "ot_bookmarks" and not data:
+        raise ValueError("empty bookmark snapshot")
+    if "entry_count" in body:
+        top_count = _parse_decimal_int(body["entry_count"], minimum=0)
+        if top_count != len(data):
+            raise ValueError("top-level entry_count mismatch")
+
+    canonical = _canonical_lkv_raw(data)
+    computed_crc = _crc32_hex(canonical)
+
+    if "__ot_meta__" in body:
+        meta = body["__ot_meta__"]
+        if not isinstance(meta, dict):
+            raise ValueError("invalid __ot_meta__ block")
+        if meta.get("version") != "2":
+            raise ValueError("unsupported __ot_meta__ version")
+        if meta.get("slot") != expected_slot:
+            raise ValueError("mismatched __ot_meta__ slot")
+        session_gen = meta.get("session_gen")
+        if not isinstance(session_gen, str) or not _LKV_SESSION_GEN_RE.fullmatch(session_gen):
+            raise ValueError("invalid __ot_meta__ session_gen")
+        seq = _parse_decimal_int(meta.get("seq"), minimum=1)
+        if "seq" in body and _parse_decimal_int(body["seq"], minimum=1) != seq:
+            raise ValueError("top-level seq mismatch")
+        commit_gen = _parse_decimal_int(meta.get("commit_gen", str(seq)), minimum=1)
+        meta_count = _parse_decimal_int(meta.get("entry_count"), minimum=0)
+        if meta_count != len(data):
+            raise ValueError("__ot_meta__ entry_count mismatch")
+        expected_raw_bytes = _parse_decimal_int(meta.get("expected_raw_bytes"), minimum=0)
+        if expected_raw_bytes != len(canonical):
+            raise ValueError("__ot_meta__ expected_raw_bytes mismatch")
+        meta_crc = meta.get("crc32")
+        if not isinstance(meta_crc, str) or not _LKV_CRC32_RE.fullmatch(meta_crc) or meta_crc != computed_crc:
+            raise ValueError("__ot_meta__ crc32 mismatch")
+        if "crc32_tag" in meta and meta["crc32_tag"] != f"~s:{meta_crc}":
+            raise ValueError("__ot_meta__ crc32_tag mismatch")
+        return _ValidatedSlot(
+            slot=expected_slot,
+            version=2,
+            session_gen=session_gen,
+            seq=seq,
+            commit_gen=commit_gen,
+            entry_count=len(data),
+            expected_raw_bytes=expected_raw_bytes,
+            crc32=meta_crc,
+            mtime_ns=st.st_mtime_ns,
+            raw_file_bytes=raw_file_bytes,
+            data=data,
+        )
+
+    seq = _parse_decimal_int(body["seq"], minimum=0) if "seq" in body else 0
+    return _ValidatedSlot(
+        slot=expected_slot,
+        version=1,
+        session_gen="legacy_v1",
+        seq=seq,
+        commit_gen=seq,
+        entry_count=len(data),
+        expected_raw_bytes=len(canonical),
+        crc32=computed_crc,
+        mtime_ns=st.st_mtime_ns,
+        raw_file_bytes=raw_file_bytes,
+        data=data,
+    )
 
 
 class LocalhostStorageServer:
     """Loopback-only (`127.0.0.1`) HTTP/1.1 service for local custom map state & offline mock responses."""
 
-    def __init__(self, addon_name: str, save_dir: Path = SAVE_DIR, *, unlock_all: bool = True):
+    def __init__(
+        self,
+        addon_name: str,
+        save_dir: Path = SAVE_DIR,
+        *,
+        unlock_all: bool = True,
+        auth_token: str | None = None,
+    ):
         self.addon_name = addon_name
         self.save_dir = Path(save_dir)
         self.save_dir.mkdir(parents=True, exist_ok=True)
         self.save_file = self.save_dir / f"{addon_name}.json"
         self.unlock_all = unlock_all
+        self.auth_token = auth_token
         self._lock = threading.Lock()
         self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), self._make_handler())
         self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
@@ -266,19 +526,26 @@ class LocalhostStorageServer:
         return f"http://127.0.0.1:{self.port}"
 
     def _read_store(self) -> dict:
-        if not self.save_file.is_file():
+        if not self.save_file.exists():
             return {"unlocked_all": self.unlock_all, "records": {}}
         try:
-            data = json.loads(self.save_file.read_text(encoding="utf-8"))
-            data["unlocked_all"] = self.unlock_all
-            return data
-        except Exception:
-            return {"unlocked_all": self.unlock_all, "records": {}}
+            raw_text = self.save_file.read_text(encoding="utf-8")
+            data = json.loads(raw_text, parse_constant=_reject_json_constant)
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            raise CorruptedStoreError(f"Unreadable store file {self.save_file}: {exc}") from exc
+        if not isinstance(data, dict):
+            raise CorruptedStoreError(f"Invalid store root type in {self.save_file}")
+        records = data.get("records")
+        if records is None:
+            data["records"] = {}
+        elif not isinstance(records, dict):
+            raise CorruptedStoreError(f"Invalid records mapping in {self.save_file}")
+        data["unlocked_all"] = self.unlock_all
+        return data
 
     def _write_store(self, payload: dict) -> None:
-        tmp = self.save_file.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        os.replace(tmp, self.save_file)
+        encoded = (json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+        atomic_bytes(self.save_file, encoded)
 
     def _make_handler(self):
         parent = self
@@ -296,12 +563,34 @@ class LocalhostStorageServer:
                 return
 
             def _send_json(self, status: int, obj: dict):
-                raw = json.dumps(obj).encode("utf-8")
+                raw = json.dumps(obj, allow_nan=False).encode("utf-8")
                 self.send_response(status)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Content-Length", str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)
+
+            def _check_auth(self) -> bool:
+                if parent.auth_token is None:
+                    return True
+                supplied = self.headers.get("X-Arcade-Token", "")
+                if not supplied:
+                    auth_header = self.headers.get("Authorization", "")
+                    if auth_header.startswith("Bearer "):
+                        supplied = auth_header[7:]
+                if not supplied or not hmac.compare_digest(supplied, parent.auth_token):
+                    self._send_json(401, {"ok": False, "error": "unauthorized"})
+                    return False
+                return True
+
+            @staticmethod
+            def _extract_local_key(path: str) -> str | None:
+                raw_key = unquote(path[len("/local/") :]).strip("/")
+                if not raw_key:
+                    return "default"
+                if ".." in raw_key or not _HTTP_KEY_RE.fullmatch(raw_key):
+                    return None
+                return raw_key
 
             def do_GET(self):
                 parsed = urlsplit(self.path)
@@ -309,9 +598,19 @@ class LocalhostStorageServer:
                     self._send_json(200, {"ok": True, "addon": parent.addon_name, "unlocked_all": parent.unlock_all})
                     return
                 if parsed.path.startswith("/local/"):
-                    key = unquote(parsed.path[len("/local/") :]).strip("/") or "default"
-                    with parent._lock:
-                        store = parent._read_store()
+                    if not self._check_auth():
+                        return
+                    key = self._extract_local_key(parsed.path)
+                    if key is None:
+                        self._send_json(400, {"ok": False, "error": "invalid_key"})
+                        return
+                    try:
+                        with parent._lock:
+                            store = parent._read_store()
+                    except CorruptedStoreError as exc:
+                        logging.getLogger(__name__).warning("HTTP store read refused (%s)", exc)
+                        self._send_json(500, {"ok": False, "error": "corrupted_store"})
+                        return
                     self._send_json(
                         200,
                         {"ok": True, "unlocked_all": parent.unlock_all, "key": key, "value": store.get("records", {}).get(key, {})},
@@ -333,18 +632,40 @@ class LocalhostStorageServer:
                     self.close_connection = True
                     self._send_json(413, {"ok": False, "error": "payload_too_large"})
                     return
-                raw = self.rfile.read(length) if length > 0 else b"{}"
+                if length > 0:
+                    raw = self.rfile.read(length)
+                    if len(raw) != length:
+                        self.close_connection = True
+                        self._send_json(400, {"ok": False, "error": "truncated_body"})
+                        return
+                else:
+                    raw = b"{}"
                 try:
-                    body = json.loads(raw.decode("utf-8", errors="replace")) if raw else {}
-                except Exception:
-                    body = {"raw": raw.decode("utf-8", errors="replace")}
+                    body = json.loads(raw.decode("utf-8"), parse_constant=_reject_json_constant)
+                except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+                    self._send_json(400, {"ok": False, "error": "invalid_json"})
+                    return
 
                 if parsed.path.startswith("/local/"):
-                    key = unquote(parsed.path[len("/local/") :]).strip("/") or "default"
-                    with parent._lock:
-                        store = parent._read_store()
-                        store.setdefault("records", {})[key] = body
-                        parent._write_store(store)
+                    if not self._check_auth():
+                        return
+                    key = self._extract_local_key(parsed.path)
+                    if key is None:
+                        self._send_json(400, {"ok": False, "error": "invalid_key"})
+                        return
+                    try:
+                        with parent._lock:
+                            store = parent._read_store()
+                            store.setdefault("records", {})[key] = body
+                            parent._write_store(store)
+                    except CorruptedStoreError as exc:
+                        logging.getLogger(__name__).warning("HTTP store write refused (%s)", exc)
+                        self._send_json(500, {"ok": False, "error": "corrupted_store"})
+                        return
+                    except (OSError, ValueError) as exc:
+                        logging.getLogger(__name__).warning("HTTP store write failed (%s)", exc)
+                        self._send_json(500, {"ok": False, "error": "write_failed"})
+                        return
                     self._send_json(200, {"ok": True, "saved": key, "unlocked_all": parent.unlock_all})
                     return
                 self._send_json(200, {"ok": True, "success": True, "unlocked_all": parent.unlock_all, "data": body})
@@ -362,7 +683,7 @@ class LocalhostStorageServer:
 
 
 class LKVStoreDaemon:
-    """LKV/1 zero-HTTP localhost persistence watcher (`[LKV_SAVE]` -> `scripts/lkv/<slot>.kv`)."""
+    """LKV/2 zero-HTTP localhost persistence watcher (`[LKV_SAVE]` -> `scripts/lkv/<slot>.kv`)."""
 
     def __init__(
         self,
@@ -382,10 +703,20 @@ class LKVStoreDaemon:
         self.lkv_dir.mkdir(parents=True, exist_ok=True)
         self.backup_dir = Path(backup_root) / "lkv" / addon_name
         self.backup_dir.mkdir(parents=True, exist_ok=True)
-        self.partial: dict[tuple[str, int], dict[int, bytes]] = {}
-        self.totals: dict[tuple[str, int], int] = {}
-        self.timestamps: dict[tuple[str, int], float] = {}
+        self.partial: dict[tuple[str, str, int], dict[int, bytes]] = {}
+        self.frame_meta: dict[tuple[str, str, int], tuple[int, int, int, str]] = {}
+        self.timestamps: dict[tuple[str, str, int], float] = {}
+        self.slot_session: dict[str, str] = {}
+        self.seen_sessions: dict[str, list[str]] = {}
         self.highest_seq: dict[str, int] = {}
+        self.seen_session_seqs: dict[tuple[str, str], int] = {}
+        self.retired_sessions: dict[str, set[str]] = {}
+        self.commit_gens: dict[str, int] = {}
+        self.ack_slots: dict[str, dict[str, str]] = {}
+
+        for directory in (self.lkv_dir, self.backup_dir):
+            for partial in directory.glob("*.partial"):
+                partial.unlink(missing_ok=True)
 
         if reset_progress:
             for d in (self.lkv_dir, self.backup_dir):
@@ -393,70 +724,408 @@ class LKVStoreDaemon:
                     if kv_file.name != "session.kv":
                         kv_file.unlink(missing_ok=True)
         else:
-            for saved_kv in self.backup_dir.glob("*.kv"):
-                shutil.copy2(saved_kv, self.lkv_dir / saved_kv.name)
+            self._recover_on_startup()
 
-        self._write_kv(
+        self._write_ack()
+        atomic_bytes(
             self.lkv_dir / "session.kv",
-            {
-                "token": self.token,
-                "enabled": "1",
-                "unlocked_all": "1" if self.unlock_all else "0",
-                "progression_mode": "unlock_all" if self.unlock_all else "normal",
-                "terrain_skin": terrain_skin,
-            },
+            (
+                keyvalues(
+                    {
+                        "lkv": {
+                            "token": self.token,
+                            "enabled": "1",
+                            "protocol": LKV_PROTOCOL_VERSION,
+                            "ack_file": f"scripts/lkv/{LKV_ACK_FILENAME}",
+                            "unlocked_all": "1" if self.unlock_all else "0",
+                            "progression_mode": "unlock_all" if self.unlock_all else "normal",
+                            "terrain_skin": terrain_skin,
+                        }
+                    }
+                )
+                + "\n"
+            ).encode("utf-8"),
+            mode=0o600,
         )
+
+    def _recover_on_startup(self) -> None:
+        logger = logging.getLogger(__name__)
+        candidate_slots: set[str] = set()
+        for directory in (self.lkv_dir, self.backup_dir):
+            for kv_file in directory.glob("*.kv"):
+                slot = kv_file.stem
+                if slot in LKV_RESERVED_SLOTS or not _LKV_SLOT_RE.fullmatch(slot):
+                    continue
+                candidate_slots.add(slot)
+
+        for slot in sorted(candidate_slots):
+            live_path = self.lkv_dir / f"{slot}.kv"
+            bak_path = self.backup_dir / f"{slot}.kv"
+            live_rec: _ValidatedSlot | None = None
+            bak_rec: _ValidatedSlot | None = None
+
+            if live_path.is_file():
+                try:
+                    live_rec = _validate_lkv_file(live_path, slot)
+                except (OSError, UnicodeDecodeError, ValueError) as exc:
+                    logger.warning("LKV startup recovery: invalid live slot %s (%s)", slot, exc)
+
+            if bak_path.is_file():
+                try:
+                    bak_rec = _validate_lkv_file(bak_path, slot)
+                except (OSError, UnicodeDecodeError, ValueError) as exc:
+                    logger.warning("LKV startup recovery: invalid backup slot %s (%s)", slot, exc)
+
+            chosen: _ValidatedSlot | None = None
+            if live_rec is not None and bak_rec is not None:
+                if live_rec.rank >= bak_rec.rank:
+                    chosen = live_rec
+                    if live_rec.raw_file_bytes != bak_rec.raw_file_bytes:
+                        atomic_bytes(bak_path, live_rec.raw_file_bytes)
+                else:
+                    chosen = bak_rec
+                    atomic_bytes(live_path, bak_rec.raw_file_bytes)
+            elif live_rec is not None:
+                chosen = live_rec
+                atomic_bytes(bak_path, live_rec.raw_file_bytes)
+            elif bak_rec is not None:
+                chosen = bak_rec
+                atomic_bytes(live_path, bak_rec.raw_file_bytes)
+            else:
+                logger.warning("LKV startup recovery: preserving unreadable damaged slot %s", slot)
+                self.ack_slots[slot] = {"status": "corrupt", "slot": slot}
+                continue
+
+            self.commit_gens[slot] = chosen.commit_gen
+            self.slot_session[slot] = chosen.session_gen
+            self.seen_sessions[slot] = [chosen.session_gen]
+            self.highest_seq[slot] = chosen.seq
+            self.seen_session_seqs[(slot, chosen.session_gen)] = chosen.seq
+            self.ack_slots[slot] = {
+                "status": "committed",
+                "version": str(chosen.version),
+                "slot": slot,
+                "session_gen": chosen.session_gen,
+                "seq": str(chosen.seq),
+                "commit_gen": str(chosen.commit_gen),
+                "entry_count": str(chosen.entry_count),
+                "expected_raw_bytes": str(chosen.expected_raw_bytes),
+                "crc32": chosen.crc32,
+                "crc32_tag": f"~s:{chosen.crc32}",
+            }
 
     def _write_kv(self, path: Path, data: dict) -> None:
         atomic_bytes(path, (keyvalues({"lkv": data}) + "\n").encode("utf-8"))
 
-    def accept(self, line: bytes) -> None:
-        m = LKV_SAVE_LINE.search(line)
-        if not m or m.group(1).decode("ascii") != self.token:
-            return
-        slot = m.group(2).decode("ascii")
-        seq = int(m.group(3).decode("ascii"), 16)
-        part, total = int(m.group(4)), int(m.group(5))
-        chunk_hex = m.group(6)
-        if seq <= self.highest_seq.get(slot, 0) or not (1 <= part <= total <= 256) or len(chunk_hex) % 2 != 0:
-            return
-        now = time.monotonic()
-        for k in [k for k, ts in self.timestamps.items() if now - ts > 120.0]:
+    def _write_ack(self) -> None:
+        self._write_kv(
+            self.lkv_dir / LKV_ACK_FILENAME,
+            {"ack_version": "2", "slots": self.ack_slots},
+        )
+
+    def _record_failure(self, slot: str, session_gen: str, seq: int, reason: str) -> None:
+        safe_reason = "".join(ch if ch not in '\r\n\x00"\\' else " " for ch in str(reason)).strip()[:96] or "rejected"
+        existing = self.ack_slots.get(slot)
+        if existing is not None and existing.get("status") in ("committed", "corrupt"):
+            entry = dict(existing)
+        else:
+            entry = {
+                "status": "failed",
+                "slot": slot,
+                "session_gen": session_gen,
+                "seq": str(seq),
+                "reason": safe_reason,
+            }
+        entry["failed_status"] = "failed"
+        entry["failed_session_gen"] = session_gen
+        entry["failed_seq"] = str(seq)
+        entry["failed_reason"] = safe_reason
+        self.ack_slots[slot] = entry
+        try:
+            self._write_ack()
+        except OSError:
+            pass
+
+    def expire_incomplete(self, now: float | None = None) -> int:
+        if not self.timestamps:
+            return 0
+        if now is None:
+            now = time.monotonic()
+        expired = [k for k, ts in self.timestamps.items() if now - ts > 120.0]
+        if not expired:
+            return 0
+        logger = logging.getLogger(__name__)
+        expired_incomplete = 0
+        for k in expired:
             self.timestamps.pop(k, None)
             self.partial.pop(k, None)
-            self.totals.pop(k, None)
-        key = (slot, seq)
-        if key not in self.totals:
-            if len(self.totals) >= 32:
-                return
-            self.totals[key], self.partial[key], self.timestamps[key] = total, {}, now
-        if self.totals[key] != total:
-            return
+            meta = self.frame_meta.pop(k, None)
+            if meta is not None and meta[0] > 0:
+                exp_gen, exp_slot, exp_seq = k
+                expired_incomplete += 1
+                logger.warning(
+                    "LKV expired incomplete frame set %s gen=%s seq=%d",
+                    exp_slot, exp_gen, exp_seq,
+                )
+                self._record_failure(exp_slot, exp_gen, exp_seq, "incomplete_timeout")
+        return expired_incomplete
+
+    def _poison_key(self, key: tuple[str, str, int], now: float) -> None:
+        if key in self.frame_meta or len(self.frame_meta) < 32:
+            self.frame_meta[key] = (0, 0, 0, "")
+            self.partial[key] = {}
+            self.timestamps[key] = now
+
+    def accept(self, line: bytes) -> bool:
+        m = LKV_SAVE_LINE.search(line)
+        if not m or not hmac.compare_digest(m.group(1).decode("ascii"), self.token):
+            return False
+        session_gen = m.group(2).decode("ascii")
+        seq = int(m.group(3).decode("ascii"), 10)
+        slot = m.group(4).decode("ascii")
+        if slot in LKV_RESERVED_SLOTS or seq < 1:
+            return False
+        if session_gen in self.retired_sessions.get(slot, ()):
+            return False
+        if seq <= self.seen_session_seqs.get((slot, session_gen), 0):
+            return False
+
+        expected_raw_bytes = int(m.group(5).decode("ascii"), 10)
+        expected_entry_count = int(m.group(6).decode("ascii"), 10)
+        crc32_hex = m.group(7).decode("ascii")
+        part = int(m.group(8).decode("ascii"), 10)
+        total = int(m.group(9).decode("ascii"), 10)
+        chunk_hex = m.group(10) or b""
+
+        now = time.monotonic()
+        self.expire_incomplete(now)
+
+        key = (session_gen, slot, seq)
+        logger = logging.getLogger(__name__)
+
+        def reject_frame(reason: str) -> bool:
+            self._poison_key(key, now)
+            logger.warning(
+                "LKV rejected frame %s gen=%s seq=%d part=%d/%d (%s)",
+                slot, session_gen, seq, part, total, reason,
+            )
+            self._record_failure(slot, session_gen, seq, reason)
+            return False
+
+        if expected_raw_bytes > LKV_MAX_RAW_BYTES:
+            return reject_frame("expected_raw_bytes exceeds limit")
+        if (expected_raw_bytes == 0) != (expected_entry_count == 0):
+            return reject_frame("inconsistent raw byte length and entry count")
+        if not (1 <= part <= total <= LKV_MAX_FRAMES):
+            return reject_frame("frame ordinal out of range")
+        expected_total = max(1, (expected_raw_bytes * 2 + LKV_FRAME_HEX_CHARS - 1) // LKV_FRAME_HEX_CHARS)
+        if total != expected_total:
+            return reject_frame("frame count mismatch")
+        if len(chunk_hex) % 2 != 0 or len(chunk_hex) > LKV_FRAME_HEX_CHARS:
+            return reject_frame("invalid frame hex length")
+        if part < total:
+            if len(chunk_hex) != LKV_FRAME_HEX_CHARS:
+                return reject_frame("truncated nonfinal frame")
+        else:
+            expected_last_hex = expected_raw_bytes * 2 - (total - 1) * LKV_FRAME_HEX_CHARS
+            if len(chunk_hex) != expected_last_hex:
+                return reject_frame("truncated or oversized final frame")
+
+        meta_tuple = (total, expected_raw_bytes, expected_entry_count, crc32_hex)
+        seen_list = self.seen_sessions.setdefault(slot, [])
+        if session_gen not in seen_list:
+            seen_list.append(session_gen)
+        if key not in self.frame_meta:
+            if len(self.frame_meta) >= 32:
+                return False
+            self.frame_meta[key], self.partial[key], self.timestamps[key] = meta_tuple, {}, now
+        existing = self.partial[key].get(part)
+        if self.frame_meta[key] != meta_tuple or (existing is not None and existing != chunk_hex):
+            # A conflicting retry cannot complete a hybrid snapshot. Retain
+            # the rejection until ordinary incomplete-frame expiry.
+            return reject_frame("conflicting frame")
+
         self.partial[key][part] = chunk_hex
         if len(self.partial[key]) < total:
-            return
-        wire_hex = b"".join(self.partial[key][i] for i in range(1, total + 1)).decode("ascii")
+            return False
+
+        wire_hex = b"".join(self.partial[key][i] for i in range(1, total + 1))
         self.partial.pop(key, None)
-        self.totals.pop(key, None)
+        self.frame_meta.pop(key, None)
         self.timestamps.pop(key, None)
         try:
-            raw = bytes.fromhex(wire_hex).decode("utf-8")
-            parsed: dict[str, str] = {}
-            if raw:
-                for pair in raw.split("\x1e"):
-                    if "\x1f" in pair:
-                        k, v = pair.split("\x1f", 1)
-                        if re.fullmatch(r"[A-Za-z0-9_./-]+", k) and not any(c in v for c in '\r\n\x00"\\'):
-                            parsed[k] = v
+            raw_bytes = bytes.fromhex(wire_hex.decode("ascii"))
+            if len(raw_bytes) != expected_raw_bytes:
+                raise ValueError("reconstructed byte length mismatch")
+            if _crc32_hex(raw_bytes) != crc32_hex:
+                raise ValueError("CRC32 mismatch")
+            parsed = _decode_lkv_raw(raw_bytes)
+            if len(parsed) != expected_entry_count:
+                raise ValueError("entry count mismatch")
+            if slot == "ot_bookmarks" and not parsed:
+                raise ValueError("empty bookmark replacement")
+
+            sorted_data = dict(sorted(parsed.items(), key=lambda kv: kv[0].encode("utf-8")))
+            canonical_raw = _canonical_lkv_raw(sorted_data)
+            stored_crc = _crc32_hex(canonical_raw)
+            next_commit_gen = self.commit_gens.get(slot, 0) + 1
+            meta = {
+                "version": "2",
+                "slot": slot,
+                "session_gen": session_gen,
+                "seq": str(seq),
+                "commit_gen": str(next_commit_gen),
+                "expected_raw_bytes": str(len(canonical_raw)),
+                "entry_count": str(expected_entry_count),
+                "crc32": stored_crc,
+                "crc32_tag": f"~s:{stored_crc}",
+            }
+            payload = {
+                "slot": slot,
+                "seq": str(seq),
+                "entry_count": str(expected_entry_count),
+                "__ot_meta__": meta,
+                "data": sorted_data,
+            }
+            live = self.lkv_dir / f"{slot}.kv"
+            previous = live.read_bytes() if live.exists() else None
+            self._write_kv(live, payload)
+            try:
+                verified = _validate_lkv_file(live, slot)
+                if (
+                    verified.commit_gen != next_commit_gen
+                    or verified.crc32 != stored_crc
+                    or verified.entry_count != expected_entry_count
+                    or verified.expected_raw_bytes != len(canonical_raw)
+                ):
+                    raise ValueError("post-write live verification failed")
+                self._write_kv(self.backup_dir / f"{slot}.kv", payload)
+            except (OSError, ValueError):
+                if previous is None:
+                    live.unlink(missing_ok=True)
+                else:
+                    atomic_bytes(live, previous)
+                raise
+
+            retired = self.retired_sessions.setdefault(slot, set())
+            prev_gen = self.slot_session.get(slot)
+            if prev_gen is not None and prev_gen != session_gen:
+                retired.add(prev_gen)
+            seen_list = self.seen_sessions.setdefault(slot, [])
+            if session_gen in seen_list:
+                cut = seen_list.index(session_gen)
+                for earlier_gen in seen_list[:cut]:
+                    if earlier_gen != session_gen:
+                        retired.add(earlier_gen)
+                self.seen_sessions[slot] = [g for g in seen_list[cut:] if g not in retired]
+            else:
+                for earlier_gen in seen_list:
+                    if earlier_gen != session_gen:
+                        retired.add(earlier_gen)
+                self.seen_sessions[slot] = [session_gen]
+            self.slot_session[slot] = session_gen
             self.highest_seq[slot] = seq
-            payload = {"slot": slot, "seq": str(seq), "data": parsed}
-            self._write_kv(self.lkv_dir / f"{slot}.kv", payload)
-            self._write_kv(self.backup_dir / f"{slot}.kv", payload)
-        except Exception:
-            return
+            self.seen_session_seqs[(slot, session_gen)] = seq
+            self.commit_gens[slot] = next_commit_gen
+
+            stale_keys = [
+                k for k in self.frame_meta
+                if k[1] == slot and (k[0] in self.retired_sessions.get(slot, ()) or (k[0] == session_gen and k[2] <= seq))
+            ]
+            for k in stale_keys:
+                self.frame_meta.pop(k, None)
+                self.partial.pop(k, None)
+                self.timestamps.pop(k, None)
+
+            self.ack_slots[slot] = {
+                "status": "committed",
+                "version": "2",
+                "slot": slot,
+                "session_gen": session_gen,
+                "seq": str(seq),
+                "commit_gen": str(next_commit_gen),
+                "entry_count": str(len(sorted_data)),
+                "expected_raw_bytes": str(len(canonical_raw)),
+                "crc32": stored_crc,
+                "crc32_tag": f"~s:{stored_crc}",
+            }
+            self._write_ack()
+            return True
+        except (OSError, ValueError) as exc:
+            logger.warning("LKV rejected snapshot %s gen=%s seq=%d (%s)", slot, session_gen, seq, exc)
+            self._record_failure(slot, session_gen, seq, str(exc))
+            return False
 
     def close(self) -> None:
         (self.lkv_dir / "session.kv").unlink(missing_ok=True)
+
+
+def drain_console_log(
+    reader: LogReader,
+    lkv_daemon: LKVStoreDaemon | None = None,
+    dispatcher: Dispatcher | None = None,
+    *,
+    flush_incomplete: bool = False,
+    echo_lines: bool = False,
+) -> int:
+    """Drain all remaining unread lines from `reader` into `dispatcher` and `lkv_daemon`."""
+    count = 0
+    while True:
+        prev_pos = reader.position
+        lines = reader.read()
+        for line in lines:
+            count += 1
+            if dispatcher is not None:
+                dispatcher.accept(line)
+            if lkv_daemon is not None:
+                lkv_daemon.accept(line)
+            if (
+                echo_lines
+                and (b"[AGHS_HTTP_PROBE]" in line or b"[OUTWORLD_TAVERN]" in line or b"[HOMM_" in line)
+                and b"[LKV_SAVE]" not in line
+                and b"[AGHS_HTTP_REQUEST]" not in line
+            ):
+                print(line.decode("utf-8", errors="replace").rstrip(), flush=True)
+        if not lines and reader.position == prev_pos:
+            break
+    if flush_incomplete and reader.incomplete:
+        tail = reader.incomplete
+        reader.incomplete = b""
+        count += 1
+        if dispatcher is not None:
+            dispatcher.accept(tail)
+        if lkv_daemon is not None:
+            lkv_daemon.accept(tail)
+        if (
+            echo_lines
+            and (b"[AGHS_HTTP_PROBE]" in tail or b"[OUTWORLD_TAVERN]" in tail or b"[HOMM_" in tail)
+            and b"[LKV_SAVE]" not in tail
+            and b"[AGHS_HTTP_REQUEST]" not in tail
+        ):
+            print(tail.decode("utf-8", errors="replace").rstrip(), flush=True)
+    if lkv_daemon is not None:
+        lkv_daemon.expire_incomplete()
+    if dispatcher is not None:
+        dispatcher.drain()
+    return count
+
+
+def run_bridge_tail_loop(
+    reader: LogReader,
+    lkv_daemon: LKVStoreDaemon | None = None,
+    dispatcher: Dispatcher | None = None,
+    *,
+    should_stop: Callable[[], bool],
+    poll_interval: float = 0.05,
+    echo_lines: bool = True,
+) -> None:
+    """Tail `console.log` until `should_stop()` returns True, draining all unread lines before returning."""
+    while True:
+        exiting = should_stop()
+        drain_console_log(reader, lkv_daemon, dispatcher, flush_incomplete=exiting, echo_lines=echo_lines)
+        if exiting:
+            return
+        time.sleep(poll_interval)
 
 
 class AddonLock:
@@ -925,6 +1594,7 @@ def serve_arcade_session(
     local_server: LocalhostStorageServer | None = None
     lkv_daemon: LKVStoreDaemon | None = None
     dispatcher: Dispatcher | None = None
+    reader: LogReader | None = None
     child: subprocess.Popen | None = None
     child_pgid: int | None = None
     tracked_via_proc = False
@@ -940,12 +1610,14 @@ def serve_arcade_session(
             signal.signal(signal.SIGTERM, _handle_sigterm)
             installed_sigterm = True
 
-        local_server = LocalhostStorageServer(addon_name, unlock_all=unlock_all).start()
-        token = secrets.token_hex(16)
-        mailbox = Mailbox(addon, token)
+        ahb_token = secrets.token_hex(16)
+        lkv_token = secrets.token_hex(16)
+        local_server = LocalhostStorageServer(addon_name, unlock_all=unlock_all, auth_token=ahb_token).start()
+        mailbox = Mailbox(addon, ahb_token)
         mailbox.write(
             addon / "scripts" / "aghs_http_bridge.txt",
-            {"token": token, "probe": int(probe), "local_origin": local_server.origin, "unlocked_all": 1 if unlock_all else 0},
+            {"token": ahb_token, "probe": int(probe), "local_origin": local_server.origin, "unlocked_all": 1 if unlock_all else 0},
+            mode=0o600,
         )
         # The server chooses its two startup mounts before addon console commands can run.
         extra = extra_args or []
@@ -954,7 +1626,7 @@ def serve_arcade_session(
             terrain_skin,
         )
         lkv_daemon = LKVStoreDaemon(
-            addon, addon_name, token, unlock_all=unlock_all, reset_progress=reset_progress, terrain_skin=session_skin,
+            addon, addon_name, lkv_token, unlock_all=unlock_all, reset_progress=reset_progress, terrain_skin=session_skin,
         )
         policy = DestinationPolicy(allowed_origins or (), test_loopback=allow_loopback)
 
@@ -1003,7 +1675,7 @@ def serve_arcade_session(
                 child_pgid = child.pid
             tracked_via_proc = cmd[0] == "steam"
 
-        print(f"[arcade] Localhost HTTP & LKV/1 storage active ({local_server.origin})", flush=True)
+        print(f"[arcade] Localhost HTTP & LKV/2 storage active ({local_server.origin})", flush=True)
         print(f"[arcade] Watching {console_log}", flush=True)
         print(f"[arcade] Console shortcut: sv_lan {'1' if lan_only else '0'}; dota_launch_custom_game {addon_name} {map_name}", flush=True)
 
@@ -1011,7 +1683,8 @@ def serve_arcade_session(
         dota_gone_since: float | None = None
         launch_time = time.monotonic()
 
-        while True:
+        def _should_stop() -> bool:
+            nonlocal saw_dota_pid, dota_gone_since
             live_pids = find_native_dota_pids(expected_addon=addon_name, include_proton=True) if launch else []
             if live_pids:
                 saw_dota_pid = True
@@ -1021,23 +1694,25 @@ def serve_arcade_session(
 
             if child is not None and not tracked_via_proc:
                 if child.poll() is not None:
-                    break
+                    return True
                 # Proton / pressure-vessel `waitforexitandrun` can linger up to 120s on `wineserver` after `dota2.exe` exits:
                 if dota_gone_since is not None and (time.monotonic() - dota_gone_since) >= 1.5:
-                    break
+                    return True
             elif tracked_via_proc:
                 if saw_dota_pid and not live_pids and dota_gone_since is not None and (time.monotonic() - dota_gone_since) >= 1.0:
-                    break
+                    return True
                 elif not saw_dota_pid and time.monotonic() - launch_time > 90.0:
                     raise RuntimeError("Timed out waiting 90s for Steam to start Dota 2.")
+            return False
 
-            for line in reader.read():
-                dispatcher.accept(line)
-                lkv_daemon.accept(line)
-                if b"[AGHS_HTTP_PROBE]" in line or b"[OUTWORLD_TAVERN]" in line or b"[HOMM_" in line:
-                    print(line.decode("utf-8", errors="replace").rstrip(), flush=True)
-            dispatcher.drain()
-            time.sleep(0.05)
+        run_bridge_tail_loop(
+            reader,
+            lkv_daemon,
+            dispatcher,
+            should_stop=_should_stop,
+            poll_interval=0.05,
+            echo_lines=True,
+        )
 
         return (child.returncode if child and not tracked_via_proc else 0) or 0
     except KeyboardInterrupt:
@@ -1070,6 +1745,8 @@ def serve_arcade_session(
                     pass
         if launch:
             _terminate_verified_session_pids(addon_name, child_pgid=child_pgid, timeout_sec=4.0)
+        if reader is not None and (lkv_daemon is not None or dispatcher is not None):
+            drain_console_log(reader, lkv_daemon, dispatcher, flush_incomplete=True, echo_lines=True)
         if dispatcher is not None:
             dispatcher.close()
         if lkv_daemon is not None:

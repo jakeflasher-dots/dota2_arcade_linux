@@ -559,8 +559,8 @@ class SkinchangerWorkspace:
         if low in self.alias_to_uid:
             return self.alias_to_uid[low]
         raise SkinchangerValidationError(
-            f"Unknown target UID {raw_token!r} (expected CM002..CM138 / CMD_<hero> / cmd_default_<hero>, "
-            "EB001..EB026, ED001..ED026 / EC001..EC047, or '-' / 'SKIP')."
+            f"Unknown target UID {raw_token!r}. Use a roster UID (CM, EB, ED or EC), "
+            "a commander ID, CMD_<hero>, '-' or 'SKIP'."
         )
 
     def _category_of_uid(self, uid: str) -> str:
@@ -590,13 +590,13 @@ class SkinchangerWorkspace:
             slots = [*cm_uids, *ec_uids]
             if not slots:
                 raise SkinchangerValidationError(
-                    f"Hero {hero_npc!r} (row #{h_list[0].index}) has 0 CM* Commanders and 0 EC* HERO_CREEP_UNIT creeps."
+                    f"Hero {hero_npc!r} (row #{h_list[0].index}) has no matching Commander or hero creep."
                 )
             if len(h_list) > len(slots):
                 raise SkinchangerValidationError(
                     f"--mode auto received {len(h_list)} loadouts for {hero_npc} "
                     f"(rows {[x.index for x in h_list]}); maximum is {len(slots)} "
-                    f"(1st..{len(cm_uids)}th->CM* {cm_uids}, next->EC* {ec_uids})."
+                    f"(Commanders {cm_uids}, then hero creeps {ec_uids})."
                 )
 
             for ld, tgt_uid in zip(h_list, slots):
@@ -645,8 +645,7 @@ class SkinchangerWorkspace:
         return self._expand_boss_twin_mirrors(planned)
 
     def _expand_boss_twin_mirrors(self, planned: list[PlannedMutation]) -> list[PlannedMutation]:
-        """Auto-mirror TANK Act/Sovereign Boss (`EB001..EB013`) mutations onto paired `EB014..EB026` ASSASSIN twins
-        unless the twin is already explicitly targeted in the same batch."""
+        """Mirror each tank's outfit to its paired assassin unless the batch targets the twin directly."""
         explicit_uids = {pm.target_uid for pm in planned}
         expanded: list[PlannedMutation] = []
         for pm in planned:
@@ -1180,7 +1179,7 @@ class SkinchangerWorkspace:
                 if p_snap and existing_iv.get("p_snap") != p_snap:
                     existing_iv["p_snap"] = p_snap
                     self.dirty_paths.add(self.econ_vfx_path)
-            elif p_create or p_repl or p_comb or p_snap or attached_ps:
+            elif p_create or p_repl or p_comb or p_snap or attached_ps or entity_models:
                 new_iv_row: dict[str, Any] = {
                     "record_type": "item_vfx",
                     "def_id": ds,

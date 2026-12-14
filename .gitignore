@@ -58,12 +58,15 @@ addons/outworld_tavern/src/panorama/generated/
 addons/outworld_tavern/content/panorama/styles/custom_game/ot_factions_generated.css
 addons/outworld_tavern/content/panorama/styles/custom_game/ot_fontsizes_generated.css
 addons/outworld_tavern/content/panorama/styles/custom_game/ot_icon_precache.css
+addons/outworld_tavern/content/panorama/images/custom_game/commander_portraits/
+addons/outworld_tavern/game/panorama/images/custom_game/commander_portraits/
 addons/outworld_tavern/content/panorama/scripts/custom_game/*.js
 addons/outworld_tavern/game/materials/overviews/*
 addons/outworld_tavern/game/panorama/layout/custom_game/*.vxml_c
 addons/outworld_tavern/game/panorama/scripts/custom_game/*.vjs_c
 addons/outworld_tavern/game/panorama/styles/custom_game/*.vcss_c
 addons/outworld_tavern/game/particles/units/
+addons/outworld_tavern/game/models/ot_hitbox_units/*_composite_*.vmdl_c
 addons/outworld_tavern/game/maps/cavern_assets/particles/lamp_roshpit_carnival_tintable.vpcf_c
 addons/outworld_tavern/game/particles/status_fx/
 addons/outworld_tavern/game/particles/models/
