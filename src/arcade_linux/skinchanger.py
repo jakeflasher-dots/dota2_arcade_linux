@@ -1253,8 +1253,6 @@ class SkinchangerWorkspace:
                 rec["source_name_zh"] = ld.hero_zh
             if "source_name_en" in rec:
                 rec["source_name_en"] = ld.hero_en
-            if "unit_title_zh" in rec:
-                rec["unit_title_zh"] = f"{ld.hero_zh}·{ld.skin_name_zh}"[:36]
             if "unit_title_en" in rec:
                 rec["unit_title_en"] = f"{ld.hero_en} — {ld.skin_name_en}"[:64]
             if "bundle_def_id" in rec:
@@ -1274,9 +1272,16 @@ class SkinchangerWorkspace:
                     same_hero=same_hero,
                     prefer_captain_suffix=(cat == "EB"),
                 )
-                if cat == "EB" and str(rec.get("combat_role") or "").upper() == "ASSASSIN" and not short_zh.endswith("死士"):
-                    short_zh = (short_zh[:4] + "死士")[:6]
                 rec["short_name_zh"] = short_zh
+                if "unit_title_zh" in rec:
+                    rec["unit_title_zh"] = short_zh
+            elif "unit_title_zh" in rec:
+                rec["unit_title_zh"] = sanitize_short_cjk(
+                    "",
+                    ld.hero_zh,
+                    str(rec.get("short_name_zh") or ""),
+                    same_hero=True,
+                )
 
             self.dirty_paths.add(self.units_dir / unit_file_by_cat[cat])
 

@@ -2152,25 +2152,476 @@ def validate_panorama_xml_text(
                     seen_defines[d_name] = (rel, d_line, norm_val)
 
 
+_PX_VALUE_RE = re.compile(r"^\s*(?:([+-]?\d+(?:\.\d+)?)\s*px|([+-]?0(?:\.0+)?))\s*$", re.IGNORECASE)
+_SE_FORBIDDEN_TAGS = frozenset({"Button", "TextEntry", "DropDown", "ToggleButton", "Slider"})
+_SE_FORBIDDEN_CSS_PROPS = frozenset({
+    "margin",
+    "margin-top",
+    "align",
+    "position",
+    "transform",
+    "x",
+    "y",
+    "animation",
+    "animation-name",
+    "pre-transform-scale2d",
+    "ui-scale",
+})
+_SE_HUD_FLIPPED_RE = re.compile(r"\.HudFlipped(?![A-Za-z0-9_-])")
+_SE_NATIVE_SHOP_OPEN_RE = re.compile(r"\.NativeShopOpen(?![A-Za-z0-9_-])")
+_SE_MINIMAP_SEL_RE = re.compile(r"\.Minimap[A-Za-z0-9_-]*")
+
+
+def _strip_css_not_clauses(sel: str) -> str:
+    """Strip `:not(...)` functional pseudo-classes before positive token matching."""
+    if ":not(" not in sel.lower():
+        return sel
+    out: list[str] = []
+    idx = 0
+    n = len(sel)
+    while idx < n:
+        m = _CSS_NOT_CASE_RE.search(sel, idx)
+        if m is None:
+            out.append(sel[idx:])
+            break
+        out.append(sel[idx : m.start()])
+        pdepth = 1
+        cur = m.end()
+        while cur < n and pdepth > 0:
+            ch = sel[cur]
+            if ch == "(":
+                pdepth += 1
+            elif ch == ")":
+                pdepth -= 1
+            cur += 1
+        idx = cur
+    return "".join(out)
+
+
+def _iter_css_style_rules(cleaned: str) -> list[tuple[str, dict[str, str]]]:
+    """Extract top-level CSS style rules `(selector_hdr, decls)` using the quote/url-aware `_CSS_PUNCT_RE` scanner."""
+    rules: list[tuple[str, dict[str, str]]] = []
+    # state: 0 = top-level, 1 = inside @keyframes, 2 = style declarations, 3 = keyframe step declarations
+    state = 0
+    last_pos = 0
+    cur_hdr = ""
+    cur_decls: dict[str, str] = {}
+
+    def _add_decl(stmt: str) -> None:
+        part = stmt.strip()
+        if not part or ":" not in part:
+            return
+        prop, val = part.split(":", 1)
+        cur_decls[prop.strip().lower()] = val.strip()
+
+    for m in _CSS_PUNCT_RE.finditer(cleaned):
+        tok = m.group(0)
+        if tok not in ("{", "}", ";"):
+            continue
+        if state == 0:
+            if tok == ";":
+                last_pos = m.end()
+            elif tok == "{":
+                hdr = cleaned[last_pos : m.start()].strip()
+                if hdr.startswith("@"):
+                    state = 1
+                else:
+                    cur_hdr = hdr
+                    cur_decls = {}
+                    state = 2
+                last_pos = m.end()
+        elif state == 1:
+            if tok == "}":
+                state = 0
+                last_pos = m.end()
+            elif tok == "{":
+                state = 3
+                last_pos = m.end()
+        elif state == 2:
+            if tok == ";":
+                _add_decl(cleaned[last_pos : m.start()])
+                last_pos = m.end()
+            elif tok == "}":
+                _add_decl(cleaned[last_pos : m.start()])
+                rules.append((cur_hdr, cur_decls))
+                state = 0
+                last_pos = m.end()
+        else:
+            if tok == "}":
+                state = 1
+                last_pos = m.end()
+            elif tok == ";":
+                last_pos = m.end()
+    return rules
+
+
+def _parse_px_val(raw: str) -> float | None:
+    m = _PX_VALUE_RE.match(raw)
+    if not m:
+        return None
+    return float(m.group(1)) if m.group(1) is not None else 0.0
+
+
+def _validate_tavern_selected_effects_lock(
+    xml_text: str,
+    css_texts_by_rel: dict[str, str],
+    xml_label: str,
+    pano_dir: Path,
+) -> None:
+    """Enforce the AGENTS.md §4 hard lock on `#OtSelectedEffects` bottom-right icon dock."""
+    tavern_css_rel = "styles/custom_game/hud_tavern.css"
+    if tavern_css_rel not in css_texts_by_rel:
+        raise RuntimeError(
+            f"{xml_label}: Missing required stylesheet {tavern_css_rel!r} for #OtSelectedEffects lock "
+            "(AGENTS.md §4 hard lock)"
+        )
+
+    root = ET.fromstring(xml_text)
+    parent_map = {child: parent for parent in root.iter() for child in parent}
+
+    se_els = [el for el in root.iter() if el.attrib.get("id") == "OtSelectedEffects"]
+    if not se_els:
+        raise RuntimeError(
+            f"{xml_label}: Missing #OtSelectedEffects panel (required by AGENTS.md §4 hard lock)"
+        )
+    if len(se_els) != 1:
+        raise RuntimeError(
+            f"{xml_label}: Duplicate #OtSelectedEffects panel ({len(se_els)} found, must be exactly 1; "
+            "AGENTS.md §4 hard lock)"
+        )
+    se_el = se_els[0]
+
+    direct_parent = parent_map.get(se_el)
+    parent_classes = set((direct_parent.attrib.get("class") or "").split()) if direct_parent is not None else set()
+    if direct_parent is None or "OtRoot" not in parent_classes:
+        raise RuntimeError(
+            f"{xml_label}: #OtSelectedEffects must be a direct child of .OtRoot "
+            "(AGENTS.md §4 hard lock: never nest inside #OtBottomLeftDock or any other wrapper)"
+        )
+
+    if (se_el.attrib.get("hittest") or "").strip().lower() != "false":
+        raise RuntimeError(
+            f"{xml_label}: #OtSelectedEffects must set hittest=\"false\" "
+            "(AGENTS.md §4 hard lock: non-interactive click-through readout)"
+        )
+    if (se_el.attrib.get("hittestchildren") or "").strip().lower() != "false":
+        raise RuntimeError(
+            f"{xml_label}: #OtSelectedEffects must set hittestchildren=\"false\" "
+            "(AGENTS.md §4 hard lock: non-interactive click-through readout)"
+        )
+
+    se_classes = {c for c in (se_el.attrib.get("class") or "").split() if c and c != "Hidden"}
+    if "OtSelectedEffects" not in se_classes:
+        raise RuntimeError(
+            f"{xml_label}: #OtSelectedEffects must retain class 'OtSelectedEffects' (AGENTS.md §4 hard lock)"
+        )
+
+    for node in se_el.iter():
+        if "style" in node.attrib:
+            raise RuntimeError(
+                f"{xml_label}: Inline style= attribute is forbidden on #OtSelectedEffects and its descendants "
+                "(AGENTS.md §4 hard lock)"
+            )
+        if node is not se_el:
+            if node.tag in _SE_FORBIDDEN_TAGS:
+                raise RuntimeError(
+                    f"{xml_label}: Interactive <{node.tag}> is forbidden inside #OtSelectedEffects "
+                    "(AGENTS.md §4 hard lock)"
+                )
+            if (node.attrib.get("hittest") or "").strip().lower() == "true":
+                raise RuntimeError(
+                    f"{xml_label}: Descendant {node.attrib.get('id') or node.tag!r} inside #OtSelectedEffects "
+                    "must not set hittest=\"true\" (AGENTS.md §4 hard lock)"
+                )
+            if (node.attrib.get("hittestchildren") or "").strip().lower() == "true":
+                raise RuntimeError(
+                    f"{xml_label}: Descendant {node.attrib.get('id') or node.tag!r} inside #OtSelectedEffects "
+                    "must not set hittestchildren=\"true\" (AGENTS.md §4 hard lock)"
+                )
+            nid = node.attrib.get("id") or ""
+            if nid in ("OtSelectedEffectsHeading", "OtSelectedEffectsBody"):
+                raise RuntimeError(
+                    f"{xml_label}: Legacy prose/header node {nid!r} is forbidden inside #OtSelectedEffects "
+                    "(AGENTS.md §4 hard lock: headerless icon-only pool)"
+                )
+            if node.tag == "Label" and (node.attrib.get("text") or "").strip() != "":
+                raise RuntimeError(
+                    f"{xml_label}: Static Label text={(node.attrib.get('text') or '').strip()!r} is forbidden inside "
+                    "#OtSelectedEffects (AGENTS.md §4 hard lock: headerless icon-only strip)"
+                )
+
+    se_token_re = re.compile(
+        r"(?:#OtSelectedEffects|\.(?:" + "|".join(re.escape(c) for c in sorted(se_classes)) + r"))(?![A-Za-z0-9_-])"
+    )
+    base_decls: dict[str, str] = {}
+    saw_base = False
+    flipped_decls: dict[str, str] = {}
+    saw_flipped = False
+    shop_open_decls: dict[str, str] = {}
+    saw_shop_open = False
+
+    for css_rel, css_text in sorted(css_texts_by_rel.items()):
+        css_label = str(pano_dir / css_rel)
+        cleaned_css = _strip_css_comments(css_text, css_label)
+        for hdr, decls in _iter_css_style_rules(cleaned_css):
+            sel_list = [s.strip() for s in hdr.split(",") if s.strip()]
+            matched_sels: list[str] = []
+            matched_stripped_sels: list[str] = []
+            is_base_se = False
+            is_flipped_se = False
+            is_shop_open_se = False
+
+            for sel in sel_list:
+                if sel.startswith("@"):
+                    continue
+                stripped_sel = _strip_css_not_clauses(sel)
+                tokens = [t for t in re.split(r"[\s>+~]+", stripped_sel) if t]
+                if not tokens:
+                    continue
+                if not se_token_re.search(tokens[-1]):
+                    continue
+                matched_sels.append(sel)
+                matched_stripped_sels.append(stripped_sel)
+                if _SE_MINIMAP_SEL_RE.search(sel):
+                    raise RuntimeError(
+                        f"{css_label}: Forbidden minimap-dependent selector {sel!r} on #OtSelectedEffects "
+                        "(AGENTS.md §4 hard lock: locked to bottom-right beside Neutral Item slot)"
+                    )
+                if css_rel == tavern_css_rel and stripped_sel == sel:
+                    raw_tokens = [t for t in re.split(r"[\s>]+", sel) if t]
+                    if len(raw_tokens) == 1 and raw_tokens[0] in (".OtSelectedEffects", "#OtSelectedEffects"):
+                        is_base_se = True
+                    elif len(raw_tokens) == 2 and raw_tokens[1] in (".OtSelectedEffects", "#OtSelectedEffects"):
+                        if raw_tokens[0] in (".HudFlipped", ".OtRoot.HudFlipped", ".HudFlipped.OtRoot"):
+                            is_flipped_se = True
+                        elif raw_tokens[0] in (".NativeShopOpen", ".OtRoot.NativeShopOpen", ".NativeShopOpen.OtRoot"):
+                            is_shop_open_se = True
+
+            if not matched_sels:
+                continue
+
+            if is_base_se:
+                saw_base = True
+                base_decls.update(decls)
+            if is_flipped_se:
+                saw_flipped = True
+                flipped_decls.update(decls)
+            if is_shop_open_se:
+                saw_shop_open = True
+                shop_open_decls.update(decls)
+
+            for bad_prop in _SE_FORBIDDEN_CSS_PROPS:
+                if bad_prop in decls:
+                    raise RuntimeError(
+                        f"{css_label}: Forbidden property {bad_prop}: {decls[bad_prop]!r} on {matched_sels[0]!r} "
+                        "(AGENTS.md §4 hard lock: no shorthands, transforms, offsets, or animations on #OtSelectedEffects)"
+                    )
+
+            all_flipped = all(_SE_HUD_FLIPPED_RE.search(s) is not None for s in matched_stripped_sels)
+            all_shop_open = all(_SE_NATIVE_SHOP_OPEN_RE.search(s) is not None for s in matched_stripped_sels)
+            if "visibility" in decls:
+                vis = decls["visibility"].lower()
+                if not all_shop_open:
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects must not declare visibility={decls['visibility']!r} "
+                        f"outside .NativeShopOpen (found in {matched_sels[0]!r}; AGENTS.md §4 hard lock)"
+                    )
+                if vis != "collapse":
+                    raise RuntimeError(
+                        f"{css_label}: .NativeShopOpen #OtSelectedEffects must keep visibility: collapse, "
+                        f"got {decls['visibility']!r} in {matched_sels[0]!r} (AGENTS.md §4 hard lock)"
+                    )
+            if "vertical-align" in decls and decls["vertical-align"].lower() != "bottom":
+                raise RuntimeError(
+                    f"{css_label}: #OtSelectedEffects must keep vertical-align: bottom, got {decls['vertical-align']!r} "
+                    f"in {matched_sels[0]!r} (AGENTS.md §4 hard lock)"
+                )
+            if "horizontal-align" in decls:
+                ha = decls["horizontal-align"].lower()
+                if ha != "right" and not (ha == "left" and all_flipped):
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects must keep horizontal-align: right (left only under .HudFlipped), "
+                        f"got {decls['horizontal-align']!r} in {matched_sels[0]!r} (AGENTS.md §4 hard lock)"
+                    )
+            if "margin-bottom" in decls:
+                mb = _parse_px_val(decls["margin-bottom"])
+                if mb is None or mb < 0.0 or mb > 24.0:
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects margin-bottom={decls['margin-bottom']!r} must be in [0px, 24px] "
+                        "(AGENTS.md §4 hard lock: flush at the bottom between Neutral/TP and Shop/Gold)"
+                    )
+            if "margin-right" in decls:
+                mr = _parse_px_val(decls["margin-right"])
+                if all_flipped:
+                    if mr is None or mr != 0.0:
+                        raise RuntimeError(
+                            f"{css_label}: .HudFlipped #OtSelectedEffects margin-right={decls['margin-right']!r} must be 0px "
+                            "(AGENTS.md §4 hard lock)"
+                        )
+                elif mr is None or mr < 260.0 or mr > 360.0:
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects margin-right={decls['margin-right']!r} must be in [260px, 360px] "
+                        "(AGENTS.md §4 hard lock: docked left of Shop/Gold and right of Neutral/TP)"
+                    )
+            if "margin-left" in decls:
+                ml = _parse_px_val(decls["margin-left"])
+                if all_flipped:
+                    if ml is None or ml < 260.0 or ml > 360.0:
+                        raise RuntimeError(
+                            f"{css_label}: .HudFlipped #OtSelectedEffects margin-left={decls['margin-left']!r} must be in [260px, 360px] "
+                            "(AGENTS.md §4 hard lock)"
+                        )
+                elif ml is None or ml != 0.0:
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects margin-left={decls['margin-left']!r} must be 0px outside .HudFlipped "
+                        "(AGENTS.md §4 hard lock)"
+                    )
+            if "width" in decls:
+                w_raw = decls["width"].lower()
+                w_px = _parse_px_val(w_raw)
+                if w_raw != "fit-children" and (w_px is None or w_px <= 0.0 or w_px > 360.0):
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects width={decls['width']!r} must be fit-children or in (0px, 360px] "
+                        "(AGENTS.md §4 hard lock)"
+                    )
+            if "max-width" in decls:
+                mw = _parse_px_val(decls["max-width"])
+                if mw is None or mw <= 0.0 or mw > 360.0:
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects max-width={decls['max-width']!r} exceeds locked 360px cap "
+                        "(AGENTS.md §4 hard lock)"
+                    )
+            if "min-width" in decls:
+                mnw = _parse_px_val(decls["min-width"])
+                if mnw is None or mnw < 0.0 or mnw > 360.0:
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects min-width={decls['min-width']!r} exceeds locked 360px cap "
+                        "(AGENTS.md §4 hard lock)"
+                    )
+            if "height" in decls:
+                h_raw = decls["height"].lower()
+                h_px = _parse_px_val(h_raw)
+                if h_raw != "fit-children" and (h_px is None or h_px <= 0.0 or h_px > 160.0):
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects height={decls['height']!r} must be fit-children or in (0px, 160px] "
+                        "(AGENTS.md §4 hard lock)"
+                    )
+            if "max-height" in decls:
+                mh = _parse_px_val(decls["max-height"])
+                if mh is None or mh <= 0.0 or mh > 160.0:
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects max-height={decls['max-height']!r} exceeds locked 160px cap "
+                        "(AGENTS.md §4 hard lock)"
+                    )
+            if "min-height" in decls:
+                mnh = _parse_px_val(decls["min-height"])
+                if mnh is None or mnh < 0.0 or mnh > 160.0:
+                    raise RuntimeError(
+                        f"{css_label}: #OtSelectedEffects min-height={decls['min-height']!r} exceeds locked 160px cap "
+                        "(AGENTS.md §4 hard lock)"
+                    )
+
+    if not saw_base:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Missing base .OtSelectedEffects / #OtSelectedEffects rule (AGENTS.md §4 hard lock)"
+        )
+    if base_decls.get("vertical-align", "").lower() != "bottom":
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Base .OtSelectedEffects must declare vertical-align: bottom (AGENTS.md §4 hard lock)"
+        )
+    if base_decls.get("horizontal-align", "").lower() != "right":
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Base .OtSelectedEffects must declare horizontal-align: right (AGENTS.md §4 hard lock)"
+        )
+    base_mb = _parse_px_val(base_decls.get("margin-bottom", ""))
+    if base_mb is None or base_mb < 0.0 or base_mb > 24.0:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Base .OtSelectedEffects must declare margin-bottom in [0px, 24px], "
+            f"got {base_decls.get('margin-bottom')!r} (AGENTS.md §4 hard lock)"
+        )
+    base_mr = _parse_px_val(base_decls.get("margin-right", ""))
+    if base_mr is None or base_mr < 260.0 or base_mr > 360.0:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Base .OtSelectedEffects must declare margin-right in [260px, 360px], "
+            f"got {base_decls.get('margin-right')!r} (AGENTS.md §4 hard lock)"
+        )
+    base_mw = _parse_px_val(base_decls.get("max-width", ""))
+    if base_mw is None or base_mw <= 0.0 or base_mw > 360.0:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Base .OtSelectedEffects must declare max-width <= 360px, "
+            f"got {base_decls.get('max-width')!r} (AGENTS.md §4 hard lock)"
+        )
+    base_mh = _parse_px_val(base_decls.get("max-height", ""))
+    if base_mh is None or base_mh <= 0.0 or base_mh > 160.0:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Base .OtSelectedEffects must declare max-height <= 160px, "
+            f"got {base_decls.get('max-height')!r} (AGENTS.md §4 hard lock)"
+        )
+    if not saw_flipped:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Missing required .HudFlipped .OtSelectedEffects mirror rule "
+            "(AGENTS.md §4 hard lock)"
+        )
+    if flipped_decls.get("horizontal-align", "").lower() != "left":
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: .HudFlipped .OtSelectedEffects must declare horizontal-align: left, "
+            f"got {flipped_decls.get('horizontal-align')!r} (AGENTS.md §4 hard lock)"
+        )
+    flipped_ml = _parse_px_val(flipped_decls.get("margin-left", ""))
+    if flipped_ml is None or flipped_ml < 260.0 or flipped_ml > 360.0:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: .HudFlipped .OtSelectedEffects must declare margin-left in [260px, 360px], "
+            f"got {flipped_decls.get('margin-left')!r} (AGENTS.md §4 hard lock)"
+        )
+    flipped_mr = _parse_px_val(flipped_decls.get("margin-right", ""))
+    if flipped_mr is None or flipped_mr != 0.0:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: .HudFlipped .OtSelectedEffects must declare margin-right: 0px, "
+            f"got {flipped_decls.get('margin-right')!r} (AGENTS.md §4 hard lock)"
+        )
+    if not saw_shop_open:
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: Missing required .NativeShopOpen .OtSelectedEffects auto-hide rule "
+            "(AGENTS.md §4 hard lock)"
+        )
+    if shop_open_decls.get("visibility", "").lower() != "collapse":
+        raise RuntimeError(
+            f"{pano_dir / tavern_css_rel}: .NativeShopOpen .OtSelectedEffects must declare visibility: collapse, "
+            f"got {shop_open_decls.get('visibility')!r} (AGENTS.md §4 hard lock)"
+        )
+
+
 def validate_panorama_sources(pano_dir: Path) -> None:
     """Validate all Panorama `.css` and `.xml` sources under `pano_dir`, raising `RuntimeError` on any violation."""
     if not pano_dir.is_dir():
         raise FileNotFoundError(f"Panorama directory missing: {pano_dir}")
     css_defines_by_rel: dict[str, dict[str, tuple[int, str]]] = {}
+    css_texts_by_rel: dict[str, str] = {}
     for css_file in sorted(pano_dir.rglob("*.css")):
         if css_file.name.startswith("."):
             continue
         rel = css_file.relative_to(pano_dir).as_posix()
-        css_defines_by_rel[rel] = validate_panorama_css_text(css_file.read_text(encoding="utf-8"), str(css_file))
+        raw_css = css_file.read_text(encoding="utf-8")
+        css_texts_by_rel[rel] = raw_css
+        css_defines_by_rel[rel] = validate_panorama_css_text(raw_css, str(css_file))
     for xml_file in sorted(pano_dir.rglob("*.xml")):
         if xml_file.name.startswith("."):
             continue
+        rel = xml_file.relative_to(pano_dir).as_posix()
+        raw_xml = xml_file.read_text(encoding="utf-8")
         validate_panorama_xml_text(
-            xml_file.read_text(encoding="utf-8"),
+            raw_xml,
             str(xml_file),
             pano_root=pano_dir,
             css_defines_by_rel=css_defines_by_rel,
         )
+        if rel == "layout/custom_game/hud_tavern.xml":
+            _validate_tavern_selected_effects_lock(
+                raw_xml,
+                css_texts_by_rel,
+                str(xml_file),
+                pano_dir,
+            )
 
 
 def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool = False) -> list[Path]:
@@ -2316,6 +2767,47 @@ def _save_build_stamp(addon_name: str, stamp: dict) -> None:
         tmp.unlink(missing_ok=True)
 
 
+def _load_vscripts_lua_allowlist(vscripts_tsconfig: Path) -> set[str]:
+    """Build the non-TS `.lua` keep-allowlist from `tstl.noResolvePaths` + `lualib_bundle.lua`."""
+    allowlist = {"lualib_bundle.lua"}
+    try:
+        cfg = json.loads(vscripts_tsconfig.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return allowlist
+    tstl_cfg = cfg.get("tstl") if isinstance(cfg, dict) else None
+    no_resolve = tstl_cfg.get("noResolvePaths") if isinstance(tstl_cfg, dict) else None
+    if isinstance(no_resolve, list):
+        for entry in no_resolve:
+            if not isinstance(entry, str):
+                continue
+            norm = entry.strip().replace("\\", "/")
+            if not norm:
+                continue
+            allowlist.add(norm if norm.endswith(".lua") else norm.replace(".", "/") + ".lua")
+    return allowlist
+
+
+def _prune_orphan_vscripts_luas(vscripts_out_dir: Path, keep_lua_rels: set[str]) -> int:
+    """Remove stale `.lua` outputs under `vscripts_out_dir` not matched by active `.ts` sources or allowlist."""
+    if not vscripts_out_dir.is_dir():
+        return 0
+    pruned = 0
+    for lua_path in sorted(vscripts_out_dir.rglob("*.lua")):
+        rel = lua_path.relative_to(vscripts_out_dir).as_posix()
+        if rel in keep_lua_rels:
+            continue
+        lua_path.unlink(missing_ok=True)
+        pruned += 1
+        parent = lua_path.parent
+        while parent != vscripts_out_dir:
+            try:
+                parent.rmdir()
+            except OSError:
+                break
+            parent = parent.parent
+    return pruned
+
+
 def build_custom_addon(
     addon_name: str,
     *,
@@ -2367,6 +2859,8 @@ def build_custom_addon(
                 addon_dir / "game" / "scripts" / "npc" / "npc_items_custom.txt",
                 addon_dir / "game" / "scripts" / "npc" / "npc_items_override.txt",
                 addon_dir / "game" / "resource" / "addon_schinese.txt",
+                addon_dir / "game" / "resource" / "addon_english.txt",
+                addon_dir / "game" / "maps" / "cavern_assets" / "particles" / "lamp_roshpit_carnival_tintable.vpcf_c",
                 addon_dir / "game" / "particles" / "units" / ".ot_econ_pfx_manifest.json",
                 addon_dir / "game" / "scripts" / "vscripts" / "units" / "data" / "roster_specs.lua",
                 addon_dir / "game" / "scripts" / "vscripts" / "units" / "data" / "ability_specs.lua",
@@ -2374,10 +2868,18 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "units" / "data" / "roster_specs.d.ts",
                 addon_dir / "src" / "vscripts" / "units" / "data" / "ability_specs.d.ts",
                 addon_dir / "src" / "vscripts" / "units" / "data" / "precache_specs.d.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "ability_amounts_generated.ts",
                 addon_dir / "src" / "vscripts" / "shared" / "ability_mutator_pools_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "ability_projections_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "attr_damage_scaling_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "client_modifier_tuning_generated.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "rpg_attributes_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "balance_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "ai_cast_specs_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "ec_passive_pool_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "edict_params_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "factions_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "overhauls_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "units_catalog_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "cosmetic_vfx_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "hero_birth_generated.ts",
@@ -2391,6 +2893,7 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "data" / "encounters_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "balance_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "campaign_ui_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "catalog_revision_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "commander_portraits_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "factions_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "icon_fallbacks_ui_generated.ts",
@@ -2407,6 +2910,10 @@ def build_custom_addon(
             tavern_kv_inputs = [
                 tavern_kv_gen,
                 REPO_ROOT / "src" / "arcade_linux" / "relic_appearances.py",
+                REPO_ROOT / "src" / "arcade_linux" / "vpk_loadout_lib.py",
+                REPO_ROOT / "src" / "arcade_linux" / "vpk_reader.py",
+                REPO_ROOT / "src" / "arcade_linux" / "steam_locator.py",
+                REPO_ROOT / "src" / "arcade_linux" / "demo_logger.py",
                 addon_dir / "scripts" / "codegen_common.py",
                 addon_dir / "scripts" / "patch_unit_hitboxes.py",
                 *sorted(
@@ -2417,6 +2924,8 @@ def build_custom_addon(
                 ),
                 hud_typo_gen,
                 addon_dir / "data",
+                addon_dir / "src" / "panorama" / "shared" / "hud_catalog_data.ts",
+                addon_dir / "src" / "vscripts" / "shared" / "item_potency_specials_shared.ts",
                 addon_dir / "src" / "vscripts" / "modifiers",
                 addon_dir / "src" / "vscripts" / "units" / "abilities",
                 addon_dir / "src" / "vscripts" / "items",
@@ -2461,10 +2970,17 @@ def build_custom_addon(
                 and all(p.is_file() for p in expected_luas)
                 and all((vscripts_out_dir / rel).is_file() for rel in saved_luas)
             )
+            keep_lua_rels = {
+                p.relative_to(vscripts_out_dir).as_posix() for p in expected_luas
+            } | _load_vscripts_lua_allowlist(vscripts_tsconfig)
             if not vscripts_up_to_date:
                 print(f"[build:{addon_name}] Compiling VScript TypeScript -> LuaJIT (`tstl`)...", flush=True)
                 if subprocess.run([*_node_bin_cmd("tstl"), "--project", str(vscripts_tsconfig)], cwd=REPO_ROOT).returncode != 0:
                     raise RuntimeError("VScript TypeScriptToLua compilation failed.")
+            pruned_luas = _prune_orphan_vscripts_luas(vscripts_out_dir, keep_lua_rels)
+            if pruned_luas:
+                print(f"[build:{addon_name}] Pruned {pruned_luas} orphan VScript .lua file(s).", flush=True)
+            if not vscripts_up_to_date or pruned_luas:
                 stamp["vscripts_stat"] = vscripts_digest
                 stamp["vscripts_outputs"] = sorted(
                     p.relative_to(vscripts_out_dir).as_posix() for p in vscripts_out_dir.rglob("*.lua")

@@ -231,7 +231,7 @@ _WR_ARCANA_RIG_EQUIV: frozenset[str] = frozenset({
 })
 
 _CJK_ONLY_RE = re.compile(r"[\u4e00-\u9fff]+")
-_VALID_SHORT_CJK_RE = re.compile(r"^[\u4e00-\u9fff]{1,6}$")
+_VALID_SHORT_CJK_RE = re.compile(r"^[\u4e00-\u9fff]{1,4}$")
 _SLOT_SUFFIX_STRIPS: tuple[str, ...] = (
     "捆绑包", "套装", "武器", "副手", "王冠", "护腕", "长剑", "面具", "肩铠",
     "腰带", "头部", "手臂", "背部", "尾部", "利爪", "护肩", "头饰", "披风",
@@ -1838,12 +1838,12 @@ def sanitize_short_cjk(
     same_hero: bool = True,
     prefer_captain_suffix: bool = False,
 ) -> str:
-    """Produce a `1..6` pure CJK string (`^[\\u4e00-\\u9fff]{1,6}$`), preserving `existing_zh` if no CJK."""
-    existing_cjk = "".join(_CJK_ONLY_RE.findall(existing_zh or ""))[:6]
-    hero_cjk = "".join(_CJK_ONLY_RE.findall(hero_zh or ""))[:6]
+    """Produce a `1..4` pure CJK string (`^[\\u4e00-\\u9fff]{1,4}$`), preserving `existing_zh` if no CJK."""
+    existing_cjk = "".join(_CJK_ONLY_RE.findall(existing_zh or ""))[:4]
+    hero_cjk = "".join(_CJK_ONLY_RE.findall(hero_zh or ""))[:4]
     raw = (skin_name_zh or "").strip()
     if raw in ("", "默认外观"):
-        return existing_cjk if (same_hero and existing_cjk) else (hero_cjk[:6] or existing_cjk or "无名英雄")
+        return existing_cjk if (same_hero and existing_cjk) else (hero_cjk[:4] or existing_cjk or "无名英雄")
 
     cleaned = re.sub(r"[（(][^）)]*[）)]", "", raw)
     for pfx in (f"{hero_zh}·", f"{hero_zh} · ", f"{hero_zh}-", f"{hero_zh}—"):
@@ -1859,12 +1859,12 @@ def sanitize_short_cjk(
     if not cjk:
         cjk = "".join(_CJK_ONLY_RE.findall(cleaned))
     if not cjk:
-        return existing_cjk if (existing_cjk and same_hero) else (hero_cjk[:6] or existing_cjk or "秘境精锐")
-    if prefer_captain_suffix and hero_cjk and len(cjk) <= 4 and not cjk.endswith(hero_cjk[-2:]):
-        merged = (cjk[:4] + hero_cjk[-2:])[:6]
+        return existing_cjk if (existing_cjk and same_hero) else (hero_cjk[:4] or existing_cjk or "秘境精锐")
+    if prefer_captain_suffix and hero_cjk and len(cjk) <= 2 and not cjk.endswith(hero_cjk[-2:]):
+        merged = (cjk[:2] + hero_cjk[-2:])[:4]
         if _VALID_SHORT_CJK_RE.fullmatch(merged):
             return merged
-    return cjk[:6]
+    return cjk[:4]
 
 
 def clean_commander_skinset_zh(skin_name_zh: str) -> str:

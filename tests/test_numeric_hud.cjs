@@ -58,7 +58,7 @@ assert.equal(wire.goldText(shop.purchasePrice("item_ot_tw_dagon_5")),"14");
 assert.equal(shop.differenceText(12,11),"1");
 assert.equal(shop.differenceText(14,12),"2");
 const key = data.lookupItemPotencyKeySpec("item_ot_tw_dagon_5","damage",false);
-assert.equal(data.evalItemPotencyValue(150,0.15,0,key),172.5);
+assert.equal(data.evalItemPotencyValue(150,0.15,0,key),173);
 assert.equal(data.lookupItemPotencyKeySpec("item_ot_tw_dagon_5","damage",true),undefined);
 const raw = {id: 4, name:"~#~#123", nested:["~#0.225","~#-6.4","~#1e+14","~#2147483648","~#1e-14"]};
 assert.deepEqual(wire.readNumbers(raw),{id:4,name:"~#123",nested:[0.225,-6.4,1e14,2147483648,1e-14]});

@@ -319,13 +319,6 @@ def _decode_lkv_raw(raw_bytes: bytes) -> dict[str, str]:
     return data
 
 
-def _decode_lkv_frame(wire: bytes) -> dict[str, str]:
-    """Validate all fields before replacing either copy of an LKV slot."""
-    if len(wire) > LKV_MAX_RAW_BYTES * 2:
-        raise ValueError("LKV snapshot too large")
-    return _decode_lkv_raw(bytes.fromhex(wire.decode("ascii")))
-
-
 def _parse_kv_text(text: str) -> dict[str, object]:
     """Parse strict KV1 text produced by `keyvalues()`, rejecting syntax defects and duplicates."""
     tokens: list[tuple[str, str]] = []
