@@ -133,7 +133,7 @@ def cmd_play(args, extra: list[str]) -> int:
             reset_progress=args.reset_progress,
             port=args.port,
             gpu=args.gpu,
-            language=args.language,
+            language=args.language or ("english" if addon_slug == "lotus_ascent" else "schinese"),
             terrain_skin=args.terrain,
             allowed_origins=args.allow_origin,
             allow_loopback=True,
@@ -360,7 +360,7 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--source", type=Path, help="Explicit Workshop .vpk path")
     p_play.add_argument("--port", type=int, default=27015)
     p_play.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
-    p_play.add_argument("--language", default="schinese", help="Dota 2 UI/localization language for playtesting (default: schinese)")
+    p_play.add_argument("--language", help="Dota UI language (English for Lotus Ascent, schinese otherwise)")
     p_play.add_argument(
         "--launch-mode",
         choices=["steam", "direct", "proton"],

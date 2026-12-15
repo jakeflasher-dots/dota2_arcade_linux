@@ -4,7 +4,7 @@ This Linux toolkit builds and runs local Dota 2 Arcade addons and subscribed Wor
 
 [Project rules](AGENTS.md) · [Campaign guide](addons/outworld_tavern/docs/gameplay-overhaul.md) · [Data authoring](addons/outworld_tavern/docs/data-authoring.md) · [Runtime guide](addons/outworld_tavern/docs/runtime.md)
 
-For the four playable route prototypes, see [Lotus Ascent · 云莲古道](addons/lotus_ascent/README.md) and the [route comparison](addons/lotus_ascent/docs/four-routes.md). Run `./arcade build lotus_ascent --vis`, then `./arcade play --addon lotus_ascent --map lotus_ascent --launch-mode direct --runtime proton --renderer dx11 --no-build`. Other maps are `lotus_infernal`, `lotus_astral` and `lotus_abyss`.
+For the four-act campaign, see [Lotus Ascent](addons/lotus_ascent/README.md) and the [route comparison](addons/lotus_ascent/docs/four-routes.md). Run `./arcade build lotus_ascent --vis`, then `./arcade play --addon lotus_ascent --map lotus_caravan --launch-mode direct --runtime proton --renderer dx11 --no-build`. Standalone climbs are `lotus_ascent`, `lotus_infernal`, `lotus_astral` and `lotus_abyss`.
 
 ## Performance first
 

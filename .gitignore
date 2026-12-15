@@ -86,6 +86,7 @@ addons/lotus_ascent/content/panorama/layout/custom_game/lotus.xml
 addons/lotus_ascent/content/panorama/styles/custom_game/fonts_generated.css
 addons/lotus_ascent/content/panorama/scripts/
 addons/lotus_ascent/src/vscripts/shared/route_generated.ts
+addons/lotus_ascent/src/vscripts/scenery_generated.ts
 addons/lotus_ascent/game/maps/
 addons/lotus_ascent/game/materials/
 addons/lotus_ascent/game/particles/
@@ -93,5 +94,3 @@ addons/lotus_ascent/game/panorama/
 addons/lotus_ascent/game/scripts/vscripts/**/*.lua
 !addons/lotus_ascent/game/scripts/vscripts/modifier_lotus_traveler.lua
 addons/lotus_ascent/content/materials/ot_sanctuary/
-
-addons/lotus_ascent/content/panorama/layout/custom_game/chart_lotus_*.xml
