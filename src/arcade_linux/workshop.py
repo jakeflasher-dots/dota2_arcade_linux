@@ -3049,7 +3049,29 @@ def build_custom_addon(
                     print(f"[build:{addon_name}] Pruned {pruned_js} orphan Panorama .js bundle(s).", flush=True)
 
         if not skip_panorama and (addon_dir / "content" / "panorama").is_dir():
-            validate_panorama_sources(addon_dir / "content" / "panorama")
+            pano_content_root = addon_dir / "content" / "panorama"
+            pano_game_root = addon_dir / "game" / "panorama"
+            pruned_pano_compiled = 0
+            for sub_kind, compiled_ext, src_ext in (
+                ("layout", ".vxml_c", ".xml"),
+                ("styles", ".vcss_c", ".css"),
+                ("scripts", ".vjs_c", ".js"),
+            ):
+                game_custom_dir = pano_game_root / sub_kind / "custom_game"
+                content_custom_dir = pano_content_root / sub_kind / "custom_game"
+                if not game_custom_dir.is_dir():
+                    continue
+                for compiled_path in sorted(game_custom_dir.rglob(f"*{compiled_ext}")):
+                    rel_src = compiled_path.relative_to(game_custom_dir).with_suffix(src_ext)
+                    if not (content_custom_dir / rel_src).is_file():
+                        compiled_path.unlink(missing_ok=True)
+                        pruned_pano_compiled += 1
+            if pruned_pano_compiled:
+                print(
+                    f"[build:{addon_name}] Pruned {pruned_pano_compiled} orphan compiled Panorama file(s).",
+                    flush=True,
+                )
+            validate_panorama_sources(pano_content_root)
 
         maps_dir = addon_dir / "content" / "maps"
         if compile_maps and maps_dir.is_dir():
