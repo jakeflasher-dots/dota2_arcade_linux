@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 from .local_bridge import AddonLock, SAVE_DIR
-from .lotus_appearance import resolve_appearances
+from .lotus_appearance import commander_heroes, resolve_appearances
 from .relic_logger import _encode, _object, _write
 from .skinchanger import NormalizedLoadout, SkinchangerError, normalize_demo_loadout_row, parse_pair_tokens
 from .vpk_loadout_lib import load_jsonl
@@ -20,13 +20,16 @@ APPEARANCES = UNITS / "appearances.json"
 
 def _targets(raw: list[str], mode: str) -> list[str]:
     ids = []
+    heroes = commander_heroes(ADDON)
     for token in parse_pair_tokens(raw):
         uid = token.upper().removeprefix("#")
         if mode == "pair" and uid in ("-", "SKIP"):
             ids.append("-")
             continue
-        if uid not in {"P", "C", "H", "B", "E"}:
-            raise ValueError(f"Unknown Lotus UID {token!r}. Choose P, C, H, B or E.")
+        if uid == "P":
+            uid = "CM021"
+        if uid not in {"C", "H", "B", "E", "L", "N"} and uid not in heroes:
+            raise ValueError(f"Unknown Lotus UID {token!r}. Choose a CM ID, C, L, N, H, B or E. Mirrors follow their CM.")
         if uid in ids:
             raise ValueError(f"Repeated Lotus UID #{uid}.")
         ids.append(uid)
@@ -144,16 +147,20 @@ def _session_edits(path: Path, mode: str, tokens: list[str] | None) -> dict[str,
     rows = [None if rec.get("kind") == "courier" else normalize_demo_loadout_row(rec, i, source_label=str(path))
             for i, rec in enumerate(records, 1)]
     roster = _object((UNITS / "roster.json").read_bytes(), "roster.json")
+    heroes = commander_heroes(ADDON)
     if mode == "auto":
         # Never route a second copy into an unrelated creep or boss.
         ids = []
         for row in rows:
             if row is None:
                 raise ValueError("Mixed hero and courier session. Use -m pair --apply-only to choose which rows to keep.")
-            uid = next((u for u in ("P", "H") if roster[u]["hero"] == row.hero_npc and u not in ids), None)
-            if uid is None:
-                raise ValueError(f"No unused Lotus match for row {row.index} ({row.hero_npc}). Use -m pair.")
-            ids.append(uid)
+            targets = [u for u, npc in heroes.items() if npc == row.hero_npc and u not in ids]
+            if roster["H"]["hero"] == row.hero_npc and "H" not in ids:
+                targets.append("H")
+            if len(targets) != 1:
+                choices = ", ".join(targets) or "no unused matching Commander"
+                raise ValueError(f"Row {row.index} ({row.hero_npc}) has {choices}. Use -m pair --uids to choose.")
+            ids.append(targets[0])
     else:
         if tokens is None:
             if not sys.stdin.isatty():
@@ -161,7 +168,8 @@ def _session_edits(path: Path, mode: str, tokens: list[str] | None) -> dict[str,
             for i, row in enumerate(rows, 1):
                 summary = f"{row.hero_en} — {row.skin_name_en}" if row else f"Courier — {records[i-1]['summary_en']}"
                 print(f"{i}. {summary}")
-            print("  ".join(f"#{uid} {roster[uid]['name']}" for uid in ("P", "C", "H", "B", "E")))
+            print("Enter CM IDs from the picker or one of these route templates")
+            print("  ".join(f"#{uid} {roster[uid]['name']}" for uid in ("C", "L", "N", "H", "B", "E")))
             answer = input("Enter one UID per row, '-' to skip or 'q' to cancel > ")
             if answer.strip().lower() in ("q", "quit", "exit"):
                 return {}
@@ -183,8 +191,8 @@ def _session_edits(path: Path, mode: str, tokens: list[str] | None) -> dict[str,
             continue
         if uid == "E":
             raise ValueError(f"Row {i} is a hero. #E requires a Demo Courier capture.")
-        if uid == "P" and row.hero_npc != roster["P"]["hero"]:
-            raise ValueError(f"Row {row.index} cannot replace the traveler. #P requires Juggernaut.")
+        if uid in heroes and row.hero_npc != heroes[uid]:
+            raise ValueError(f"Row {row.index} cannot dress #{uid}. Expected {heroes[uid]}.")
         edits[uid] = _hero_record(row)
     return edits
 
@@ -221,6 +229,8 @@ def apply_session(args: argparse.Namespace, output_path: Path | None = None) -> 
                 raise ValueError("Lotus appearance data must stay inside the addon.")
             original = APPEARANCES.read_bytes() if APPEARANCES.exists() else None
             proposed = _object(original, APPEARANCES.name) if original is not None else {}
+            if "CM021" in edits:
+                proposed.pop("P", None)
             for uid, appearance in edits.items():
                 if appearance is None:
                     proposed.pop(uid, None)
@@ -237,9 +247,15 @@ def apply_session(args: argparse.Namespace, output_path: Path | None = None) -> 
                     print("[lotus] Build failed or interrupted. Appearance data restored.", file=sys.stderr)
                     raise
         roster = _object((UNITS / "roster.json").read_bytes(), "roster.json")
+        commanders = commander_heroes(ADDON)
         for uid, appearance in edits.items():
             suffix = " (stock)" if appearance is None else ""
-            name = roster[uid]["name"] if appearance is None else resolved[uid]["name"]
+            if appearance is not None:
+                name = resolved[uid]["name"]
+            elif uid in commanders:
+                name = commanders[uid].removeprefix("npc_dota_hero_").replace("_", " ").title()
+            else:
+                name = roster[uid]["name"]
             print(f"[lotus] #{uid} {name}{suffix}")
         if args.no_build:
             print("[lotus] Saved. Run ./arcade build lotus_ascent --skip-maps to apply.")

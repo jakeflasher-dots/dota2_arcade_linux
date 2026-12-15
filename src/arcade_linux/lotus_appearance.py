@@ -20,12 +20,18 @@ from .vpk_loadout_lib import (
     decode_kv3_plain,
     filter_unit_wearables,
     is_tiny_rig,
+    load_jsonl,
     normalize_material_group_name,
     parse_resource_container,
     resolve_wearable_bodygroups,
     split_tiny_body_and_weapon,
 )
 from .vpk_reader import VpkArchive, open_vpk
+
+
+def commander_heroes(addon: Path) -> dict[str, str]:
+    """Kez has two kits on one hero. The selection key is always the CM UID."""
+    return {entry["uid"]: entry["hero_npc"] for entry in load_jsonl(addon / "data/units/commanders.jsonl")}
 
 
 def _items(pak: VpkArchive, definitions: set[int]) -> dict[str, dict]:
@@ -83,7 +89,7 @@ def _composite(inspector: Source2ModelInspector, rig: str, group: str, body: dic
                wearables: list[str], styles: dict) -> str:
     # Import the standalone writer only when an outfit actually needs baking.
     # Keep both the source and output scope separate from Tavern's generated models.
-    scripts = str(Path(__file__).resolve().parents[2] / "addons/outworld_tavern/scripts")
+    scripts = str(Path(__file__).resolve().parents[2] / "addons/lotus_ascent/scripts")
     if scripts not in sys.path:
         sys.path.insert(0, scripts)
     from patch_unit_hitboxes import synthesize_composite_hero_vmdl
@@ -146,8 +152,6 @@ def _courier(inspector: Source2ModelInspector, number: int, items: dict, seats: 
 def _hero(inspector: Source2ModelInspector, uid: str, loadout: dict, items: dict, seats: dict) -> dict:
     pak = inspector.pak
     npc = loadout["hero_npc"]
-    if uid == "P" and npc != "npc_dota_hero_juggernaut":
-        raise ValueError("The traveler needs a Juggernaut loadout")
     if not isinstance(npc, str) or not re.fullmatch(r"npc_dota_hero_[a-z0-9_]+", npc):
         raise ValueError(f"Invalid hero name {npc!r}")
     # Hero Demo merges the legacy roster with the individual hero definitions.
@@ -192,7 +196,7 @@ def _hero(inspector: Source2ModelInspector, uid: str, loadout: dict, items: dict
     group = loadout["rig_material_group"]
     idle = _idle(pak, rig, activities)
     model = _composite(inspector, rig, group, body, wearables, loadout["model_styles"])
-    if uid == "P":
+    if uid.startswith("CM"):
         live = dict(model=model, idle=idle, lift=0, scale=float(scale), yaw=seats["H"]["live"]["yaw"])
     else:
         live = _fit(inspector, model, idle, seats[uid]["live"])
@@ -205,10 +209,18 @@ def resolve_appearances(addon: Path, overrides: dict, game_dir: Path | None = No
         raise ValueError("Lotus appearances must be an object keyed by UID")
     if not overrides:
         return {}
+    if "P" in overrides:
+        if "CM021" in overrides:
+            raise ValueError("Legacy #P and #CM021 both target Juggernaut. Keep only one override.")
+        overrides = dict(overrides)
+        overrides["CM021"] = overrides.pop("P")
+    heroes = commander_heroes(addon) if any(uid.startswith("CM") for uid in overrides) else {}
     seats = tomllib.loads((addon / "data/figures.toml").read_text(encoding="utf-8"))
+    extra = tomllib.loads((addon / "data/encounters/visits.toml").read_text(encoding="utf-8"))
+    seats.update((uid, {"live": spec}) for uid, spec in extra["figures"].items())
     wanted = set()
     for uid, entry in overrides.items():
-        if uid not in {"P", "H", "C", "B", "E"} or not isinstance(entry, dict):
+        if (uid not in heroes and uid not in seats) or not isinstance(entry, dict):
             raise ValueError(f"Invalid Lotus appearance #{uid}")
         if uid == "E":
             number = entry.get("item_def")
@@ -218,6 +230,8 @@ def resolve_appearances(addon: Path, overrides: dict, game_dir: Path | None = No
         else:
             if entry.get("kind") != "hero" or not isinstance(entry.get("loadout"), dict):
                 raise ValueError(f"#{uid} needs a Hero Demo loadout")
+            if uid in heroes and entry["loadout"].get("hero_npc") != heroes[uid]:
+                raise ValueError(f"#{uid} requires a {heroes[uid]} loadout")
             try:
                 wanted.update(int(d) for d in entry["loadout"]["item_defs"])
                 wanted.update(int(d) for d, _ in entry["loadout"]["item_styles"])

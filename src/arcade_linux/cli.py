@@ -487,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_demo.add_argument(
         "--uids", nargs="+",
-        help="Pair targets such as CM072 EC047 EB001 - for Tavern or P C H B - for Lotus. Use E for a courier. Quote '#H' or type H.",
+        help="Pair targets such as CM072 EC047 EB001 - for Tavern or CM021 C L N H B - for Lotus. Use E for a courier. Quote '#H' or type H.",
     )
     p_demo.add_argument("--item-def", type=int, help="Optional shortcut to assign a known courier definition without launching Dota")
     p_demo.add_argument(
