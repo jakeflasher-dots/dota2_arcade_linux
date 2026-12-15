@@ -1,6 +1,6 @@
 # dota2-arcade-linux
 
-This Linux toolkit builds and runs local Dota 2 Arcade addons and subscribed Workshop maps. Its game, **Outworld Tavern · 幽冥酒馆：虚空试炼**, is a single-player campaign. Lead one of 108 Commanders (107 hero NPCs) through 34 rounds across five acts with a `4+2` skill bar (Q/W/E/D basics, R/F ultimates, fixed birth innate and two extra passive slots), 17 dedicated Act Boss pairs and faction-paired non-default Dire/Radiant lane, mega, siege, Diretide, Hulk, Nemestice Event & Dark Carnival PvE base/elite creeps with unique abilities (plus optional Warlock Golem/Familiar wildcards). Draft skills, equip boss relics and decide which enemy traits to face now or leave for the boss.
+This Linux toolkit builds and runs local Dota 2 Arcade addons and subscribed Workshop maps. Its game, **Outworld Tavern · 幽冥酒馆：虚空试炼**, is a single-player campaign. Lead one of 108 Commanders (107 hero NPCs, grouped by Dota's four primary attributes) through 34 rounds across five acts with a `4+2` skill bar (Q/W/E/D basics, R/F ultimates, fixed birth innate and two extra passive slots), 17 dedicated Act Boss pairs and non-default Dire/Radiant lane, mega, siege, Diretide, Hulk, Nemestice Event & Dark Carnival PvE base/elite creeps drawn randomly from unified tier-appropriate pools with unique abilities (plus Warlock Golem/Familiar wildcards). Draft skills, equip boss relics and decide which enemy traits to face now or leave for the boss.
 
 [Project rules](AGENTS.md) · [Campaign guide](addons/outworld_tavern/docs/gameplay-overhaul.md) · [Data authoring](addons/outworld_tavern/docs/data-authoring.md) · [Runtime guide](addons/outworld_tavern/docs/runtime.md)
 
@@ -40,7 +40,7 @@ For routine code, data and UI changes, **compile only**.
 ./arcade build outworld_tavern --skip-maps
 ```
 
-`pnpm run build:tavern` runs the same command. The [builder](src/arcade_linux/workshop.py) regenerates changed catalogs, compiles VScript with TypeScriptToLua (LuaJIT), bundles the five Panorama entrypoints (`hud_catalogs`, `hud_faction_select`, `hud_tavern`, `hud_omg_forge`, `tooltip_ot_title_text`) with esbuild, compiles changed Source 2 resources and syncs the addon to Dota 2. Sync uses reflinks where supported and falls back to copying. The incremental command skips the map directories. Use `./arcade build outworld_tavern` to include maps, including when setting up a playable install for the first time.
+`pnpm run build:tavern` runs the same command. The [builder](src/arcade_linux/workshop.py) regenerates changed catalogs, compiles VScript with TypeScriptToLua (LuaJIT), bundles the five Panorama entrypoints (`hud_catalogs`, `hud_commander_select`, `hud_tavern`, `hud_omg_forge`, `tooltip_ot_title_text`) with esbuild, compiles changed Source 2 resources and syncs the addon to Dota 2. Sync uses reflinks where supported and falls back to copying. The incremental command skips the map directories. Use `./arcade build outworld_tavern` to include maps, including when setting up a playable install for the first time.
 
 For catalog generation alone, run `.venv/bin/python addons/outworld_tavern/scripts/gen_tavern_kv.py`. This also writes the [item value index](addons/outworld_tavern/docs/item-values.md) and can render missing portraits. It does not complete the build or sync.
 
@@ -127,7 +127,7 @@ See [unit scale, hulls and model fitting](addons/outworld_tavern/docs/runtime.md
 
 | Topic | Where to start |
 | --- | --- |
-| Preparing the Commander | [Equipment, services and contracts](addons/outworld_tavern/docs/shop-and-challenges.md) · [Factions and bosses](addons/outworld_tavern/docs/factions-and-bosses.md) · [Forge and Bazaar](addons/outworld_tavern/docs/forge-and-bazaar.md) |
+| Preparing the Commander | [Equipment, services and contracts](addons/outworld_tavern/docs/shop-and-challenges.md) · [Commanders and bosses](addons/outworld_tavern/docs/commanders-and-bosses.md) · [Forge and Bazaar](addons/outworld_tavern/docs/forge-and-bazaar.md) |
 | Skills and encounters | [Choosing mutations](addons/outworld_tavern/docs/mutators-and-edicts.md) · [Spell rules](addons/outworld_tavern/docs/ability-mutators-and-modifiers.md) · [Encounter edicts](addons/outworld_tavern/docs/encounter-modifiers.md) |
 | Equipment | [Item design](addons/outworld_tavern/docs/item-design.md) · [Potency](addons/outworld_tavern/docs/item-potency.md) · [Boss relics](addons/outworld_tavern/docs/boss-relics.md) |
 | Combat stats | [Invested attributes](addons/outworld_tavern/docs/static-stats.md) · [Heroes](addons/outworld_tavern/docs/static-stats-heroes.md) · [Equipment](addons/outworld_tavern/docs/static-stats-items.md) · [Encounters](addons/outworld_tavern/docs/static-stats-encounters.md) |
