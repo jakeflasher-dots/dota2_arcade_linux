@@ -1,7 +1,8 @@
 """Fit Hero Demo outfits and both forms of a courier to Lotus Ascent's fixed cast.
 
 The importer and map generator share this resolver. Only the resulting root
-models and their idle clips go to the client. A stock build never opens a VPK.
+models and their idle clips go to the client. The stock Boxhound uses the same
+installed item schema as a captured courier.
 """
 from __future__ import annotations
 
@@ -119,7 +120,7 @@ def _fit(inspector: Source2ModelInspector, model: str, idle: str, seat: dict) ->
     return dict(model=model, idle=idle, scale=round(scale, 4), yaw=seat["yaw"], lift=seat["lift"])
 
 
-def _courier(inspector: Source2ModelInspector, number: int, items: dict, seats: dict) -> dict:
+def _courier(inspector: Source2ModelInspector, number: int, items: dict, seats: dict, style: int | None) -> dict:
     entry = items.get(str(number))
     if not entry or entry.get("prefab") != "courier":
         raise ValueError(f"Item {number} is not a courier")
@@ -128,7 +129,7 @@ def _courier(inspector: Source2ModelInspector, number: int, items: dict, seats: 
         pak.read("resource/localization/items_english.txt").decode("utf-8-sig"))
     result = {"name": english.get(entry["item_name"].lstrip("#").lower()) or entry["name"]}
     for state, form in (("live", "flying"), ("cleared", "ground")):
-        selection = dict(courier=number, form=form, team="radiant", style=None)
+        selection = dict(courier=number, form=form, team="radiant", style=style)
         prop = courier_variant(entry, selection)["prop"]
         model = _installed(pak, prop["model"])
         idle = _idle(pak, model, set())
@@ -233,7 +234,7 @@ def resolve_appearances(addon: Path, overrides: dict, game_dir: Path | None = No
                     if entry["item_def"] == 595:
                         result[uid] = dict(name="Default Courier", **seats["E"])
                     else:
-                        result[uid] = _courier(inspector, entry["item_def"], items, seats["E"])
+                        result[uid] = _courier(inspector, entry["item_def"], items, seats["E"], entry.get("style"))
                 else:
                     result[uid] = _hero(inspector, uid, entry["loadout"], items, seats)
             except (KeyError, TypeError, AttributeError, ValueError, OSError) as exc:

@@ -468,10 +468,10 @@ def main(argv: list[str] | None = None) -> int:
 
     p_demo = sub.add_parser(
         "demo-logger",
-        help="Capture Hero Demo outfits or edit Lotus appearances. Use -m relic --help for Tavern pedestal edits.",
-        description="Capture Hero Demo outfits with auto or pair. Lotus courier and reset modes work without launching Dota.",
-        epilog="Use --addon lotus_ascent with -m pair -o session.jsonl --uids P '#H', "
-               "-m courier --uids E --item-def 34478 or -m reset --uids C B.",
+        help="Capture Demo Hero or Demo Courier appearances. Use -m relic --help for Tavern pedestal edits.",
+        description="Capture spawned models and apply after Dota exits. For Lotus couriers click Demo Courier in the Armory.",
+        epilog="Use --addon lotus_ascent with -m courier, -m pair -o session.jsonl --uids P '#H' E, "
+               "or -m reset --uids C B.",
     )
     p_demo.add_argument(
         "--addon", choices=["outworld_tavern", "lotus_ascent"], default="outworld_tavern",
@@ -479,20 +479,20 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_demo.add_argument(
         "--output", "-o", type=Path,
-        help="Required JSONL session for auto/pair (overwritten by default unless --append, read directly under --apply-only)",
+        help="JSONL session, required for auto/pair. Courier uses a new save_data file if omitted. Existing files are replaced unless --append.",
     )
     p_demo.add_argument(
         "--mode", "-m", choices=["auto", "pair", "courier", "reset"], required=True,
-        help="Match by hero (auto), assign one UID per row (pair), set a Lotus courier, or restore stock Lotus models",
+        help="Match automatically, pair one UID per row, capture just the Lotus courier (#E), or restore stock Lotus models",
     )
     p_demo.add_argument(
         "--uids", nargs="+",
         help="Pair targets such as CM072 EC047 EB001 - for Tavern or P C H B - for Lotus. Use E for a courier. Quote '#H' or type H.",
     )
-    p_demo.add_argument("--item-def", type=int, help="Installed courier item definition for Lotus courier mode")
+    p_demo.add_argument("--item-def", type=int, help="Optional shortcut to assign a known courier definition without launching Dota")
     p_demo.add_argument(
         "--apply-only", action="store_true",
-        help="Skip launching Dota 2; read existing `--output` JSONL directly and execute `--mode {auto,pair}` skinchanger",
+        help="Read a saved JSONL session without launching Dota 2",
     )
     p_demo.add_argument(
         "--append", action="store_true",
@@ -506,7 +506,7 @@ def main(argv: list[str] | None = None) -> int:
         "--units-dir", type=Path, default=None,
         help="Optional override path to `data/units/` directory (defaults to `addons/outworld_tavern/data/units`)",
     )
-    p_demo.add_argument("--include-stock", action="store_true", help="Also log unmodified 100%% default hero spawns (skipped by default)")
+    p_demo.add_argument("--include-stock", action="store_true", help="Also log stock heroes or the default donkey (skipped by default)")
     p_demo.add_argument(
         "--automaton", "-A", choices=AUTOMATON_CHOICES,
         help="Boot directly into Hero Demo wearing a Dark Carnival Automaton Persona (axe, lc, oracle, morphling, bristleback)",
@@ -546,6 +546,7 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_tools(args, extra)
     if args.cmd == "demo-logger":
         lotus = args.addon == "lotus_ascent"
+        capture_source = "hero"
         # A misspelled or misplaced roster switch must never silently select
         # the default Tavern writer, including on an --apply-only invocation.
         if (sum(arg.partition("=")[0] == "--addon" for arg in argv) > 1
@@ -557,8 +558,8 @@ def main(argv: list[str] | None = None) -> int:
             from . import lotus_logger
             if unknown:
                 p_demo.error("Unrecognized arguments. Place Dota launch switches after --.")
-            lotus_logger.validate_options(args, p_demo)
-            if args.mode in ("courier", "reset"):
+            capture_source = lotus_logger.validate_options(args, p_demo)
+            if args.mode == "reset" or args.item_def is not None:
                 return lotus_logger.apply_session(args)
         elif args.mode in ("courier", "reset") or args.item_def is not None:
             p_demo.error("Courier, reset and --item-def require --addon lotus_ascent.")
@@ -625,12 +626,13 @@ def main(argv: list[str] | None = None) -> int:
             port=args.port,
             extra_args=extra,
             resume_cli_hint=shlex.join(resume_parts),
+            capture_source=capture_source,
         )
         if outcome.interrupted or outcome.exit_code != 0:
             return outcome.exit_code
         has_saved_rows = (
             outcome.recorded_count > 0
-            or (args.append and outcome.output_path.is_file() and outcome.output_path.stat().st_size > 0)
+            or (not lotus and args.append and outcome.output_path.is_file() and outcome.output_path.stat().st_size > 0)
         )
         if not has_saved_rows:
             print("[demo-logger] No loadouts to apply; skipping skinchanger.", flush=True)

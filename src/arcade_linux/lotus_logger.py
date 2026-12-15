@@ -2,13 +2,15 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 from pathlib import Path
 import sys
 
-from .local_bridge import AddonLock
+from .local_bridge import AddonLock, SAVE_DIR
 from .lotus_appearance import resolve_appearances
 from .relic_logger import _encode, _object, _write
-from .skinchanger import NormalizedLoadout, SkinchangerError, load_demo_loadouts, parse_pair_tokens
+from .skinchanger import NormalizedLoadout, SkinchangerError, normalize_demo_loadout_row, parse_pair_tokens
+from .vpk_loadout_lib import load_jsonl
 from .workshop import ADDONS_ROOT, build_custom_addon
 
 ADDON = ADDONS_ROOT / "lotus_ascent"
@@ -25,8 +27,6 @@ def _targets(raw: list[str], mode: str) -> list[str]:
             continue
         if uid not in {"P", "C", "H", "B", "E"}:
             raise ValueError(f"Unknown Lotus UID {token!r}. Choose P, C, H, B or E.")
-        if uid == "E" and mode == "pair":
-            raise ValueError("Use -m courier --uids E --item-def NUMBER for the courier.")
         if uid in ids:
             raise ValueError(f"Repeated Lotus UID #{uid}.")
         ids.append(uid)
@@ -35,20 +35,22 @@ def _targets(raw: list[str], mode: str) -> list[str]:
     return ids
 
 
-def validate_options(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
-    """Reject ambiguous targets before launching or replacing a session."""
+def validate_options(args: argparse.Namespace, parser: argparse.ArgumentParser) -> str:
+    """Choose the capture sources before launching or replacing a session."""
     if args.units_dir is not None:
         parser.error("--units-dir is a Tavern option. Lotus always edits its own appearance file.")
-    if args.mode in ("courier", "reset"):
+    if args.item_def is not None and (args.mode != "courier" or args.item_def <= 0):
+        parser.error("--item-def needs a positive definition with -m courier.")
+    if args.mode == "reset" or args.item_def is not None:
         if not args.uids:
             parser.error(f"{args.mode} requires --uids.")
-        if args.output or args.automaton or args.export_automatons or args.append or args.include_stock:
+        if args.output or args.automaton or args.export_automatons or args.append or args.include_stock or args.apply_only:
             parser.error(f"{args.mode} works directly on Lotus. Omit the Hero Demo capture options.")
-    if args.mode == "courier":
-        if args.item_def is None or args.item_def <= 0:
-            parser.error("Courier mode requires a positive --item-def.")
-    elif args.item_def is not None:
-        parser.error("--item-def requires -m courier.")
+    elif args.mode == "courier" and not args.output:
+        if args.append or args.apply_only:
+            parser.error("Use -o to identify the existing courier session.")
+        args.output = SAVE_DIR / datetime.now().strftime("lotus-couriers-%Y%m%d-%H%M%S-%f.jsonl")
+    ids = []
     if args.uids:
         if args.mode == "auto":
             parser.error("Use -m pair for explicit --uids.")
@@ -57,10 +59,21 @@ def validate_options(args: argparse.Namespace, parser: argparse.ArgumentParser) 
         except ValueError as exc:
             parser.error(str(exc))
         if args.mode == "courier" and ids != ["E"]:
-            parser.error("Courier mode requires --uids E.")
+            parser.error("Courier mode targets #E. Omit --uids or use --uids E.")
     if args.output and (not args.apply_only or args.export_automatons):
         if args.output.expanduser().resolve().is_relative_to(ADDONS_ROOT):
             parser.error("Choose a capture path outside addons/, such as save_data/lotus.jsonl.")
+    if args.apply_only or args.mode == "reset" or args.item_def is not None:
+        return "hero"
+    if args.mode == "courier" or "E" in ids:
+        if args.automaton or args.export_automatons:
+            parser.error("Automaton heroes cannot be assigned to a courier.")
+        if args.no_launch or args.launch_mode == "steam":
+            parser.error("Demo Courier needs the logger's direct launch. Omit --no-launch and use --launch-mode direct.")
+        return "both" if set(ids) - {"E", "-"} else "courier"
+    if ids or args.automaton or args.export_automatons or args.no_launch or args.launch_mode == "steam":
+        return "hero"
+    return "both"
 
 
 def _hero_record(row: NormalizedLoadout) -> dict:
@@ -88,13 +101,55 @@ def _hero_record(row: NormalizedLoadout) -> dict:
     }}
 
 
-def _heroes(path: Path, mode: str, tokens: list[str] | None) -> dict[str, dict]:
-    rows = load_demo_loadouts(path.expanduser().resolve())
+def _choose(options: list[dict], title: str) -> dict | None:
+    if not options:
+        raise ValueError("No demo couriers in this session.")
+    if len(options) == 1:
+        return options[0]
+    print(title)
+    for i, row in enumerate(options, 1):
+        print(f"  {i}. {row['summary_en']}")
+    if not sys.stdin.isatty():
+        raise ValueError("Run --apply-only in a terminal to select a courier. No changes applied.")
+    while True:
+        reply = input("Choose by number for #E, or q to cancel > ").strip().lower()
+        if reply in ("q", "quit", "exit"):
+            return None
+        if reply.isdecimal() and 1 <= int(reply) <= len(options):
+            return options[int(reply) - 1]
+
+
+def _courier_record(row: dict) -> dict | None:
+    if "candidates" in row:
+        row = _choose(row["candidates"], "These couriers share the spawned model. Select the appearance you tried.")
+        if row is None:
+            return None
+    edit = {"kind": "courier", "item_def": row["item_def"]}
+    if row.get("style") is not None:
+        edit["style"] = row["style"]
+    return edit
+
+
+def _session_edits(path: Path, mode: str, tokens: list[str] | None) -> dict[str, dict]:
+    records = load_jsonl(path.expanduser().resolve())
+    if not records:
+        raise ValueError("The session is empty.")
+    couriers = [rec for rec in records if rec.get("kind") == "courier"]
+    if mode == "courier" or (mode == "auto" and len(couriers) == len(records)) or (
+        mode == "pair" and tokens and _targets(tokens, mode) == ["E"] and len(records) == len(couriers)
+    ):
+        choice = _choose(couriers, "Choose one of the couriers you tried.")
+        edit = _courier_record(choice) if choice else None
+        return {"E": edit} if edit else {}
+    rows = [None if rec.get("kind") == "courier" else normalize_demo_loadout_row(rec, i, source_label=str(path))
+            for i, rec in enumerate(records, 1)]
     roster = _object((UNITS / "roster.json").read_bytes(), "roster.json")
     if mode == "auto":
         # Never route a second copy into an unrelated creep or boss.
         ids = []
         for row in rows:
+            if row is None:
+                raise ValueError("Mixed hero and courier session. Use -m pair --apply-only to choose which rows to keep.")
             uid = next((u for u in ("P", "H") if roster[u]["hero"] == row.hero_npc and u not in ids), None)
             if uid is None:
                 raise ValueError(f"No unused Lotus match for row {row.index} ({row.hero_npc}). Use -m pair.")
@@ -103,9 +158,10 @@ def _heroes(path: Path, mode: str, tokens: list[str] | None) -> dict[str, dict]:
         if tokens is None:
             if not sys.stdin.isatty():
                 raise ValueError("Lotus pair mode needs --uids or an interactive terminal.")
-            for row in rows:
-                print(f"{row.index}. {row.hero_en} — {row.skin_name_en}")
-            print("  ".join(f"#{uid} {roster[uid]['name']}" for uid in ("P", "C", "H", "B")))
+            for i, row in enumerate(rows, 1):
+                summary = f"{row.hero_en} — {row.skin_name_en}" if row else f"Courier — {records[i-1]['summary_en']}"
+                print(f"{i}. {summary}")
+            print("  ".join(f"#{uid} {roster[uid]['name']}" for uid in ("P", "C", "H", "B", "E")))
             answer = input("Enter one UID per row, '-' to skip or 'q' to cancel > ")
             if answer.strip().lower() in ("q", "quit", "exit"):
                 return {}
@@ -114,9 +170,19 @@ def _heroes(path: Path, mode: str, tokens: list[str] | None) -> dict[str, dict]:
         if len(ids) != len(rows):
             raise ValueError(f"Expected {len(rows)} UIDs, received {len(ids)}. Use '-' to skip a row.")
     edits = {}
-    for uid, row in zip(ids, rows, strict=True):
+    for i, (uid, row) in enumerate(zip(ids, rows, strict=True), 1):
         if uid == "-":
             continue
+        if row is None:
+            if uid != "E":
+                raise ValueError(f"Row {i} is a courier. Assign E or skip it with '-'.")
+            edit = _courier_record(records[i-1])
+            if not edit:
+                return {}
+            edits[uid] = edit
+            continue
+        if uid == "E":
+            raise ValueError(f"Row {i} is a hero. #E requires a Demo Courier capture.")
         if uid == "P" and row.hero_npc != roster["P"]["hero"]:
             raise ValueError(f"Row {row.index} cannot replace the traveler. #P requires Juggernaut.")
         edits[uid] = _hero_record(row)
@@ -140,10 +206,10 @@ def apply_session(args: argparse.Namespace, output_path: Path | None = None) -> 
         edits: dict[str, dict | None]
         if args.mode == "reset":
             edits = dict.fromkeys(_targets(args.uids, args.mode))
-        elif args.mode == "courier":
+        elif args.mode == "courier" and args.item_def is not None:
             edits = {"E": {"kind": "courier", "item_def": args.item_def}}
-        elif output_path is not None and args.mode in ("auto", "pair"):
-            edits = _heroes(output_path, args.mode, args.uids)
+        elif output_path is not None:
+            edits = _session_edits(output_path, args.mode, args.uids)
         else:
             raise ValueError("Missing or invalid Lotus session.")
         if not edits:

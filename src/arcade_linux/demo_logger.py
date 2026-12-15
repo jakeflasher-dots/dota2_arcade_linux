@@ -1,4 +1,4 @@
-"""Native Dota 2 `Hero Demo` (`试玩英雄`) Customized Cosmetic Loadout Logger (`./arcade demo-logger`).
+"""Native Dota 2 Hero Demo cosmetic loadout logger (`./arcade demo-logger`).
 
 Uses Valve's official Game State Integration (`CGameIntegrationDataRenderer_Wearables_v1` in `libclient.so`)
 to capture live `(item_def, style_idx)` pairs from `PlayerID 0`'s spawned `C_EconWearable` entities in
@@ -6,6 +6,9 @@ to capture live `(item_def, style_idx)` pairs from `PlayerID 0`'s spawned `C_Eco
 wards/summons, and zero-`.vmdl` effects — and resolves them in memory against `game/dota/pak01_dir.vpk`
 into human-readable Simplified Chinese & English names plus drop-in `outworld_tavern` unit cosmetic specs,
 flushing a clean `.jsonl` file when Dota 2 exits.
+
+Lotus can also capture Demo Courier from a private, process-local Hero Demo
+VScript listener. The courier is a separate entity outside GSI's wearables.
 """
 from __future__ import annotations
 
@@ -18,13 +21,17 @@ from pathlib import Path
 import pickle
 import re
 import secrets
+import shutil
 import signal
 import subprocess
+import tempfile
 import threading
 import time
 from typing import Any
 
 from .local_bridge import (
+    LUA_DIR,
+    LogReader,
     REPO_ROOT,
     SAVE_DIR,
     build_dota_launch_command,
@@ -34,7 +41,7 @@ from .steam_locator import is_dota_running, locate_native_game_dir
 from .vpk_reader import open_vpk
 
 CACHE_DIR = REPO_ROOT / ".cache"
-SCHEMA_CACHE_REV = 3
+SCHEMA_CACHE_REV = 4
 GSI_CFG_FILENAME = "gamestate_integration_arcade_demo_logger.cfg"
 AUTOMATON_CFG_FILENAME = "arcade_demo_logger.cfg"
 DEFAULT_OUTPUT_JSONL = SAVE_DIR / "hero_demo_loadouts.jsonl"
@@ -518,6 +525,8 @@ class EconSchemaResolver:
                         continue
                     am_type = str(vv.get("type", "") or "").strip()
                     if am_type not in (
+                        "courier",
+                        "courier_flying",
                         "entity_model",
                         "hero_model_change",
                         "model",
@@ -992,6 +1001,9 @@ class HeroDemoLoadoutRecorder:
             )
             return
 
+        self.record(rec, left_demo)
+
+    def record(self, rec: dict[str, Any], left_demo: bool) -> None:
         l_hash = rec["loadout_hash"]
         with self._mu:
             if self.mode == "pair":
@@ -1003,7 +1015,7 @@ class HeroDemoLoadoutRecorder:
                     idx = self._seen_hashes[l_hash]
                     self.records[idx]["captured_at"] = rec["captured_at"]
                     self._last_hash = l_hash
-                    print(f"[demo-logger] (Re-visited #{idx + 1}) {rec['summary_zh']}", flush=True)
+                    print(f"[demo-logger] (Re-visited #{idx + 1}) {rec.get('summary_zh') or rec['summary_en']}", flush=True)
                     return
 
             self._last_hash = l_hash
@@ -1015,6 +1027,9 @@ class HeroDemoLoadoutRecorder:
             self.records.append(rec)
             self._write_checkpoint_locked()
 
+        if rec.get("kind") == "courier":
+            print(f"[demo-logger] Recorded courier #{seq_no} — {rec['summary_en']}", flush=True)
+            return
         print(f"\n[demo-logger] ★ Recorded Loadout #{seq_no}: {rec['summary_zh']}", flush=True)
         print(f"              EN: {rec['summary_en']}", flush=True)
         for ci in rec["custom_items"]:
@@ -1200,6 +1215,69 @@ class DemoSessionOutcome:
     output_path: Path
 
 
+class CourierCapture:
+    """Read only the local courier spawned by the launched Hero Demo."""
+
+    def __init__(self, game: Path, folder: Path, cmd: list[str], recorder: HeroDemoLoadoutRecorder):
+        wrapper = shutil.which("bwrap")
+        if not wrapper:
+            raise RuntimeError("Install bubblewrap for a private Hero Demo courier session.")
+        script = game / "dota_addons/hero_demo/scripts/vscripts/addon_game_mode.lua"
+        self.recorder = recorder
+        self.reader = LogReader(game / "dota/console.log")
+        # Keep all matches for models shared by multiple definitions.
+        self.by_model: dict[str, set[tuple[int, str]]] = {}
+        for item in recorder.resolver.items.values():
+            if item.prefab != "courier":
+                continue
+            for kind, team, path, style in item.asset_modifiers:
+                if (kind in ("courier", "courier_flying") and team.lower() in ("", "radiant")
+                        and (not style or style.isdecimal())):
+                    self.by_model.setdefault(path.lower(), set()).add((item.def_id, style))
+        nonce = secrets.token_hex(12)
+        self.marker = f"[ArcadeCourier {nonce}] ".encode()
+        listener = (LUA_DIR / "demo_courier.lua").read_text().replace("@SESSION@", nonce)
+        local = folder / script.name
+        local.write_bytes(script.read_bytes() + b"\n" + listener.encode())
+        # Bind just this copy over the entry point inside the launched process.
+        # No writes or restoration of Steam's files, including on interruption.
+        self.cmd = [wrapper, "--dev-bind", "/", "/", "--ro-bind", str(local), str(script), "--", *cmd]
+
+    def _candidate(self, definition: int, style: str) -> dict[str, Any]:
+        item = self.recorder.resolver.items[definition]
+        name = item.name_en
+        idx = int(style) if style else None
+        if idx is not None:
+            label = item.styles.get(idx)
+            name += " — " + (label.name_en if label and label.name_en else f"Style {idx}")
+        return {"summary_en": name, "item_def": definition, "style": idx}
+
+    def drain(self) -> None:
+        for line in self.reader.read():
+            if self.marker not in line:
+                continue
+            model = line.partition(self.marker)[2].strip().decode(errors="replace").lower()
+            if model in ("models/props_gameplay/donkey.vmdl", "models/props_gameplay/donkey_wings.vmdl"):
+                if not self.recorder.include_stock:
+                    print("[demo-logger] Skipped the default donkey (use --include-stock to capture it).", flush=True)
+                    continue
+                choices = [{"summary_en": "Default Courier", "item_def": 595, "style": None}]
+            else:
+                choices = [self._candidate(*pair) for pair in sorted(self.by_model.get(model, ()))]
+            if not choices:
+                print(f"[demo-logger] No installed courier matches {model}. Skipping.", flush=True)
+                continue
+            selection = choices[0] if len(choices) == 1 else {
+                "summary_en": " / ".join(c["summary_en"] for c in choices), "candidates": choices,
+            }
+            self.recorder.record({
+                "schema_version": 1, "kind": "courier", "model": model,
+                "loadout_hash": f"courier|{model}",
+                "captured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                **selection,
+            }, left_demo=True)
+
+
 def serve_demo_logger_session(
     *,
     game_dir: Path | None = None,
@@ -1218,17 +1296,21 @@ def serve_demo_logger_session(
     port: int = 0,
     extra_args: list[str] | None = None,
     resume_cli_hint: str | None = None,
+    capture_source: str = "hero",
 ) -> DemoSessionOutcome:
-    """Run the GSI Hero Demo cosmetic logger, distinguishing normal Dota 2 exit from Ctrl+C / SIGTERM."""
+    """Capture hero wearables, spawned couriers or both until the session ends."""
     resolved_game_dir = locate_native_game_dir(game_dir)
     raw_output_arg = output_path or DEFAULT_OUTPUT_JSONL
     out_jsonl = raw_output_arg.expanduser().resolve()
     automaton_dispatch = resolve_automaton_dispatch_expr(automaton)
+    heroes = capture_source in ("hero", "both")
+    courier = capture_source in ("courier", "both")
+    if courier and (not launch or launch_mode == "steam"):
+        raise ValueError("Demo Courier requires direct launch.")
 
     if is_dota_running():
         raise RuntimeError(
-            "Dota 2 is already running! Because Dota 2 loads `cfg/gamestate_integration/*.cfg` only at client startup, "
-            "please quit Dota 2 first and run `./arcade demo-logger` so the GSI listener is active."
+            "Dota 2 is already running. Quit it first so demo-logger can set up capture at client startup."
         )
 
     resolver = EconSchemaResolver.load(resolved_game_dir)
@@ -1242,12 +1324,7 @@ def serve_demo_logger_session(
         overwrite=overwrite,
     )
 
-    handler_cls = type("BoundGSIHandler", (_GSIHandler,), {"recorder": recorder})
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), handler_cls)
-    bound_port = int(httpd.server_address[1])
-    srv_thread = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True)
-    srv_thread.start()
-
+    httpd = None
     cfg_paths: list[Path] = []
     auto_cfg_paths: list[Path] = []
     child: subprocess.Popen | None = None
@@ -1256,6 +1333,9 @@ def serve_demo_logger_session(
     installed_sigterm = False
     prev_sigterm = None
     interrupted = False
+    exit_code = 1
+    workspace = None
+    capture = None
 
     def _handle_sigterm(_signum: int, _frame: Any) -> None:
         raise KeyboardInterrupt
@@ -1266,25 +1346,30 @@ def serve_demo_logger_session(
             signal.signal(signal.SIGTERM, _handle_sigterm)
             installed_sigterm = True
 
-        cfg_p0 = write_ephemeral_gsi_cfg(resolved_game_dir, bound_port, auth_token)
-        auto_p0 = write_ephemeral_automaton_cfg(resolved_game_dir)
-        cfg_paths.append(cfg_p0)
-        auto_cfg_paths.append(auto_p0)
-        print(f"[demo-logger] GSI listener ready on http://127.0.0.1:{bound_port} -> {cfg_p0.name} (mode={mode})", flush=True)
+        if heroes:
+            handler_cls = type("BoundGSIHandler", (_GSIHandler,), {"recorder": recorder})
+            httpd = ThreadingHTTPServer(("127.0.0.1", port), handler_cls)
+            bound_port = int(httpd.server_address[1])
+            srv_thread = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.2}, daemon=True)
+            srv_thread.start()
+            cfg_paths.append(write_ephemeral_gsi_cfg(resolved_game_dir, bound_port, auth_token))
+            auto_cfg_paths.append(write_ephemeral_automaton_cfg(resolved_game_dir))
+            print(f"[demo-logger] GSI listener ready on http://127.0.0.1:{bound_port} -> {cfg_paths[0].name} (mode={mode})", flush=True)
         print(
             f"[demo-logger] Session output target: {out_jsonl} ({'overwrite' if overwrite else 'append'})",
             flush=True,
         )
-        print(
-            "[demo-logger] Workflow tip: In Armory -> Customize freely -> click '试玩英雄' (Demo Hero).\n"
-            "              Automaton Personas (机关人身心 — hidden in Armory when unowned):\n"
-            "                • Open console (`~` / `\\`) and type `bot_store` to open the 3D Automaton Store with '试玩英雄' buttons,\n"
-            "                  or jump straight into Hero Demo with: `bot_axe` | `bot_lc` | `bot_oracle` | `bot_morph` | `bot_bb`!",
-            flush=True,
-        )
+        if courier:
+            print("[demo-logger] Armory → World → Couriers → Demo Courier. Wait for the courier to spawn, then exit Dota.", flush=True)
+        if heroes:
+            print(
+                "[demo-logger] In the Armory, customize a hero and click Demo Hero.\n"
+                "              Automaton Personas in console: bot_store, bot_axe, bot_lc, bot_oracle, bot_morph, bot_bb.",
+                flush=True,
+            )
 
         if launch:
-            merged_extra = ["-gamestateintegration", "+exec", AUTOMATON_CFG_FILENAME]
+            merged_extra = ["-gamestateintegration", "+exec", AUTOMATON_CFG_FILENAME] if heroes else []
             if automaton_dispatch is not None:
                 ev_expr, ev_label = automaton_dispatch
                 print(f"[demo-logger] Auto-dispatching Automaton target on startup: {ev_label}", flush=True)
@@ -1302,9 +1387,13 @@ def serve_demo_logger_session(
                 language=language,
                 extra_args=merged_extra,
             )
-            if eff_game_dir.resolve() != resolved_game_dir.resolve():
+            if heroes and eff_game_dir.resolve() != resolved_game_dir.resolve():
                 cfg_paths.append(write_ephemeral_gsi_cfg(eff_game_dir, bound_port, auth_token))
                 auto_cfg_paths.append(write_ephemeral_automaton_cfg(eff_game_dir))
+            if courier:
+                workspace = tempfile.TemporaryDirectory(prefix="courier-", dir=CACHE_DIR)
+                capture = CourierCapture(eff_game_dir, Path(workspace.name), cmd, recorder)
+                cmd = capture.cmd
             print(f"[demo-logger] Launching Dota 2 [{launch_desc}] (language={language})...", flush=True)
             use_own_session = cmd[0] != "steam"
             child = subprocess.Popen(cmd, cwd=launch_cwd, env=env, start_new_session=use_own_session)
@@ -1320,7 +1409,17 @@ def serve_demo_logger_session(
         launch_time = time.monotonic()
 
         while True:
-            recorder.poll_settle()
+            if capture:
+                capture.drain()
+            if heroes:
+                recorder.poll_settle()
+            if capture and child is not None:
+                # Direct runs own their launcher. Avoid scanning every process on
+                # the machine ten times a second when we have a process handle.
+                if child.poll() is not None:
+                    break
+                time.sleep(0.25)
+                continue
             live_pids = find_native_dota_pids(include_proton=True)
             if live_pids:
                 saw_dota_pid = True
@@ -1341,6 +1440,14 @@ def serve_demo_logger_session(
             time.sleep(0.1)
 
         exit_code = 0
+        if capture and child is not None:
+            capture.drain()
+            exit_code = child.returncode or 0
+            # The direct Windows client can return 1 even on Confirm Quit.
+            # Require a fresh capture and a stopped game for that case.
+            if (exit_code == 1 and launch_desc.startswith("proton-direct")
+                    and recorder.records and not is_dota_running()):
+                exit_code = 0
     except KeyboardInterrupt:
         interrupted = True
         exit_code = 130
@@ -1367,8 +1474,11 @@ def serve_demo_logger_session(
                 else:
                     child.kill()
 
-        httpd.shutdown()
-        httpd.server_close()
+        if httpd is not None:
+            httpd.shutdown()
+            httpd.server_close()
+        if workspace:
+            workspace.cleanup()
         for ap in auto_cfg_paths:
             ap.unlink(missing_ok=True)
         for cp in cfg_paths:
@@ -1379,21 +1489,24 @@ def serve_demo_logger_session(
             except OSError:
                 pass
 
-        saved_path = recorder.flush_final_jsonl(allow_empty_overwrite=not interrupted)
+        if capture:
+            capture.drain()
+        saved_path = recorder.flush_final_jsonl(allow_empty_overwrite=not interrupted and not courier)
         n_rec = len(recorder.records)
         if n_rec > 0:
-            print(f"\n[demo-logger] Wrote {n_rec} customized hero loadout(s) -> {saved_path}", flush=True)
+            print(f"\n[demo-logger] Wrote {n_rec} loadout(s) -> {saved_path}", flush=True)
+        elif not heroes:
+            print("[demo-logger] No courier captured. Click Demo Courier and wait for it to spawn.", flush=True)
         else:
             print(
                 f"\n[demo-logger] No customized loadouts were tested during this session "
                 f"(HTTP posts={recorder.http_posts_seen}, GSI frames={recorder.gsi_packets_seen}, hero_demo frames={recorder.demo_packets_seen}).",
                 flush=True,
             )
-        if interrupted:
+        if exit_code != 0 and n_rec:
             hint = resume_cli_hint or f"./arcade demo-logger -o {raw_output_arg} -m {mode} --apply-only"
             print(
-                f"[demo-logger] Aborted auto-apply on interrupt (`0` mutations to data/units/). "
-                f"To apply the saved loadouts, run:\n  {hint}",
+                f"[demo-logger] Skipped auto-apply. To apply the saved loadouts, run\n  {hint}",
                 flush=True,
             )
 
