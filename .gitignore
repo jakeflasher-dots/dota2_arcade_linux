@@ -86,6 +86,8 @@ addons/lotus_ascent/content/panorama/layout/custom_game/lotus.xml
 addons/lotus_ascent/content/panorama/layout/custom_game/commander_select.xml
 addons/lotus_ascent/content/panorama/styles/custom_game/fonts_generated.css
 addons/lotus_ascent/content/panorama/styles/custom_game/relics_generated.css
+addons/lotus_ascent/content/panorama/styles/custom_game/symbols_generated.css
+addons/lotus_ascent/content/panorama/images/custom_game/lotus_symbols/
 addons/lotus_ascent/content/panorama/scripts/
 addons/lotus_ascent/src/vscripts/shared/*_generated.ts
 addons/lotus_ascent/src/vscripts/data/*_generated.ts

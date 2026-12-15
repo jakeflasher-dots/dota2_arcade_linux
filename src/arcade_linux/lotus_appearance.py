@@ -30,7 +30,7 @@ from .vpk_reader import VpkArchive, open_vpk
 
 
 def commander_heroes(addon: Path) -> dict[str, str]:
-    """Kez has two kits on one hero. The selection key is always the CM UID."""
+    """Resolve each playable hero from the same CM roster as the picker."""
     return {entry["uid"]: entry["hero_npc"] for entry in load_jsonl(addon / "data/units/commanders.jsonl")}
 
 
