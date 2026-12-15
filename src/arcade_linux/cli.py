@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+import shlex
 import sys
 
 from .demo_logger import (
@@ -467,20 +468,28 @@ def main(argv: list[str] | None = None) -> int:
 
     p_demo = sub.add_parser(
         "demo-logger",
-        help="Use -m relic --help for offline pedestal edits. Launch Dota 2 Armory & Hero Demo ('试玩英雄'), log customized loadouts to JSONL, and run transactional auto/pair skinchanger on exit",
+        help="Capture Hero Demo outfits or edit Lotus appearances. Use -m relic --help for Tavern pedestal edits.",
+        description="Capture Hero Demo outfits with auto or pair. Lotus courier and reset modes work without launching Dota.",
+        epilog="Use --addon lotus_ascent with -m pair -o session.jsonl --uids P '#H', "
+               "-m courier --uids E --item-def 34478 or -m reset --uids C B.",
     )
     p_demo.add_argument(
-        "--output", "-o", type=Path, required=True,
-        help="Required session JSONL path (overwritten by default unless --append; read directly under --apply-only)",
+        "--addon", choices=["outworld_tavern", "lotus_ascent"], default="outworld_tavern",
+        help="Roster to update. Defaults to outworld_tavern. Lotus writes only its appearance overrides.",
     )
     p_demo.add_argument(
-        "--mode", "-m", choices=["auto", "pair"], required=True,
-        help="Required post-quit skinchanger mode: 'auto' (1st..Kth->CM*, next->ED*/EC* hero creeps) or 'pair' (#1..#N -> UIDs)",
+        "--output", "-o", type=Path,
+        help="Required JSONL session for auto/pair (overwritten by default unless --append, read directly under --apply-only)",
+    )
+    p_demo.add_argument(
+        "--mode", "-m", choices=["auto", "pair", "courier", "reset"], required=True,
+        help="Match by hero (auto), assign one UID per row (pair), set a Lotus courier, or restore stock Lotus models",
     )
     p_demo.add_argument(
         "--uids", nargs="+",
-        help="Pre-supplied target UIDs for `--mode pair` (e.g. CM072 EC047 EB001 -); prompts interactively on TTY if omitted",
+        help="Pair targets such as CM072 EC047 EB001 - for Tavern or P C H B - for Lotus. Use E for a courier. Quote '#H' or type H.",
     )
+    p_demo.add_argument("--item-def", type=int, help="Installed courier item definition for Lotus courier mode")
     p_demo.add_argument(
         "--apply-only", action="store_true",
         help="Skip launching Dota 2; read existing `--output` JSONL directly and execute `--mode {auto,pair}` skinchanger",
@@ -491,7 +500,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_demo.add_argument(
         "--no-build", action="store_true",
-        help="Skip running `./arcade build outworld_tavern --skip-maps` after mutating `data/units/`",
+        help="Skip the selected addon's incremental build after applying changes",
     )
     p_demo.add_argument(
         "--units-dir", type=Path, default=None,
@@ -509,7 +518,7 @@ def main(argv: list[str] | None = None) -> int:
     p_demo.add_argument("--game-dir", type=Path, help="Explicit Dota 2 game/ directory")
     p_demo.add_argument("--port", type=int, default=0, help="Localhost GSI HTTP port (default: 0 = auto free port)")
     p_demo.add_argument("--gpu", choices=["auto", "nvidia", "amd", "host"], default="auto")
-    p_demo.add_argument("--language", default="schinese", help="Dota 2 UI/localization language (default: schinese)")
+    p_demo.add_argument("--language", help="Dota UI language (English for Lotus Ascent, schinese otherwise)")
     p_demo.add_argument("--launch-mode", choices=["direct", "steam", "proton"], default="direct", help="Launch via direct container (default), steam -applaunch 570, or explicit proton")
     p_demo.add_argument("--runtime", choices=["auto", "native", "proton"], default="auto", help="Auto-detect Native Linux vs. Proton Windows install, or force 'native' / 'proton'")
     p_demo.add_argument("--proton", help="Proton tool name or path for Proton launches")
@@ -536,6 +545,36 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "tools":
         return cmd_tools(args, extra)
     if args.cmd == "demo-logger":
+        lotus = args.addon == "lotus_ascent"
+        # A misspelled or misplaced roster switch must never silently select
+        # the default Tavern writer, including on an --apply-only invocation.
+        if (sum(arg.partition("=")[0] == "--addon" for arg in argv) > 1
+                or any(arg.partition("=")[0] == "--addon" or arg.rsplit("=", 1)[-1] == "lotus_ascent" for arg in extra)):
+            p_demo.error("Specify --addon exactly once before the -- separator.")
+        if args.mode in ("auto", "pair") and args.output is None:
+            p_demo.error("Auto and pair require --output/-o.")
+        if lotus:
+            from . import lotus_logger
+            if unknown:
+                p_demo.error("Unrecognized arguments. Place Dota launch switches after --.")
+            lotus_logger.validate_options(args, p_demo)
+            if args.mode in ("courier", "reset"):
+                return lotus_logger.apply_session(args)
+        elif args.mode in ("courier", "reset") or args.item_def is not None:
+            p_demo.error("Courier, reset and --item-def require --addon lotus_ascent.")
+
+        def apply_session(path: Path) -> int:
+            if lotus:
+                return lotus_logger.apply_session(args, path)
+            return apply_skinchanger_session(
+                output_path=path,
+                mode=args.mode,
+                uids=args.uids,
+                no_build=args.no_build,
+                units_dir=args.units_dir,
+                game_dir=args.game_dir,
+            )
+
         overwrite_session = not args.append
         if args.apply_only:
             if args.export_automatons:
@@ -545,14 +584,7 @@ def main(argv: list[str] | None = None) -> int:
                     overwrite=overwrite_session,
                     mode=args.mode,
                 )
-            return apply_skinchanger_session(
-                output_path=args.output,
-                mode=args.mode,
-                uids=args.uids,
-                no_build=args.no_build,
-                units_dir=args.units_dir,
-                game_dir=args.game_dir,
-            )
+            return apply_session(args.output)
 
         if args.export_automatons:
             export_all_automaton_personas(
@@ -562,16 +594,15 @@ def main(argv: list[str] | None = None) -> int:
                 mode=args.mode,
             )
             if not args.automaton:
-                return apply_skinchanger_session(
-                    output_path=args.output,
-                    mode=args.mode,
-                    uids=args.uids,
-                    no_build=args.no_build,
-                    units_dir=args.units_dir,
-                    game_dir=args.game_dir,
-                )
+                return apply_session(args.output)
 
         resume_parts = ["./arcade", "demo-logger", "-o", str(args.output), "-m", args.mode, "--apply-only"]
+        if lotus:
+            resume_parts.extend(["--addon", args.addon])
+        if args.units_dir:
+            resume_parts.extend(["--units-dir", str(args.units_dir)])
+        if args.game_dir:
+            resume_parts.extend(["--game-dir", str(args.game_dir)])
         if args.uids:
             resume_parts.extend(["--uids", *args.uids])
         if args.no_build:
@@ -590,10 +621,10 @@ def main(argv: list[str] | None = None) -> int:
             proton_hint=args.proton,
             renderer=args.renderer,
             gpu=args.gpu,
-            language=args.language,
+            language=args.language or ("english" if lotus else "schinese"),
             port=args.port,
             extra_args=extra,
-            resume_cli_hint=" ".join(resume_parts),
+            resume_cli_hint=shlex.join(resume_parts),
         )
         if outcome.interrupted or outcome.exit_code != 0:
             return outcome.exit_code
@@ -604,14 +635,7 @@ def main(argv: list[str] | None = None) -> int:
         if not has_saved_rows:
             print("[demo-logger] No loadouts to apply; skipping skinchanger.", flush=True)
             return 0
-        return apply_skinchanger_session(
-            output_path=outcome.output_path,
-            mode=args.mode,
-            uids=args.uids,
-            no_build=args.no_build,
-            units_dir=args.units_dir,
-            game_dir=args.game_dir,
-        )
+        return apply_session(outcome.output_path)
     parser.print_help()
     return 1
 

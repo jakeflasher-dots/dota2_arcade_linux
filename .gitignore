@@ -91,6 +91,9 @@ addons/lotus_ascent/game/maps/
 addons/lotus_ascent/game/materials/
 addons/lotus_ascent/game/particles/
 addons/lotus_ascent/game/panorama/
+addons/lotus_ascent/game/models/ot_hitbox_units/lotus_*_composite_*.vmdl_c
+addons/lotus_ascent/game/scripts/npc/npc_heroes_custom.txt
+addons/lotus_ascent/game/scripts/npc/npc_units_custom.txt
 addons/lotus_ascent/game/scripts/vscripts/**/*.lua
 !addons/lotus_ascent/game/scripts/vscripts/modifier_lotus_traveler.lua
 addons/lotus_ascent/content/materials/ot_sanctuary/
