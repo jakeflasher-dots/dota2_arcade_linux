@@ -54,7 +54,6 @@ addons/outworld_tavern/src/vscripts/data/*_generated.ts
 addons/outworld_tavern/src/vscripts/shared/*_generated.ts
 addons/outworld_tavern/src/vscripts/units/data/*.d.ts
 addons/outworld_tavern/src/panorama/generated/
-addons/outworld_tavern/content/panorama/styles/custom_game/ot_factions_generated.css
 addons/outworld_tavern/content/panorama/styles/custom_game/ot_fontsizes_generated.css
 addons/outworld_tavern/content/panorama/styles/custom_game/ot_icon_precache.css
 addons/outworld_tavern/content/panorama/images/custom_game/commander_portraits/

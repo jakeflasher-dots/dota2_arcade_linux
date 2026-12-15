@@ -2661,7 +2661,6 @@ def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool
     shared_css_names = (
         "ot_fontsizes_generated.css",
         "ot_tokens.css",
-        "ot_factions_generated.css",
         "ot_icon_precache.css",
     )
     shared_css_dirty = any(
@@ -2876,7 +2875,7 @@ def build_custom_addon(
                 addon_dir / "src" / "vscripts" / "data" / "ai_cast_specs_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "ec_passive_pool_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "edict_params_generated.ts",
-                addon_dir / "src" / "vscripts" / "data" / "factions_generated.ts",
+                addon_dir / "src" / "vscripts" / "data" / "commanders_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "overhauls_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "units_catalog_generated.ts",
                 addon_dir / "src" / "vscripts" / "data" / "cosmetic_vfx_generated.ts",
@@ -2893,11 +2892,10 @@ def build_custom_addon(
                 addon_dir / "src" / "panorama" / "generated" / "campaign_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "catalog_revision_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "commander_portraits_generated.ts",
-                addon_dir / "src" / "panorama" / "generated" / "factions_ui_generated.ts",
+                addon_dir / "src" / "panorama" / "generated" / "commanders_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "icon_fallbacks_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "items_ui_generated.ts",
                 addon_dir / "src" / "panorama" / "generated" / "omg_ui_generated.ts",
-                addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_factions_generated.css",
                 addon_dir / "content" / "panorama" / "styles" / "custom_game" / "ot_icon_precache.css",
             ]
             hud_typo_gen = addon_dir / "scripts" / "gen_hud_typography.py"
@@ -2943,7 +2941,7 @@ def build_custom_addon(
                 and all(p.is_file() for p in tavern_kv_outputs)
             )
             if not tavern_kv_up_to_date:
-                print(f"[build:{addon_name}] Regenerating Tavern KV, Lua specs & faction CSS (`gen_tavern_kv.py`)...", flush=True)
+                print(f"[build:{addon_name}] Regenerating Tavern KV, Lua specs & catalogs (`gen_tavern_kv.py`)...", flush=True)
                 py_cmd = _resolve_venv_python()
                 if subprocess.run([py_cmd, str(tavern_kv_gen)], cwd=REPO_ROOT).returncode != 0:
                     raise RuntimeError("gen_tavern_kv.py failed.")
@@ -3037,6 +3035,18 @@ def build_custom_addon(
                         tmp_js.unlink(missing_ok=True)
                 stamp["panorama_stat"] = pano_digest
                 _save_build_stamp(addon_name, stamp)
+            expected_js_names = {p.name for p in expected_js}
+            if out_js_dir.is_dir():
+                pruned_js = 0
+                out_vjs_dir = addon_dir / "game" / "panorama" / "scripts" / "custom_game"
+                for js_path in sorted(out_js_dir.glob("*.js")):
+                    if js_path.name in expected_js_names:
+                        continue
+                    js_path.unlink(missing_ok=True)
+                    (out_vjs_dir / f"{js_path.stem}.vjs_c").unlink(missing_ok=True)
+                    pruned_js += 1
+                if pruned_js:
+                    print(f"[build:{addon_name}] Pruned {pruned_js} orphan Panorama .js bundle(s).", flush=True)
 
         if not skip_panorama and (addon_dir / "content" / "panorama").is_dir():
             validate_panorama_sources(addon_dir / "content" / "panorama")
