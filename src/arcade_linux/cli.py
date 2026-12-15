@@ -122,7 +122,9 @@ def cmd_play(args, extra: list[str]) -> int:
             addon_slug,
             map_name,
             launch=not args.bridge_only,
-            launch_mode=args.launch_mode,
+            launch_mode=args.launch_mode or (
+                "direct" if not args.workshop_id and addon_slug == "lotus_ascent" else "steam"
+            ),
             runtime=args.runtime,
             proton_hint=args.proton,
             renderer=args.renderer,
@@ -362,8 +364,7 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument(
         "--launch-mode",
         choices=["steam", "direct", "proton"],
-        default="steam",
-        help="Launch via `steam -applaunch 570` (default), direct container (`dota.sh` or auto-detected Proton `dota2.exe`), or explicit `proton`",
+        help="Launch via Steam, a direct container or explicit Proton. Defaults to direct for Lotus Ascent and Steam otherwise.",
     )
     p_play.add_argument(
         "--runtime",

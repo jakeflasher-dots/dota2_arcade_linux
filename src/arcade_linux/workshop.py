@@ -2839,6 +2839,14 @@ def build_custom_addon(
         ).is_file():
             skip_panorama = False
 
+        if addon_name == "lotus_ascent":
+            # The VMAP, walk destinations and Panorama chart share a single authored graph.
+            command = [_resolve_venv_python(), str(addon_dir / "scripts" / "build_route.py")]
+            if not compile_maps:
+                command.append("--skip-maps")
+            if subprocess.run(command, cwd=REPO_ROOT).returncode != 0:
+                raise RuntimeError("Lotus Ascent route generation failed.")
+
         tavern_kv_gen = addon_dir / "scripts" / "gen_tavern_kv.py"
         if tavern_kv_gen.is_file():
             tavern_kv_outputs = [
