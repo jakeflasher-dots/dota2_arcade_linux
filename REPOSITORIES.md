@@ -21,6 +21,6 @@ To start another independent project, create its directory under `addons/` and r
 
 ## History before the split
 
-The toolkit retains the original commits and their IDs. Older documentation can refer to these original IDs. Use `git show <old-id> -- addons/<name>` from the toolkit root to read those changes. To check out an old combined tree, use a separate directory so its tracked files cannot overwrite the independent addon checkouts.
+The toolkit history excludes `addons/`. Each addon has its own history with paths relative to its root. Extracting these histories changed commit IDs.
 
-The individual histories start with paths relative to their addon roots. Extracting those paths changed commit IDs. The original local addon checkouts have an old-to-new ID table at `.git/legacy-commit-map`. For example, run `grep '^b415a60' addons/lotus_ascent/.git/legacy-commit-map`. A zero destination means the original commit contributed no retained change to that addon.
+The original local checkouts store old-to-new commit IDs in each repository’s `.git/legacy-commit-map`. For example, run `grep '^b415a60' .git/legacy-commit-map` for the toolkit or `grep '^b415a60' addons/lotus_ascent/.git/legacy-commit-map` for Lotus. A zero destination means the original commit was dropped from that history. These local tables do not travel with a clone.
