@@ -1,0 +1,7 @@
+# All four required mountains, in play order. Rebuild after changing the order.
+campaign = ["lotus_ascent", "lotus_infernal", "lotus_astral", "lotus_abyss"]
+
+# Only the optional profiling maps allow transfers from the ferry.
+# Single-mountain performance controls remove one category north of
+# this tier. Range 2..24. This has no effect in the five playable maps.
+keep_through_tier = 4

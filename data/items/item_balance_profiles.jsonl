@@ -1,0 +1,157 @@
+{"itemName": "item_ot_tw_cheese_shield", "purchaseGold": 400, "combatValue": 320, "enemyAvailabilityTier": 1}
+{"itemName": "item_moon_shard", "purchaseGold": 500, "combatValue": 400, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_devils_bargain_blessing", "purchaseGold": 600, "combatValue": 350, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_seed_of_growth_blessing", "purchaseGold": 1200, "combatValue": 680, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_investor_blessing", "purchaseGold": 3600, "combatValue": 1350, "enemyAvailabilityTier": 3}
+{"itemName": "item_ot_tw_guardian_greaves", "purchaseGold": 480, "combatValue": 380, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_boots_of_bearing", "purchaseGold": 450, "combatValue": 360, "enemyAvailabilityTier": 1}
+{"itemName": "item_travel_boots_2", "purchaseGold": 260, "combatValue": 260, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_berserkers_sabatons", "purchaseGold": 450, "combatValue": 360, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_arcane_blink", "purchaseGold": 740, "combatValue": 460, "enemyAvailabilityTier": 1}
+{"itemName": "item_overwhelming_blink", "purchaseGold": 700, "combatValue": 440, "enemyAvailabilityTier": 1}
+{"itemName": "item_swift_blink", "purchaseGold": 700, "combatValue": 440, "enemyAvailabilityTier": 1}
+{"itemName": "item_hurricane_pike", "purchaseGold": 450, "combatValue": 360, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_solar_crest", "purchaseGold": 420, "combatValue": 340, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_pipe", "purchaseGold": 450, "combatValue": 360, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_crimson_guard", "purchaseGold": 420, "combatValue": 340, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_vladmir", "purchaseGold": 520, "combatValue": 420, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_spirit_vessel", "purchaseGold": 280, "combatValue": 280, "enemyAvailabilityTier": 1}
+{"itemName": "item_glimmer_cape", "purchaseGold": 220, "combatValue": 220, "enemyAvailabilityTier": 1}
+{"itemName": "item_holy_locket", "purchaseGold": 220, "combatValue": 220, "enemyAvailabilityTier": 1}
+{"itemName": "item_caduceus", "purchaseGold": 420, "combatValue": 340, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_magic_bottle", "purchaseGold": 280, "combatValue": 280, "enemyAvailabilityTier": 1, "buildTags": ["sustain"]}
+{"itemName": "item_ot_tw_refresher", "purchaseGold": 1600, "combatValue": 780, "enemyAvailabilityTier": 3}
+{"itemName": "item_ot_tw_octarine_core", "purchaseGold": 1440, "combatValue": 720, "enemyAvailabilityTier": 3, "buildTags": ["sustain"]}
+{"itemName": "item_ot_tw_bloodstone", "purchaseGold": 770, "combatValue": 480, "enemyAvailabilityTier": 1, "buildTags": ["sustain"]}
+{"itemName": "item_ot_tw_gleipnir", "purchaseGold": 770, "combatValue": 480, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_shotgun_eblade", "purchaseGold": 750, "combatValue": 470, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_dagon_5", "purchaseGold": 720, "combatValue": 450, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_caster_rapier", "purchaseGold": 1800, "combatValue": 820, "enemyAvailabilityTier": 3}
+{"itemName": "item_sheepstick", "purchaseGold": 770, "combatValue": 480, "enemyAvailabilityTier": 1}
+{"itemName": "item_wind_waker", "purchaseGold": 480, "combatValue": 380, "enemyAvailabilityTier": 1}
+{"itemName": "item_yasha_and_kaya", "purchaseGold": 450, "combatValue": 360, "enemyAvailabilityTier": 1, "buildTags": ["sustain"]}
+{"itemName": "item_ot_tw_crellas_crozier", "purchaseGold": 520, "combatValue": 420, "enemyAvailabilityTier": 1}
+{"itemName": "item_devastator", "purchaseGold": 740, "combatValue": 460, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_starforge", "purchaseGold": 700, "combatValue": 440, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_dark_terror", "purchaseGold": 800, "combatValue": 500, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_combustion", "purchaseGold": 700, "combatValue": 440, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_black_king_bar", "purchaseGold": 830, "combatValue": 520, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_eternal_shroud", "purchaseGold": 700, "combatValue": 440, "enemyAvailabilityTier": 1, "buildTags": ["sustain"]}
+{"itemName": "item_ot_tw_aeon_disk", "purchaseGold": 860, "combatValue": 540, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_shivas_guard", "purchaseGold": 1440, "combatValue": 720, "enemyAvailabilityTier": 3}
+{"itemName": "item_ot_tw_heart", "purchaseGold": 1000, "combatValue": 460, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_lotus_orb", "purchaseGold": 480, "combatValue": 380, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_sphere", "purchaseGold": 400, "combatValue": 320, "enemyAvailabilityTier": 1}
+{"itemName": "item_blade_mail", "purchaseGold": 240, "combatValue": 240, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_ot_tw_assault", "purchaseGold": 1090, "combatValue": 680, "enemyAvailabilityTier": 1}
+{"itemName": "item_skypiercer", "purchaseGold": 520, "combatValue": 420, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_abyssal_blade", "purchaseGold": 640, "combatValue": 400, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_basher", "purchaseGold": 750, "combatValue": 470, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_ot_tw_ancient_nullifier", "purchaseGold": 770, "combatValue": 480, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_bloodthorn", "purchaseGold": 1000, "combatValue": 520, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_ot_tw_monkey_king_bar", "purchaseGold": 770, "combatValue": 480, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_ot_tw_butterfly", "purchaseGold": 770, "combatValue": 480, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_radiance", "purchaseGold": 740, "combatValue": 460, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_crit_khanda", "purchaseGold": 750, "combatValue": 470, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_greater_crit", "purchaseGold": 700, "combatValue": 440, "enemyAvailabilityTier": 1}
+{"itemName": "item_silver_edge", "purchaseGold": 740, "combatValue": 460, "enemyAvailabilityTier": 1}
+{"itemName": "item_desolator", "purchaseGold": 440, "combatValue": 350, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_bfury", "purchaseGold": 450, "combatValue": 360, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_ot_tw_satanic", "purchaseGold": 1100, "combatValue": 500, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_revenants_rapier", "purchaseGold": 770, "combatValue": 480, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_berserker_mom", "purchaseGold": 240, "combatValue": 240, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_sange_and_yasha", "purchaseGold": 450, "combatValue": 360, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_kaya_and_sange", "purchaseGold": 450, "combatValue": 360, "enemyAvailabilityTier": 1}
+{"itemName": "item_maelstrom", "purchaseGold": 580, "combatValue": 400, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_mjollnir", "purchaseGold": 620, "combatValue": 410, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_skadi", "purchaseGold": 1000, "combatValue": 520, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_manta", "purchaseGold": 520, "combatValue": 420, "enemyAvailabilityTier": 1}
+{"itemName": "item_harpoon", "purchaseGold": 600, "combatValue": 380, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_ot_tw_disperser", "purchaseGold": 700, "combatValue": 440, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_hydras_breath", "purchaseGold": 740, "combatValue": 460, "enemyAvailabilityTier": 1}
+{"itemName": "item_poor_mans_shield", "purchaseGold": 120, "combatValue": 120, "enemyAvailabilityTier": 1}
+{"itemName": "item_iron_talon", "purchaseGold": 120, "combatValue": 120, "enemyAvailabilityTier": 1}
+{"itemName": "item_ring_of_aquila", "purchaseGold": 140, "combatValue": 140, "enemyAvailabilityTier": 1}
+{"itemName": "item_arcane_ring", "purchaseGold": 130, "combatValue": 130, "enemyAvailabilityTier": 1}
+{"itemName": "item_vambrace", "purchaseGold": 150, "combatValue": 150, "enemyAvailabilityTier": 1}
+{"itemName": "item_imp_claw", "purchaseGold": 170, "combatValue": 170, "enemyAvailabilityTier": 1}
+{"itemName": "item_essence_ring", "purchaseGold": 180, "combatValue": 175, "enemyAvailabilityTier": 1}
+{"itemName": "item_vampire_fangs", "purchaseGold": 180, "combatValue": 180, "enemyAvailabilityTier": 1}
+{"itemName": "item_craggy_coat", "purchaseGold": 180, "combatValue": 175, "enemyAvailabilityTier": 1}
+{"itemName": "item_quickening_charm", "purchaseGold": 190, "combatValue": 190, "enemyAvailabilityTier": 1}
+{"itemName": "item_orb_of_destruction", "purchaseGold": 290, "combatValue": 220, "enemyAvailabilityTier": 1}
+{"itemName": "item_titan_sliver", "purchaseGold": 300, "combatValue": 230, "enemyAvailabilityTier": 1}
+{"itemName": "item_spider_legs", "purchaseGold": 310, "combatValue": 240, "enemyAvailabilityTier": 1}
+{"itemName": "item_paladin_sword", "purchaseGold": 310, "combatValue": 235, "enemyAvailabilityTier": 1}
+{"itemName": "item_nemesis_curse", "purchaseGold": 290, "combatValue": 225, "enemyAvailabilityTier": 1}
+{"itemName": "item_helm_of_the_undying", "purchaseGold": 310, "combatValue": 240, "enemyAvailabilityTier": 1}
+{"itemName": "item_mind_breaker", "purchaseGold": 380, "combatValue": 290, "enemyAvailabilityTier": 1}
+{"itemName": "item_necronomicon_3", "purchaseGold": 580, "combatValue": 360, "enemyAvailabilityTier": 1}
+{"itemName": "item_wraith_pact", "purchaseGold": 1160, "combatValue": 580, "enemyAvailabilityTier": 1}
+{"itemName": "item_penta_edged_sword", "purchaseGold": 500, "combatValue": 310, "enemyAvailabilityTier": 1}
+{"itemName": "item_minotaur_horn", "purchaseGold": 540, "combatValue": 340, "enemyAvailabilityTier": 1}
+{"itemName": "item_princes_knife", "purchaseGold": 530, "combatValue": 330, "enemyAvailabilityTier": 1}
+{"itemName": "item_flicker", "purchaseGold": 480, "combatValue": 300, "enemyAvailabilityTier": 1}
+{"itemName": "item_ninja_gear", "purchaseGold": 500, "combatValue": 315, "enemyAvailabilityTier": 1}
+{"itemName": "item_the_leveller", "purchaseGold": 510, "combatValue": 320, "enemyAvailabilityTier": 1}
+{"itemName": "item_havoc_hammer", "purchaseGold": 490, "combatValue": 305, "enemyAvailabilityTier": 1}
+{"itemName": "item_witless_shako", "purchaseGold": 380, "combatValue": 295, "enemyAvailabilityTier": 1}
+{"itemName": "item_panic_button", "purchaseGold": 380, "combatValue": 290, "enemyAvailabilityTier": 1}
+{"itemName": "item_timeless_relic", "purchaseGold": 540, "combatValue": 335, "enemyAvailabilityTier": 1}
+{"itemName": "item_spell_prism", "purchaseGold": 560, "combatValue": 350, "enemyAvailabilityTier": 1, "buildTags": ["sustain"]}
+{"itemName": "item_cloak_of_flames", "purchaseGold": 520, "combatValue": 325, "enemyAvailabilityTier": 1}
+{"itemName": "item_stormcrafter", "purchaseGold": 530, "combatValue": 330, "enemyAvailabilityTier": 1}
+{"itemName": "item_trident", "purchaseGold": 2200, "combatValue": 920, "enemyAvailabilityTier": 1}
+{"itemName": "item_fallen_sky", "purchaseGold": 1730, "combatValue": 720, "enemyAvailabilityTier": 1}
+{"itemName": "item_ballista", "purchaseGold": 940, "combatValue": 470, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_ex_machina", "purchaseGold": 1000, "combatValue": 500, "enemyAvailabilityTier": 1}
+{"itemName": "item_apex", "purchaseGold": 1020, "combatValue": 510, "enemyAvailabilityTier": 1}
+{"itemName": "item_mirror_shield", "purchaseGold": 1630, "combatValue": 680, "enemyAvailabilityTier": 1}
+{"itemName": "item_force_boots", "purchaseGold": 880, "combatValue": 440, "enemyAvailabilityTier": 1}
+{"itemName": "item_seer_stone", "purchaseGold": 900, "combatValue": 450, "enemyAvailabilityTier": 1}
+{"itemName": "item_stygian_desolator", "purchaseGold": 1730, "combatValue": 720, "enemyAvailabilityTier": 1}
+{"itemName": "item_pirate_hat", "purchaseGold": 1540, "combatValue": 640, "enemyAvailabilityTier": 1}
+{"itemName": "item_book_of_shadows", "purchaseGold": 1490, "combatValue": 620, "enemyAvailabilityTier": 1}
+{"itemName": "item_giants_ring", "purchaseGold": 970, "combatValue": 485, "enemyAvailabilityTier": 1}
+{"itemName": "item_woodland_striders", "purchaseGold": 930, "combatValue": 465, "enemyAvailabilityTier": 1}
+{"itemName": "item_rippers_lash", "purchaseGold": 140, "combatValue": 145, "enemyAvailabilityTier": 1}
+{"itemName": "item_grove_bow", "purchaseGold": 270, "combatValue": 205, "enemyAvailabilityTier": 1}
+{"itemName": "item_enchanted_quiver", "purchaseGold": 280, "combatValue": 215, "enemyAvailabilityTier": 1}
+{"itemName": "item_psychic_headband", "purchaseGold": 290, "combatValue": 220, "enemyAvailabilityTier": 1}
+{"itemName": "item_ogre_seal_totem", "purchaseGold": 280, "combatValue": 215, "enemyAvailabilityTier": 1}
+{"itemName": "item_outworld_staff", "purchaseGold": 260, "combatValue": 200, "enemyAvailabilityTier": 1}
+{"itemName": "item_doubloon", "purchaseGold": 200, "combatValue": 195, "enemyAvailabilityTier": 1}
+{"itemName": "item_gale_guard", "purchaseGold": 270, "combatValue": 210, "enemyAvailabilityTier": 1}
+{"itemName": "item_black_powder_bag", "purchaseGold": 270, "combatValue": 205, "enemyAvailabilityTier": 1}
+{"itemName": "item_crippling_crossbow", "purchaseGold": 270, "combatValue": 210, "enemyAvailabilityTier": 1}
+{"itemName": "item_martyrs_plate", "purchaseGold": 510, "combatValue": 320, "enemyAvailabilityTier": 1}
+{"itemName": "item_pyrrhic_cloak", "purchaseGold": 540, "combatValue": 340, "enemyAvailabilityTier": 1}
+{"itemName": "item_heavy_blade", "purchaseGold": 530, "combatValue": 330, "enemyAvailabilityTier": 1}
+{"itemName": "item_ceremonial_robe", "purchaseGold": 540, "combatValue": 335, "enemyAvailabilityTier": 1}
+{"itemName": "item_spy_gadget", "purchaseGold": 550, "combatValue": 345, "enemyAvailabilityTier": 1}
+{"itemName": "item_dezun_bloodrite", "purchaseGold": 540, "combatValue": 335, "enemyAvailabilityTier": 1}
+{"itemName": "item_ascetic_cap", "purchaseGold": 500, "combatValue": 310, "enemyAvailabilityTier": 1}
+{"itemName": "item_illusionsts_cape", "purchaseGold": 500, "combatValue": 315, "enemyAvailabilityTier": 1}
+{"itemName": "item_avianas_feather", "purchaseGold": 490, "combatValue": 305, "enemyAvailabilityTier": 1}
+{"itemName": "item_flayers_bota", "purchaseGold": 500, "combatValue": 315, "enemyAvailabilityTier": 1}
+{"itemName": "item_rattlecage", "purchaseGold": 520, "combatValue": 325, "enemyAvailabilityTier": 1}
+{"itemName": "item_force_field", "purchaseGold": 980, "combatValue": 490, "enemyAvailabilityTier": 1}
+{"itemName": "item_demonicon", "purchaseGold": 1020, "combatValue": 510, "enemyAvailabilityTier": 1}
+{"itemName": "item_divine_regalia", "purchaseGold": 2060, "combatValue": 860, "enemyAvailabilityTier": 1}
+{"itemName": "item_phoenix_ash", "purchaseGold": 1820, "combatValue": 760, "enemyAvailabilityTier": 1}
+{"itemName": "item_claszian_timepiece", "purchaseGold": 530, "combatValue": 330, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_guardian_shell", "purchaseGold": 560, "combatValue": 350, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_spoons_stash", "purchaseGold": 2000, "combatValue": 820, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_reality_hourglass", "purchaseGold": 1630, "combatValue": 680, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_vortex_vestments", "purchaseGold": 580, "combatValue": 360, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_duelist_riposte", "purchaseGold": 610, "combatValue": 380, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_triumvirate_seal", "purchaseGold": 1580, "combatValue": 660, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_vanguard_blade", "purchaseGold": 640, "combatValue": 390, "enemyAvailabilityTier": 2}
+{"itemName": "item_ot_ebb_focus", "purchaseGold": 660, "combatValue": 410, "enemyAvailabilityTier": 2}
+{"itemName": "item_ot_last_watch", "purchaseGold": 580, "combatValue": 360, "enemyAvailabilityTier": 2}
+{"itemName": "item_ot_windstep", "purchaseGold": 480, "combatValue": 340, "enemyAvailabilityTier": 2}
+{"itemName": "item_orb_of_venom", "purchaseGold": 250, "combatValue": 250, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_javelin", "purchaseGold": 350, "combatValue": 300, "enemyAvailabilityTier": 1, "buildTags": ["attack"]}
+{"itemName": "item_rod_of_atos", "purchaseGold": 300, "combatValue": 280, "enemyAvailabilityTier": 1}
+{"itemName": "item_cyclone", "purchaseGold": 350, "combatValue": 300, "enemyAvailabilityTier": 1}
+{"itemName": "item_ot_tw_hand_of_midas", "purchaseGold": 550, "combatValue": 340, "enemyAvailabilityTier": 3}

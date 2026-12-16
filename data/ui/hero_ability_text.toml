@@ -1,0 +1,127 @@
+# English descriptions for native spells with modified effects.
+# Values come from the same ability definitions as the Commander kit.
+# Hidden suffixes suppress obsolete retail bonus and note lines.
+
+[base]
+abaddon_frostmourne = "[trigger]Attacks[/] [effect]curse enemies[/] for %curse_duration%s, slowing by %curse_slow%%% and dealing %curse_dps% magical damage per second."
+abyssal_underlord_atrophy_aura = "Reduces nearby enemies' [effect]base attack damage by %damage_reduction_pct%%%[/] within %radius%."
+axe_culling_blade = "Executes enemies [trigger]below %damage% health[/], [effect]piercing Shallow Grave[/]. Otherwise deals %damage% pure damage."
+broodmother_insatiable_hunger = "Enters [effect]Insatiable Hunger[/] for %duration%s."
+chen_penitence = "Deals magical damage and [effect]slows the target[/]."
+dark_seer_ion_shell = "Surrounds the target for %duration%s, dealing [effect]%damage_per_second% magical damage per second[/] within %radius%."
+dawnbreaker_fire_wreath = "Swings %total_attacks% times within %swipe_radius% for attack plus %swipe_damage% physical damage. The [trigger]final smash[/] deals +%smash_damage% and [effect]stuns for %smash_stun_duration%s[/]."
+dazzle_innate_weave = "[trigger]Spells[/] apply stacking Weave for %duration%s, [effect]reducing enemy armor by %armor_change% per stack[/]."
+dazzle_shallow_grave = "Protects an ally for %duration%s so damage [effect]cannot reduce health below 1[/]."
+death_prophet_witchcraft = "[trigger]Attacks[/] launch a spirit dealing %attack_damage_pct%%% attack damage and returning to [effect]heal for %heal_percent%%% of damage dealt[/]."
+doom_bringer_scorched_earth = "Scorches the ground for %duration%s, dealing [effect]%damage_per_second% magical damage per second[/] to nearby enemies."
+dragon_knight_elder_dragon_form = "Transforms into a ranged dragon for %duration%s, gaining [effect]poison, splash and frost slow[/] as ranks increase."
+drow_ranger_glacier = "Raises a glacier for %shard_duration%s, knocking enemies back %knockback_distance%, granting high-ground vision and [effect]+%damage_bonus% attack damage[/] [trigger]vs lower targets[/]."
+drow_ranger_wave_of_silence = "Releases a %wave_length%-range wave that [effect]silences enemies for %silence_duration%s[/], knocks them back and reveals invisibility."
+earth_spirit_stone_caller = "Calls an [effect]invulnerable Stone Remnant[/] ([limit]up to %AbilityCharges% charges[/], %duration%s duration) to empower Earth Spirit's abilities."
+faceless_void_time_zone = "Creates a %radius%-radius time field for %duration%s, slowing enemies and [effect]freezing non-ultimate cooldowns[/] while accelerating ally cooldowns by %cooldown_acceleration%%%."
+invoker_exort = "Activates an [effect]Exort orb[/] (up to 3) for Invoke combinations."
+invoker_quas = "Activates a [effect]Quas orb[/] (up to 3) for Invoke combinations."
+invoker_wex = "Activates a [effect]Wex orb[/] (up to 3) for Invoke combinations."
+keeper_of_the_light_spirit_form = "Enters spirit form for %duration%s, allowing [effect]Illuminate without channeling[/] and healing allies for %illuminate_heal%%%."
+kez_ravens_veil = "Releases %blast_radius%-radius smoke to basic-dispel and [effect]turn invisible for %buff_duration%s[/], marking enemies and reducing their vision for %blind_duration%s."
+legion_commander_overwhelming_odds = "Deals %damage% magical damage within %radius% (+%damage_per_unit% per creep, [effect]+%damage_per_hero% per hero[/]) and slows by %movement_slow%%% for %slow_duration%s."
+legion_commander_press_the_attack = "Applies a [effect]strong dispel[/] to the ally for %duration%s."
+life_stealer_open_wounds = "Rends the target for %duration%s with a decaying %slow_tooltip%%% slow. [trigger]Allies dealing damage[/] to it [effect]restore %heal_percent%%% as health[/]."
+life_stealer_rage = "Applies a basic dispel and enters rage for %duration%s, gaining [effect]debuff immunity[/]."
+lina_fiery_soul = "[trigger]Each enemy hit by a spell[/] grants a [effect]Fiery Soul stack[/] ([limit]up to %fiery_soul_max_stacks%[/]), refreshing the %fiery_soul_stack_duration%s duration."
+lina_flame_cloak = "Grants [effect]unobstructed flying movement[/] for %flame_cloak_duration%s."
+lion_finger_of_death = "After %damage_delay%s, deals %damage% magical damage. [trigger]Hero kills[/] [effect]permanently increase damage by %damage_per_kill%[/]."
+lone_druid_savage_roar = "Roars to [effect]fear enemies[/] within %radius% for %duration%s."
+lone_druid_true_form = "Transforms into a [effect]melee bear[/] for %duration%s, gaining +%bonus_hp% max health."
+luna_lunar_orbit = "Summons [effect]%rotating_glaives% orbiting glaives[/] for %rotating_glaives_duration%s with %rotating_glaives_damage_reduction%%% damage reduction, dealing %rotating_glaives_collision_damage%%% attack damage [trigger]on contact[/]."
+lycan_shapeshift = "Transforms into a wolf for %duration%s, granting [effect]%speed% unslowable speed[/] and %crit_chance%%% chance for %crit_multiplier%%% crits to self and summons."
+magnataur_empower = "Grants [effect]%cleave_damage_pct%%% melee cleave[/] for %empower_duration%s. [trigger]Always active on self[/] with +%self_multiplier%%% bonus."
+marci_unleash = "Attacks in [effect]%charges_per_flurry%-hit flurries[/] for %duration%s, releasing a %pulse_radius% pulse for %pulse_damage% magical damage and %pulse_move_slow_pct%%% slow (%pulse_debuff_duration%s)."
+meepo_megameepo = "Stacks allied Meepos within %radius% for %duration%s, allowing fling and granting [effect]+%poof_damage_factor%%% Poof damage[/] [trigger]per stacked Meepo[/]."
+mirana_solar_flare = "Releases sunlight for %duration%s, ramping up to [effect]+%max_damage_increase% attack damage[/] [trigger]over %max_damage_time%s[/] (%ally_pct%%% to allied heroes)."
+necrolyte_reapers_scythe = "Stuns the target, then deals %damage_per_health% magical damage [effect]per point of missing health[/]."
+nevermore_dark_lord = "[effect]Reduces armor by %presence_armor_reduction%[/] and magic resistance by %presence_magic_resistance_reduction%%% for enemies within %presence_radius%."
+nevermore_necromastery = "[effect]Collects souls[/] [trigger]on kill[/] for Requiem of Souls (%souls_per_kill% per unit, %souls_per_hero_kill% per hero, [limit]max %necromastery_max_souls%[/])."
+night_stalker_hunter_in_the_night = "Unleashes Night Stalker's nocturnal potential. Scepter [effect]resets basic ability cooldowns[/] [trigger]on hero kills[/], and Shard devours creeps to restore health and mana."
+obsidian_destroyer_equilibrium = "[trigger]Casting spells[/] has a %proc_chance%%% chance to [effect]restore %mana_restore%%% max mana[/] (%mana_restore_attack%%% for attack modifiers)."
+omniknight_angelic_flight = "Grants [effect]flying movement[/] for %duration%s."
+omniknight_degen_aura = "[effect]Slows enemies[/] within %radius% by %speed_bonus%%%."
+omniknight_guardian_angel = "Grants [effect]physical damage immunity[/] to self and allies within %radius% for %duration%s."
+omniknight_repel = "Applies a [effect]strong dispel[/] to an ally, granting [effect]+%bonus_str% Strength, +%hp_regen% HP regen and +%status_resistance%%% status resistance[/] for %duration%s."
+oracle_diviners_deck = "[effect]Draws a tarot card[/] [trigger]every %duration%s[/] for +%gold_bonus_pct%%% gold, +%heal_amplification%%% healing amp, or a %barrier_amount% all-damage barrier (refreshes after %barrier_restore_time%s undamaged)."
+oracle_false_promise = "Strongly dispels an ally and [effect]defers damage and healing[/] for %duration%s, doubling healing [trigger]on expiry[/]."
+phantom_assassin_phantom_strike = "Blinks to a unit within %AbilityCastRange%, [effect]immediately attacking[/] [trigger]if it is an enemy[/]."
+primal_beast_uproar = "[trigger]Taking over %damage_limit% enemy damage[/] adds a stack ([limit]max %stack_limit%[/]). Cast to [effect]slow enemies[/] within %radius% by %move_slow_per_stack%%% per stack for %slow_duration%s."
+pudge_dismember = "Channels to [effect]disable and pull the target[/], dealing %dismember_damage% plus %strength_damage%x Strength magical damage per second and restoring equal health."
+pudge_flesh_heap = "Activate for %duration%s to [effect]block %damage_block% damage[/] from all sources."
+pugna_life_drain = "Channels to [effect]drain %life_drain% health per second[/] from an enemy or [limit]spend health[/] to heal an ally."
+rattletrap_overclocking = "[effect]Empowers abilities[/] for %buff_duration%s (Battery Assault %battery_assault_radius% radius, +%rocket_flare_rockets% Rocket Flares with +%rocket_flare_damage_pct%%% damage, +%hookshot_duration_bonus_pct%%% Hookshot AoE/stun), [limit]then slows for %debuff_duration%s[/]."
+razor_static_link = "Links to an enemy for %drain_length%s while [effect]moving and attacking freely[/]."
+ringmaster_strongman_tonic = "Increases an allied hero's [effect]model scale by %model_scale%%%[/] for %duration%s."
+shadow_demon_soul_catcher = "Removes [effect]%health_lost%%% of current health[/] as pure damage from enemies within %radius% for %duration%s."
+shredder_reactive_armor = "[trigger]Being attacked[/] adds [effect]Reactive Armor stacks[/] (+%stacks_per_hero_attack% from heroes, [limit]max %stack_limit%[/], %stack_duration%s duration)."
+silencer_brain_drain = "Deals +%damage_pct%%% more damage to [trigger]silenced enemies[/] and takes [effect]%damage_pct%%% less damage[/] from them."
+slardar_amplify_damage = "Reduces target armor by %armor_reduction% and grants [effect]true sight for %duration%s[/], leaving water puddles behind."
+slark_essence_shift = "[trigger]Attacks on enemy heroes, elites and bosses[/] temporarily [effect]steal %agi_gain% Agility[/] for %duration%s (draining %stat_loss% of each attribute from enemy heroes, or attack and armor from elites and bosses). [limit]No permanent steal on kill.[/]"
+slark_fish_bait = "Tosses fish bait at the target, [effect]slowing movement speed by %movement_speed%%%[/] for %slow_duration%s."
+spirit_breaker_empowering_haste = "Increases [effect]movement speed by %bonus_movespeed_pct_self%%%[/] for self and %bonus_movespeed_pct_allies%%% for allies within %aura_radius%."
+spirit_breaker_greater_bash = "Attacks have a [trigger]%chance_pct%%% chance[/] to [effect]knock back and stun[/] for %duration%s, dealing %damage%%% of movement speed as magical damage (%AbilityCooldown%s CD)."
+storm_spirit_overload = "[trigger]After casting[/], [effect]the next attack[/] deals %overload_damage% magical damage within %overload_aoe%, slowing movement by %overload_move_slow%%% and attack speed by %overload_attack_slow%."
+sven_warcry = "Unleashes [effect]Warcry[/] for %duration%s."
+templar_assassin_meld = "Turns invisible. [trigger]Attacking from Meld[/] deals +%bonus_damage% physical damage and [effect]reduces armor[/] for %debuff_duration%s."
+templar_assassin_refraction = "Grants [effect]%instances% barrier charges[/] absorbing %shield_per_instance% damage each for %duration%s."
+terrorblade_metamorphosis = "Transforms into a ranged demon for %duration%s (%tooltip_attack_range% range, %base_attack_time%s BAT), also [effect]transforming illusions[/] within %metamorph_aura_tooltip%."
+tidehunter_kraken_shell = "Passively blocks %damage_reduction% physical damage and [effect]strongly dispels[/] [trigger]after taking %damage_cleanse% damage[/]. Activate for %active_duration%s to double block at [limit]-%active_move_speed_penalty_pct%%% speed[/]."
+treant_super_bloom = "Grows for %duration%s, gaining phased movement, fixed %movement_speed% speed and [effect]%splash_pct%%% physical splash attacks[/] within %splash_radius%."
+troll_warlord_berserkers_rage = "Toggles melee/ranged. Melee attacks have a %ensnare_chance%%% chance to [effect]ensnare for %ensnare_duration%s[/]. Ranged attacks have a %maim_chance%%% chance to maim for %maim_damage% damage and %maim_slow%%% slow."
+troll_warlord_fervor = "Consecutive attacks [trigger]on one target[/] [effect]stack Fervor[/] (max %max_stacks%). [limit]Changing targets resets stacks[/]."
+troll_warlord_switch_stance = "Switches between [effect]ranged and melee attacks[/]. Melee base attack time is %base_attack_time%s."
+tusk_drinking_buddies = "[effect]Pulls the caster and allied target[/] within %min_distance% of each other."
+ursa_enrage = "Applies a [effect]strong dispel[/] to the caster for %duration%s."
+ursa_overpower = "Empowers the [effect]next %max_attacks% attacks[/]."
+vengefulspirit_retribution = "Attacks count as [effect]both melee and ranged[/], gaining full bonuses from both item and ability categories."
+visage_silent_as_the_grave = "Grants [effect]flying movement[/] for %flight_duration%s [limit]until attacking or casting[/]."
+windrunner_windrun = "Grants [effect]%evasion_pct_tooltip%%% evasion[/] and slows nearby enemies for %AbilityDuration%s."
+winter_wyvern_arctic_burn = "Grants flying movement for %duration%s. [trigger]Attacks[/] burn enemies for %damage_duration%s, slowing by %move_slow%%% and dealing [effect]%percent_damage%%% current health[/] magical damage per second."
+
+[shard]
+pugna_life_drain = "[trigger]Target Nether Ward[/] to [effect]drain nearby enemies[/] at %shard_damage_pct_from_ward%%% power."
+huskar_berserkers_blood = "Activate to [limit]spend %activation_healthcost_pct%%% of current health[/] and apply a basic dispel to yourself. [trigger]After %activation_delay%s[/], [effect]recover the health spent[/] plus %activation_heal_pct_per_debuff%%% of maximum health per debuff dispelled. Cooldown %activation_cooldown%s."
+nevermore_necromastery = "Empowers attacks to critically strike for %shard_crit_pct%%% damage and [effect]fear enemies for %shard_fear_duration%s[/]."
+
+[scepter]
+night_stalker_hunter_in_the_night = "[trigger]Killing an enemy hero[/] [effect]resets the cooldown of all basic abilities[/]."
+
+[hide]
+abyssal_underlord_atrophy_aura = ["note0"]
+bristleback_warpath = ["note0", "note2", "note3"]
+dazzle_innate_weave = ["shard_description"]
+dazzle_nothl_projection = ["shard_description", "note0", "note1"]
+death_prophet_witchcraft = ["note0"]
+dragon_knight_elder_dragon_form = ["scepter_description"]
+earth_spirit_stone_caller = ["note0"]
+huskar_berserkers_blood = ["hp_threshold_max", "note0", "note1"]
+jakiro_liquid_fire = ["note0"]
+kez_switch_weapons = ["scepter_description"]
+lina_fiery_soul = ["note0", "note1"]
+lone_druid_savage_roar = ["shard_description"]
+magnataur_empower = ["note0"]
+monkey_king_jingu_mastery = ["note0", "note1", "note2", "note3", "note4", "note5"]
+monkey_king_tree_dance = ["note1"]
+monkey_king_wukongs_command = ["scepter_description"]
+phantom_assassin_blur = ["note0"]
+silencer_brain_drain = ["shard_description", "note0"]
+slark_essence_shift = ["steal_radius", "note2", "note3"]
+spirit_breaker_charge_of_darkness = ["shard_description", "note0"]
+storm_spirit_ball_lightning = ["note1"]
+storm_spirit_overload = ["shard_description"]
+templar_assassin_meld = ["note1"]
+templar_assassin_psionic_trap = ["note3"]
+templar_assassin_refraction = ["shard_description"]
+troll_warlord_battle_trance = ["note0"]
+troll_warlord_switch_stance = ["armor_bonus_tooltip"]
+troll_warlord_whirling_axes_ranged = ["note0"]
+undying_decay = ["scepter_description", "note0", "note1"]
+vengefulspirit_nether_swap = ["note1"]
+visage_silent_as_the_grave = ["scepter_description"]
+winter_wyvern_arctic_burn = ["scepter_description", "note0"]

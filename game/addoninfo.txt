@@ -1,0 +1,28 @@
+"AddonInfo"
+{
+    "maps" "lotus_caravan lotus_ascent lotus_infernal lotus_astral lotus_abyss"
+    "IsPlayable" "1"
+    "HeroGuidesSupported" "0"
+    "CheckAFKPlayers" "0"
+    "HeroSelectionTime" "1"
+    "lotus_ascent"
+    {
+        "MaxPlayers" "1"
+    }
+    "lotus_infernal"
+    {
+        "MaxPlayers" "1"
+    }
+    "lotus_astral"
+    {
+        "MaxPlayers" "1"
+    }
+    "lotus_abyss"
+    {
+        "MaxPlayers" "1"
+    }
+    "lotus_caravan"
+    {
+        "MaxPlayers" "1"
+    }
+}

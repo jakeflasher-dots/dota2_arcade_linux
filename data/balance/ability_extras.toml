@@ -1,0 +1,101 @@
+# Curated ability extras, native summon discovery lists, helper unit stats and
+# hero hook constants. All values are authored in vanilla 1x Dota 2 scale.
+
+# Native unit families spawned in C++ without an explicit KV reference.
+# Numbered variants, upgrades, inherited base records and their abilities are
+# discovered at compile time. Add a prefix to cover a new family, remove it
+# only if no reachable ability creates that unit. An explicit KV spawn is
+# always followed.
+[summons]
+families = """
+necronomicon_ demonicon_ lone_druid_bear warlock_golem warlock_major_imp warlock_minor_imp brewmaster_
+lesser_eidolon eidolon greater_eidolon dire_eidolon furion_treant furion_tree_fey lycan_wolf
+lycan_spirit_wolf beastmaster_boar beastmaster_hawk beastmaster_thunderhide broodmother_spider
+visage_familiar shadow_shaman_ward unit_tombstone unit_undying_zombie venomancer_plague_ward
+invoker_forged_spirit invoker_tornado_twister enraged_wildkin_tornado wind_waker_tornado witch_doctor_death_ward clinkz_skeleton_archer wraith_king_skeleton_warrior
+dark_troll_warlord_skeleton_warrior neutral_mud_golem_split juggernaut_healing_ward pugna_nether_ward
+phoenix_sun weaver_swarm rattletrap_cog grimstroke_ink_creature zeus_cloud techies_land_mine
+techies_stasis_trap techies_innate_mine techies_remote_mine templar_assassin_psionic_trap lich_ice_spire
+gyrocopter_homing_missile ignis_fatuus tinker_turret elder_titan_ancestral_spirit wisp_spirit
+earth_spirit_stone unit_tidehunter_anchor dark_willow_creature unit_underlord_portal ringmaster_unicycle ringmaster_wheel
+ember_spirit_remnant stormspirit_remnant bex_ neutral_harpy_scout neutral_kobold
+neutral_satyr_trickster creep_goodguys_melee creep_goodguys_ranged
+"""
+
+# Independent abilities and helpers without a matching retail or overhaul row.
+# Supply one number per rank, or a hero_levelup inline table
+# `{ value, hero_levelup, levelup_interval }` for MaxLevel 1 innates.
+# Percent caps and mana refunds are in 0..100. Cast and hit requirements must
+# be positive integers.
+[extras]
+# Puck's adopted innate. Positive stack count and gain interval in seconds.
+# Linger seconds may be zero. Set cooldown speed per stack in percentage points to zero to disable the bonus.
+visage_lurker = { max_stacks = "8", stack_gain_time = "2", cooldown_speed_per_stack = "2", linger_duration = "2" }
+ot_innate_soul_eater_rite = { soul_duration = "6.0", cast_harvest_radius = "450", move_harvest_radius = "360", wight_radius = "800", wight_stat_dmg_pct = { value = "80", hero_levelup = "+12", levelup_interval = "6" } }
+invoker_deafening_blast_ad = { AbilityManaCost = "175 215 250", damage = "180 270 360" }
+ot_innate_thaumaturgy_weave = { weave_duration = "4.5", cd_shave_sec = { value = "1.2", hero_levelup = "+0.2", levelup_interval = "7" }, mana_refund_pct = "100" }
+ot_innate_murmurwood_echo = { casts_required = "6", ult_cd_shave_pct = { value = "25", hero_levelup = "+2", levelup_interval = "6" } }
+ot_innate_overheat_detonation = { damage_threshold = "150", aoe_radius = "400", detonation_damage = { value = "45", hero_levelup = "+8", levelup_interval = "6" } }
+ot_innate_battle_crescendo = { hits_required = "4", cleave_radius = "325", attack_dmg_pct = { value = "50", hero_levelup = "+8", levelup_interval = "6" }, ministun_duration = "0.3", icd = "0.4" }
+ot_innate_iron_retaliation = { hp_threshold_pct = "25", shock_radius = "400", max_hp_dmg_pct = { value = "8", hero_levelup = "+2", levelup_interval = "7" }, slow_move_pct = "30", slow_attack = "30", slow_duration = "2.5", icd = "2.5" }
+ot_innate_spellblade_surge = { buff_duration = "5.0", splash_radius = "275", stat_dmg_pct = { value = "80", hero_levelup = "+16", levelup_interval = "6" }, armor_reduction = { value = "2", hero_levelup = "+1", levelup_interval = "9" }, debuff_duration = "4.0", icd = "1.2" }
+ot_innate_ricochet_barrage = { hits_required = "3", bounce_radius = "475", max_targets = "2", bounce_dmg_pct = { value = "50", hero_levelup = "+4", levelup_interval = "6" } }
+ot_innate_pack_resonance = { hits_required = "6", burst_radius = "300", stat_dmg_pct = { value = "90", hero_levelup = "+16", levelup_interval = "6" }, armor_reduction = { value = "3", hero_levelup = "+1", levelup_interval = "12" }, debuff_duration = "4.0", target_icd = "1.5" }
+ot_innate_execution_mark = { hp_threshold_pct = "45", mark_duration = "3.0", bonus_dmg_pct = { value = "10", hero_levelup = "+3", levelup_interval = "7" }, kill_cd_shave = { value = "1.0", hero_levelup = "+0.2", levelup_interval = "7" }, kill_icd = "0.8" }
+ot_innate_vanguard_disruption = { armor_per_stack = "1", mr_per_stack_pct = "3", stack_duration = "5.0", max_stacks = "5", stack_icd = "0.5", burst_radius = "275", stat_dmg_pct = { value = "90", hero_levelup = "+16", levelup_interval = "6" } }
+ot_innate_solar_pulse = { pulse_radius = "450", max_hp_pct = { value = "4", hero_levelup = "+1", levelup_interval = "7" }, icd = "2.5" }
+
+[helperUnits]
+npc_ot_bex_bogg_shuggoth = { StatusHealth = 1000, StatusMana = 5000, StatusManaRegen = 250 }
+npc_ot_omg_vfx_carrier = { StatusMana = 5000, StatusManaRegen = 500 }
+npc_ot_omg_phantom_actor = { StatusHealth = 1000 }
+
+# Fixed hero hook constants without a native KV special (vanilla 1x values).
+# Zero removes a minimum or bonus. Positive floors are required for uproarDamageFloor,
+# wraithOverhealFloor and summonMinHealth.
+[mechanics]
+summonMinHealth = 50
+summonMinAttack = 1
+anchorAttackThreshold = 25
+anchorMinAttack = 35
+wardMinHealth = 150
+wardMinAttack = 16
+remnantBase = 110
+remnantPerRank = 65
+executionSurplus = 9999
+gleamMinDps = 15
+canopyTreeMinDamage = 7
+greaterBashMinPercent = 18
+constructMinHealth = 520
+constructMinAttack = 40
+mirageOwnerMinHealth = 600
+mirageMinHealth = 450
+mirageMinAttack = 30
+lancerOwnerMinHealth = 480
+lancerMinHealth = 320
+lancerMinAttack = 22
+shadeOwnerMinHealth = 550
+shadeMinHealth = 420
+shadeMinAttack = 28
+tempestOwnerMinHealth = 650
+tempestMinHealth = 550
+tempestMinAttack = 36
+twinOwnerMinHealth = 550
+twinMinHealth = 480
+twinMinAttack = 32
+omniMinWardDamage = 10
+barkerMinDamage = 10
+uproarDamageFloor = 15
+counterMinDamage = 25
+wrathMinBolt = 50
+mirrorManaReserve = 500
+mirrorMinMana = 2000
+wraithOverhealFloor = 40
+predatorBase = 12
+predatorPerLevel = 2
+predatorCap = 180
+nonHeroAttribute = 18
+nonHeroGain = 3
+anchorAttackPerPrimary = 1.6
+constructAttackPerInt = 0.8
+ownerHealthPerStr = 24

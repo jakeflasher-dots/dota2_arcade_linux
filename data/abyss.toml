@@ -1,0 +1,263 @@
+# The Drowned Stair. Same survey units and bounds as route.toml.
+# Each tier is a cross section over the old city. Spill positions mark breaks
+# in the shelf. Width and depth describe the two enclosing brine channels.
+graph = "abyss"
+encounter_seed = "mother-of-pearl"
+model_growth_pct = 26
+
+# Shipwreck Bay · The first hull ran aground on a sandbar. Its three remaining
+# gangways lead to the western rigging, a pearl bed and an eastern wreck.
+[[terrace]]
+y = -8000
+z = 256
+spill = [-7550, 100]
+west = [453, 223, 474]
+east = [444, 261, 532]
+crossing = "timber"
+sites = { S = [0,0,0,6] }
+
+[[terrace]]
+y = -7400
+z = 512
+spill = [-6964, 117]
+west = [334, 257, 386]
+east = [376, 295, 418]
+crossing = "cut"
+sites = { 01A = [-513,-11,0,21], 01B = [-42,28,64,5], 01C = [487,-16,0,-18] }
+
+[[terrace]]
+y = -6784
+z = 768
+spill = [-6346, 96]
+west = [353, 241, 559]
+east = [276, 222, 389]
+crossing = "timber"
+decks = ["02C","02D","02E"]
+sites = { 02A = [-992,24,64,-26], 02B = [-489,6,0,11], 02C = [27,-29,0,15], 02D = [561,16,96,23], 02E = [1040,-4,64,-17] }
+
+# The snapped mast above 03B marks the first three-way fan.
+[[terrace]]
+y = -6150
+z = 1024
+spill = [-5728, 84]
+west = [369, 176, 477]
+east = [359, 203, 644]
+crossing = "cut"
+sites = { 03A = [-1003,-19,0,-31], 03B = [-380,6,64,-14], 03C = [168,31,96,17], 03D = [803,-27,64,9] }
+
+[[terrace]]
+y = -5560
+z = 1344
+spill = [-5182, 137]
+west = [250, 225, 589]
+east = [268, 195, 524]
+crossing = "cut"
+sites = { 04A = [-1142,-13,0,11], 04B = [-663,24,64,-16], 04C = [-190,28,96,14], 04D = [292,-14,64,7], 04E = [809,0,0,43] }
+
+[[terrace]]
+y = -4960
+z = 1600
+spill = [-4493, 104]
+west = [362, 316, 661]
+east = [373, 334, 572]
+crossing = "viaduct"
+sites = { 05A = [-762,25,64,30], 05B = [-104,-27,0,-8], 05C = [524,4,0,-40] }
+
+# First strait, the two halves of the submerged outer wall.
+[[terrace]]
+y = -4304
+z = 1984
+spill = [-3850, 86]
+west = [396, 278, 412]
+east = [352, 201, 519]
+crossing = "cut"
+sites = { 06A = [-361,-14,0,8], 06B = [335,14,64,29] }
+
+# Coral Court · Six sheltered gardens on rising coral heads.
+[[terrace]]
+y = -3664
+z = 2240
+spill = [-3238, 110]
+west = [279, 254, 403]
+east = [284, 288, 393]
+crossing = "cut"
+sites = { 07A = [-852,-8,64,-32], 07B = [-338,29,96,-28], 07C = [188,-16,0,17], 07D = [729,0,64,-11] }
+
+[[terrace]]
+y = -3040
+z = 2496
+spill = [-2640, 95]
+west = [321, 180, 465]
+east = [300, 240, 512]
+crossing = "cut"
+sites = { 08A = [-1284,21,0,16], 08B = [-802,-19,32,-21], 08C = [-284,21,96,12], 08D = [189,-31,0,25], 08E = [709,25,64,-12], 08F = [1209,0,96,0] }
+
+[[terrace]]
+y = -2464
+z = 2816
+spill = [-2014, 112]
+west = [315, 176, 544]
+east = [363, 234, 512]
+crossing = "viaduct"
+decks = ["09B","09C"]
+sites = { 09A = [-1005,-16,64,18], 09B = [-500,18,0,13], 09C = [143,3,96,25], 09D = [679,-14,0,-14], 09E = [1169,19,64,-18] }
+
+[[terrace]]
+y = -1840
+z = 3136
+spill = [-1402, 76]
+west = [320, 183, 657]
+east = [297, 226, 422]
+crossing = "cut"
+sites = { 10A = [-807,18,96,-28], 10B = [-305,-28,0,11], 10C = [294,9,0,28], 10D = [855,25,64,4], 10E = [1347,-12,64,-15] }
+
+[[terrace]]
+y = -1184
+z = 3392
+spill = [-761, 89]
+west = [347, 205, 734]
+east = [421, 318, 602]
+crossing = "viaduct"
+sites = { 11A = [-439,-12,0,19], 11B = [199,12,64,17], 11C = [889,25,64,-30] }
+
+# A pair of broken columns marks the eastern strait.
+[[terrace]]
+y = -560
+z = 3776
+spill = [-135, 117]
+west = [366, 282, 666]
+east = [396, 335, 614]
+crossing = "viaduct"
+sites = { 12A = [-213,15,64,12], 12B = [449,-21,0,-11] }
+
+# Glowdeep · West coral shelves break away into the submerged prison.
+[[terrace]]
+y = 48
+z = 4032
+spill = [462, 94]
+west = [308, 236, 710]
+east = [249, 259, 635]
+crossing = "cut"
+sites = { 13A = [-714,22,96,-19], 13B = [-167,-18,0,25], 13C = [446,14,64,-19] }
+
+[[terrace]]
+y = 656
+z = 4224
+spill = [1108, 112]
+west = [312, 352, 522]
+east = [252, 268, 719]
+crossing = "viaduct"
+decks = ["14C","14D"]
+sites = { 14A = [-869,-21,64,12], 14B = [-317,22,64,-4], 14C = [327,0,0,14], 14D = [776,18,0,-9] }
+
+[[terrace]]
+y = 1312
+z = 4480
+spill = [1735, 85]
+west = [291, 276, 712]
+east = [258, 291, 676]
+crossing = "viaduct"
+decks = ["15C","15D","15E"]
+sites = { 15A = [-1321,6,0,31], 15B = [-846,25,64,21], 15C = [-315,-32,0,-23], 15D = [261,15,96,-21], 15E = [719,-18,0,3], 15F = [1217,11,0,26] }
+
+[[terrace]]
+y = 1920
+z = 4864
+spill = [2336, 72]
+west = [288, 355, 654]
+east = [300, 203, 758]
+crossing = "cut"
+sites = { 16A = [-1155,-16,64,-20], 16B = [-549,29,32,12], 16C = [45,-18,0,-24], 16D = [562,-22,96,16], 16E = [1056,24,64,32] }
+
+# Four flights drain into a shared central causeway or the two far ledges.
+[[terrace]]
+y = 2528
+z = 5248
+spill = [2979, 117]
+west = [358, 255, 541]
+east = [316, 291, 659]
+crossing = "viaduct"
+sites = { 17A = [-772,28,96,7], 17B = [-273,-20,0,-11], 17C = [246,0,64,-12], 17D = [743,13,64,6] }
+
+[[terrace]]
+y = 3168
+z = 5504
+spill = [3553, 78]
+west = [356, 307, 838]
+east = [298, 307, 749]
+crossing = "cut"
+sites = { 18A = [-754,-26,64,-26], 18B = [-19,27,64,4], 18C = [528,0,0,29] }
+
+# Third strait at the drowned doors.
+[[terrace]]
+y = 3744
+z = 5888
+spill = [4205, 108]
+west = [378, 240, 869]
+east = [388, 232, 687]
+crossing = "cut"
+sites = { 19A = [-528,0,64,-23], 19B = [201,-11,0,-5] }
+
+# Tide Palace · One span leads to each of the six old districts.
+[[terrace]]
+y = 4384
+z = 6080
+spill = [4768, 92]
+west = [304, 232, 827]
+east = [336, 184, 718]
+crossing = "viaduct"
+sites = { 20A = [-1101,-20,0,19], 20B = [-430,19,96,14], 20C = [128,-10,64,-31], 20D = [681,18,64,18] }
+
+[[terrace]]
+y = 4960
+z = 6336
+spill = [5372, 106]
+west = [301, 172, 788]
+east = [288, 199, 643]
+crossing = "cut"
+sites = { 21A = [-1391,15,64,31], 21B = [-906,-20,64,14], 21C = [-399,-28,0,-5], 21D = [142,17,32,25], 21E = [630,-6,96,-30], 21F = [1122,19,32,-25] }
+
+[[terrace]]
+y = 5568
+z = 6656
+spill = [6016, 78]
+west = [289, 179, 815]
+east = [350, 217, 732]
+crossing = "viaduct"
+decks = ["22C","22D","22E"]
+sites = { 22A = [-1142,21,64,-26], 22B = [-624,-20,32,13], 22C = [-6,0,96,-3], 22D = [495,-9,32,26], 22E = [1009,18,64,-20] }
+
+[[terrace]]
+y = 6208
+z = 6976
+spill = [6631, 81]
+west = [313, 210, 772]
+east = [315, 191, 795]
+crossing = "cut"
+sites = { 23A = [-752,16,64,17], 23B = [-224,-29,0,-17], 23C = [341,9,32,10], 23D = [916,22,96,-29] }
+
+[[terrace]]
+y = 6816
+z = 7232
+spill = [7214, 76]
+west = [322, 190, 911]
+east = [350, 265, 833]
+crossing = "viaduct"
+sites = { 24A = [-515,0,32,9], 24B = [0,22,64,0], 24C = [515,0,32,-9] }
+
+[[terrace]]
+y = 7424
+z = 7552
+spill = [7868, 102]
+west = [443, 290, 946]
+east = [443, 260, 916]
+crossing = "viaduct"
+sites = { B = [0,0,0,0] }
+
+[[terrace]]
+y = 8032
+z = 7872
+west = [690, 225, 852]
+east = [690, 225, 852]
+crossing = "cut"
+sites = { T = [0,0,0,0] }

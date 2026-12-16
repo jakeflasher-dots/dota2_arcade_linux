@@ -1,0 +1,49 @@
+# Unit proxy base stats, troop combat amounts and troop status effect tuning.
+# `[commander]` feeds `scripts/roster/builder.py` (KV presentation/precache bodies).
+# `[unitCombat]` and `[unitStatus]` are merged into `BALANCE.director` and emitted into
+# `@both` `src/vscripts/shared/client_modifier_tuning_generated.ts` as `UNIT_COMBAT` and `UNIT_STATUS`.
+
+# Presentation and precache bodies only. Live Commander heroes use hero KV.
+# Positive HP and nonnegative damage/mana/regeneration per second (vanilla 1x units).
+# Set a rate or mana to 0 to disable it. BAT is in seconds.
+[commander]
+hp = 2600
+hp_regen = 12
+atk_min = 115
+atk_max = 135
+armor = 8
+mana = 800
+mana_regen = 30
+bat = 1.35
+level = 6
+
+# Flat troop effects in vanilla 1x HP or damage (validated in `encounter_units.py:normalize_director`).
+# Zero removes a minimum or bonus. Positive caps and curve denominators are required.
+[unitCombat]
+shieldCapacity = 25000
+injuryCapacity = 1500
+injuryHalf = 200
+injuryDecayFlat = 1
+essenceAttackLoss = 1.5
+decayMinimumSap = 35
+pactHpReserve = 10
+edictPipMinDamage = 5
+keenDesolateFallbackAttack = 60
+
+# Durations in seconds, percentages in percentage points, resistance in armor,
+# counts in whole stacks. Set a percentage to zero to disable that effect.
+[unitStatus]
+shieldDuration = 8
+shieldDecayPct = 25
+injuryDuration = 6
+injuryDecayPct = 30
+injuryDecayInterval = 0.35
+injuryMaxAmpPct = 120
+furyDuration = 6
+furyStackCap = 1000
+stackDecayPct = 30
+stackDecayFlat = 1
+essenceStackCap = 40
+essenceSpeedLoss = 1
+essenceArmorLoss = 0.16
+slowPct = 25

@@ -1,0 +1,205 @@
+/* One painting, two transparent loadout views. The corner-to-corner rule
+   pivots about the viewport center to follow the player's aspect ratio. */
+#Encounter {
+    width: 100%;
+    height: 100%;
+    visibility: collapse;
+    background-color: #091618;
+}
+.Announcing #Encounter {
+    visibility: visible;
+    animation-name: Reveal;
+    animation-duration: 0.16s;
+}
+@keyframes 'Reveal' {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+.Announcing #Atlas, .Announcing #Journal { visibility: collapse; }
+#Landscape, .Veil, .Horizon {
+    width: 100%;
+    height: 100%;
+}
+#Landscape {
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+/* Explicit references let resourcecompiler package the district paintings. */
+.lotus_ascent #Landscape.Region1 { background-image: url("file://{images}/custom_game/lotus_ascent/summit.png"); }
+.lotus_ascent #Landscape.Region2 { background-image: url("file://{images}/custom_game/lotus_ascent/pine_ridge.png"); }
+.lotus_ascent #Landscape.Region3 { background-image: url("file://{images}/custom_game/lotus_ascent/maple_pool.png"); }
+.lotus_ascent #Landscape.Region4 { background-image: url("file://{images}/custom_game/lotus_ascent/glacier.png"); }
+.lotus_infernal #Landscape.Region1 { background-image: url("file://{images}/custom_game/lotus_ascent/infernal.png"); }
+.lotus_infernal #Landscape.Region2 { background-image: url("file://{images}/custom_game/lotus_ascent/crimson_abbey.png"); }
+.lotus_infernal #Landscape.Region3 { background-image: url("file://{images}/custom_game/lotus_ascent/magma_rift.png"); }
+.lotus_infernal #Landscape.Region4 { background-image: url("file://{images}/custom_game/lotus_ascent/infernal_peak.png"); }
+.lotus_astral #Landscape.Region1 { background-image: url("file://{images}/custom_game/lotus_ascent/astral.png"); }
+.lotus_astral #Landscape.Region2 { background-image: url("file://{images}/custom_game/lotus_ascent/prism_isles.png"); }
+.lotus_astral #Landscape.Region3 { background-image: url("file://{images}/custom_game/lotus_ascent/twin_sanctum.png"); }
+.lotus_astral #Landscape.Region4 { background-image: url("file://{images}/custom_game/lotus_ascent/astral_peak.png"); }
+.lotus_abyss #Landscape.Region1 { background-image: url("file://{images}/custom_game/lotus_ascent/abyss.png"); }
+.lotus_abyss #Landscape.Region2 { background-image: url("file://{images}/custom_game/lotus_ascent/coral_court.png"); }
+.lotus_abyss #Landscape.Region3 { background-image: url("file://{images}/custom_game/lotus_ascent/glowdeep.png"); }
+.lotus_abyss #Landscape.Region4 { background-image: url("file://{images}/custom_game/lotus_ascent/abyss_peak.png"); }
+.Veil {
+    background-color: gradient(linear, 0% 50%, 100% 50%, from(#0311199c), color-stop(.46, #03111924), color-stop(.65, #030f1615), to(#070e1b8c));
+}
+.Horizon {
+    background-color: gradient(linear, 50% 0%, 50% 100%, from(#020912ae), color-stop(.33, #03090f00), color-stop(.65, #03090f00), to(#020912dd));
+}
+.Portrait {
+    width: 44%;
+    height: 76%;
+    overflow: clip;
+}
+.Portrait DOTAScenePanel {
+    width: 100%;
+    height: 100%;
+    align: center center;
+    opacity-brush: gradient(linear, 0% 0%, 0% 100%, from(#ffffffff), color-stop(.73, #ffffffff), color-stop(.93, #ffffff00), to(#ffffff00));
+}
+.Climber {
+    width: 58%;
+    height: 100%;
+    transform: translateX(-8%) translateY(-3%);
+}
+.Rival {
+    align: right top;
+    width: 50%;
+    height: 80%;
+    transform: translateX(7%) translateY(3%);
+}
+.FaceB .Rival {
+    /* Leave room for both wingtips during the full idle cycle. */
+    transform: translateX(1%) translateY(3%);
+    background-color: gradient(radial, 50% 49%, 0% 0%, 42% 44%, from(#e9dcba52), to(#fbdfb600));
+}
+#RivalB { brightness: 1.55; }
+.HeroRig #RivalB { brightness: 1; }
+.HeroRig .Rival {
+    width: 50%;
+    height: 80%;
+    transform: translateX(7%) translateY(3%);
+}
+.Rival DOTAScenePanel { visibility: collapse; }
+.FaceC #RivalC, .FaceH #RivalH, .FaceB #RivalB,
+.FaceL #RivalL, .FaceN #RivalN, .FaceNM #RivalNM, .FaceM #RivalM { visibility: visible; }
+#RivalM { transform: scaleX(-1); }
+#Divide {
+    align: center center;
+    width: 100%;
+    height: 13px;
+}
+.Gilt {
+    width: 100%;
+    box-shadow: #030814ab 0px 1px 5px 1px;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#e9b36755), color-stop(.4, #ffdb93), color-stop(.5, #fff7ce), color-stop(.6, #ffdb93), to(#e9b36755));
+}
+.Edge { height: 3px; margin-top: 3px; }
+.Filament { height: 1px; margin-top: 10px; }
+.Seal {
+    width: 228px;
+    height: 228px;
+    align: center center;
+}
+.SealStone, .InnerRing, .OuterRing {
+    align: center center;
+    border-radius: 50%;
+}
+.OuterRing {
+    height: 168px;
+    width: 168px;
+    background-color: #08151c9e;
+    border: 1px solid #f1d29bb3;
+    box-shadow: #03151dcc 0px 0px 19px 2px;
+}
+.SealStone {
+    height: 146px;
+    width: 146px;
+    border: 3px solid #edc781;
+    background-color: gradient(linear, 0% 0%, 65% 100%, from(#194047), to(#09121b));
+}
+.InnerRing {
+    height: 132px;
+    width: 132px;
+    border: 1px solid #ffdf9773;
+}
+.Jewel {
+    horizontal-align: center;
+    width: 16px;
+    height: 16px;
+    transform: rotateZ(45deg);
+    background-color: #ffe2a0;
+    border: 2px solid #352b1e;
+}
+.North { margin-top: 23px; }
+.South { vertical-align: bottom; margin-bottom: 23px; }
+#Versus {
+    align: center center;
+    font-family: titleFont;
+    font-style: italic;
+    font-weight: bold;
+    font-size: fs_versus;
+    color: #ffe1a0;
+    text-shadow: 0px 2px 6px 3 #010608aa;
+}
+#Encounter Label { text-shadow: 0px 2px 7px 3 #030a12dd; }
+.Nameplate, .District, .Skip { flow-children: down; }
+.Nameplate {
+    width: 43%;
+}
+.PlayerName {
+    align: left bottom;
+    margin-left: 5%;
+    margin-bottom: 8%;
+}
+.EnemyName {
+    width: 34%;
+    align: right top;
+    margin-right: 5%;
+    margin-top: 6%;
+}
+#Encounter .Fighter {
+    font-family: titleFont;
+    font-weight: bold;
+    font-size: fs_combatant;
+    color: #fff3da;
+    text-transform: uppercase;
+    text-overflow: shrink;
+    white-space: nowrap;
+    letter-spacing: 3px;
+}
+#Encounter .Role, #MountainName, .Skip Label {
+    font-size: fs_body;
+    letter-spacing: 4px;
+    font-weight: semi-bold;
+    text-transform: uppercase;
+    color: #ffdd95;
+}
+#Encounter .PlayerName .Role { color: #8aeee5; }
+.EnemyName Label, .EnemyName .Rule { horizontal-align: right; }
+.Nameplate .Rule {
+    margin-top: 10px;
+    width: 395px;
+    height: 2px;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#95eee0), to(#95eee000));
+}
+.EnemyName .Rule {
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#ffda8b00), to(#ffda8b));
+}
+#Encounter.Mega .EnemyName .Role { color: #f49760; }
+#Encounter.Mega .EnemyName .Rule {
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#f4976000), to(#f49760));
+}
+.District {
+    horizontal-align: center;
+    width: 25%;
+    margin-top: 7%;
+}
+.District Label { horizontal-align: center; text-align: center; }
+#DistrictName { font-family: titleFont; font-size: fs_count; color: #fff3da; margin-top: 3px; }
+.Skip { align: center bottom; margin-bottom: 5%; }
+.Skip Label { horizontal-align: center; color: #ffefd7; font-size: fs_caption; letter-spacing: 3px; }
+.TimeTrack { width: 200px; height: 3px; margin-top: 12px; background-color: #fff2c633; }
+#TimeLeft { width: 100%; height: 100%; background-color: #ffe4a0; transform-origin: 0% 50%; }

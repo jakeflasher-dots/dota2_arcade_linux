@@ -1,0 +1,18 @@
+# The live figure is baked into the map. A blank idle is a fixed mesh.
+# Scale is a multiplier in (0, 2]. Lift is -8..64 units from the seat.
+# Yaw is -180..180 degrees. The chest's latch faces local +Y.
+[C]
+live = { model = "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee.vmdl", idle = "idle", scale = 1.15, lift = 0, yaw = -90 }
+cleared = { model = "models/props_gameplay/treasure_chest001_open.vmdl", idle = "", scale = 1.31, lift = -3.6, yaw = 158 }
+
+[H]
+live = { model = "models/heroes/muerta/muerta_ult.vmdl", idle = "muerta_ult_idle", scale = 1.0, lift = 0, yaw = -90 }
+cleared = { model = "models/heroes/muerta/muerta_minigame_effigy.vmdl", idle = "", scale = 0.82, lift = 0, yaw = -78 }
+
+[E]
+live = { model = "models/props_gameplay/donkey_wings.vmdl", idle = "donkey_wings_idle", scale = 0.92, lift = 34, yaw = -90 }
+cleared = { model = "models/props_gameplay/donkey.vmdl", idle = "donkey_idle", scale = 0.92, lift = 0, yaw = -102 }
+
+[B]
+live = { model = "models/creeps/neutral_creeps/n_creep_black_dragon/n_creep_black_dragon.vmdl", idle = "idle", scale = 0.91, lift = 0, yaw = -90 }
+cleared = { model = "models/props_structures/dragon_statue001.vmdl", idle = "", scale = 1.34, lift = 0, yaw = -38 }

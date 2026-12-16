@@ -1,0 +1,256 @@
+# Twin Moon • 24 orbital terraces and one midway transfer.
+# sites = [easting, northing offset, lift, bow], in Dota units.
+# The invisible walk surface keeps the camera high above the starfield.
+# west/east define ambient island offsets, sizes and depth below each tier.
+# Spill stations provide the common hydrology schema for the route builder.
+graph = "astral"
+encounter_seed = "moonwake"
+model_growth_pct = 25
+
+# Stargazer’s Terrace · three bearings, two arcs
+[[terrace]]
+y = -8000
+z = 256
+spill = [-7596, 90]
+west = [393, 249, 513]
+east = [425, 256, 479]
+crossing = "viaduct"
+sites = { S = [0, 0, 0, 0] }
+
+[[terrace]]
+y = -7376
+z = 512
+spill = [-6972, 90]
+west = [587, 195, 565]
+east = [536, 191, 645]
+crossing = "cut"
+sites = { 01A = [-648, 12, 32, -23], 01B = [-9, -25, 0, 3], 01C = [614, 18, 64, 28] }
+
+[[terrace]]
+y = -6784
+z = 768
+spill = [-6380, 90]
+west = [456, 286, 577]
+east = [469, 165, 453]
+crossing = "viaduct"
+sites = { 02A = [-974, -18, 0, 42], 02B = [-432, 17, 64, -15], 02C = [406, -17, 0, 18], 02D = [953, 29, 32, -42] }
+
+[[terrace]]
+y = -6160
+z = 1088
+spill = [-5756, 90]
+west = [417, 200, 321]
+east = [462, 224, 363]
+crossing = "cut"
+sites = { 03A = [-1360, -12, 64, -9], 03B = [-843, 10, 0, 32], 03C = [-347, 22, 32, 14], 03D = [400, 13, 64, -18], 03E = [971, -23, 0, 21] }
+
+[[terrace]]
+y = -5520
+z = 1344
+spill = [-5116, 90]
+west = [513, 153, 496]
+east = [480, 227, 486]
+crossing = "viaduct"
+sites = { 04A = [-1452, 18, 0, 24], 04B = [-904, -15, 64, -7], 04C = [-376, 22, 96, -16], 04D = [382, 15, 0, -12], 04E = [894, -21, 32, 4], 04F = [1424, -6, 96, -32] }
+
+[[terrace]]
+y = -4928
+z = 1728
+spill = [-4524, 90]
+west = [537, 244, 549]
+east = [414, 169, 637]
+crossing = "cut"
+sites = { 05A = [-1069, 22, 64, 20], 05B = [-500, -17, 0, 11], 05C = [430, 21, 32, -22], 05D = [1011, -17, 64, -21] }
+
+[[terrace]]
+y = -4304
+z = 1984
+spill = [-3900, 90]
+west = [422, 168, 446]
+east = [398, 285, 583]
+crossing = "viaduct"
+sites = { 06A = [-942, -22, 64, -21], 06B = [-413, 26, 32, 27], 06C = [489, -26, 64, -12], 06D = [1008, 8, 0, 21] }
+
+# Prism Isles · the western observatory
+[[terrace]]
+y = -3656
+z = 2304
+spill = [-3252, 90]
+west = [462, 310, 362]
+east = [517, 218, 509]
+crossing = "cut"
+sites = { 07A = [-756, -12, 64, 11], 07B = [381, 22, 0, -42], 07C = [948, 13, 32, -24] }
+
+[[terrace]]
+y = -3064
+z = 2560
+spill = [-2660, 90]
+west = [414, 172, 349]
+east = [543, 253, 417]
+crossing = "cut"
+sites = { 08A = [-1111, 17, 64, -15], 08B = [-583, -30, 0, 16], 08C = [460, -17, 32, 22], 08D = [1028, 12, 64, -10] }
+
+[[terrace]]
+y = -2448
+z = 2944
+spill = [-2044, 90]
+west = [491, 209, 554]
+east = [482, 281, 438]
+crossing = "viaduct"
+sites = { 09A = [-1436, -17, 0, 12], 09B = [-933, 22, 32, -18], 09C = [-424, 33, 96, 11], 09D = [489, -17, 0, -27], 09E = [1034, 6, 32, 19] }
+
+[[terrace]]
+y = -1832
+z = 3200
+spill = [-1428, 90]
+west = [511, 286, 647]
+east = [539, 223, 563]
+crossing = "cut"
+sites = { 10A = [-1053, -12, 0, 11], 10B = [-487, 18, 32, 14], 10C = [349, 36, 64, -18], 10D = [891, 7, 32, -21], 10E = [1414, -22, 0, -14] }
+
+[[terrace]]
+y = -1224
+z = 3456
+spill = [-820, 90]
+west = [502, 183, 411]
+east = [513, 159, 685]
+crossing = "viaduct"
+sites = { 11A = [-1057, 30, 64, -27], 11B = [-525, -20, 32, 21], 11C = [466, -10, 32, -11], 11D = [1009, 18, 0, -32] }
+
+# Conjunction · the one inter-arc exchange
+[[terrace]]
+y = -584
+z = 3712
+spill = [-180, 90]
+west = [488, 248, 435]
+east = [488, 248, 435]
+crossing = "viaduct"
+sites = { 12A = [-1125, -6, 0, -16], 12B = [-586, 24, 64, 10], 12C = [0, -22, 96, 0], 12D = [586, 24, 64, -10], 12E = [1125, -6, 0, 16] }
+
+# Twin Moon Sanctum · reverse the order of the crescents
+[[terrace]]
+y = 24
+z = 4032
+spill = [428, 90]
+west = [500, 158, 559]
+east = [477, 244, 479]
+crossing = "cut"
+sites = { 13A = [-1100, 12, 64, -13], 13B = [-550, -16, 32, 19], 13C = [533, -10, 0, 28], 13D = [1056, 24, 32, -4] }
+
+[[terrace]]
+y = 616
+z = 4288
+spill = [1020, 90]
+west = [462, 228, 341]
+east = [438, 264, 390]
+crossing = "cut"
+sites = { 14A = [-1381, -12, 32, 22], 14B = [-846, 13, 0, 11], 14C = [-314, -22, 64, -16], 14D = [443, 15, 32, 11], 14E = [1023, -17, 0, -27] }
+
+[[terrace]]
+y = 1232
+z = 4608
+spill = [1636, 90]
+west = [523, 181, 505]
+east = [476, 168, 426]
+crossing = "viaduct"
+sites = { 15A = [-1011, 11, 0, 28], 15B = [-406, -17, 32, -15], 15C = [451, 19, 64, -17], 15D = [1045, 11, 32, -21] }
+
+[[terrace]]
+y = 1840
+z = 4864
+spill = [2244, 90]
+west = [534, 213, 474]
+east = [429, 228, 513]
+crossing = "cut"
+sites = { 16A = [-1007, 21, 64, 15], 16B = [-464, -17, 32, -35], 16C = [361, -15, 0, 29], 16D = [864, 23, 96, -11], 16E = [1396, -23, 32, -22] }
+
+[[terrace]]
+y = 2480
+z = 5248
+spill = [2884, 90]
+west = [436, 254, 645]
+east = [599, 213, 378]
+crossing = "viaduct"
+sites = { 17A = [-1052, -17, 64, -21], 17B = [-484, 13, 0, -18], 17C = [530, -18, 64, 11], 17D = [1068, 16, 0, 21] }
+
+[[terrace]]
+y = 3072
+z = 5504
+spill = [3476, 90]
+west = [452, 177, 427]
+east = [504, 321, 413]
+crossing = "cut"
+sites = { 18A = [-1467, 18, 0, 27], 18B = [-895, 2, 64, -16], 18C = [-381, -18, 32, 17], 18D = [749, -5, 96, -19] }
+
+# Gate of Heaven · receding temple causeway
+[[terrace]]
+y = 3664
+z = 5824
+spill = [4068, 90]
+west = [417, 199, 481]
+east = [579, 212, 568]
+crossing = "viaduct"
+sites = { 19A = [-1093, -10, 32, -12], 19B = [-561, 20, 64, 20], 19C = [509, 16, 0, 12], 19D = [1048, -21, 32, -22] }
+
+[[terrace]]
+y = 4312
+z = 6208
+spill = [4716, 90]
+west = [495, 249, 578]
+east = [569, 319, 521]
+crossing = "cut"
+sites = { 20A = [-1016, 20, 0, -22], 20B = [-478, -12, 64, 19], 20C = [416, -26, 64, -17], 20D = [965, 16, 0, 11] }
+
+[[terrace]]
+y = 4928
+z = 6464
+spill = [5332, 90]
+west = [527, 236, 423]
+east = [507, 176, 603]
+crossing = "cut"
+sites = { 21A = [-1042, 17, 64, -13], 21B = [-461, -11, 0, 9], 21C = [324, 4, 0, 12], 21D = [862, 24, 32, -27], 21E = [1366, -17, 64, 21] }
+
+[[terrace]]
+y = 5536
+z = 6848
+spill = [5940, 90]
+west = [486, 221, 446]
+east = [502, 287, 389]
+crossing = "viaduct"
+sites = { 22A = [-1370, -9, 32, 12], 22B = [-865, -17, 64, -8], 22C = [-327, 26, 0, 21], 22D = [428, -8, 64, -17], 22E = [1016, 16, 32, 18] }
+
+[[terrace]]
+y = 6152
+z = 7040
+spill = [6556, 90]
+west = [544, 236, 617]
+east = [572, 250, 476]
+crossing = "cut"
+sites = { 23A = [-962, 17, 32, 27], 23B = [-436, -13, 64, -18], 23C = [394, 24, 0, 21], 23D = [913, -18, 64, -35] }
+
+[[terrace]]
+y = 6752
+z = 7360
+spill = [7156, 90]
+west = [554, 251, 512]
+east = [561, 195, 332]
+crossing = "viaduct"
+sites = { 24A = [-564, -11, 64, -4], 24B = [13, 16, 0, -4], 24C = [577, -6, 32, 4] }
+
+# A final ascent between the twins
+[[terrace]]
+y = 7392
+z = 7616
+spill = [7796, 90]
+west = [555, 312, 412]
+east = [554, 285, 498]
+crossing = "viaduct"
+sites = { B = [0, 0, 0, 0] }
+
+[[terrace]]
+y = 8032
+z = 7872
+west = [713, 252, 512]
+east = [713, 252, 512]
+crossing = "cut"
+sites = { T = [0, 0, 0, 0] }

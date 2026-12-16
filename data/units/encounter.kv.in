@@ -1,0 +1,6 @@
+    "@NPC@"
+    {
+        "BaseClass" "npc_dota_creature"
+        "Model" "@MODEL@"
+        "ModelScale" "@SCALE@"
+    }

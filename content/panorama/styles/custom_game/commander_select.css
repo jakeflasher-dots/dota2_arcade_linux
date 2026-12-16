@@ -1,0 +1,171 @@
+@define vellum: #f5e8c9;
+@define brass: #ffda8b;
+@define jade: #65dec3;
+@define fog: #b6d2cc;
+@define fineRule: #9dc2ab42;
+
+.Climbers, #Draft, .Shade { width: 100%; height: 100%; }
+#Draft {
+    background-image: url("file://{images}/custom_game/lotus_ascent/pine_ridge.png");
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-color: #051819;
+}
+.Shade {
+    background-color: gradient(linear, 50% 0%, 50% 100%, from(#031315f2), color-stop(.58, #031315bf), color-stop(.85, #03131525), to(#031315ae));
+}
+.Climbers Label {
+    color: vellum;
+    font-family: defaultFont;
+    font-size: fs_body;
+    vertical-align: center;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+.Climbers Button {
+    transition-property: brightness, background-color;
+    transition-duration: 0.1s;
+    sound: "ui_rollover_micro";
+}
+.Climbers Button:hover { brightness: 1.4; }
+.Climbers Button:active { brightness: 0.9; }
+.Climbers Button:disabled { brightness: 0.48; saturation: 0.25; }
+.Climbers Button Label { align: center center; text-align: center; }
+#Folio { width: 96%; max-width: 1920px; horizontal-align: center; margin-top: 24px; flow-children: down; }
+#Ribbon {
+    width: 100%;
+    height: 78px;
+    flow-children: right;
+    padding: 0px 4px 10px 4px;
+}
+.Masthead { width: fill-parent-flow(1); vertical-align: center; flow-children: down; }
+.Masthead .Kicker { color: jade; font-weight: bold; font-size: fs_caption; letter-spacing: 4px; }
+.Masthead .Headline { font-size: fs_count; font-family: titleFont; text-shadow: 1px 2px 6px 3.0 #021011; }
+#Matches { margin-right: 20px; color: fog; font-size: fs_caption; }
+.Tabs { vertical-align: center; flow-children: right; width: 252px; height: 40px; }
+#Query {
+    vertical-align: center;
+    background-color: #041518df;
+    color: vellum;
+    width: 270px;
+    height: 40px;
+    font-size: fs_body;
+    padding: 7px 12px 4px 12px;
+    margin: 0px 6px 0px 14px;
+    border: 1px solid fineRule;
+}
+#Query #PlaceholderText { color: #b6d2ccaa; }
+#Query:focus { border-color: jade; }
+#Pages { width: 100%; height: 642px; flow-children: right; }
+#Roster { width: fill-parent-flow(1); height: 100%; flow-children: down; }
+.Pair { width: 100%; height: fill-parent-flow(4); flow-children: right; }
+.Pair.LastPair { height: fill-parent-flow(3); margin-top: 12px; }
+.House, #Profile {
+    border: 1px solid #cba86e85;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#123238f9), to(#061619fa));
+    box-shadow: #000a -3px -3px 14px 6px;
+    border-radius: 4px;
+    flow-children: down;
+}
+.House { width: fill-parent-flow(1); height: 100%; padding: 0px 10px 9px 10px; }
+.House.AGI, .House.ALL { margin-left: 14px; }
+.HouseHeading { flow-children: right; width: 100%; padding: 0px 6px; height: 43px; }
+.HouseHeading .Attribute { width: 28px; height: 28px; vertical-align: center; margin-right: 9px; }
+.HouseHeading .HouseName { font-family: titleFont; width: fill-parent-flow(1); font-size: fs_choice; letter-spacing: 1px; }
+.HouseHeading .HouseCount { color: fog; font-size: fs_caption; }
+.House.STR { border-top: 2px solid #e48a72; }
+.House.AGI { border-top: 2px solid #75d7ac; }
+.House.INT { border-top: 2px solid #7bb9dd; }
+.House.ALL { border-top: 2px solid #c5a1ee; }
+.STR .HouseName { color: #ffaf96; }
+.AGI .HouseName { color: #8be6bf; }
+.INT .HouseName { color: #96d4f7; }
+.ALL .HouseName { color: #e3c6ff; }
+.Portraits { flow-children: right-wrap; width: 100%; height: fill-parent-flow(1); }
+/* Nine columns above, eight below. Leave a small rounding margin for wrapping. */
+.Candidate { width: 11.08%; height: 24.9%; padding: 2px; }
+.LastPair .Candidate { width: 12.46%; height: 33.2%; }
+.Mount { width: 100%; height: 100%; border: 1px solid fineRule; background-color: #041518; overflow: clip; }
+.Mount DOTAHeroImage { width: 100%; height: 126%; horizontal-align: center; }
+.Candidate:hover .Mount { border: 1px solid vellum; }
+.Candidate.Selected .Mount { border: 2px solid brass; box-shadow: #ffcb704d 0px 0px 6px 1px; }
+.Candidate.Selected { brightness: 1.18; }
+.Candidate.Faded { saturation: 0.18; opacity: 0.32; }
+.Candidate.Faded:hover { opacity: 0.9; saturation: 0.9; }
+#Profile { width: 584px; height: 100%; margin-left: 16px; border-top: 2px solid brass; }
+#Identity {
+    width: 100%;
+    height: 150px;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#255052), to(#112628a0));
+    flow-children: right;
+    padding: 10px 16px;
+    border-bottom: 1px solid fineRule;
+}
+#Portrait { width: 100px; height: 100%; vertical-align: center; border: 1px solid #cca269ad; }
+.Details { width: fill-parent-flow(1); margin-left: 18px; flow-children: down; }
+.Byline { flow-children: right; width: 100%; height: 20px; }
+#Code { font-size: fs_caption; color: brass; font-weight: bold; letter-spacing: 1px; }
+#Role { font-size: fs_caption; color: fog; margin-left: 14px; width: fill-parent-flow(1); }
+#Inspect { font-size: fs_folio; color: jade; letter-spacing: 2px; font-weight: bold; }
+#Name { width: 100%; height: 43px; font-family: titleFont; font-size: fs_title; }
+#Skills { flow-children: right; width: 100%; height: 57px; }
+.Skill { flow-children: right; margin-right: 10px; height: 100%; }
+.Skill > DOTAAbilityImage, .Skill > Image { width: 50px; height: 50px; border: 1px solid fineRule; vertical-align: center; }
+.Skill:hover > DOTAAbilityImage, .Skill:hover > Image { border-color: brass; brightness: 1.2; }
+.Skill Label { color: fog; font-size: fs_folio; margin-left: 4px; }
+#Skill4 > DOTAAbilityImage, #Skill4 > Image { border-radius: 50%; border-color: #d3b780ba; }
+#Build { width: 100%; padding: 10px 14px 0px 14px; flow-children: down; }
+.Inspecting #Build { brightness: 0.6; }
+#Presets, #Primary, .Line, #BaseStats, #GrowthStats { flow-children: right; width: 100%; }
+#Presets { height: 34px; }
+#Primary { margin-top: 9px; height: 34px; }
+.Chip, .Clear {
+    background-color: #16373ae8;
+    border: 1px solid fineRule;
+    margin: 0px 2px;
+    width: fill-parent-flow(1);
+    height: 100%;
+    border-radius: 2px;
+}
+.Chip Label, .Clear Label { color: fog; font-size: fs_caption; }
+.Chip.Selected { background-color: #24554f; border-color: jade; }
+.Chip.Selected Label { color: #defff5; font-weight: bold; }
+.Clear { width: 70px; height: 40px; vertical-align: center; }
+#Primary .GroupTitle { width: 160px; }
+.GroupTitle { font-size: fs_body; font-family: titleFont; color: brass; }
+.Line { height: 36px; margin-top: 6px; border-top: 1px solid fineRule; }
+.Line .GroupTitle { width: fill-parent-flow(1); }
+.Budget { color: fog; font-size: fs_caption; }
+.Budget.Available { color: jade; }
+.Column { width: fill-parent-flow(1); flow-children: down; }
+.LastColumn { margin-left: 22px; }
+.Stat {
+    width: 100%;
+    height: 33px;
+    flow-children: right;
+    margin-bottom: 1px;
+    background-color: #0010134d;
+}
+.Stat .StatName { font-size: fs_caption; width: fill-parent-flow(1); padding-left: 6px; color: #d8e6e2; }
+.Step { width: 29px; height: 29px; vertical-align: center; background-color: #235253; border: 1px solid fineRule; }
+.Step Label { font-size: fs_choice; color: jade; }
+.Reading { width: 74px; height: 100%; }
+.Reading Label { align: center center; color: vellum; font-size: fs_caption; }
+.Meter { height: 2px; vertical-align: bottom; background-color: #65dec383; }
+.Stat.Restricted { opacity: 0.4; }
+#GrowthStats .Stat { width: fill-parent-flow(1); margin: 0px 3px; }
+#GrowthStats .Reading { width: 57px; }
+#Send { ignore-parent-flow: true; vertical-align: bottom; width: 100%; padding: 0px 16px 9px 16px; flow-children: down; }
+#Notice { width: 100%; text-align: center; color: fog; font-size: fs_caption; height: 28px; }
+#Notice.Error { color: #ffaf96; }
+#Lock {
+    width: 100%;
+    height: 52px;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#f1d197), to(#c19052));
+    border: 1px solid #ffebbf;
+    border-radius: 3px;
+}
+#Call { font-family: titleFont; font-size: fs_choice; color: #12282a; font-weight: bold; letter-spacing: 1px; }
+.Pending #Pages { brightness: 0.68; }
+.Pending #Send { brightness: 1.4; }

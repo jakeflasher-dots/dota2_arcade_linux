@@ -1,0 +1,292 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/dotastyles.vcss_c" />
+        <include src="file://{resources}/styles/custom_game/fonts_generated.css" />
+        <include src="file://{resources}/styles/custom_game/relics_generated.css" />
+        <include src="file://{resources}/styles/custom_game/symbols_generated.css" />
+        <include src="file://{resources}/styles/custom_game/lotus.css" />
+        <include src="file://{resources}/styles/custom_game/encounter.css" />
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/custom_game/lotus.js" />
+    </scripts>
+    <Panel class="Lotus" hittest="false">
+        <Panel id="Atlas" class="Paper">
+            <Panel id="AtlasHead">
+                <Label id="AtlasTitle" text="#LA_Chart" />
+                <Label id="PinHint" visible="false" />
+                <Label id="CurrentStop" />
+                <Button id="LegendToggle" class="BookTab" acceptsfocus="false" hittestchildren="false">
+                    <Label text="Legends" />
+                </Button>
+                <Button id="GuideToggle" class="BookTab" acceptsfocus="false" hittestchildren="false">
+                    <Label text="Items" />
+                </Button>
+                <Button id="EventsToggle" class="BookTab" acceptsfocus="false" hittestchildren="false">
+                    <Label text="Events" />
+                </Button>
+            </Panel>
+            <Panel id="Chart" hittest="false">
+                <!-- charts -->
+            </Panel>
+        </Panel>
+        <Panel id="LegendBook" class="Paper">
+            <Panel id="LegendTitle">
+                <Image class="LegendInfo" src="s2r://panorama/images/status_icons/information_psd.vtex" />
+                <Label text="Legends" />
+                <Label id="LegendHint" text="Click your Commander to see your stats." />
+                <Button id="CloseLegend" class="BookTab" acceptsfocus="false" hittestchildren="false">
+                    <Label text="Close" />
+                </Button>
+            </Panel>
+            <Panel id="KeyColumns" hittest="false" hittestchildren="false">
+                <Panel id="RouteKey" class="KeyColumn">
+                    <Label class="KeyHeading" text="Map" />
+                    <!-- Route symbols -->
+                    <Label class="KeyHeading TrailTitle" text="Route" />
+                    <!-- State symbols -->
+                </Panel>
+                <Panel id="RewardKey" class="KeyColumn">
+                    <Label class="KeyHeading" text="Rewards" />
+                    <!-- Reward symbols -->
+                </Panel>
+                <Panel id="StatKey" class="KeyColumn">
+                    <Label class="KeyHeading" text="Commander stats" />
+                    <Panel id="StatList"><!-- Stat symbols --></Panel>
+                </Panel>
+            </Panel>
+        </Panel>
+        <Panel id="EventBook" class="Paper">
+            <Panel id="EventTitle">
+                <Panel class="Glyph Route_E" />
+                <Label text="Events" />
+                <Label id="EventMode" text="Courier preview" />
+                <Button id="CloseEvents" class="BookTab" acceptsfocus="false" hittestchildren="false">
+                    <Label text="Close" />
+                </Button>
+            </Panel>
+            <Panel id="EventGrid"><!-- visitors --></Panel>
+            <Panel id="EventDetail" hittest="false" hittestchildren="false">
+                <Panel id="EventCaption">
+                    <Image id="EventPortrait" scaling="stretch-to-fit-preserve-aspect" />
+                    <Panel id="EventInfo">
+                        <Label id="EventName" />
+                        <Label id="EventHost" />
+                        <Panel class="EventLine">
+                            <Panel id="EventKind" class="Glyph" />
+                            <Label id="EventType" />
+                            <Panel id="EventRewards">
+                                <Panel id="Prize0" class="Glyph" />
+                                <Panel id="Prize1" class="Glyph" />
+                                <Panel id="Prize2" class="Glyph" />
+                                <Panel id="Prize3" class="Glyph" />
+                            </Panel>
+                        </Panel>
+                    </Panel>
+                </Panel>
+                <Panel id="EventChoices">
+                    <Panel class="VisitOffer"><Label class="OfferLetter" text="A" /><Label id="OfferA" /></Panel>
+                    <Panel class="VisitOffer VisitRight"><Label class="OfferLetter" text="B" /><Label id="OfferB" /></Panel>
+                </Panel>
+            </Panel>
+        </Panel>
+        <Panel id="Guide" class="Paper">
+            <Panel class="GuideRow">
+                <Button id="TabTP" class="BookTab" acceptsfocus="false" hittestchildren="false"><Label text="TP Neutral" /></Button>
+                <Button id="TabNeutral" class="BookTab" acceptsfocus="false" hittestchildren="false"><Label text="Neutral" /></Button>
+                <Button id="TabGear" class="BookTab" acceptsfocus="false" hittestchildren="false"><Label text="Gear" /></Button>
+                <Button id="TabRelics" class="BookTab" acceptsfocus="false" hittestchildren="false"><Label text="Relics" /></Button>
+                <Button id="CloseGuide" class="BookTab" acceptsfocus="false" hittestchildren="false"><Label text="Close" /></Button>
+            </Panel>
+            <Panel id="GearDetail" hittest="false" hittestchildren="false">
+                <DOTAItemImage id="GearArt" />
+                <Panel id="GearRelic" class="RelicArt" />
+                <Panel id="GearCaption">
+                    <Label id="GearRole" />
+                    <Label id="GearName" />
+                    <Label id="GearCast" html="true" />
+                    <Label id="GearStats" html="true" />
+                    <Label id="GearText" html="true" />
+                </Panel>
+            </Panel>
+            <Panel id="GuideList"><!-- reference items --></Panel>
+            <Panel class="GuideRow">
+                <Button id="PrevItems" class="BookTab" acceptsfocus="false" hittestchildren="false"><Label text="Previous" /></Button>
+                <Label id="PageNumber" />
+                <Button id="NextItems" class="BookTab" acceptsfocus="false" hittestchildren="false"><Label text="Next" /></Button>
+            </Panel>
+        </Panel>
+        <Panel id="Journal" class="Paper">
+            <Panel id="Cover">
+                <Panel id="Ink" />
+                <Label id="Title" text="#LA_Title" />
+                <Label id="Region" />
+            </Panel>
+            <Panel id="OtRoundPill">
+                <Panel id="SummitGlyph" class="Glyph Badge_Summit" />
+                <Label id="ProgressLabel" text="#LA_Cleared" />
+                <Label id="Progress" />
+                <Label id="Total" />
+            </Panel>
+            <Panel id="Track"><Panel id="Fill" /></Panel>
+            <Label id="Prompt" text="#LA_Loading" />
+            <Panel id="Summary" hittest="false" hittestchildren="false">
+                <Panel class="Tally">
+                    <Panel class="Glyph Route_C" />
+                    <Label id="CountC" />
+                </Panel>
+                <Panel class="Tally">
+                    <Panel class="Glyph Route_N" />
+                    <Label id="CountN" />
+                </Panel>
+                <Panel class="Tally">
+                    <Panel class="Glyph Route_H" />
+                    <Label id="CountH" />
+                </Panel>
+                <Panel class="Tally">
+                    <Panel class="Glyph Route_E" />
+                    <Label id="CountE" />
+                </Panel>
+                <Panel class="Tally">
+                    <Panel class="Glyph Route_M" />
+                    <Label id="CountM" />
+                </Panel>
+                <Panel class="Tally">
+                    <Panel class="Glyph Route_B" />
+                    <Label id="CountB" />
+                </Panel>
+            </Panel>
+            <Panel id="Choices" class="Waiting">
+                <Button id="Choice0" class="Choice" acceptsfocus="false" hittestchildren="false">
+                    <Image id="Icon0" class="Sigil" />
+                    <Label id="Name0" class="Kind" />
+                    <Panel class="ChoiceMark">
+                        <Panel id="Destination0" class="Glyph" />
+                        <Panel class="MegaPip"><Panel class="MegaFlame" /></Panel>
+                    </Panel>
+                </Button>
+                <Button id="Choice1" class="Choice" acceptsfocus="false" hittestchildren="false">
+                    <Image id="Icon1" class="Sigil" />
+                    <Label id="Name1" class="Kind" />
+                    <Panel class="ChoiceMark">
+                        <Panel id="Destination1" class="Glyph" />
+                        <Panel class="MegaPip"><Panel class="MegaFlame" /></Panel>
+                    </Panel>
+                </Button>
+                <Button id="Choice2" class="Choice" acceptsfocus="false" hittestchildren="false">
+                    <Image id="Icon2" class="Sigil" />
+                    <Label id="Name2" class="Kind" />
+                    <Panel class="ChoiceMark">
+                        <Panel id="Destination2" class="Glyph" />
+                        <Panel class="MegaPip"><Panel class="MegaFlame" /></Panel>
+                    </Panel>
+                </Button>
+            </Panel>
+            <Label id="Hint" class="Waiting" />
+            <Panel id="Controls" class="Waiting">
+                <Button id="Focus" class="Tool" hittestchildren="false" acceptsfocus="false">
+                    <Image src="s2r://panorama/images/control_icons/24px/location.vsvg" />
+                    <Label text="#LA_Focus" />
+                </Button>
+                <Button id="Restart" class="Tool" hittestchildren="false" acceptsfocus="false">
+                    <Image src="s2r://panorama/images/control_icons/24px/refresh.vsvg" />
+                    <Label id="ResetLabel" text="#LA_Reset" />
+                </Button>
+            </Panel>
+            <Button id="NextStage" class="Tool" hittestchildren="false" acceptsfocus="false">
+                <Image src="s2r://panorama/images/control_icons/24px/chevron_right.vsvg" />
+                <Label id="NextName" text="#LA_Next" />
+            </Button>
+        </Panel>
+        <Panel id="UnitPreview" hittest="false" hittestchildren="false">
+            <Panel id="Profile">
+                <Panel id="Identity">
+                    <Label id="BaseUID" />
+                    <Panel id="TypeMark">
+                        <Panel id="TypeGlyph" class="Glyph" />
+                        <Panel class="MegaPip"><Panel class="MegaFlame" /></Panel>
+                    </Panel>
+                    <Label id="BaseRole" />
+                    <Image id="Pinned" src="s2r://panorama/images/control_icons/24px/pin.vsvg" />
+                </Panel>
+                <Label id="BaseName" />
+                <Panel id="LevelBadge">
+                    <Panel id="LevelSymbol" class="Glyph Stat_Level" />
+                    <Label id="Level" class="Stat_Level" />
+                </Panel>
+            </Panel>
+            <Panel id="Legends">
+                <Panel id="EventSeal"><Panel id="EventGlyph" class="Glyph" /></Panel>
+                <Panel id="RewardGlyphs">
+                    <Panel id="Loot0" class="Glyph" />
+                    <Panel id="Loot1" class="Glyph" />
+                    <Panel id="Loot2" class="Glyph" />
+                    <Panel id="Loot3" class="Glyph" />
+                </Panel>
+            </Panel>
+            <Panel id="Vitals">
+                <!-- Commander stats -->
+                <Panel id="Gear">
+                    <DOTAItemImage id="Gear0" />
+                    <DOTAItemImage id="Gear1" />
+                    <DOTAItemImage id="Gear2" />
+                    <DOTAItemImage id="Gear3" />
+                    <DOTAItemImage id="Gear4" />
+                    <DOTAItemImage id="Gear5" />
+                    <DOTAItemImage id="Gear6" />
+                    <DOTAItemImage id="Gear7" />
+                    <DOTAItemImage id="Gear8" />
+                    <DOTAItemImage id="Gear15" />
+                    <DOTAItemImage id="Gear16" />
+                </Panel>
+            </Panel>
+        </Panel>
+        <Panel id="Encounter" hittest="false" hittestchildren="false">
+            <Panel id="Landscape" />
+            <Panel class="Veil" />
+            <Panel class="Horizon" />
+            <Panel class="Climber Portrait">
+                <DOTAScenePanel id="ClimberModel" map="maps/ui/dota_hud_loadout_2022" particleonly="false" drawbackground="false" antialias="true" hittest="false" />
+            </Panel>
+            <Panel class="Rival Portrait">
+                <DOTAScenePanel id="RivalC" unit="@sceneC@" map="maps/ui/dota_hud_loadout_2022" particleonly="false" drawbackground="false" antialias="true" hittest="false" />
+                <DOTAScenePanel id="RivalL" unit="@sceneL@" map="maps/ui/dota_hud_loadout_2022" particleonly="false" drawbackground="false" antialias="true" hittest="false" />
+                <DOTAScenePanel id="RivalN" unit="@sceneN@" map="maps/ui/dota_hud_loadout_2022" particleonly="false" drawbackground="false" antialias="true" hittest="false" />
+                <DOTAScenePanel id="RivalNM" unit="@sceneNM@" map="maps/ui/dota_hud_loadout_2022" particleonly="false" drawbackground="false" antialias="true" hittest="false" />
+                <DOTAScenePanel id="RivalH" unit="@sceneH@" map="maps/ui/dota_hud_loadout_2022" particleonly="false" drawbackground="false" antialias="true" hittest="false" />
+                <DOTAScenePanel id="RivalM" map="maps/ui/dota_hud_loadout_2022" particleonly="false" drawbackground="false" antialias="true" hittest="false" />
+                <DOTAScenePanel id="RivalB" unit="@sceneB@" map="maps/ui/dota_hud_loadout_2022" particleonly="false" drawbackground="false" antialias="true" hittest="false" />
+            </Panel>
+            <Panel id="Divide">
+                <Panel class="Gilt Edge" />
+                <Panel class="Gilt Filament" />
+            </Panel>
+            <Panel class="Seal">
+                <Panel class="OuterRing" />
+                <Panel class="SealStone" />
+                <Panel class="InnerRing" />
+                <Panel class="Jewel North" />
+                <Panel class="Jewel South" />
+                <Label id="Versus" text="#LA_Versus" />
+            </Panel>
+            <Panel class="Nameplate PlayerName">
+                <Label id="ClimberRole" class="Role" />
+                <Label id="ClimberName" class="Fighter" />
+                <Panel class="Rule" />
+            </Panel>
+            <Panel class="Nameplate EnemyName">
+                <Label id="RivalRole" class="Role" />
+                <Label id="RivalName" class="Fighter" />
+                <Panel class="Rule" />
+            </Panel>
+            <Panel class="District">
+                <Label id="MountainName" />
+                <Label id="DistrictName" />
+            </Panel>
+            <Panel class="Skip">
+                <Label text="#LA_Skip" />
+                <Panel class="TimeTrack"><Panel id="TimeLeft" /></Panel>
+            </Panel>
+        </Panel>
+    </Panel>
+</root>

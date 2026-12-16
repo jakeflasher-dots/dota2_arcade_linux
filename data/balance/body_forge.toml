@@ -1,0 +1,98 @@
+# Lotus reforging offers permanent hero stats only.
+# Author stat_affix and legendary_effect values in vanilla 1x gameplay units in
+# body_forge_specs.jsonl. Every (baseA * raritySingleMult * specialty) product
+# must be an exact integer or exact .5 half. A legendary still grants its main
+# stat when all extra stats have reached their caps. Legacy keystone boss
+# relics live in data/items/boss_relics.json.
+# [server] stays out of the HUD. [shared] feeds the server and HUD.
+
+[server]
+# Bulk Forge weights are independent of single-pick stat multipliers.
+rarityBulkWeight = [1.0, 2.0, 3.0, 4.2]
+bulkPickDiminishPerPick = 0.12
+needSurvivalMinForges = 4
+needSurvivalDefRatio = 0.25
+needSurvivalDefWeightMult = 1.25
+maxBulkForges = 50
+focusBulkWeight = 1.35
+# Minimum invested Spell Amp in percent to qualify for the counter hint.
+# Set to 0 for any committed build. Pulse spacing must stay positive in seconds.
+spellCounterPct = 25
+minPulseIntervalSec = 0.1
+# Existing modifier limits. Percentages are 0-100. Zero disables the
+# corresponding benefit. Utility covers cooldown, mana, status and duration.
+squadDrCapPct = 60
+squadUtilityCapPct = 75
+combinedDrCapPct = 60
+# Limit each evasion input, then their combined chance, in percent
+# from 0 to 100. Zero disables this benefit.
+singleEvasionCapPct = 95
+combinedEvasionCapPct = 85
+# Minimum base attack time in seconds after Forge reduction. Set to 0
+# to remove the Forge floor. Base attack speed is in unscaled attack points.
+squadMinBat = 0.75
+baseAttackSpeed = 100
+
+# Commander progression is independent of reforging. Each number is the
+# cumulative XP needed for that level, beginning at level 1 with zero XP.
+# This curve defines thresholds only. It never grants XP on a forge pick.
+startingCommanderLevel = 1
+customHeroXpTable = [
+    0, 50, 110, 190, 290, 410, 545, 690, 845, 1010,
+    1185, 1370, 1565, 1765, 1970, 2180, 2395, 2615, 2840, 3070,
+    3305, 3545, 3790, 4040, 4295, 4560, 4835, 5120, 5415, 5720,
+]
+
+# Weights for automatic picks. Zero removes the corresponding score.
+# nearCapRatio is the useful fraction of an offer required to avoid a penalty
+# (0-1, zero disables the check).
+[server.bulkScore]
+nearCapRatio = 0.5
+cappedLegendary = 0.05
+batReduction = 0.6
+otherLegendary = 0.5
+
+[shared]
+# Forge thresholds and the corresponding common, rare, epic and legendary odds in percent
+heatThresholds = [0, 12, 28, 48, 72, 100]
+furnaceOdds = [
+    [74, 21, 4, 1],
+    [58, 32, 8, 2],
+    [42, 39, 15, 4],
+    [26, 42, 24, 8],
+    [14, 38, 34, 14],
+    [5, 27, 44, 24],
+]
+epicPityRolls = 4
+# Exact integer rarity multipliers [Common, Rare, Epic, Legendary].
+raritySingleMult = [1, 2, 3, 4]
+
+# Reroll prices use whole vanilla gold. Token exchanges use score.
+optionRerollGoldCost = 200
+scorePerForgeToken = 150
+maxScoreTokenBuysPerAct = 4
+
+# Linear hard cap for Forge buff/debuff duration (percentage points, 0-100).
+# Set durationCapPct to 0 to disable Forge duration bonuses.
+durationCapPct = 60
+
+# Preserve family order. Saved preferences use the array index. Stats refer to body_forge_specs.jsonl IDs.
+forgeFamilies = [
+    { name = "Balanced", stats = ["str", "agi", "int", "all_stats"] },
+    { name = "Attack", stats = ["atk", "atk_speed", "str", "agi"] },
+    { name = "Spells", stats = ["int", "mp", "mana_regen", "debuff_duration"] },
+    { name = "Survival", stats = ["hp", "hp_regen", "evasion", "armor"] },
+    { name = "Mobility", stats = ["move_speed", "buff_duration", "debuff_duration"] },
+]
+focusOfferChance = 65
+# Guaranteed family offers granted by reserved focus service (whole count 0..5; 0 disables).
+reservedFocusGuaranteedCount = 2
+
+# Mastery progression and trigger counts
+masteryThresholds = [10, 42]
+masteryNames = ["Hold a Pick", "Extra Defense", "Streak Upgrade", "Specialization"]
+defenseInterval = 3
+temperStreak = 3
+specialtyInterval = 5
+# Bonus percentage applied to each qualifying pick (100 = ×2 double), including bulk Forge.
+specialtyBonusPct = 100

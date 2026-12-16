@@ -1,0 +1,322 @@
+{
+  "34478": {
+    "id": "E01", "title": "The panting chest", "host": "Slobbering Strong Boxhound",
+    "region": "Travelers", "event": "Chest", "rewards": ["Equipment", "Gold"],
+    "choices": [
+      "Open the chest and keep one of three neutral items from this act.",
+      "Leave the items and take 160 gold."
+    ]
+  },
+  "12994": {
+    "id": "E02", "title": "Honey for a crown", "host": "Honey Heist Baby Roshan",
+    "region": "Travelers", "event": "Relic", "rewards": ["Boss relic"],
+    "choices": [
+      "Clean the left paw to claim the first unowned boss relic.",
+      "Clean the right paw to claim the other unowned boss relic."
+    ]
+  },
+  "10395": {
+    "id": "E03", "title": "The second hammer", "host": "Vaal the Animated Construct",
+    "region": "Travelers", "event": "Reforge", "rewards": ["Reforge"],
+    "choices": [
+      "Bank two Reforges. Each lets you pick one of five stat boosts.",
+      "Pick one of five stat boosts now at double strength."
+    ]
+  },
+  "10389": {
+    "id": "E04", "title": "Last bid at the pass", "host": "The Gama Brothers",
+    "region": "Travelers", "event": "Trade", "rewards": ["Equipment"],
+    "choices": [
+      "Buy the item for 75% of its list price.",
+      "Bid half price with a 60% chance to win. A losing bid costs nothing."
+    ]
+  },
+  "10709": {
+    "id": "E05", "title": "Room for one more", "host": "Carty",
+    "region": "Travelers", "event": "Trade", "rewards": ["Equipment", "Gold"],
+    "choices": [
+      "Trade two ordinary items for one upgrade worth up to 160 gold above their combined price.",
+      "Help steer the cart for 90 gold."
+    ]
+  },
+  "23336": {
+    "id": "E06", "title": "The missing ingredient", "host": "Ageless Apothecary",
+    "region": "Travelers", "event": "Service", "rewards": ["Blessing", "Mutation"],
+    "choices": [
+      "Pay 240 gold for the Cheese Shield Blessing.",
+      "Pay 80 gold and 90 Score. Pick one of three mutations for an unmodified basic skill."
+    ]
+  },
+  "10297": {
+    "id": "E07", "title": "A coin with two owners", "host": "Blotto and Stick",
+    "region": "Travelers", "event": "Wager", "rewards": ["Gold", "Score"],
+    "choices": [
+      "Judge the toss for 50 Score.",
+      "Stake 100 gold. Even odds to gain 300 gold net or lose your stake."
+    ]
+  },
+  "11438": {
+    "id": "E08", "title": "The traveling warehouse", "host": "The Wonderously Encumbered Travelling Automaton",
+    "region": "Travelers", "event": "Trade", "rewards": ["Equipment", "Redraw"],
+    "choices": [
+      "Swap an ordinary item for a new role. Pay any price gap up to 100 gold. No cash back.",
+      "Bank one free redraw for a future skill draft."
+    ]
+  },
+  "10011": {
+    "id": "E09", "title": "The third bundle", "host": "Trusty Mountain Yak",
+    "region": "Lotus Ascent", "event": "Delivery", "rewards": ["Gold"],
+    "choices": [
+      "Break the seal for 100 gold now.",
+      "Win two fights without spending gold to earn 240 gold. Even refunded purchases break the seal."
+    ]
+  },
+  "10028": {
+    "id": "E10", "title": "Postmarked uphill", "host": "Skip the Delivery Frog",
+    "region": "Lotus Ascent", "event": "Route", "rewards": ["Gold", "Score"],
+    "choices": [
+      "Reach the marked landing on the next tier for 110 gold.",
+      "Reach the marked landing two or three tiers ahead for 170 gold and 30 Score."
+    ]
+  },
+  "10433": {
+    "id": "E11", "title": "Mushroom arithmetic", "host": "Shroomy",
+    "region": "Lotus Ascent", "event": "XP", "rewards": ["XP"],
+    "choices": [
+      "Dry the blue cap for 60 XP.",
+      "Risk 60 gold for a 70% chance at 140 XP. Otherwise lose the gold and gain no XP."
+    ]
+  },
+  "10192": {
+    "id": "E12", "title": "A hollow full of secrets", "host": "Shagbark",
+    "region": "Lotus Ascent", "event": "Discovery", "rewards": ["Equipment"],
+    "choices": [
+      "Preview an extra active Neutral item to earn at the next Neutral encounter.",
+      "Take Iron Talon or Arcane Ring now."
+    ]
+  },
+  "11965": {
+    "id": "E13", "title": "Too eager to grow", "host": "Sappler the Eager",
+    "region": "Lotus Ascent", "event": "Growth", "rewards": ["Reforge"],
+    "choices": [
+      "Take one Reforge now.",
+      "Reach the next district without using any Reforges to earn two."
+    ]
+  },
+  "10164": {
+    "id": "E14", "title": "A silent lesson", "host": "Snowl",
+    "region": "Lotus Ascent", "event": "Draft", "rewards": ["Skill", "Redraw"],
+    "choices": [
+      "Pick one of three compatible passive skills for free.",
+      "Keep one card in the next Hero-Creep draft and redraw the others for free."
+    ]
+  },
+  "10347": {
+    "id": "E15", "title": "First frost", "host": "Baekho",
+    "region": "Lotus Ascent", "event": "Mandatory exchange", "rewards": ["Stats"],
+    "choices": [
+      "Trade 5 invested Strength, Agility or Intelligence for +5 attack speed.",
+      "Trade 5 invested Strength, Agility or Intelligence for +1 armor."
+    ]
+  },
+  "10350": {
+    "id": "E16", "title": "Small footprints", "host": "Scuttling Scotty",
+    "region": "Lotus Ascent", "event": "Quest", "rewards": ["Gold", "Reforge"],
+    "choices": [
+      "Share the map for 90 gold.",
+      "Reach the Frostcrown marker for one Reforge, 80 gold and a feather for Mei Nei."
+    ]
+  },
+  "10365": {
+    "id": "E17", "title": "The last sweet", "host": "Hollow Jack",
+    "region": "Mount Cineris", "event": "Trade", "rewards": ["Equipment", "Gold", "Score"],
+    "choices": [
+      "Trade an ordinary item worth 120–240 gold for Vampire Fangs or Quickening Charm, plus 80 gold.",
+      "Keep your item and take 45 Score."
+    ]
+  },
+  "10670": {
+    "id": "E18", "title": "Signed in cinders", "host": "Doomling",
+    "region": "Mount Cineris", "event": "Contract", "rewards": ["Gold", "Score"],
+    "choices": [
+      "Take 240 gold now. The next three ordinary wins each pay 100 less. Net cost is 60 gold.",
+      "Burn the contract for 30 Score."
+    ]
+  },
+  "10936": {
+    "id": "E19", "title": "A spoonful of curses", "host": "Babka the Bewitcher",
+    "region": "Mount Cineris", "event": "Mutation", "rewards": ["Mutation", "Score"],
+    "choices": [
+      "Replace a mutation for free. Pick one of two alternatives for the same skill.",
+      "Remove a paid mutation. Recover up to 80 Score, capped at its unrefunded cost."
+    ]
+  },
+  "28113": {
+    "id": "E20", "title": "The chain of office", "host": "Moil the Fettered",
+    "region": "Mount Cineris", "event": "Mandatory exchange", "rewards": ["Gold", "Score"],
+    "choices": [
+      "Trade 120 gold for 40 Score.",
+      "Trade 40 Score for 120 gold."
+    ]
+  },
+  "11192": {
+    "id": "E21", "title": "An empty entry", "host": "Grimsneer",
+    "region": "Mount Cineris", "event": "Risk", "rewards": ["Gold", "Score"],
+    "choices": [
+      "Stake 100 gold. Win the next fight for 140 gold profit. Using Aegis loses the stake.",
+      "Keep your gold and take 40 Score."
+    ]
+  },
+  "10837": {
+    "id": "E22", "title": "A feather in the ash", "host": "Jujak the Fiery Rebirth",
+    "region": "Mount Cineris", "event": "Recovery", "rewards": ["Aegis", "Reforge"],
+    "choices": [
+      "Pay 250 gold to restore one missing Aegis charge.",
+      "Take a Reforge with at least two defensive choices."
+    ]
+  },
+  "11091": {
+    "id": "E23", "title": "The antidote", "host": "Venoling",
+    "region": "Mount Cineris", "event": "Bargain", "rewards": ["Relief", "Score"],
+    "choices": [
+      "Cancel one future gold or Score deduction.",
+      "Take 100 Score now. Your next skill draft offers three cards instead of five."
+    ]
+  },
+  "27468": {
+    "id": "E24", "title": "Down to bedrock", "host": "Sir Molestach Irondrill",
+    "region": "Mount Cineris", "event": "Excavation", "rewards": ["Gold", "Equipment"],
+    "choices": [
+      "Take 140 gold now.",
+      "Pay 100 gold for a 60% chance at a neutral item worth 300–400 gold. A miss pays nothing."
+    ]
+  },
+  "10721": {
+    "id": "E25", "title": "The page that bites", "host": "Grimoire The Book Wyrm",
+    "region": "Twin Moon", "event": "Draft", "rewards": ["Skill"],
+    "choices": [
+      "Choose one of three compatible basic skills for free.",
+      "Pay 150 gold to choose one of two compatible ultimates."
+    ]
+  },
+  "10693": {
+    "id": "E26", "title": "Parallax", "host": "Oculopus",
+    "region": "Twin Moon", "event": "Forecast", "rewards": ["Skill", "Equipment"],
+    "choices": [
+      "Preview the next skill draft and reserve one card at its listed price.",
+      "Preview the next shop's three featured items and reserve 25% off one."
+    ]
+  },
+  "10133": {
+    "id": "E27", "title": "The false gem", "host": "Prismatic Drake",
+    "region": "Twin Moon", "event": "Reforge", "rewards": ["Reforge"],
+    "choices": [
+      "Reforge for +10 Strength, +10 Agility or +10 Intelligence.",
+      "Reforge for +5 each to Strength, Agility and Intelligence."
+    ]
+  },
+  "10834": {
+    "id": "E28", "title": "A boat for the moon", "host": "Mei Nei the Jade Rabbit",
+    "region": "Twin Moon", "event": "Quest", "rewards": ["Gold", "Mutation"],
+    "choices": [
+      "Chart the next crossing for 110 gold.",
+      "Take a free passive skill mutation. Spend Scotty's feather for two extra choices."
+    ]
+  },
+  "10919": {
+    "id": "E29", "title": "Borrowed seconds", "host": "Faceless Rex",
+    "region": "Twin Moon", "event": "Mandatory exchange", "rewards": ["Skill"],
+    "choices": [
+      "Swap a drafted skill for one of the same kind and role. Lose any mutation on it.",
+      "Swap the skill for a new role in the same slot. Lose any mutation on it."
+    ]
+  },
+  "11760": {
+    "id": "E30", "title": "What follows you", "host": "Devourling",
+    "region": "Twin Moon", "event": "Mirror quest", "rewards": ["Equipment", "Score"],
+    "choices": [
+      "Win the marked Mirror to reclaim one of two items sold this run. No resale value.",
+      "Take 70 Score now."
+    ]
+  },
+  "11461": {
+    "id": "E31", "title": "A light for every step", "host": "Onibi",
+    "region": "Twin Moon", "event": "Streak", "rewards": ["Score", "Gold"],
+    "choices": [
+      "Take 100 gold now.",
+      "Earn 30 Score for each of the next three wins. Spending Score ends the streak."
+    ]
+  },
+  "10703": {
+    "id": "E32", "title": "Which moon rises first", "host": "Jin and Yin Fox Spirits",
+    "region": "Twin Moon", "event": "Route", "rewards": ["Reforge", "Skill"],
+    "choices": [
+      "Take the western path from 12C to 13B for two Reforges.",
+      "Take the eastern path from 12C to 13C for a free ultimate skill draft."
+    ]
+  },
+  "10530": {
+    "id": "E33", "title": "The wreck dividend", "host": "Corsair, Son of the Storm",
+    "region": "Drowned Stair", "event": "Salvage", "rewards": ["Equipment", "Gold"],
+    "choices": [
+      "Keep the Doubloon as gear or give it to the crew for 170 gold.",
+      "Give up the purse and buy Pirate Hat for 850 gold. List price is 1,540 gold."
+    ]
+  },
+  "10170": {
+    "id": "E34", "title": "Six signatures", "host": "Inky the Hexapus",
+    "region": "Drowned Stair", "event": "Contract", "rewards": ["Contract"],
+    "choices": [
+      "Pay 80 gold to end a contract's penalties. Keep only the payouts already collected.",
+      "Double a delivery's remaining bonus, up to 160 extra gold or 60 extra Score."
+    ]
+  },
+  "11383": {
+    "id": "E35", "title": "The nursery wall", "host": "Coral the Furryfish",
+    "region": "Drowned Stair", "event": "Growth", "rewards": ["Reforge"],
+    "choices": [
+      "Donate a neutral item worth 200–400 gold. Pick two distinct defensive stat boosts.",
+      "Keep your item and choose a mobility Reforge."
+    ]
+  },
+  "11997": {
+    "id": "E36", "title": "A shell that fits", "host": "Hermes the Hermit Crab",
+    "region": "Drowned Stair", "event": "Exchange", "rewards": ["Equipment"],
+    "choices": [
+      "Trade an ordinary item for one of two defensive items within 120 gold of its list price.",
+      "Trade it plus 60 gold for one of two offensive items within 120 gold of its list price."
+    ]
+  },
+  "10896": {
+    "id": "E37", "title": "The bite mark", "host": "Hexgill the Lane Shark",
+    "region": "Drowned Stair", "event": "Mandatory exchange", "rewards": ["Equipment", "Gold"],
+    "choices": [
+      "Trade a paid, sellable item for a similarly priced item with a different role.",
+      "Trade it for a cheaper item and get the price gap in gold, up to what you paid."
+    ]
+  },
+  "10920": {
+    "id": "E38", "title": "A lost limb", "host": "Axolotl",
+    "region": "Drowned Stair", "event": "Recovery", "rewards": ["Skill"],
+    "choices": [
+      "Restore a skill you replaced, without its former mutation.",
+      "Pick one of three skills of the same kind that you've never equipped."
+    ]
+  },
+  "14434": {
+    "id": "E39", "title": "Camouflage", "host": "Leafy the Seadragon",
+    "region": "Drowned Stair", "event": "Shop", "rewards": ["Equipment"],
+    "choices": [
+      "Buy one of three items matching your most common gear role at 30% off.",
+      "Buy one of three items outside that role at 45% off."
+    ]
+  },
+  "18411": {
+    "id": "E40", "title": "The last thaw", "host": "Frosty the Seadragon",
+    "region": "Drowned Stair", "event": "Conversion", "rewards": ["Score", "Equipment"],
+    "choices": [
+      "Trade up to two skill redraws for 50 Score each. Shop for mutations at normal prices.",
+      "Pay 300 gold for one of three unowned neutral items worth 480–600 gold each."
+    ]
+  }
+}

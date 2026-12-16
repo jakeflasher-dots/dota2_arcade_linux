@@ -1,0 +1,8 @@
+# Featured traversals on switchback24. Each list follows real directed edges.
+# No extra edge, bypass, special move or fixed encounter type is required.
+traversals = [
+    ["04A", "05B", "06C", "07D"],
+    ["11D", "12B", "13A"],
+    ["14A", "15B", "16C", "17D"],
+    ["21D", "22C", "23B", "24A"],
+]

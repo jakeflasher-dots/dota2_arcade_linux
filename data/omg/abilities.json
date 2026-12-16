@@ -1,0 +1,1780 @@
+{
+  "specs": [
+    {
+      "abilityName": "crystal_maiden_glacial_guard",
+      "category": "INNATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_crystal_maiden",
+      "iconUri": "s2r://panorama/images/spellicons/crystal_maiden_glacial_guard_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_crystal_maiden_glacial_guard_passive",
+        "modifier_crystal_maiden_glacial_guard"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Shield on cast"
+    },
+    {
+      "abilityName": "sniper_keen_scope",
+      "category": "INNATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_sniper",
+      "iconUri": "s2r://panorama/images/spellicons/sniper_keen_scope_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_sniper_keen_scope"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Long-range damage"
+    },
+    {
+      "abilityName": "omniknight_degen_aura",
+      "category": "INNATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_omniknight",
+      "iconUri": "s2r://panorama/images/spellicons/omniknight_degen_aura_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_omniknight_degen_aura",
+        "modifier_omniknight_degen_aura_effect"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Nearby slow"
+    },
+    {
+      "abilityName": "antimage_persectur",
+      "category": "INNATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_antimage",
+      "iconUri": "s2r://panorama/images/hud/facets/icons/mana_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_antimage_persectur",
+        "modifier_antimage_persectur_slow"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Slow low-mana targets"
+    },
+    {
+      "abilityName": "tusk_bitter_chill",
+      "category": "INNATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_tusk",
+      "iconUri": "s2r://panorama/images/spellicons/tusk_bitter_chill_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_tusk_bitter_chill",
+        "modifier_tusk_bitter_chill_aura"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Attack slow"
+    },
+    {
+      "abilityName": "venomancer_poison_sting",
+      "category": "INNATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_venomancer",
+      "iconUri": "s2r://panorama/images/spellicons/venomancer_poison_sting_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_venomancer_poison_sting",
+        "modifier_venomancer_poison_sting_ward"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Poison on hit"
+    },
+    {
+      "abilityName": "grimstroke_ink_trail",
+      "category": "INNATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_grimstroke",
+      "iconUri": "s2r://panorama/images/spellicons/grimstroke_ink_trail_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_grimstroke_ink_trail",
+        "modifier_grimstroke_ink_trail_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Damage reduction"
+    },
+    {
+      "abilityName": "lina_slow_burn",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_lina",
+      "iconUri": "s2r://panorama/images/spellicons/lina_slow_burn_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_lina_slow_burn",
+        "modifier_lina_slow_burn_intrinsic"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Burn damage"
+    },
+    {
+      "abilityName": "abaddon_withering_mist",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_abaddon",
+      "iconUri": "s2r://panorama/images/spellicons/abaddon_withering_mist_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_abaddon_withering_mist",
+        "modifier_abaddon_withering_mist_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Healing reduction"
+    },
+    {
+      "abilityName": "dazzle_innate_weave",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_dazzle",
+      "iconUri": "s2r://panorama/images/spellicons/dazzle_innate_weave_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_dazzle_innate_weave",
+        "modifier_dazzle_innate_weave_armor_counter"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Armor loss on cast"
+    },
+    {
+      "abilityName": "obsidian_destroyer_equilibrium",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_obsidian_destroyer",
+      "iconUri": "s2r://panorama/images/spellicons/obsidian_destroyer_equilibrium_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_obsidian_destroyer_equilibrium",
+        "modifier_obsidian_destroyer_equilibrium_bonus_mana",
+        "modifier_obsidian_destroyer_equilibrium_buff",
+        "modifier_obsidian_destroyer_equilibrium_buff_counter",
+        "modifier_obsidian_destroyer_equilibrium_barrier"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Mana recovery"
+    },
+    {
+      "abilityName": "ancient_apparition_bone_chill",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_ancient_apparition",
+      "iconUri": "s2r://panorama/images/spellicons/ancient_apparition_bone_chill_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ancient_apparition_bone_chill",
+        "modifier_ancient_apparition_bone_chill_debuff"
+      ],
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Strength loss"
+    },
+    {
+      "abilityName": "batrider_smoldering_resin",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_batrider",
+      "iconUri": "s2r://panorama/images/hud/facets/icons/dragon_fire_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_batrider_smoldering_resin",
+        "modifier_batrider_smoldering_resin_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Stacking burns"
+    },
+    {
+      "abilityName": "disruptor_electromagnetic_repulsion",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_disruptor",
+      "iconUri": "s2r://panorama/images/spellicons/disruptor_electromagnetic_repulsion_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_disruptor_electromagnetic_repulsion"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Knockback when hit"
+    },
+    {
+      "abilityName": "doom_bringer_lvl_pain",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_doom_bringer",
+      "iconUri": "s2r://panorama/images/spellicons/doom_bringer_lvl_pain_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_doom_bringer_lvl_pain",
+        "modifier_doom_bringer_lvl_pain_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Curse detonation"
+    },
+    {
+      "abilityName": "ember_spirit_immolation",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_ember_spirit",
+      "iconUri": "s2r://panorama/images/hud/facets/icons/dragon_fire_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ember_spirit_immolation",
+        "modifier_ember_spirit_immolation_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Burning aura"
+    },
+    {
+      "abilityName": "phoenix_dying_light",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_phoenix",
+      "iconUri": "s2r://panorama/images/spellicons/phoenix_dying_light_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_phoenix_dying_light",
+        "modifier_phoenix_dying_light_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Low-health burn"
+    },
+    {
+      "abilityName": "sandking_caustic_finale",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_sand_king",
+      "iconUri": "s2r://panorama/images/spellicons/sandking_caustic_finale_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_sandking_caustic_finale",
+        "modifier_sand_king_caustic_finale_orb"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Explosion on death"
+    },
+    {
+      "abilityName": "silencer_brain_drain",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_silencer",
+      "iconUri": "s2r://panorama/images/hud/facets/icons/intelligence_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_silencer_brain_drain"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Silence bonus"
+    },
+    {
+      "abilityName": "snapfire_boomstick",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_snapfire",
+      "iconUri": "s2r://panorama/images/spellicons/snapfire_boomstick_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_snapfire_boomstick"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Close-range damage"
+    },
+    {
+      "abilityName": "viper_predator",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_viper",
+      "iconUri": "s2r://panorama/images/hud/facets/icons/dragon_poison_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_viper_predator"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Finishing damage"
+    },
+    {
+      "abilityName": "shadow_demon_menace",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_shadow_demon",
+      "iconUri": "s2r://panorama/images/spellicons/shadow_demon_menace_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_shadow_demon_menace",
+        "modifier_shadow_demon_menace_crushed"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Vulnerability on hit"
+    },
+    {
+      "abilityName": "zuus_static_field",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_zuus",
+      "iconUri": "s2r://panorama/images/spellicons/zuus_static_field_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_zuus_static_field",
+        "modifier_zuus_static_field_slow"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Health-based damage"
+    },
+    {
+      "abilityName": "bloodseeker_sanguivore",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_bloodseeker",
+      "iconUri": "s2r://panorama/images/spellicons/bloodseeker_sanguivore_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_bloodseeker_sanguivore"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Recovery on kill"
+    },
+    {
+      "abilityName": "medusa_mana_shield",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_medusa",
+      "iconUri": "s2r://panorama/images/spellicons/medusa_mana_shield_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_medusa_mana_shield"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Mana shield"
+    },
+    {
+      "abilityName": "clinkz_infernal_shred",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_clinkz",
+      "iconUri": "s2r://panorama/images/spellicons/clinkz_infernal_shred_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_clinkz_infernal_shred",
+        "modifier_clinkz_infernal_shred_armor_piercing"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Armor piercing"
+    },
+    {
+      "abilityName": "nevermore_necromastery",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_nevermore",
+      "iconUri": "s2r://panorama/images/spellicons/nevermore_necromastery_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_nevermore_necromastery",
+        "modifier_nevermore_feast_of_souls_linger"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Soul collection"
+    },
+    {
+      "abilityName": "riki_innate_backstab",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_riki",
+      "iconUri": "s2r://panorama/images/spellicons/riki_innate_backstab_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_riki_innate_backstab"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Backstab"
+    },
+    {
+      "abilityName": "death_prophet_witchcraft",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_death_prophet",
+      "iconUri": "s2r://panorama/images/spellicons/death_prophet_witchcraft_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_death_prophet_witchcraft"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Spirit attacks"
+    },
+    {
+      "abilityName": "jakiro_double_trouble",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_jakiro",
+      "iconUri": "s2r://panorama/images/hud/facets/icons/dragon_frost_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_jakiro_double_trouble"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Double strike"
+    },
+    {
+      "abilityName": "queenofpain_succubus",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_queenofpain",
+      "iconUri": "s2r://panorama/images/hud/facets/icons/full_heart_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_queenofpain_succubus"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Spell lifesteal"
+    },
+    {
+      "abilityName": "spectre_desolate",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_spectre",
+      "iconUri": "s2r://panorama/images/spellicons/spectre_desolate_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_spectre_desolate"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Isolated targets"
+    },
+    {
+      "abilityName": "tinker_eureka",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_tinker",
+      "iconUri": "s2r://panorama/images/hud/facets/icons/cooldown_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_tinker_eureka"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Rearm"
+    },
+    {
+      "abilityName": "ot_innate_thaumaturgy_weave",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/rubick_arcane_supremacy_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_thaumaturgy_weave",
+        "modifier_ot_innate_thaumaturgy_primed"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Mana refund"
+    },
+    {
+      "abilityName": "ot_innate_murmurwood_echo",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/enchantress_natures_attendants_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_murmurwood_echo"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Cooldown reset"
+    },
+    {
+      "abilityName": "ot_innate_soul_eater_rite",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/nevermore_dark_lord_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_soul_eater_rite"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Soul bolts"
+    },
+    {
+      "abilityName": "ot_innate_overheat_detonation",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/lina_combustion_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_overheat_detonation"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Spell detonations"
+    },
+    {
+      "abilityName": "ot_innate_battle_crescendo",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/sven_great_cleave_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_battle_crescendo"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Stunning slash"
+    },
+    {
+      "abilityName": "ot_innate_iron_retaliation",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/centaur_return_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_iron_retaliation",
+        "modifier_ot_innate_iron_retaliation_slow"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Retaliation"
+    },
+    {
+      "abilityName": "ot_innate_spellblade_surge",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/void_spirit_astral_step_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_spellblade_surge",
+        "modifier_ot_innate_spellblade_surge_buff",
+        "modifier_ot_innate_spellblade_surge_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Splash after casting"
+    },
+    {
+      "abilityName": "ot_innate_ricochet_barrage",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/luna_moon_glaive_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_ricochet_barrage"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Bouncing attacks"
+    },
+    {
+      "abilityName": "ot_innate_pack_resonance",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/lycan_feral_impulse_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_pack_resonance",
+        "modifier_ot_innate_pack_resonance_ally",
+        "modifier_ot_innate_pack_resonance_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Pack attacks"
+    },
+    {
+      "abilityName": "ot_innate_execution_mark",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/bounty_hunter_track_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_execution_mark",
+        "modifier_ot_innate_execution_mark_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Marked targets"
+    },
+    {
+      "abilityName": "ot_innate_vanguard_disruption",
+      "category": "INNATE",
+      "tier": 3,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/elder_titan_natural_order_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_vanguard_disruption",
+        "modifier_ot_innate_vanguard_disruption_debuff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Stacking disruption"
+    },
+    {
+      "abilityName": "ot_innate_solar_pulse",
+      "category": "INNATE",
+      "tier": 2,
+      "heroNpc": "",
+      "iconUri": "s2r://panorama/images/spellicons/dawnbreaker_luminosity_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_innate_solar_pulse"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Healing pulse"
+    },
+    {
+      "abilityName": "broodmother_incapacitating_bite",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_broodmother",
+      "iconUri": "s2r://panorama/images/spellicons/broodmother_incapacitating_bite_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_broodmother_incapacitating_bite"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Blind and slow"
+    },
+    {
+      "abilityName": "broodmother_spiders_milk",
+      "category": "INNATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_broodmother",
+      "iconUri": "s2r://panorama/images/spellicons/broodmother_spiders_milk_png.vtex",
+      "maxLevel": 1,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_broodmother_spiders_milk"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Recovery on kill"
+    },
+    {
+      "abilityName": "huskar_berserkers_blood",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_huskar",
+      "iconUri": "s2r://panorama/images/spellicons/huskar_berserkers_blood_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_huskar_berserkers_blood"
+      ],
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Low-health attack speed"
+    },
+    {
+      "abilityName": "sven_storm_bolt",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_sven",
+      "iconUri": "s2r://panorama/images/spellicons/sven_storm_bolt_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Area stun"
+    },
+    {
+      "abilityName": "sven_warcry",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_sven",
+      "iconUri": "s2r://panorama/images/spellicons/sven_warcry_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Team defense"
+    },
+    {
+      "abilityName": "crystal_maiden_crystal_nova",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_crystal_maiden",
+      "iconUri": "s2r://panorama/images/spellicons/crystal_maiden_crystal_nova_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Area slow"
+    },
+    {
+      "abilityName": "crystal_maiden_frostbite",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_crystal_maiden",
+      "iconUri": "s2r://panorama/images/spellicons/crystal_maiden_frostbite_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Root and disarm"
+    },
+    {
+      "abilityName": "vengefulspirit_magic_missile",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_vengefulspirit",
+      "iconUri": "s2r://panorama/images/spellicons/vengefulspirit_magic_missile_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Bouncing stun"
+    },
+    {
+      "abilityName": "vengefulspirit_wave_of_terror",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_vengefulspirit",
+      "iconUri": "s2r://panorama/images/spellicons/vengefulspirit_wave_of_terror_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Area armor loss"
+    },
+    {
+      "abilityName": "dragon_knight_dragon_tail",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_dragon_knight",
+      "iconUri": "s2r://panorama/images/spellicons/dragon_knight_dragon_tail_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Instant stun"
+    },
+    {
+      "abilityName": "rattletrap_battery_assault",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_rattletrap",
+      "iconUri": "s2r://panorama/images/spellicons/rattletrap_battery_assault_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Repeated interrupts"
+    },
+    {
+      "abilityName": "sven_great_cleave",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_sven",
+      "iconUri": "s2r://panorama/images/spellicons/sven_great_cleave_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_sven_great_cleave"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Cleave"
+    },
+    {
+      "abilityName": "juggernaut_blade_fury",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_juggernaut",
+      "iconUri": "s2r://panorama/images/spellicons/juggernaut_blade_fury_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Debuff immunity"
+    },
+    {
+      "abilityName": "juggernaut_healing_ward",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_juggernaut",
+      "iconUri": "s2r://panorama/images/spellicons/juggernaut_healing_ward_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Team healing"
+    },
+    {
+      "abilityName": "lina_dragon_slave",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_lina",
+      "iconUri": "s2r://panorama/images/spellicons/lina_dragon_slave_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Long-range fire"
+    },
+    {
+      "abilityName": "lina_light_strike_array",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_lina",
+      "iconUri": "s2r://panorama/images/spellicons/lina_light_strike_array_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Area stun"
+    },
+    {
+      "abilityName": "ot_axe_berserkers_call",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_axe",
+      "iconUri": "s2r://panorama/images/spellicons/axe_berserkers_call_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Piercing taunt"
+    },
+    {
+      "abilityName": "ot_slardar_sprint",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_slardar",
+      "iconUri": "s2r://panorama/images/spellicons/slardar_sprint_ti9_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Dash"
+    },
+    {
+      "abilityName": "ot_slardar_slithereen_crush",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_slardar",
+      "iconUri": "s2r://panorama/images/spellicons/slardar_slithereen_crush_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": true,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Pool root"
+    },
+    {
+      "abilityName": "abaddon_aphotic_shield",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_abaddon",
+      "iconUri": "s2r://panorama/images/spellicons/abaddon_aphotic_shield_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Strong dispel"
+    },
+    {
+      "abilityName": "legion_commander_press_the_attack",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_legion_commander",
+      "iconUri": "s2r://panorama/images/spellicons/legion_commander_press_the_attack_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": true,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Dispel and counter"
+    },
+    {
+      "abilityName": "juggernaut_blade_dance",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_juggernaut",
+      "iconUri": "s2r://panorama/images/spellicons/juggernaut_blade_dance_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_juggernaut_blade_dance"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Frequent critical hits"
+    },
+    {
+      "abilityName": "lina_fiery_soul",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_lina",
+      "iconUri": "s2r://panorama/images/spellicons/lina_fiery_soul_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_lina_fiery_soul"
+      ],
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Fire lashes"
+    },
+    {
+      "abilityName": "axe_counter_helix",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_axe",
+      "iconUri": "s2r://panorama/images/spellicons/axe_counter_helix_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_axe_counter_helix"
+      ],
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Pure damage"
+    },
+    {
+      "abilityName": "slardar_bash",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_slardar",
+      "iconUri": "s2r://panorama/images/spellicons/slardar_bash_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_slardar_bash"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Piercing bash"
+    },
+    {
+      "abilityName": "drow_ranger_multishot",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_drow_ranger",
+      "iconUri": "s2r://panorama/images/spellicons/drow_ranger_multishot_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Arrow volley"
+    },
+    {
+      "abilityName": "obsidian_destroyer_arcane_orb",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_obsidian_destroyer",
+      "iconUri": "s2r://panorama/images/spellicons/obsidian_destroyer_arcane_orb_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Mana-based damage"
+    },
+    {
+      "abilityName": "vengefulspirit_command_aura",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_vengefulspirit",
+      "iconUri": "s2r://panorama/images/spellicons/vengefulspirit_command_aura_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_vengefulspirit_command_aura",
+        "modifier_vengefulspirit_command_aura_effect"
+      ],
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Team damage"
+    },
+    {
+      "abilityName": "magnataur_empower",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_magnataur",
+      "iconUri": "s2r://panorama/images/spellicons/magnataur_empower_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Cleave"
+    },
+    {
+      "abilityName": "elder_titan_natural_order",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_elder_titan",
+      "iconUri": "s2r://panorama/images/spellicons/elder_titan_natural_order_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_elder_titan_natural_order",
+        "modifier_elder_titan_natural_order_armor",
+        "modifier_elder_titan_natural_order_magic_resistance"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Resistance removal"
+    },
+    {
+      "abilityName": "phantom_assassin_phantom_strike",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_phantom_assassin",
+      "iconUri": "s2r://panorama/images/spellicons/phantom_assassin_phantom_strike_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Blink strike"
+    },
+    {
+      "abilityName": "ursa_fury_swipes",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_ursa",
+      "iconUri": "s2r://panorama/images/spellicons/ursa_fury_swipes_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ursa_fury_swipes"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Stacking damage"
+    },
+    {
+      "abilityName": "ursa_overpower",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_ursa",
+      "iconUri": "s2r://panorama/images/spellicons/ursa_overpower_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Armor loss on hit"
+    },
+    {
+      "abilityName": "templar_assassin_refraction",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_templar_assassin",
+      "iconUri": "s2r://panorama/images/spellicons/templar_assassin_refraction_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "purgeModifiers": [
+        "modifier_templar_assassin_refraction_absorb",
+        "modifier_templar_assassin_refraction_damage"
+      ],
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Shield charges"
+    },
+    {
+      "abilityName": "templar_assassin_meld",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_templar_assassin",
+      "iconUri": "s2r://panorama/images/spellicons/templar_assassin_meld_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Armor reduction"
+    },
+    {
+      "abilityName": "ot_clinkz_strafe",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_clinkz",
+      "iconUri": "s2r://panorama/images/spellicons/clinkz_strafe_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Burning arrows"
+    },
+    {
+      "abilityName": "leshrac_diabolic_edict",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_leshrac",
+      "iconUri": "s2r://panorama/images/spellicons/leshrac_diabolic_edict_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Area pure damage"
+    },
+    {
+      "abilityName": "skywrath_mage_ancient_seal",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_skywrath_mage",
+      "iconUri": "s2r://panorama/images/spellicons/skywrath_mage_ancient_seal_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Silence and magic weakness"
+    },
+    {
+      "abilityName": "venomancer_venomous_gale",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_venomancer",
+      "iconUri": "s2r://panorama/images/spellicons/venomancer_venomous_gale_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Poison slow"
+    },
+    {
+      "abilityName": "nyx_assassin_spiked_carapace",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_nyx_assassin",
+      "iconUri": "s2r://panorama/images/spellicons/nyx_assassin_spiked_carapace_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Block and stun"
+    },
+    {
+      "abilityName": "queenofpain_blink",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_queenofpain",
+      "iconUri": "s2r://panorama/images/spellicons/queenofpain_blink_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Long blink"
+    },
+    {
+      "abilityName": "ot_dark_seer_surge",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_dark_seer",
+      "iconUri": "s2r://panorama/images/spellicons/dark_seer_surge_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Dash and pull"
+    },
+    {
+      "abilityName": "ot_brewmaster_drunken_brawler",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_brewmaster",
+      "iconUri": "s2r://panorama/images/spellicons/brewmaster_drunken_brawler_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Elemental attacks"
+    },
+    {
+      "abilityName": "ot_nevermore_frenzy",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_nevermore",
+      "iconUri": "s2r://panorama/images/spellicons/nevermore_frenzy_demon_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Soul burst"
+    },
+    {
+      "abilityName": "ot_undying_decay",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_undying",
+      "iconUri": "s2r://panorama/images/spellicons/undying_decay_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Corpse explosion"
+    },
+    {
+      "abilityName": "ot_arc_warden_magnetic_field",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_arc_warden",
+      "iconUri": "s2r://panorama/images/spellicons/arc_warden_magnetic_field_tempest_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Disarm and dispel"
+    },
+    {
+      "abilityName": "ot_bloodseeker_thirst",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_bloodseeker",
+      "iconUri": "s2r://panorama/images/spellicons/bloodseeker_thirst_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_ot_oh_bs_thirst_passive"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Low-health pursuit"
+    },
+    {
+      "abilityName": "ot_sniper_take_aim",
+      "category": "BASIC",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_sniper",
+      "iconUri": "s2r://panorama/images/spellicons/sniper_take_aim_png.vtex",
+      "maxLevel": 4,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Piercing shot"
+    },
+    {
+      "abilityName": "ot_slardar_amplify_damage",
+      "category": "ULTIMATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_slardar",
+      "iconUri": "s2r://panorama/images/spellicons/slardar_amplify_damage_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Armor reduction"
+    },
+    {
+      "abilityName": "queenofpain_sonic_wave",
+      "category": "ULTIMATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_queenofpain",
+      "iconUri": "s2r://panorama/images/spellicons/queenofpain_sonic_wave_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Pure damage wave"
+    },
+    {
+      "abilityName": "pudge_dismember",
+      "category": "ULTIMATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_pudge",
+      "iconUri": "s2r://panorama/images/spellicons/pudge_dismember_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "purgeModifiers": [
+        "modifier_pudge_dismember_gluttony_strength_buff_counter",
+        "modifier_pudge_dismember_gluttony_strength_stack"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Piercing disable"
+    },
+    {
+      "abilityName": "skywrath_mage_mystic_flare",
+      "category": "ULTIMATE",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_skywrath_mage",
+      "iconUri": "s2r://panorama/images/spellicons/skywrath_mage_mystic_flare_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Area magic damage"
+    },
+    {
+      "abilityName": "lina_laguna_blade",
+      "category": "ULTIMATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_lina",
+      "iconUri": "s2r://panorama/images/spellicons/lina_laguna_blade_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Lightning strike"
+    },
+    {
+      "abilityName": "lion_finger_of_death",
+      "category": "ULTIMATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_lion",
+      "iconUri": "s2r://panorama/images/spellicons/lion_finger_of_death_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "purgeModifiers": [
+        "modifier_lion_finger_of_death_kill_counter",
+        "modifier_lion_finger_of_death_delay"
+      ],
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Scaling damage"
+    },
+    {
+      "abilityName": "axe_culling_blade",
+      "category": "ULTIMATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_axe",
+      "iconUri": "s2r://panorama/images/spellicons/axe_culling_blade_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "purgeModifiers": [
+        "modifier_axe_culling_blade_permanent",
+        "modifier_axe_culling_blade_boost"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Execution shockwave"
+    },
+    {
+      "abilityName": "dragon_knight_elder_dragon_form",
+      "category": "ULTIMATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_dragon_knight",
+      "iconUri": "s2r://panorama/images/spellicons/dragon_knight_elder_dragon_form_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "UNIVERSAL",
+      "synergyTag": "Dragon splash"
+    },
+    {
+      "abilityName": "ursa_enrage",
+      "category": "ULTIMATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_ursa",
+      "iconUri": "s2r://panorama/images/spellicons/ursa_enrage_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Barrier"
+    },
+    {
+      "abilityName": "ot_sven_gods_strength",
+      "category": "ULTIMATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_sven",
+      "iconUri": "s2r://panorama/images/spellicons/sven_gods_strength_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Sword wave"
+    },
+    {
+      "abilityName": "juggernaut_omni_slash",
+      "category": "ULTIMATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_juggernaut",
+      "iconUri": "s2r://panorama/images/spellicons/juggernaut_omni_slash_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Invulnerable strikes"
+    },
+    {
+      "abilityName": "phantom_assassin_coup_de_grace",
+      "category": "ULTIMATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_phantom_assassin",
+      "iconUri": "s2r://panorama/images/spellicons/phantom_assassin_coup_de_grace_png.vtex",
+      "maxLevel": 3,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_phantom_assassin_coup_de_grace"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Heavy critical hits"
+    },
+    {
+      "abilityName": "drow_ranger_marksmanship",
+      "category": "ULTIMATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_drow_ranger",
+      "iconUri": "s2r://panorama/images/spellicons/drow_ranger_marksmanship_png.vtex",
+      "maxLevel": 3,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_drow_ranger_marksmanship",
+        "modifier_drow_ranger_marksmanship_aura_bonus"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Base armor piercing"
+    },
+    {
+      "abilityName": "abaddon_borrowed_time",
+      "category": "ULTIMATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_abaddon",
+      "iconUri": "s2r://panorama/images/spellicons/abaddon_borrowed_time_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Heal from damage"
+    },
+    {
+      "abilityName": "magnataur_reverse_polarity",
+      "category": "ULTIMATE",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_magnataur",
+      "iconUri": "s2r://panorama/images/spellicons/magnataur_reverse_polarity_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Piercing pull"
+    },
+    {
+      "abilityName": "tidehunter_ravage",
+      "category": "ULTIMATE",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_tidehunter",
+      "iconUri": "s2r://panorama/images/spellicons/tidehunter_ravage_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Area disable"
+    },
+    {
+      "abilityName": "obsidian_destroyer_sanity_eclipse",
+      "category": "ULTIMATE",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_obsidian_destroyer",
+      "iconUri": "s2r://panorama/images/spellicons/obsidian_destroyer_sanity_eclipse_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Mana gap damage"
+    },
+    {
+      "abilityName": "gyrocopter_call_down",
+      "category": "ULTIMATE",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_gyrocopter",
+      "iconUri": "s2r://panorama/images/spellicons/gyrocopter_call_down_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Bombardment"
+    },
+    {
+      "abilityName": "grimstroke_soul_chain",
+      "category": "ULTIMATE",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_grimstroke",
+      "iconUri": "s2r://panorama/images/spellicons/grimstroke_soul_chain_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Linked targets"
+    },
+    {
+      "abilityName": "warlock_rain_of_chaos",
+      "category": "ULTIMATE",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_warlock",
+      "iconUri": "s2r://panorama/images/spellicons/warlock_rain_of_chaos_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": true,
+      "hasShard": false,
+      "roleTag": "SUMMON_CONTROL",
+      "synergyTag": "Golem summon"
+    },
+    {
+      "abilityName": "ot_night_stalker_darkness",
+      "category": "ULTIMATE",
+      "tier": 4,
+      "heroNpc": "npc_dota_hero_night_stalker",
+      "iconUri": "s2r://panorama/images/spellicons/night_stalker_darkness_png.vtex",
+      "maxLevel": 3,
+      "isPassive": false,
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Night dive"
+    },
+    {
+      "abilityName": "troll_warlord_fervor",
+      "category": "BASIC",
+      "tier": 2,
+      "heroNpc": "npc_dota_hero_troll_warlord",
+      "iconUri": "s2r://panorama/images/spellicons/troll_warlord_fervor_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_troll_warlord_fervor",
+        "modifier_troll_warlord_fervor_stacks"
+      ],
+      "hasScepter": false,
+      "hasShard": true,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Repeated hits"
+    },
+    {
+      "abilityName": "rubick_arcane_supremacy",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_rubick",
+      "iconUri": "s2r://panorama/images/spellicons/rubick_arcane_supremacy_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_rubick_arcane_supremacy"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "MAGICAL",
+      "synergyTag": "Cast range"
+    },
+    {
+      "abilityName": "abyssal_underlord_atrophy_aura",
+      "category": "BASIC",
+      "tier": 1,
+      "heroNpc": "npc_dota_hero_abyssal_underlord",
+      "iconUri": "s2r://panorama/images/spellicons/abyssal_underlord_atrophy_aura_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_abyssal_underlord_atrophy_aura",
+        "modifier_abyssal_underlord_atrophy_aura_buff"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "TANK_AURA",
+      "synergyTag": "Attack reduction"
+    },
+    {
+      "abilityName": "chaos_knight_chaos_strike",
+      "category": "BASIC",
+      "tier": 3,
+      "heroNpc": "npc_dota_hero_chaos_knight",
+      "iconUri": "s2r://panorama/images/spellicons/chaos_knight_chaos_strike_png.vtex",
+      "maxLevel": 4,
+      "isPassive": true,
+      "purgeModifiers": [
+        "modifier_chaos_knight_chaos_strike"
+      ],
+      "hasScepter": false,
+      "hasShard": false,
+      "roleTag": "PHYSICAL",
+      "synergyTag": "Critical healing"
+    }
+  ]
+}

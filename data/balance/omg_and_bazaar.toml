@@ -1,0 +1,114 @@
+# Commander skill draft and Skill Bazaar. Rebuild the addon after editing.
+# [shared] also feeds Panorama. [server] affects the authoritative offer rolls.
+
+[shared]
+bazaarInterestPct = 15
+bazaarRefreshMultipliers = [1, 2, 4, 8]
+bazaarTabs = { mut = { freeRefreshes = 2, maxRefreshes = 999999, refreshCost = 30 } }
+
+# One mutation per equipped skill. Prices in Score, including extra passive slots.
+bazaarCmdMutScore.INNATE = 160
+bazaarCmdMutScore.BASIC = 190
+bazaarCmdMutScore.ULTIMATE = 240
+bazaarCmdMutSwapScore = 25
+signatureAmpPct = 25
+
+# Strict 4+2 auto-leveling Commander level thresholds (whole levels in 1..maxCommanderLevel,
+# strictly increasing; each spell's native MaxLevel cap still applies).
+# Drafted active basic (D), drafted ultimate (F), and extra passive slots (1-2) level up
+# automatically without consuming SP; birth innates are MaxLevel 1 non-learnable (hero_levelup).
+autoLevelBasicLevels = [1, 4, 8, 12]
+autoLevelUltimateLevels = [7, 14, 21]
+autoLevelPassiveLevels = [1, 4, 8, 12]
+
+[server]
+# Mutation shelves, left to right. The featured cell holds an unclaimed Mirage prize.
+bazaarShelfRoles = ["install", "install", "synergy", "pivot", "featured", "install", "install", "install", "open"]
+bazaarNativeWeight = 0.3
+bazaarBuildWeight = 1.8
+bazaarPairWeight = 1.7
+bazaarPriority = { repeatCard = 64, newSlot = 256, unfilled = 128, repeatSlot = 2, repeatFamily = 1, avoidFamily = 4, repeatRule = 2, pivot = 8, pivotOwned = 3, synergy = 16, featured = 8, featureNew = 3 }
+
+# M35 and M36 count events on the owner while the bound ability is learned.
+passiveMutationAttacks = 8
+passiveMutationHealth = 120
+passiveMutationCasts = 3
+passiveMutationMana = 70
+
+[server.abilityLoot]
+# One row per card (1–5). Columns are active basic, passive basic, ultimate.
+# Weights are relative. Unavailable groups are removed before drawing.
+categoryWeights = [[100, 0, 0], [25, 70, 5], [20, 10, 70], [135, 75, 90], [135, 75, 90]]
+# Used only if the preferred categories run dry. All three weights must be
+# positive so any legal pool can fill a missing position. Disable spells below.
+fallbackCategoryWeights = [135, 75, 90]
+# Within each eligible tier, favor a role already in the kit or invite a pivot (<1).
+kitRoleMultipliers = [1.8, 1, 0.5, 1, 1]
+repeatRoleMultiplier = 0.35
+defaultWeight = 1
+# Each progression stage (act index 0..N-1) uses one row. Tier I–IV chances must sum to 100.
+tierOdds = [
+    [55, 30, 13, 2],
+    [36, 36, 22, 6],
+    [21, 33, 33, 13],
+    [13, 26, 39, 22],
+    [7, 18, 40, 35],
+]
+# Optional featured-card tier floor (1..4) when a caller enables featured drafting.
+featuredMinTier = 3
+# The leftmost freeCards cost no gold. A pick ends the draft.
+freeCards = 1
+goldByTier = [0, 100, 200, 300]
+# Bank free redraws by passing. Each paid entry buys one redraw that round.
+startingRerolls = 0
+skipRerolls = 1
+rerollCap = 3
+rerollGold = [120, 240]
+# Avoid offering chassis-dependent spells to a mismatched Commander.
+meleeOnly = ["sven_great_cleave"]
+rangedOnly = ["drow_ranger_marksmanship"]
+roleLabels = { PHYSICAL = "Physical", MAGICAL = "Magic", TANK_AURA = "Frontline", SUMMON_CONTROL = "Summon", UNIVERSAL = "Universal" }
+
+# Defaults come from the native BASIC / ULTIMATE records in data/omg/.
+# Override a tier here to change it throughout the generated ability catalog.
+[server.abilityLoot.tierOverrides]
+vengefulspirit_command_aura = 1
+lina_fiery_soul = 2
+slardar_bash = 4
+axe_counter_helix = 4
+
+# Relative weight within a category and tier. Omitted abilities use defaultWeight.
+# Zero removes a spell from this draft without changing its birth kit.
+[server.abilityLoot.weights]
+queenofpain_blink = 1.2
+skywrath_mage_mystic_flare = 0.85
+
+# Flat resources are in vanilla 1x units. A zero grant disables that component.
+# The spell estimate probes positive damage below damageProbeLimit, in vanilla 1x HP.
+# damagePerInt is damage per point of INT. intAmpShare is a fraction [0,1].
+# Positive storage capacities apply independently to M17, M20 and M24.
+[server.mutationCombat]
+damageProbeLimit = 15000
+baseDamage = 85
+damagePerLevel = 16
+damagePerInt = 1.1
+creatureInt = 30
+intAmpShare = 0.4
+standMana = 2000
+sealDamageCap = 1200
+delayDamageCap = 1200
+reserveDamageCap = 1200
+sealHealthCostPct = 6
+barrierHealthCapPct = 20
+barrierGainPct = 25
+sealGainPct = 40
+delayGainPct = 50
+
+# Compatibility effects for heroes without a native innate and spells on
+# eligible creatures (vanilla 1x units). A zero coefficient
+# removes that component. Signature caps and cooldown reduction are 0–100%.
+[server.castBridge]
+medusaHealth = 520
+medusaHealthPerLevel = 68
+signatureChanceCapPct = 85
+cooldownCapPct = 75

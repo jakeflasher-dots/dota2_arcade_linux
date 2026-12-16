@@ -1,0 +1,530 @@
+{
+  "dark_carnival_dire": {
+    "team_style": "DIRE",
+    "ranged_projectile": "particles/neutral_fx/ghost_base_attack.vpcf",
+    "siege_projectile": "particles/base_attacks/ranged_siege_bad.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_melee.vmdl",
+        "material_group": "default"
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_melee.vmdl",
+        "material_group": "creep_dc_dire_melee_alt"
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_ranged.vmdl",
+        "material_group": "default"
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_siege.vmdl",
+        "material_group": "default"
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_melee_mega.vmdl",
+        "material_group": "default"
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_melee_mega.vmdl",
+        "material_group": "default"
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_ranged_mega.vmdl",
+        "material_group": "default"
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_siege.vmdl",
+        "material_group": "default"
+      }
+    },
+    "prefix_zh": "Undead",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "crownfall_dire": {
+    "team_style": "DIRE",
+    "ranged_projectile": "particles/base_attacks/ranged_badguy.vpcf",
+    "siege_projectile": "particles/econ/creeps/creep_bird_dire/creep_bird_dire_siege_attack.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_melee.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_melee.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_ranged.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_ranged_mega.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "prefix_zh": "Demon",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "woodland_2021_dire": {
+    "team_style": "DIRE",
+    "ranged_projectile": "particles/econ/creeps/creep_2021_dire/creep_2021_dire_ranged.vpcf",
+    "siege_projectile": "particles/econ/creeps/creep_2021_dire/creep_2021_dire_siege_attack.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_flagbearer_melee.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_ranged.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee_flagbearer_mega.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_ranged_mega.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "prefix_zh": "Raider",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "reptilian_dire": {
+    "team_style": "DIRE",
+    "ranged_projectile": "particles/base_attacks/ti9_dire_ranged.vpcf",
+    "siege_projectile": "particles/econ/creeps/creep_2021_dire/creep_2021_dire_siege_attack.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_melee.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_flagbearer_melee.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_ranged.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_flagbearer_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_ranged_mega.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "prefix_zh": "Crocodile",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "cavernite_dire": {
+    "team_style": "DIRE",
+    "ranged_projectile": "particles/base_attacks/ranged_badguy.vpcf",
+    "siege_projectile": "particles/base_attacks/ranged_siege_bad.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_cavern.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_flagbearer_cavern.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_bad_ranged/creep_bad_ranged_cavern.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_siege.vmdl",
+        "material_group": "default"
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_cavern_mega.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_flagbearer_cavern_mega.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_bad_ranged/creep_bad_ranged_cavern_mega.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_siege.vmdl",
+        "material_group": "default"
+      }
+    },
+    "prefix_zh": "Shadow",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "nemestice_crystal_dire": {
+    "team_style": "DIRE",
+    "ranged_projectile": "particles/base_attacks/ranged_badguy.vpcf",
+    "siege_projectile": "particles/econ/creeps/creep_bird_dire/creep_bird_dire_siege_attack.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_crystal.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_flagbearer_crystal.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_bad_ranged/creep_bad_ranged_crystal.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_mega_crystal.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_flagbearer_mega_crystal.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_bad_ranged/creep_bad_ranged_mega_crystal.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "prefix_zh": "Meteor",
+    "encounter_pool": "FORTRESS_RESERVED",
+    "usage_note": "Reserved exclusively for Creep (C — Crystal Base) and Mega Creep (C+ — Crystal Mega) Last-Hit Fortress encounters."
+  },
+  "dark_carnival_radiant": {
+    "team_style": "RADIANT",
+    "ranged_projectile": "particles/base_attacks/ranged_goodguy.vpcf",
+    "siege_projectile": "particles/base_attacks/ranged_siege_good.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_melee.vmdl",
+        "material_group": "default"
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_melee.vmdl",
+        "material_group": "creep_dc_radiant_melee_alt"
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_ranged.vmdl",
+        "material_group": "default"
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_siege.vmdl",
+        "material_group": "default"
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_melee_mega.vmdl",
+        "material_group": "default"
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_melee_mega.vmdl",
+        "material_group": "creep_dc_radiant_melee_mega_alt"
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_ranged_mega.vmdl",
+        "material_group": "default"
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_siege.vmdl",
+        "material_group": "default"
+      }
+    },
+    "prefix_zh": "Clockwork",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "crownfall_radiant": {
+    "team_style": "RADIANT",
+    "ranged_projectile": "particles/base_attacks/ranged_goodguy.vpcf",
+    "siege_projectile": "particles/econ/creeps/creep_bird_radiant/creep_bird_radiant_siege_attack.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_melee.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_melee.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_ranged.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_ranged_mega.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "prefix_zh": "Temple",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "woodland_2021_radiant": {
+    "team_style": "RADIANT",
+    "ranged_projectile": "particles/econ/creeps/creep_2021_radiant/creep_2021_radiant_ranged.vpcf",
+    "siege_projectile": "particles/econ/creeps/creep_2021_radiant/creep_2021_radiant_siege_attack.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_flagbearer_melee.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_ranged.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_flagbearer_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_ranged_mega.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "prefix_zh": "Forest",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "reptilian_radiant": {
+    "team_style": "RADIANT",
+    "ranged_projectile": "particles/base_attacks/ti9_radiant_ranged.vpcf",
+    "siege_projectile": "particles/econ/creeps/creep_2021_radiant/creep_2021_radiant_siege_attack.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_melee.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_flagbearer_melee.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_ranged.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_flagbearer_melee_mega.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_ranged_mega.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "prefix_zh": "Hive",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "mushroom_radiant": {
+    "team_style": "RADIANT",
+    "ranged_projectile": "particles/base_attacks/ranged_goodguy.vpcf",
+    "siege_projectile": "particles/base_attacks/ranged_siege_good.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mushroom.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_flagbearer_mushroom.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mushroom.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_siege.vmdl",
+        "material_group": "default"
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mushroom_mega.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_flagbearer_mushroom_mega.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mushroom_mega.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_siege.vmdl",
+        "material_group": "default"
+      }
+    },
+    "prefix_zh": "Mushroom",
+    "encounter_pool": "NEUTRAL",
+    "usage_note": "Reclassified for Neutral creep encounters (decoupled from legacy lane-creep roster)."
+  },
+  "nemestice_crystal_radiant": {
+    "team_style": "RADIANT",
+    "ranged_projectile": "particles/base_attacks/ranged_goodguy.vpcf",
+    "siege_projectile": "particles/econ/creeps/creep_bird_radiant/creep_bird_radiant_siege_attack.vpcf",
+    "normal": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_crystal.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_flagbearer_crystal.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_crystal.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "mega": {
+      "melee": {
+        "model": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mega_crystal.vmdl",
+        "material_group": ""
+      },
+      "flagbearer": {
+        "model": "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mega_crystal_flagbearer.vmdl",
+        "material_group": ""
+      },
+      "ranged": {
+        "model": "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mega_crystal.vmdl",
+        "material_group": ""
+      },
+      "siege": {
+        "model": "models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_siege.vmdl",
+        "material_group": ""
+      }
+    },
+    "prefix_zh": "Astral",
+    "encounter_pool": "FORTRESS_RESERVED",
+    "usage_note": "Reserved exclusively for Creep (C — Crystal Base) and Mega Creep (C+ — Crystal Mega) Last-Hit Fortress encounters."
+  }
+}

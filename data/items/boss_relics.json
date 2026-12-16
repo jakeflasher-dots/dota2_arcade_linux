@@ -1,0 +1,143 @@
+{
+  "activeLimit": 3,
+  "combatValue": 620,
+  "relics": [
+    {
+      "relicUid": "BR001", "bossUid": "EB001", "id": "aegis_body", "icon": "aegis_body", "bitIndex": 0, "name": "Aegis", "iconKey": "barrier",
+      "summary": "Gain a shield every %pulseIntervalSec%s.",
+      "description": "After %firstPulseDelaySec%s, shield for %shieldFlat% + %shieldMaxHpPct%%% starting HP every %pulseIntervalSec%s. Cancels vulnerability.",
+      "values": {"pulseIntervalSec": 3.5, "firstPulseDelaySec": 1.25, "shieldMaxHpPct": 12, "shieldFlat": 320},
+      "potency": {"pulseIntervalSec": "inverse", "firstPulseDelaySec": {"cat": "inverse", "round": "hundredths"}, "shieldMaxHpPct": {"cat": "effect_pct", "cap": 24, "round": "tenths"}, "shieldFlat": "barrier_shield"},
+      "bossOverrides": {"shieldMaxHpPct": 0.8, "shieldFlat": 100}
+    },
+    {
+      "relicUid": "BR002", "bossUid": "EB002", "id": "duel_standard", "icon": "duel_standard", "name": "Duel Banner",
+      "summary": "Repeat hits deal extra damage.",
+      "description": "Hit one enemy %hits% times to deal %attackPct%%% extra physical damage. Switching targets resets the count.",
+      "values": {"hits": 4, "attackPct": 175},
+      "potency": {"hits": {"cat": "inverse_count", "cap": 2}, "attackPct": "effect_pct"},
+      "bossOverrides": {"attackPct": 80}
+    },
+    {
+      "relicUid": "BR003", "bossUid": "EB003", "id": "giant_tread", "icon": "giant_tread", "bitIndex": 2, "name": "Giant Step", "iconKey": "str",
+      "summary": "+%maxHpPct%%% HP. Stomp every %pulseIntervalSec%s.",
+      "description": "Grow %modelScalePct%%%. Stomp within %pulseRadius% for %strDmgPct%%% STR + %maxHpDmgPct%%% HP as magic damage. Reduce attack speed by %asSlow% for %asSlowDurationSec%s.",
+      "values": {"modelScalePct": 40, "maxHpPct": 20, "pulseIntervalSec": 1.0, "pulseRadius": 420, "strDmgPct": 220, "maxHpDmgPct": 4.5, "asSlow": 25, "asSlowDurationSec": 1.25},
+      "potency": {"modelScalePct": {"cat": "effect_pct", "cap": 55}, "maxHpPct": {"cat": "effect_pct", "cap": 40}, "pulseIntervalSec": {"cat": "inverse", "cap": 0.65, "round": "hundredths"}, "pulseRadius": "radius", "strDmgPct": "effect_pct", "maxHpDmgPct": {"cat": "effect_pct", "round": "hundredths"}, "asSlow": "effect", "asSlowDurationSec": {"cat": "duration", "round": "hundredths"}},
+      "bossOverrides": {"maxHpPct": 5, "strDmgPct": 60, "maxHpDmgPct": 0.12, "modelScalePct": 12}
+    },
+    {
+      "relicUid": "BR004", "bossUid": "EB004", "id": "riptide_shell", "icon": "riptide_shell", "name": "Riptide",
+      "summary": "Taking %hits% hits releases a wave.",
+      "description": "The wave hits within %radius% for %damage% + %armorFactor% × armor as magic damage. Slow by %slowPct%%% for %duration%s.",
+      "values": {"hits": 5, "radius": 525, "damage": 350, "armorFactor": 6, "slowPct": 38, "duration": 2},
+      "potency": {"hits": {"cat": "inverse_count", "cap": 3}, "radius": "radius", "damage": "effect", "armorFactor": {"cat": "effect", "round": "tenths"}, "slowPct": {"cat": "effect_pct", "cap": 65}, "duration": "duration"},
+      "bossOverrides": {"damage": 150, "armorFactor": 2, "slowPct": 23}
+    },
+    {
+      "relicUid": "BR005", "bossUid": "EB005", "id": "mana_ward", "icon": "mana_ward", "bitIndex": 3, "name": "Mana Ward", "iconKey": "mana",
+      "summary": "Mana blocks %manaAbsorbPct%%% damage.",
+      "description": "Each mana blocks one damage. Each enemy death restores %killManaRestorePct%%% max mana, at least %killManaRestoreMin%.",
+      "values": {"manaAbsorbPct": 55, "killManaRestorePct": 4, "killManaRestoreMin": 22},
+      "potency": {"manaAbsorbPct": {"cat": "effect_pct", "cap": 80}, "killManaRestorePct": "effect_pct", "killManaRestoreMin": "heal_amount"},
+      "bossOverrides": {"manaAbsorbPct": 20}
+    },
+    {
+      "relicUid": "BR006", "bossUid": "EB006", "id": "feast_fang", "icon": "feast_fang", "name": "Fang",
+      "summary": "Store healing on hit.",
+      "description": "Build up to %charges% charges. At or below %threshold%%% HP, your next hit heals %healPct%%% max HP per charge and spends them all.",
+      "values": {"charges": 5, "threshold": 45, "healPct": 3},
+      "potency": {"charges": {"cat": "effect_count", "cap": 7}, "threshold": {"cat": "effect_pct", "cap": 70}, "healPct": {"cat": "effect_pct", "cap": 5, "round": "tenths"}},
+      "bossOverrides": {"healPct": 0.7}
+    },
+    {
+      "relicUid": "BR007", "bossUid": "EB007", "id": "nether_wick", "icon": "nether_wick", "name": "Wick",
+      "summary": "Steal mana after casting.",
+      "description": "Hit within %duration%s of a cast to drain %mana% mana and deal %damage% + %costPct%%% of the spell cost as magic damage. Toggles do not count.",
+      "values": {"duration": 6, "mana": 110, "damage": 310, "costPct": 165},
+      "potency": {"duration": "duration", "mana": "effect", "damage": "effect", "costPct": "effect_pct"},
+      "bossOverrides": {"mana": 45, "damage": 140, "costPct": 55}
+    },
+    {
+      "relicUid": "BR008", "bossUid": "EB008", "id": "interlaced", "icon": "interlaced", "bitIndex": 4, "name": "Confluence", "iconKey": "buff_duration",
+      "summary": "Boost attacks and spells.",
+      "description": "+%martialSpellAmpPct%%% spell amp, +%arcaneAsBonus% attack speed, +%bothMsPct%%% move speed and +%bothAllDmgPct%%% damage.",
+      "values": {"martialSpellAmpPct": 24, "arcaneAsBonus": 130, "bothMsPct": 15, "bothAllDmgPct": 15},
+      "potency": {"martialSpellAmpPct": "effect_pct", "arcaneAsBonus": "effect", "bothMsPct": "effect_pct", "bothAllDmgPct": "effect_pct"},
+      "bossOverrides": {"arcaneAsBonus": 55, "bothAllDmgPct": 8}
+    },
+    {
+      "relicUid": "BR009", "bossUid": "EB009", "id": "armor_verdict", "icon": "armor_verdict", "bitIndex": 6, "name": "Sunder", "iconKey": "armor_break",
+      "summary": "Hits strip armor.",
+      "description": "Deal %armorPureDmgPct%%% of your armor as pure damage. Each hit strips %armorShredPerStack% armor for %armorShredDurationSec%s, up to %armorShredMaxStacks% stacks.",
+      "values": {"armorPureDmgPct": 360, "armorShredPerStack": 5, "armorShredMaxStacks": 3, "armorShredDurationSec": 4.0},
+      "potency": {"armorPureDmgPct": "effect_pct", "armorShredPerStack": "debuff_shred", "armorShredMaxStacks": {"cat": "effect_count", "cap": 5}, "armorShredDurationSec": "duration"},
+      "bossOverrides": {"armorPureDmgPct": 125, "armorShredPerStack": 2}
+    },
+    {
+      "relicUid": "BR010", "bossUid": "EB010", "id": "fury_body", "icon": "fury_body", "bitIndex": 7, "name": "Fury", "iconKey": "attack_speed",
+      "summary": "Hit harder and clear Frost.",
+      "description": "+%enrageBaseAtkPct%%% base damage. Adjust attack time by %enrageBatAdjust%s. After %firstPulseDelaySec%s, clear %furyGainPerPulse% Frost every %pulseIntervalSec%s.",
+      "values": {"pulseIntervalSec": 1.5, "firstPulseDelaySec": 1.0, "furyGainPerPulse": 160, "enrageBaseAtkPct": 25, "enrageBatAdjust": -0.18},
+      "potency": {"pulseIntervalSec": "inverse", "firstPulseDelaySec": "inverse", "furyGainPerPulse": "effect_count", "enrageBaseAtkPct": "effect_pct", "enrageBatAdjust": {"cat": "effect", "cap": 0.32, "round": "hundredths"}},
+      "bossOverrides": {"enrageBaseAtkPct": 12, "enrageBatAdjust": -0.1}
+    },
+    {
+      "relicUid": "BR027", "bossUid": "EB027", "id": "featherward", "icon": "featherward", "bitIndex": 1, "name": "Feather", "iconKey": "evasion",
+      "summary": "+%evasionBonusPct%%% evasion.",
+      "description": "Up to %evasionCapPct%%% evasion counts. Convert %spellDodgeSharePct%%% to spell dodge (max %spellDodgeCapPct%%%), then %allDodgeFromSpellPct%%% of that to all damage dodge (max %allDodgeCapPct%%%).",
+      "values": {"evasionBonusPct": 30, "evasionCapPct": 90, "spellDodgeSharePct": 50, "spellDodgeCapPct": 50, "allDodgeFromSpellPct": 50, "allDodgeCapPct": 25},
+      "potency": {"evasionBonusPct": {"cat": "effect_pct", "cap": 55}, "spellDodgeSharePct": {"cat": "effect_pct", "cap": 80}, "allDodgeFromSpellPct": {"cat": "effect_pct", "cap": 65}},
+      "fixed": ["evasionCapPct", "spellDodgeCapPct", "allDodgeCapPct"],
+      "bossOverrides": {"evasionBonusPct": 15}
+    },
+    {
+      "relicUid": "BR028", "bossUid": "EB028", "id": "arcane_strike", "icon": "arcane_strike", "bitIndex": 5, "name": "Arc Strike", "iconKey": "spell_amp",
+      "summary": "Attacks add magic damage.",
+      "description": "Each hit adds %attackMagicDmgPct%%% of attack damage as magic damage.",
+      "values": {"attackMagicDmgPct": 90},
+      "potency": {"attackMagicDmgPct": "effect_pct"},
+      "bossOverrides": {"attackMagicDmgPct": 32}
+    },
+    {
+      "relicUid": "BR029", "bossUid": "EB029", "id": "triad_immunity", "icon": "triad_immunity", "bitIndex": 8, "name": "Bulwark", "iconKey": "barrier",
+      "summary": "Take %effectiveDrPct%%% less damage.",
+      "description": "Reduce all damage by %baseDrPct%%%, then reduce the remainder by one third of %cycleDrPct%%%.",
+      "values": {"baseDrPct": 15, "cycleDrPct": 70},
+      "potency": {"baseDrPct": {"cat": "effect_pct", "cap": 25}, "cycleDrPct": {"cat": "effect_pct", "cap": 75}},
+      "bossOverrides": {"baseDrPct": 6, "cycleDrPct": 45}
+    },
+    {
+      "relicUid": "BR030", "bossUid": "EB030", "id": "rubick_legacy", "icon": "rubick_legacy", "bitIndex": 9, "name": "Runes", "iconKey": "cooldown",
+      "summary": "Survive to keep runes.",
+      "description": "Gain one rune per distinct spell cast, up to %maxRunes%. Each adds %spellAmpPerRunePct%%% spell amp and %cdrPerRunePct%%% cooldown reduction.",
+      "values": {"maxRunes": 8, "spellAmpPerRunePct": 5, "cdrPerRunePct": 3},
+      "potency": {"maxRunes": {"cat": "effect_count", "cap": 10}, "spellAmpPerRunePct": "effect_pct", "cdrPerRunePct": {"cat": "effect_pct", "cap": 5}}
+    },
+    {
+      "relicUid": "BR011", "bossUid": "EB011", "id": "curtain_call", "icon": "curtain_call", "name": "Encore",
+      "summary": "Attacks bounce once.",
+      "description": "Hit another enemy within %radius% for %bouncePct%%% attack damage. If alone, the first target takes %soloPct%%% extra instead.",
+      "values": {"radius": 575, "bouncePct": 180, "soloPct": 95},
+      "potency": {"radius": "radius", "bouncePct": "effect_pct", "soloPct": "effect_pct"},
+      "bossOverrides": {"soloPct": 45, "bouncePct": 80}
+    },
+    {
+      "relicUid": "BR012", "bossUid": "EB012", "id": "nightmare_glass", "icon": "nightmare_glass", "name": "Nightglass",
+      "summary": "Punish and silence casters.",
+      "description": "Damaging spells return %damage% + %manaPct%%% max mana as magic damage, once per spell every %procIcdSec%s. After %hits% triggers, silence the caster for %duration%s.",
+      "values": {"duration": 1.6, "damage": 450, "manaPct": 4, "hits": 3, "procIcdSec": 0.4},
+      "potency": {"duration": {"cat": "duration", "cap": 2.5}, "damage": "effect", "manaPct": "effect_pct", "hits": {"cat": "inverse_count", "cap": 2}},
+      "fixed": ["procIcdSec"],
+      "bossOverrides": {"duration": 0.8, "damage": 260, "manaPct": 1}
+    },
+    {
+      "relicUid": "BR013", "bossUid": "EB013", "id": "collapse_core", "icon": "collapse_core", "name": "Star Core",
+      "summary": "Hits plant a delayed blast.",
+      "description": "After %delay%s, deal %damage% + %attackPct%%% attack damage as magic damage within %radius%. Each extra hit adds %extraPct%%% attack damage.",
+      "values": {"delay": 1.35, "radius": 425, "damage": 280, "attackPct": 165, "extraPct": 45},
+      "potency": {"delay": {"cat": "inverse", "cap": 0.8, "round": "hundredths"}, "radius": "radius", "damage": "effect", "attackPct": "effect_pct", "extraPct": "effect_pct"},
+      "bossOverrides": {"attackPct": 65, "extraPct": 15, "damage": 240}
+    }
+  ]
+}

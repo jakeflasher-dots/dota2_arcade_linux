@@ -1,0 +1,410 @@
+{
+  "permanentPurgeModifiers": {
+    "huskar_blood_magic": [
+      "modifier_huskar_blood_magic"
+    ],
+    "pudge_flesh_heap": [
+      "modifier_pudge_innate_graft_flesh",
+      "modifier_pudge_flesh_heap_block"
+    ],
+    "pudge_dismember": [
+      "modifier_pudge_dismember_gluttony_strength_buff_counter",
+      "modifier_pudge_dismember_gluttony_strength_stack"
+    ],
+    "legion_commander_duel": [
+      "modifier_legion_commander_duel_damage_boost"
+    ],
+    "lion_finger_of_death": [
+      "modifier_lion_finger_of_death_kill_counter",
+      "modifier_lion_finger_of_death_delay"
+    ],
+    "axe_culling_blade": [
+      "modifier_axe_culling_blade_permanent",
+      "modifier_axe_culling_blade_boost"
+    ],
+    "necrolyte_reapers_scythe": [
+      "modifier_necrolyte_reapers_scythe_respawn_time",
+      "modifier_necrolyte_sadist",
+      "modifier_necrolyte_sadist_counter"
+    ],
+    "silencer_brain_drain": [
+      "modifier_silencer_brain_drain"
+    ],
+    "silencer_glaives_of_wisdom": [
+      "modifier_silencer_glaives_of_wisdom",
+      "modifier_silencer_glaives_of_wisdom_buff",
+      "modifier_silencer_glaives_of_wisdom_buff_counter",
+      "mod_ot_u_glaives_int_buff"
+    ],
+    "abyssal_underlord_atrophy_aura": [
+      "modifier_abyssal_underlord_atrophy_aura",
+      "modifier_abyssal_underlord_atrophy_aura_dmg_buff_counter",
+      "modifier_abyssal_underlord_atrophy_aura_hero_buff",
+      "modifier_abyssal_underlord_atrophy_aura_hero_permanent_buff",
+      "modifier_abyssal_underlord_atrophy_aura_creep_buff"
+    ],
+    "nevermore_necromastery": [
+      "modifier_nevermore_necromastery",
+      "modifier_nevermore_feast_of_souls_linger"
+    ],
+    "life_stealer_feast": [
+      "modifier_life_stealer_feast"
+    ],
+    "clinkz_death_pact": [
+      "modifier_clinkz_death_pact_permanent_buff"
+    ],
+    "clinkz_infernal_shred": [
+      "modifier_clinkz_infernal_shred",
+      "modifier_clinkz_infernal_shred_armor_piercing"
+    ],
+    "bounty_hunter_cutpurse": [
+      "modifier_bounty_hunter_cutpurse"
+    ],
+    "centaur_rawhide": [
+      "modifier_centaur_rawhide"
+    ],
+    "death_prophet_spirit_collector": [
+      "modifier_death_prophet_spirit_collector"
+    ],
+    "death_prophet_mourning_ritual": [
+      "modifier_death_prophet_mourning_ritual"
+    ],
+    "undying_decay": [
+      "modifier_undying_decay_buff",
+      "modifier_undying_decay_buff_counter"
+    ],
+    "obsidian_destroyer_astral_imprisonment": [
+      "modifier_obsidian_destroyer_astral_imprisonment_buff",
+      "modifier_obsidian_destroyer_astral_imprisonment_buff_counter"
+    ],
+    "obsidian_destroyer_equilibrium": [
+      "modifier_obsidian_destroyer_equilibrium",
+      "modifier_obsidian_destroyer_equilibrium_bonus_mana",
+      "modifier_obsidian_destroyer_equilibrium_buff",
+      "modifier_obsidian_destroyer_equilibrium_buff_counter",
+      "modifier_obsidian_destroyer_equilibrium_barrier"
+    ],
+    "sven_great_cleave": [
+      "modifier_sven_great_cleave"
+    ],
+    "juggernaut_blade_dance": [
+      "modifier_juggernaut_blade_dance"
+    ],
+    "lina_slow_burn": [
+      "modifier_lina_slow_burn",
+      "modifier_lina_slow_burn_intrinsic"
+    ],
+    "lina_fiery_soul": [
+      "modifier_lina_fiery_soul"
+    ],
+    "crystal_maiden_glacial_guard": [
+      "modifier_crystal_maiden_glacial_guard_passive",
+      "modifier_crystal_maiden_glacial_guard"
+    ],
+    "crystal_maiden_brilliance_aura": [
+      "modifier_crystal_maiden_brilliance_aura",
+      "modifier_crystal_maiden_brilliance_aura_effect"
+    ],
+    "slardar_bash": [
+      "modifier_slardar_bash"
+    ],
+    "drow_ranger_marksmanship": [
+      "modifier_drow_ranger_marksmanship",
+      "modifier_drow_ranger_marksmanship_aura_bonus"
+    ],
+    "dragon_knight_wyrms_wrath": [
+      "modifier_dragon_knight_wyrms_wrath"
+    ],
+    "vengefulspirit_retribution": [
+      "modifier_vengefulspirit_retribution",
+      "modifier_vengefulspirit_retribution_tracker"
+    ],
+    "vengefulspirit_command_aura": [
+      "modifier_vengefulspirit_command_aura",
+      "modifier_vengefulspirit_command_aura_effect"
+    ],
+    "abaddon_withering_mist": [
+      "modifier_abaddon_withering_mist",
+      "modifier_abaddon_withering_mist_debuff"
+    ],
+    "abaddon_frostmourne": [
+      "modifier_abaddon_frostmourne"
+    ],
+    "elder_titan_natural_order": [
+      "modifier_elder_titan_natural_order",
+      "modifier_elder_titan_natural_order_armor",
+      "modifier_elder_titan_natural_order_magic_resistance"
+    ],
+    "dazzle_innate_weave": [
+      "modifier_dazzle_innate_weave_armor_counter",
+      "modifier_dazzle_innate_weave"
+    ],
+    "phantom_assassin_blur": [
+      "modifier_phantom_assassin_blur",
+      "modifier_phantom_assassin_blur_active"
+    ],
+    "phantom_assassin_immaterial": [
+      "modifier_phantom_assassin_immaterial"
+    ],
+    "phantom_assassin_coup_de_grace": [
+      "modifier_phantom_assassin_coup_de_grace"
+    ],
+    "sniper_keen_scope": [
+      "modifier_sniper_keen_scope"
+    ],
+    "omniknight_degen_aura": [
+      "modifier_omniknight_degen_aura",
+      "modifier_omniknight_degen_aura_effect"
+    ],
+    "zuus_static_field": [
+      "modifier_zuus_static_field",
+      "modifier_zuus_static_field_slow"
+    ],
+    "bloodseeker_sanguivore": [
+      "modifier_bloodseeker_sanguivore"
+    ],
+    "medusa_mana_shield": [
+      "modifier_medusa_mana_shield"
+    ],
+    "riki_innate_backstab": [
+      "modifier_riki_innate_backstab"
+    ],
+    "axe_counter_helix": [
+      "modifier_axe_counter_helix"
+    ],
+    "ursa_fury_swipes": [
+      "modifier_ursa_fury_swipes"
+    ],
+    "templar_assassin_refraction": [
+      "modifier_templar_assassin_refraction_absorb",
+      "modifier_templar_assassin_refraction_damage"
+    ],
+    "ogre_magi_multicast": [
+      "modifier_ogre_magi_multicast_n"
+    ],
+    "antimage_persectur": [
+      "modifier_antimage_persectur",
+      "modifier_antimage_persectur_slow"
+    ],
+    "enigma_event_horizon": [
+      "modifier_enigma_event_horizon",
+      "modifier_enigma_event_horizon_aura_effect"
+    ],
+    "tusk_bitter_chill": [
+      "modifier_tusk_bitter_chill",
+      "modifier_tusk_bitter_chill_aura"
+    ],
+    "venomancer_poison_sting": [
+      "modifier_venomancer_poison_sting",
+      "modifier_venomancer_poison_sting_ward"
+    ],
+    "grimstroke_ink_trail": [
+      "modifier_grimstroke_ink_trail",
+      "modifier_grimstroke_ink_trail_debuff"
+    ],
+    "ancient_apparition_bone_chill": [
+      "modifier_ancient_apparition_bone_chill",
+      "modifier_ancient_apparition_bone_chill_debuff"
+    ],
+    "batrider_smoldering_resin": [
+      "modifier_batrider_smoldering_resin",
+      "modifier_batrider_smoldering_resin_debuff"
+    ],
+    "disruptor_electromagnetic_repulsion": [
+      "modifier_disruptor_electromagnetic_repulsion"
+    ],
+    "doom_bringer_lvl_pain": [
+      "modifier_doom_bringer_lvl_pain",
+      "modifier_doom_bringer_lvl_pain_debuff"
+    ],
+    "ember_spirit_immolation": [
+      "modifier_ember_spirit_immolation",
+      "modifier_ember_spirit_immolation_debuff"
+    ],
+    "phoenix_dying_light": [
+      "modifier_phoenix_dying_light",
+      "modifier_phoenix_dying_light_debuff"
+    ],
+    "sandking_caustic_finale": [
+      "modifier_sandking_caustic_finale",
+      "modifier_sand_king_caustic_finale_orb"
+    ],
+    "snapfire_boomstick": [
+      "modifier_snapfire_boomstick"
+    ],
+    "viper_predator": [
+      "modifier_viper_predator"
+    ],
+    "shadow_demon_menace": [
+      "modifier_shadow_demon_menace",
+      "modifier_shadow_demon_menace_crushed"
+    ],
+    "death_prophet_witchcraft": [
+      "modifier_death_prophet_witchcraft"
+    ],
+    "jakiro_double_trouble": [
+      "modifier_jakiro_double_trouble"
+    ],
+    "queenofpain_succubus": [
+      "modifier_queenofpain_succubus"
+    ],
+    "spectre_desolate": [
+      "modifier_spectre_desolate"
+    ],
+    "tinker_eureka": [
+      "modifier_tinker_eureka"
+    ],
+    "leshrac_pulse_nova": [
+      "modifier_leshrac_pulse_nova"
+    ],
+    "medusa_split_shot": [
+      "modifier_medusa_split_shot"
+    ],
+    "muerta_gunslinger": [
+      "modifier_muerta_gunslinger"
+    ],
+    "pudge_rot": [
+      "modifier_pudge_rot"
+    ],
+    "mars_bulwark": [
+      "modifier_ot_oh_mars_bulwark_active",
+      "modifier_ot_overhaul_mars_legion_phalanx",
+      "modifier_ot_overhaul_mars_bulwark_passive"
+    ],
+    "ot_mars_bulwark": [
+      "modifier_ot_oh_mars_bulwark_active",
+      "modifier_ot_overhaul_mars_legion_phalanx",
+      "modifier_ot_overhaul_mars_bulwark_passive"
+    ],
+    "slark_essence_shift": [
+      "modifier_slark_essence_shift",
+      "modifier_slark_essence_shift_buff",
+      "modifier_slark_essence_shift_buff_counter",
+      "mod_ot_u_essence_shift_buff",
+      "modifier_ot_slark_leader_passive"
+    ],
+    "skywrath_mage_shield_of_the_scion": [
+      "modifier_ot_skywrath_scion_passive",
+      "modifier_ot_oh_scion_shield"
+    ],
+    "ot_skywrath_mage_shield_of_the_scion": [
+      "modifier_ot_skywrath_scion_passive",
+      "modifier_ot_oh_scion_shield"
+    ],
+    "lycan_pack_hunter": [
+      "modifier_lycan_pack_hunter",
+      "modifier_lycan_pack_hunter_marked"
+    ],
+    "dark_seer_aggrandize": [
+      "modifier_dark_seer_aggrandize"
+    ],
+    "omniknight_repel": [
+      "modifier_omniknight_repel"
+    ]
+  },
+  "linkedCompanions": {
+    "ancient_apparition_ice_blast": [
+      "ancient_apparition_ice_blast_release"
+    ],
+    "bane_nightmare": [
+      "bane_nightmare_end"
+    ],
+    "batrider_sticky_napalm": [
+      "batrider_sticky_napalm_application_damage"
+    ],
+    "chaos_knight_armageddon": [
+      "chaos_knight_armageddons_flank_end"
+    ],
+    "crystal_maiden_freezing_field": [
+      "crystal_maiden_freezing_field_stop"
+    ],
+    "dawnbreaker_celestial_hammer": [
+      "dawnbreaker_converge"
+    ],
+    "dawnbreaker_solar_guardian": [
+      "dawnbreaker_land"
+    ],
+    "dazzle_nothl_projection": [
+      "dazzle_nothl_projection_end"
+    ],
+    "hoodwink_sharpshooter": [
+      "hoodwink_sharpshooter_release"
+    ],
+    "keeper_of_the_light_illuminate": [
+      "keeper_of_the_light_illuminate_end"
+    ],
+    "kez_shodo_sai": [
+      "kez_shodo_sai_parry_cancel"
+    ],
+    "kunkka_x_marks_the_spot": [
+      "kunkka_return"
+    ],
+    "life_stealer_infest": [
+      "life_stealer_consume"
+    ],
+    "monkey_king_mischief": [
+      "monkey_king_untransform"
+    ],
+    "naga_siren_song_of_the_siren": [
+      "naga_siren_song_of_the_siren_cancel"
+    ],
+    "ot_marci_grapple": [
+      "ot_marci_grapple_throw"
+    ],
+    "pangolier_gyroshell": [
+      "pangolier_gyroshell_stop"
+    ],
+    "phoenix_fire_spirits": [
+      "phoenix_launch_fire_spirit"
+    ],
+    "phoenix_icarus_dive": [
+      "phoenix_icarus_dive_stop"
+    ],
+    "primal_beast_onslaught": [
+      "primal_beast_onslaught_release"
+    ],
+    "ringmaster_tame_the_beasts": [
+      "ringmaster_tame_the_beasts_crack"
+    ],
+    "rubick_telekinesis": [
+      "rubick_telekinesis_land",
+      "rubick_telekinesis_land_self"
+    ],
+    "shredder_chakram": [
+      "shredder_return_chakram"
+    ],
+    "tiny_tree_grab": [
+      "tiny_toss_tree"
+    ],
+    "tusk_snowball": [
+      "tusk_launch_snowball"
+    ],
+    "windrunner_focusfire": [
+      "windrunner_focusfire_cancel"
+    ],
+    "wisp_tether": [
+      "wisp_tether_break"
+    ]
+  },
+  "explicitHeroScepterShardGrants": {
+    "npc_dota_hero_bloodseeker": {
+      "scepter": [
+        "ot_bloodseeker_blood_mist"
+      ]
+    }
+  },
+  "heroTwinFamilyAbilities": {
+    "ot_centaur_stampede": [
+      "centaur_stampede"
+    ]
+  },
+  "heroBirthNormalizationOverrides": {
+    "npc_dota_hero_phantom_assassin": {
+      "innate0": "phantom_assassin_blur",
+      "basic0": "phantom_assassin_stifling_dagger",
+      "basic1": "phantom_assassin_phantom_strike",
+      "basic2": "phantom_assassin_immaterial",
+      "ult0": "phantom_assassin_coup_de_grace"
+    }
+  }
+}

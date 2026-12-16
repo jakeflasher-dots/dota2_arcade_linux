@@ -1,0 +1,55 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+    _class = "CParticleSystemDefinition"
+    m_nBehaviorVersion = 12
+    m_nMaxParticles = 1
+    m_flConstantRadius = 1.85
+    m_nCullControlPoint = -1
+    m_PreEmissionOperators =
+    [
+        {
+            _class = "C_OP_SetCPOrientationToPointAtCP"
+            m_nInputCP = 1
+            m_nOutputCP = 0
+            m_b2DOrientation = true
+        }
+    ]
+    m_Emitters =
+    [
+        {
+            _class = "C_OP_InstantaneousEmitter"
+            m_nParticlesToEmit = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.0 }
+        }
+    ]
+    m_Initializers =
+    [
+        { _class = "C_INIT_CreateWithinSphereTransform" },
+        {
+            _class = "C_INIT_RandomNamedModelSequence"
+            m_bModelFromRenderer = true
+            m_nFieldOutput = 13
+            m_names = [ "dark_carnival_io_card_spell_fx_idle_b" ]
+        }
+    ]
+    m_Operators =
+    [
+        { _class = "C_OP_SetToCP" m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_OFF" },
+        { _class = "C_OP_RemapTransformOrientationToYaw" },
+        { _class = "C_OP_Decay" m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" }
+    ]
+    m_Renderers =
+    [
+        {
+            _class = "C_OP_RenderModels"
+            m_ModelList = [ { m_model = resource:"models/items/io/dark_carnival_io/dark_carnival_io_card.vmdl" } ]
+            m_vecLocalRotation = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 180.0, 0.0, -8.0 ] }
+            m_bAnimated = true
+            m_flAnimationRate = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 45.0 }
+        }
+    ]
+    m_Children =
+    [
+        { m_ChildRef = resource:"particles/outworld_tavern/io_spirit_wake.vpcf" },
+        { m_ChildRef = resource:"particles/outworld_tavern/io_spirit_aura.vpcf" }
+    ]
+}

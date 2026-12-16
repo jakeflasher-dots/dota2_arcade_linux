@@ -1,0 +1,3883 @@
+{
+  "defaults": {
+    "linked_abilities": [],
+    "unlock_level": 0,
+    "bonus_max_level": 0
+  },
+  "overhauls": [
+    {
+      "id": "shredder_lifeline",
+      "hero_npc": "npc_dota_hero_shredder",
+      "target_ability": "shredder_timber_chain",
+      "linked_abilities": [
+        "shredder_reactive_armor"
+      ],
+      "runtime_ability": "ot_shredder_timber_chain",
+      "script_file": "units/abilities/ot_overhaul_batch_a.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING | DOTA_ABILITY_BEHAVIOR_ROOT_DISABLES",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "cooldown": "4.0",
+      "mana_cost": "60 70 80 90",
+      "cast_range": "750 900 1050 1200",
+      "vals": {
+        "chain_radius": 100,
+        "radius": 225,
+        "speed": "2200 2400 2600 2800",
+        "damage": "80 140 200 260",
+        "distance_damage_pct": 50,
+        "impact_damage_pct": 35,
+        "ministun_duration": 0.4,
+        "return_barrier_per_hit": "60 95 130 165",
+        "max_shield": "240 380 520 660",
+        "barrier_duration": 6.0,
+        "count": 2,
+        "damage_boost_stacks": 5
+      },
+      "en": [
+        "Timber Chain",
+        "[effect]Pull yourself to the farthest hero, elite or boss[/] in line, or to the last open ground. A blocked cast refunds mana and cooldown. Deal %damage% pure damage within %radius%, up to %distance_damage_pct%%% more with distance. [trigger]Each hit[/] grants a [effect]%return_barrier_per_hit% barrier[/] for %barrier_duration%s, capped at %max_shield%, plus %count%/%damage_boost_stacks% Reactive Armor stacks if learned. A hooked enemy takes %impact_damage_pct%%% extra damage and a %ministun_duration%s stun on arrival."
+      ]
+    },
+    {
+      "id": "shredder_spiked_plating",
+      "hero_npc": "npc_dota_hero_shredder",
+      "target_ability": "shredder_reactive_armor",
+      "linked_abilities": [
+        "shredder_chakram"
+      ],
+      "script_file": "units/abilities/ot_overhaul_batch_a.lua",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "vals": {
+        "stacks_per_chakram": 10,
+        "chakram_pass_dmg_pct": 50,
+        "per_wheel_enemy_icd": 0.5,
+        "orbit_radius": 240,
+        "angular_speed_deg": 180,
+        "wheel_hit_radius": 110,
+        "unlearned_chakram_base_dmg": 75,
+        "orb_count": 2
+      },
+      "en": [
+        "Spinning Blades",
+        "[trigger]Every %stacks_per_chakram% armor stacks[/] add [effect]a circling blade[/]. Each hits a foe [limit]once per %per_wheel_enemy_icd%s[/] for %chakram_pass_dmg_pct%%% of Chakram's pure pass damage. The base is %unlearned_chakram_base_dmg% if unlearned. The Scepter shield adds %orb_count% blades while active."
+      ]
+    },
+    {
+      "id": "dazzle_nothl_twin",
+      "hero_npc": "npc_dota_hero_dazzle",
+      "target_ability": "dazzle_nothl_projection",
+      "runtime_ability": "ot_dazzle_nothl_projection",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "cooldown": "30 25 20",
+      "mana_cost": "100 135 170",
+      "cast_range": "800",
+      "vals": {
+        "radius": 380,
+        "soul_duration": "8 10 12",
+        "impact_damage": "160 240 320",
+        "wave_damage": "115 175 235",
+        "armor_shred": "3 5 7",
+        "body_heal_ratio": 0.3,
+        "bonus_cdr_pct": "20 25 30",
+        "cd_shave_sec": "0.75 1.0 1.25",
+        "icd": 0.6,
+        "hex_dur": 1.25,
+        "buff_duration": 2.0,
+        "bonus_range": 250
+      },
+      "en": [
+        "Astral Echo",
+        "Deal %impact_damage% physical damage and remove %armor_shred% armor within %radius%. [effect]Move freely[/] for %soul_duration%s with %bonus_cdr_pct%%% cooldown reduction. [trigger]Every %icd%s[/], casting [effect]cuts basic cooldowns by %cd_shave_sec%s[/] and repeats the armor loss for %wave_damage% damage. Heal for %body_heal_ratio% times damage dealt. The first echo hexes each non-boss for %hex_dur%s."
+      ],
+      "has_shard": true,
+      "shard_en": "Apply a [effect]basic dispel[/] [trigger]on cast[/]. Gain %buff_duration%s of duration and %bonus_range% cast range."
+    },
+    {
+      "id": "snapfire_auto_cannon",
+      "hero_npc": "npc_dota_hero_snapfire",
+      "target_ability": "snapfire_mortimer_kisses",
+      "linked_abilities": [],
+      "script_file": "units/abilities/ot_overhaul_batch_b.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_DONT_RESUME_MOVEMENT | DOTA_ABILITY_BEHAVIOR_DONT_RESUME_ATTACK",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "120 110 100",
+      "mana_cost": "125 150 175",
+      "cast_range": "3000",
+      "vals": {
+        "mortimer_min_range_override": 0,
+        "nth_shot": 3,
+        "point_blank_range": 350,
+        "shock_radius": 425,
+        "shock_damage": "100 160 220",
+        "knockback_dist": 275,
+        "knockback_dur": 0.3,
+        "pool_radius": 275,
+        "explosion_radius": 300,
+        "eruption_damage": "110 175 240",
+        "slow_pct": 35,
+        "slow_duration": 2.0,
+        "icd": 0.35
+      },
+      "en": [
+        "Erupting Pools",
+        "Fire at any range. [trigger]Every %nth_shot% shots[/], or within %point_blank_range% of you, an impact deals %shock_damage% magic damage in a %shock_radius% radius and pushes enemies back %knockback_dist% units. [trigger]Pools overlapping within %pool_radius%[/] [effect]erupt for %eruption_damage% magic damage[/] in a %explosion_radius% radius and slow by %slow_pct%%% for %slow_duration%s."
+      ]
+    },
+    {
+      "id": "windrunner_bladed_fletching",
+      "hero_npc": "npc_dota_hero_windrunner",
+      "target_ability": "windrunner_windrun",
+      "script_file": "units/abilities/ot_overhaul_batch_a.lua",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "vals": {
+        "max_range": 1000,
+        "counter_atk_dmg_pct": 60,
+        "proc_attack_modifiers": 1,
+        "per_attacker_icd": 0.15,
+        "fallback_duration": "3.0 4.0 5.0 6.0"
+      },
+      "en": [
+        "Countershot",
+        "[trigger]During Windrun[/], dodge an attack from within %max_range% or your attack range plus 250 to [effect]fire back for %counter_atk_dmg_pct%%% attack damage[/]. Applies attack effects. Cooldown [limit]%per_attacker_icd%s per attacker[/]."
+      ]
+    },
+    {
+      "id": "axe_bloodstained_banner",
+      "hero_npc": "npc_dota_hero_axe",
+      "target_ability": "axe_berserkers_call",
+      "linked_abilities": [
+        "axe_counter_helix"
+      ],
+      "runtime_ability": "ot_axe_berserkers_call",
+      "script_file": "units/abilities/ot_overhaul_batch_b.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_DONT_RESUME_MOVEMENT",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_NO",
+      "cooldown": "18 16 14 12",
+      "mana_cost": "90 100 110 120",
+      "vals": {
+        "radius": 315,
+        "aura_base_duration": "4.0 5.0 6.0 7.0",
+        "dur_ext_per_new_enemy": 0.1,
+        "taunted_helix_hit_mult": 2,
+        "proc_icd": 0.35,
+        "max_duration_cap": 15.0,
+        "debuff_duration": 6.0,
+        "shard_dps": 45,
+        "shard_move_slow_pct": 18
+      },
+      "en": [
+        "Berserker's Call",
+        "Taunt enemies within %radius% for %aura_base_duration%s. [trigger]Each new enemy[/] adds %dur_ext_per_new_enemy%s, [limit]up to %max_duration_cap%s[/]. Taunted attacks [effect]count %taunted_helix_hit_mult% times toward Counter Helix[/], with %proc_icd%s between bonuses."
+      ],
+      "has_shard": true,
+      "shard_en": "[trigger]Taunted enemies[/] suffer [effect]Battle Hunger for %debuff_duration%s[/], taking %shard_dps% physical damage per second and moving %shard_move_slow_pct%%% slower."
+    },
+    {
+      "id": "axe_executioners_whetstone",
+      "hero_npc": "npc_dota_hero_axe",
+      "target_ability": "axe_culling_blade",
+      "script_file": "units/abilities/ot_overhaul_batch_b.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "target_flags": "DOTA_UNIT_TARGET_FLAG_MAGIC_IMMUNE_ENEMIES",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "cooldown": "80 75 70",
+      "mana_cost": "100 125 150",
+      "cast_range": "175",
+      "vals": {
+        "damage": "275 375 475",
+        "kill_threshold": "275 375 475",
+        "cdr_refund_pct": 75,
+        "kill_cdr_pct": 100,
+        "cleave_radius": 350,
+        "cleave_pct": "45 55 65",
+        "threshold_pct": "25 35 45",
+        "mark_duration": 35.0,
+        "cooldown_refund": 60
+      },
+      "en": [
+        "Execution Wave",
+        "Executing a creep [effect]refunds %cdr_refund_pct%%% cooldown[/]. Heroes, elites and bosses refund %kill_cdr_pct%%%. Deal %cleave_pct%%% of the execution threshold as pure damage within %cleave_radius%. Against [trigger]an elite or boss above the threshold[/], refund %cooldown_refund%%% and [effect]raise the next threshold by %threshold_pct%%%[/] for %mark_duration%s."
+      ]
+    },
+    {
+      "id": "venomancer_brood_urn",
+      "hero_npc": "npc_dota_hero_venomancer",
+      "target_ability": "venomancer_plague_ward",
+      "script_file": "units/abilities/ot_overhaul_batch_a.lua",
+      "vals": {
+        "merge_radius": 200,
+        "hp_retain_pct": 85,
+        "atk_retain_pct": 85,
+        "scale_per_merge": 0.15,
+        "max_model_scale": 2.2,
+        "max_stacks": 6
+      },
+      "en": [
+        "Merged Wards",
+        "[trigger]Casting in combat[/] [effect]merges allied Plague Wards[/] within %merge_radius%, [limit]up to %max_stacks% times[/]. Refresh the duration and keep %hp_retain_pct%%% of combined current and max health and %atk_retain_pct%%% of combined attack damage."
+      ]
+    },
+    {
+      "id": "troll_psychedelic_salts",
+      "hero_npc": "npc_dota_hero_troll_warlord",
+      "target_ability": "troll_warlord_battle_trance",
+      "script_file": "units/abilities/ot_overhaul_batch_b.lua",
+      "unlock_level": 1,
+      "bonus_max_level": 1,
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE",
+      "cooldown": "90 85 75 65",
+      "mana_cost": "90 120 150 150",
+      "vals": {
+        "trance_duration": "4.5 6.5 6.5 6.5",
+        "lifesteal": "30 40 60 80",
+        "retain_control_freedom": 1,
+        "creep_kill_ext": 0.1,
+        "elite_boss_kill_ext": 2.0,
+        "assist_ext_mult": 0.0,
+        "max_total_duration_cap": 25.0
+      },
+      "en": [
+        "Battle Trance",
+        "Learn from level 1 with four ranks. Stay in control, resist slows and [effect]survive lethal damage for %trance_duration%s[/] with %lifesteal%%% attack lifesteal. [trigger]Killing creeps[/] adds %creep_kill_ext%s. Elites and bosses add %elite_boss_kill_ext%s, [limit]up to %max_total_duration_cap%s total[/]."
+      ]
+    },
+    {
+      "id": "lc_cauterizing_brand",
+      "hero_npc": "npc_dota_hero_legion_commander",
+      "target_ability": "legion_commander_press_the_attack",
+      "script_file": "units/abilities/ot_overhaul_batch_b.lua",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "vals": {
+        "base_barrier_amount": "180 280 380 480",
+        "barrier_pct": 50,
+        "max_stacks": 3,
+        "buff_duration": 5.0,
+        "dur": 0.5,
+        "icd": 0.4,
+        "max_range": 500,
+        "counter_damage": "45 75 105 135",
+        "counter_atk_dmg_pct": "55 70 85 100",
+        "cd_shave_sec": 0.6,
+        "atk_dmg_pct": "135 150 165 180",
+        "lifesteal_pct": 55,
+        "immune_dur": 1.75,
+        "aoe_radius": 500
+      },
+      "en": [
+        "Rally",
+        "[effect]Strongly dispel the target[/] and grant a %base_barrier_amount% barrier. [trigger]Each purge[/] adds %barrier_pct%%% up to %max_stacks% stacks, and [effect]extends the %buff_duration%s counter by %dur%s[/]. Counter attacks within %max_range% every %icd%s for %counter_damage% plus %counter_atk_dmg_pct%%% attack damage. Reduce Moment of Courage's cooldown by %cd_shave_sec%s. If unlearned, counter for %atk_dmg_pct%%% attack damage with %lifesteal_pct%%% lifesteal."
+      ],
+      "has_scepter": true,
+      "has_shard": true,
+      "scepter_en": "Grant the barrier and counter to [effect]all allies within %aoe_radius%[/].",
+      "shard_en": "Grant [effect]debuff immunity for %immune_dur%s[/]."
+    },
+    {
+      "id": "lina_smoldering_soul",
+      "hero_npc": "npc_dota_hero_lina",
+      "target_ability": "lina_fiery_soul",
+      "linked_abilities": [],
+      "script_file": "units/abilities/ot_overhaul_batch_b.lua",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "vals": {
+        "attacks_per_proc": 4,
+        "attacks_per_weave": 3,
+        "attacks_per_nova": 2,
+        "beam_length": 350,
+        "width": 110,
+        "atk_dmg_pct": "35 50 65 80",
+        "dmg_per_stack": "10 15 20 25",
+        "icd": 3.0,
+        "cdr_refund_pct": "10 15 20 25",
+        "shard_count": 2,
+        "bonus_cdr_pct": 10,
+        "bounce_radius": 450
+      },
+      "en": [
+        "Fire Lash",
+        "As spell stacks rise, [effect]fire a piercing lash[/] every %attacks_per_proc%/%attacks_per_weave%/%attacks_per_nova% attacks. It travels %beam_length% units and deals %atk_dmg_pct%%% of your attack plus %dmg_per_stack% per stack as magic damage. [trigger]Reaching or refreshing max stacks[/] [effect]refunds %cdr_refund_pct%%% of the spell's cooldown[/], once every %icd%s."
+      ],
+      "has_shard": true,
+      "shard_en": "Add %shard_count% stacks. The lash [effect]bounces once within %bounce_radius%[/]. Increase the [effect]cooldown refund by %bonus_cdr_pct%%%[/]."
+    },
+    {
+      "id": "sb_frenzied_whistle",
+      "hero_npc": "npc_dota_hero_spirit_breaker",
+      "target_ability": "spirit_breaker_charge_of_darkness",
+      "linked_abilities": [
+        "spirit_breaker_greater_bash"
+      ],
+      "runtime_ability": "ot_spirit_breaker_charge_of_darkness",
+      "script_file": "units/abilities/ot_overhaul_batch_c.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_DONT_ALERT_TARGET | DOTA_ABILITY_BEHAVIOR_ROOT_DISABLES",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_NO",
+      "cooldown": "22 19 16 13",
+      "mana_cost": "80 90 100 110",
+      "cast_range": "3000",
+      "vals": {
+        "movement_speed": "275 325 375 425",
+        "stun_duration": "1.3 1.6 1.9 2.2",
+        "bash_radius": 275,
+        "vision_radius": "400 400 400 400",
+        "vision_duration": "0.94 0.94 0.94 0.94",
+        "out_of_world_time": 0,
+        "guaranteed_bash_time": 0,
+        "reveal_charge": 0,
+        "windup_time": 1.5,
+        "min_movespeed_bonus_pct": 25,
+        "linger_time_min": 0,
+        "linger_time_max": 0,
+        "charge_for_max_linger": 0,
+        "max_extra_charges": 5,
+        "bonus_ms_per_chain": 25,
+        "mana_cost_mult": 1.0,
+        "chain_search_radius": 3000,
+        "target_death_grace_radius": 350,
+        "speed_bonus": 175,
+        "extra_targets": 1
+      },
+      "en": [
+        "Charge",
+        "Charge through terrain at +%movement_speed% speed, bashing enemies within %bash_radius% and stunning the target for %stun_duration%s. [trigger]With enough mana[/], [effect]charge the farthest unhit foe[/] [limit]up to %max_extra_charges% more times[/], gaining %bonus_ms_per_chain% speed each time. Press Stop to cancel."
+      ],
+      "has_shard": true,
+      "shard_en": "Gain [effect]%speed_bonus% extra speed[/] for stronger bashes and [limit]up to %extra_targets% more targets[/]."
+    },
+    {
+      "id": "sb_commanders_regalia",
+      "hero_npc": "npc_dota_hero_spirit_breaker",
+      "target_ability": "spirit_breaker_bulldoze",
+      "linked_abilities": [
+        "spirit_breaker_greater_bash"
+      ],
+      "script_file": "units/abilities/ot_overhaul_batch_c.lua",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "vals": {
+        "buff_duration": "5.0 6.0 7.0 8.0",
+        "radius": "200 220 240 260",
+        "target_icd": 1.5,
+        "greater_bash_power_pct": "45 60 75 90",
+        "echo_pct": 50,
+        "return_barrier_per_hit": "70 110 150 190",
+        "max_shield": "350 550 750 950",
+        "barrier_duration": 6.0,
+        "unlearned_bash_fallback_lvl": 1
+      },
+      "en": [
+        "Trample",
+        "For %buff_duration%s, pass through units and [effect]knock back enemies[/] within %radius% with a %greater_bash_power_pct%%% Greater Bash, [limit]once per enemy every %target_icd%s[/]. Each grants a [effect]%return_barrier_per_hit% barrier[/] for %barrier_duration%s, capped at %max_shield%."
+      ]
+    },
+    {
+      "id": "mars_legion_standard",
+      "hero_npc": "npc_dota_hero_mars",
+      "target_ability": "mars_bulwark",
+      "runtime_ability": "ot_mars_bulwark",
+      "script_file": "units/abilities/ot_overhaul_batch_c.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_TOGGLE | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "cooldown": "0.5",
+      "mana_cost": "0",
+      "vals": {
+        "physical_damage_reduction": "40 50 60 70",
+        "forward_angle": 140,
+        "physical_damage_reduction_side": "20 25 30 35",
+        "side_angle": 240,
+        "redirect_chance": 70,
+        "redirect_range": 900,
+        "redirect_close_range": 200,
+        "attack_redirection_grace_distance": 0,
+        "forced_movement_immunity": 0,
+        "remove_self_disarm": 1,
+        "soldier_count": 4,
+        "soldier_flat_bonus_dmg": 75,
+        "soldier_atk_interval": 1.2,
+        "soldier_reach": 275,
+        "knockback_dist": 325,
+        "knockback_dur": 0.3,
+        "slow_pct": 30,
+        "slow_duration": 1.0,
+        "spirit_count": 2,
+        "scepter_cd_reduction": 0.25,
+        "move_slow_pct": 15,
+        "bonus_knockback_dist": 80
+      },
+      "en": [
+        "Shield Wall",
+        "Block %physical_damage_reduction%%% of frontal and %physical_damage_reduction_side%%% of side attack damage. [trigger]Toggle on[/] to [effect]command %soldier_count% invulnerable soldiers[/] while still attacking. [trigger]Every %soldier_atk_interval%s[/], they shift formation and strike for your attack plus %soldier_flat_bonus_dmg%. Enemies without debuff immunity are pushed %knockback_dist% units and slowed %slow_pct%%% for %slow_duration%s."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Add [effect]%spirit_count% soldiers[/]. Strikes come [effect]%scepter_cd_reduction%s sooner[/], slow by an extra %move_slow_pct%%% and push %bonus_knockback_dist% units farther."
+    },
+    {
+      "id": "marci_porters_gauntlets",
+      "hero_npc": "npc_dota_hero_marci",
+      "target_ability": "marci_grapple",
+      "runtime_ability": "ot_marci_grapple",
+      "script_file": "units/abilities/ot_overhaul_batch_c.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "80",
+      "cast_range": "250",
+      "vals": {
+        "landing_radius": 300,
+        "air_duration": 0.5,
+        "air_height": 180,
+        "pull_offset": 75,
+        "throw_distance_behind": 275,
+        "pull_angle": 230,
+        "debuff_duration": 3.0,
+        "impact_damage": "60 150 240 330",
+        "movement_slow_pct": "20 30 40 50",
+        "grab_radius": 250,
+        "max_hold_duration": 4.0,
+        "bonus_throw_range": 600,
+        "bonus_dmg_per_thrown_unit": 20,
+        "can_grab_bosses": 0,
+        "can_grab_captains": 1,
+        "can_grab_allies": 0
+      },
+      "en": [
+        "Lift and Throw",
+        "[effect]Lift enemies within %grab_radius%[/] for up to %max_hold_duration%s, [limit]excluding bosses and magic-immune units[/]. Throw them with %bonus_throw_range% extra range. Landing deals %impact_damage% magic damage plus %bonus_dmg_per_thrown_unit% per enemy within %landing_radius%, slowing by %movement_slow_pct%%% for %debuff_duration%s. Marci drops them harmlessly [limit]if disabled or killed[/]."
+      ]
+    },
+    {
+      "id": "marci_spring_boots",
+      "hero_npc": "npc_dota_hero_marci",
+      "target_ability": "marci_companion_run",
+      "linked_abilities": [
+        "marci_unleash"
+      ],
+      "script_file": "units/abilities/ot_overhaul_batch_c.lua",
+      "vals": {
+        "leap_range": "550 650 750 850",
+        "speed": 1700,
+        "air_height": 260,
+        "landing_radius": 300,
+        "bonus_jump_damage": "55 95 135 175",
+        "ministun_duration": 0.2,
+        "impact_damage": "75 150 225 300",
+        "stun_duration": "1.0 1.2 1.4 1.6",
+        "flurry_charges": "3 4 5 6",
+        "buff_duration": 6.0,
+        "bonus_damage_per_hit": "30 50 70 90",
+        "slam_damage": "80 140 200 260",
+        "slam_radius": 275,
+        "air_duration": 0.4,
+        "active_unleash_ext_sec": 2.5,
+        "scepter_heal": 300,
+        "self_barrier": 300,
+        "barrier_duration": 5.0,
+        "speed_duration": 3.0
+      },
+      "en": [
+        "Rebound",
+        "Leap to a point, or [effect]kick off a foe[/] for %bonus_jump_damage% magic damage and a %ministun_duration%s stun to leap toward a group. [trigger]Landing[/] deals %impact_damage% magic damage and stuns for %stun_duration%s within %landing_radius%. [effect]Extend Unleash by %active_unleash_ext_sec%s[/] and gain %flurry_charges% hits with %bonus_damage_per_hit% extra magic damage. The last launches foes for %air_duration%s and deals %slam_damage% area magic damage."
+      ],
+      "runtime_ability": "ot_marci_companion_run",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_DONT_RESUME_MOVEMENT | DOTA_ABILITY_BEHAVIOR_ROOT_DISABLES",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cooldown": "20 17 14 11",
+      "mana_cost": "70 80 90 100",
+      "cast_range": "550 650 750 850",
+      "has_scepter": true,
+      "has_shard": true,
+      "scepter_en": "Landing [effect]heals %scepter_heal% health[/] and grants a [effect]%self_barrier% barrier[/] for %barrier_duration%s.",
+      "shard_en": "[effect]Double kick damage[/] and slam at both ends. On landing, move through units and [effect]ignore slows for %speed_duration%s[/]."
+    },
+    {
+      "id": "ursa_claw_shredder",
+      "hero_npc": "npc_dota_hero_ursa",
+      "target_ability": "ursa_overpower",
+      "script_file": "units/abilities/ot_overhaul_batch_b.lua",
+      "vals": {
+        "empowered_hit_damage": "35 55 75 95",
+        "atk_dmg_pct": "35 45 55 65",
+        "armor_shred_per_hit": "1.5 2.0 2.5 3.0",
+        "max_stacks": 6,
+        "slow_pct": "12 16 20 24",
+        "debuff_duration": 4.0,
+        "refresh_duration_on_kill": 1,
+        "bonus_stacks_per_kill": 2,
+        "max_stack_cap": 12
+      },
+      "en": [
+        "Rending Claws",
+        "Each empowered hit deals %empowered_hit_damage% plus %atk_dmg_pct%%% of your attack as physical damage, [effect]removes %armor_shred_per_hit% armor[/] up to %max_stacks% times and slows by %slow_pct%%% for %debuff_duration%s. [trigger]Kills[/] refresh the duration and [effect]add %bonus_stacks_per_kill% attacks[/], up to %max_stack_cap%."
+      ],
+      "damage_type": "DAMAGE_TYPE_PHYSICAL"
+    },
+    {
+      "id": "ursa_rampaging_claws",
+      "hero_npc": "npc_dota_hero_ursa",
+      "target_ability": "ursa_enrage",
+      "linked_abilities": [],
+      "script_file": "units/abilities/ot_overhaul_batch_b.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE",
+      "cooldown": "60 45 30",
+      "mana_cost": "0 0 0",
+      "vals": {
+        "duration": "4.0 4.5 5.0",
+        "cleave_radius": 340,
+        "cleave_pct": "55 70 85",
+        "shield_per_damage_pct": "30 40 50",
+        "barrier_max_hp_pct": "35 45 55",
+        "barrier_duration": 5.0,
+        "self_barrier": "200 300 400"
+      },
+      "en": [
+        "Frenzy",
+        "Strongly dispel yourself. For %duration%s, [effect]cleave a 260° arc[/] within %cleave_radius% for %cleave_pct%%% attack damage. Gain a [effect]barrier worth %shield_per_damage_pct%%% of attack and cleave damage[/] for %barrier_duration%s, [limit]up to %barrier_max_hp_pct%%% max health[/]."
+      ],
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "has_scepter": true,
+      "scepter_en": "[effect]Cast while disabled[/] with a shorter cooldown. Gain a %self_barrier% barrier immediately and [effect]raise its cap by 50%%[/]."
+    },
+    {
+      "id": "underlord_abyssal_breach",
+      "hero_npc": "npc_dota_hero_abyssal_underlord",
+      "target_ability": "abyssal_underlord_dark_portal",
+      "runtime_ability": "ot_abyssal_underlord_dark_portal",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "24 20 16",
+      "mana_cost": "120 140 160",
+      "cast_range": "900",
+      "vals": {
+        "radius": 425,
+        "duration": "6 7 8",
+        "eruption_damage": "180 280 380",
+        "pulse_damage": "65 100 135",
+        "max_hp_dmg_pct": "4 5 6",
+        "boss_hp_cap": 250,
+        "tick_interval": 1.2,
+        "underling_count": "3 4 5",
+        "slow_pct": 30,
+        "pit_root_duration": 1.5,
+        "last_will_damage": "180 270 360",
+        "scepter_cd_reduction": 20,
+        "root_duration": 1.8
+      },
+      "en": [
+        "Abyssal Gate",
+        "Open a gate for %duration%s. Deal %eruption_damage% magic damage, slow by %slow_pct%%% and root for %pit_root_duration%s within %radius%. [effect]Send %underling_count% waves[/] spaced %tick_interval%s apart. Each briefly roots and deals %pulse_damage% plus %max_hp_dmg_pct%%% max health as magic damage, [limit]capped at %boss_hp_cap% against bosses[/]. [trigger]Recast[/] to teleport there. On arrival or expiry, deal %last_will_damage% damage."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Reduce cooldown by %scepter_cd_reduction%%%. [trigger]The final wave[/] [effect]roots enemies[/] within %radius% for %root_duration%s."
+    },
+    {
+      "id": "lifestealer_parasitic_frenzy",
+      "hero_npc": "npc_dota_hero_life_stealer",
+      "target_ability": "life_stealer_infest",
+      "runtime_ability": "ot_life_stealer_infest",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "21 17 13",
+      "mana_cost": "90 110 130",
+      "cast_range": "700",
+      "vals": {
+        "radius": 380,
+        "buff_duration": 6.0,
+        "pulse_damage": "60 95 130",
+        "tick_interval": 1.0,
+        "burst_damage": "300 460 620",
+        "max_burst_damage": "450 675 900",
+        "pulse_heal_pct": 50,
+        "max_hp_regen_pct": "7.5 10.5 13.5",
+        "healed_damage_scale": "0.5 0.65 0.8",
+        "wounds_duration": 5.0,
+        "slow_pct": 50,
+        "lifesteal_pct": 50,
+        "shard_pct_health_damage": 4,
+        "bleed_boss_cap": 300,
+        "bonus_range": 300,
+        "scepter_cd_reduction": 25,
+        "pulse_interval": 0.65,
+        "scepter_heal_pct": 50
+      },
+      "en": [
+        "Feast",
+        "Leap to the target. For %buff_duration%s, recover %max_hp_regen_pct%%% max health per second. Every %tick_interval%s, deal %pulse_damage% magic damage within %radius% and heal for %pulse_heal_pct%%% before amplification. [trigger]On recast or expiry[/], deal %burst_damage% plus [effect]%healed_damage_scale% times healing stored[/], [limit]up to %max_burst_damage% bonus damage[/]."
+      ],
+      "has_scepter": true,
+      "has_shard": true,
+      "scepter_en": "Gain %bonus_range% cast range and reduce cooldown by %scepter_cd_reduction%%%. Pulse every %pulse_interval%s, heal %scepter_heal_pct%%% more and [effect]strike the nearest enemy[/] [trigger]with each pulse[/].",
+      "shard_en": "The blast applies [effect]Open Wounds for %wounds_duration%s[/], slowing by %slow_pct%%% and granting allies %lifesteal_pct%%% lifesteal. Enemies bleed for %shard_pct_health_damage%%% of current health per second, [limit]capped at %bleed_boss_cap% against bosses[/]."
+    },
+    {
+      "id": "furion_oldgrowth_step",
+      "hero_npc": "npc_dota_hero_furion",
+      "target_ability": "furion_teleportation",
+      "runtime_ability": "ot_furion_teleportation",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "65 75 85 95",
+      "cast_range": "1400",
+      "vals": {
+        "radius": 375,
+        "burst_damage": "85 135 185 235",
+        "slow_pct": 30,
+        "slow_duration": 2.5,
+        "barrier_amount": "140 210 280 350",
+        "buff_duration": 6.0,
+        "attack_count": "3 4 5 6",
+        "bonus_magic_damage": "45 70 95 120",
+        "dps_per_tree": "10 15 20 25",
+        "target_count": "2 3 3 4",
+        "duration": 6.0
+      },
+      "en": [
+        "Forest Ambush",
+        "Teleport to open ground or flank an enemy at about 80%% of attack range. [effect]Bring all summons[/] to the enemy group, or [effect]grow %target_count% trees[/] for %duration%s if you have [trigger]fewer than two summons[/]. Deal %burst_damage% magic damage within %radius%, slowing by %slow_pct%%% for %slow_duration%s. Gain a %barrier_amount% barrier. For %buff_duration%s, your next %attack_count% attacks bounce once and deal %bonus_magic_damage% plus %dps_per_tree% per tree or summon as magic damage."
+      ],
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC"
+    },
+    {
+      "id": "wisp_astral_bond",
+      "hero_npc": "npc_dota_hero_wisp",
+      "target_ability": "wisp_tether",
+      "runtime_ability": "ot_wisp_tether",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_UNIT_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "14 12 10 8",
+      "mana_cost": "50",
+      "vals": {
+        "radius": 300,
+        "link_duration": 8.0,
+        "bonus_ms_pct": "10 14 18 22",
+        "heal_per_sec": "25 40 55 70",
+        "tether_heal_amp": "60 80 100 120",
+        "beam_dps": "55 85 115 145",
+        "beam_slow_pct": "30 35 40 45",
+        "tick_interval": 0.5,
+        "max_burst_damage": "160 240 320 400",
+        "shard_bonus_damage_pct": 100,
+        "beam_heal_pct": 50
+      },
+      "en": [
+        "Tether",
+        "[effect]Link to a summon[/], pulling Io closer beyond 400 units, or [effect]place an untargetable beacon[/] at a point or beyond an enemy for %link_duration%s. Gain %bonus_ms_pct%%% speed and %heal_per_sec% health per second. [trigger]Every %tick_interval%s[/], the beam slows by %beam_slow_pct%%% and deals %beam_dps% magic damage per second. Share %tether_heal_amp%%% of healing with linked allies and damage foes within %radius% of the beacon, up to %max_burst_damage%."
+      ],
+      "target_team": "DOTA_UNIT_TARGET_TEAM_BOTH",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "cast_range": "900",
+      "has_shard": true,
+      "shard_en": "Increase beam damage by %shard_bonus_damage_pct%%% and [effect]heal for %beam_heal_pct%%% of beam damage[/]."
+    },
+    {
+      "id": "wisp_starfall_descent",
+      "hero_npc": "npc_dota_hero_wisp",
+      "target_ability": "wisp_relocate",
+      "runtime_ability": "ot_wisp_relocate",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "30 25 20",
+      "mana_cost": "110 140 170",
+      "cast_range": "1200",
+      "vals": {
+        "radius": 380,
+        "starfall_damage": "180 270 360",
+        "stun_duration": "1.0 1.25 1.5",
+        "duration": 3.5,
+        "stop_hp_pct": 15,
+        "heal_amount": "200 320 440",
+        "restore_pct": "40 50 60",
+        "collapse_damage": "160 240 320"
+      },
+      "en": [
+        "Relocate",
+        "[effect]Teleport Io and linked summons[/], keeping the beacon tether. Deal %starfall_damage% magic damage and stun enemies within %radius% for %stun_duration%s. Return after %duration%s, [trigger]on recast or at %stop_hp_pct%%% health[/]. Strongly dispel yourself and [effect]heal nearby allies and yourself[/] for %heal_amount% plus %restore_pct%%% of damage taken away. Both portals collapse for %collapse_damage% magic damage."
+      ]
+    },
+    {
+      "id": "rubick_grand_mimicry",
+      "hero_npc": "npc_dota_hero_rubick",
+      "target_ability": "rubick_spell_steal",
+      "runtime_ability": "ot_rubick_spell_steal",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_BOTH",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "12 8 4",
+      "mana_cost": "75 100 125",
+      "cast_range": "1350",
+      "vals": {
+        "radius": 380,
+        "damage": "180 280 380",
+        "echo_damage": "90 140 190",
+        "echo_count": 2,
+        "magic_amp_pct": "16 22 28",
+        "debuff_duration": 6.0,
+        "hex_dur": 1.8,
+        "stun_dur": 1.45,
+        "heal_pct": 85,
+        "slow_pct": 35,
+        "slow_duration": 2.5,
+        "bonus_range": 300,
+        "scepter_pct_damage": 25,
+        "shard_bonus_damage_pct": 25
+      },
+      "en": [
+        "Spell Theft",
+        "Within %radius%, deal %damage% magic damage and [effect]lower magic resistance by %magic_amp_pct%%%[/] for %debuff_duration%s. Strike %echo_count% more times for %echo_damage% each. [effect]Copy one effect[/] from the target. Hex for %hex_dur%s or stun for %stun_dur%s, heal for %heal_pct%%% and gain a barrier, summon a construct, or burst and slow by %slow_pct%%% for %slow_duration%s."
+      ],
+      "has_scepter": true,
+      "has_shard": true,
+      "scepter_en": "Gain %bonus_range% cast range. [effect]Copy two effects[/] and increase their strength by %scepter_pct_damage%%%.",
+      "shard_en": "Increase copied effects and radius by %shard_bonus_damage_pct%%%. Healing also applies a [effect]basic dispel[/]."
+    },
+    {
+      "id": "morphling_syntropy_tide",
+      "hero_npc": "npc_dota_hero_morphling",
+      "target_ability": "morphling_morph_agi",
+      "runtime_ability": "ot_morphling_morph_agi",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "12 10 8 6",
+      "mana_cost": "30",
+      "vals": {
+        "radius": 425,
+        "wave_damage": "95 150 205 260",
+        "knockback_distance": 220,
+        "slow_pct": 35,
+        "slow_duration": 2.5,
+        "bonus_agi": "16 22 28 34",
+        "bonus_str": "16 22 28 34",
+        "buff_duration": 5.0,
+        "cleanse_icd": 18.0,
+        "hp_threshold_pct": 35,
+        "attacks_per_proc": 3,
+        "splash_dps_pct": 60,
+        "heal_pct": "12 15 18 21",
+        "damage_reduction_pct": "18 24 30 36",
+        "shard_cd_reduction": 35
+      },
+      "en": [
+        "Changing Tides",
+        "Gain %bonus_agi% Agility and %bonus_str% Strength. Cast to deal %wave_damage% magic damage within %radius%, push enemies %knockback_distance% units and slow by %slow_pct%%% for %slow_duration%s. Switch stances for %buff_duration%s. [effect]Blade splashes for %splash_dps_pct%%%[/] on casts or every %attacks_per_proc% attacks. [effect]Guard dispels[/], restores %heal_pct%%% missing health and reduces damage by %damage_reduction_pct%%%. Taking damage [trigger]below %hp_threshold_pct%%% health[/] triggers Guard every %cleanse_icd%s."
+      ],
+      "has_shard": true,
+      "shard_en": "Cast [trigger]while stunned[/]. Reduce cooldown by %shard_cd_reduction%%%. Both forms of Guard apply a [effect]strong dispel[/]."
+    },
+    {
+      "id": "morphling_hydro_mirage",
+      "hero_npc": "npc_dota_hero_morphling",
+      "target_ability": "morphling_replicate",
+      "runtime_ability": "ot_morphling_replicate",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "30 25 20",
+      "mana_cost": "100 130 160",
+      "cast_range": "900",
+      "vals": {
+        "radius": 380,
+        "damage": "200 310 420",
+        "mirage_duration": "8 10 12",
+        "mirage_outgoing_pct": "45 55 65",
+        "wave_echo_damage": "150 230 310",
+        "icd": 1.0,
+        "armor_reduction": 6,
+        "atk_dmg_reduction_pct": 20,
+        "move_slow_pct": 25,
+        "scepter_echo_damage_outgoing_pct": 35
+      },
+      "en": [
+        "Tidal Mirror",
+        "Deal %damage% magic damage within %radius% and [effect]summon an untargetable copy[/] for %mirage_duration%s. It repeats attacks for %mirage_outgoing_pct%%% physical damage. [trigger]Casting a spell[/] sends a [effect]piercing wave[/] for %wave_echo_damage% magic damage, once per %icd%s."
+      ],
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "has_scepter": true,
+      "scepter_en": "The target loses %armor_reduction% armor, %atk_dmg_reduction_pct%%% attack damage and %move_slow_pct%%% speed. Strengthen echoes by %scepter_echo_damage_outgoing_pct%%%. Fire [effect]an extra wave[/] [trigger]on cast and every third echo[/]."
+    },
+    {
+      "id": "enchantress_sylvan_glade",
+      "hero_npc": "npc_dota_hero_enchantress",
+      "target_ability": "enchantress_enchant",
+      "runtime_ability": "ot_enchantress_enchant",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "15 13 11 9",
+      "mana_cost": "65 75 85 95",
+      "cast_range": "750",
+      "vals": {
+        "radius": 260,
+        "damage": "80 125 170 215",
+        "debuff_duration": 5.0,
+        "slow_pct": "40 50 60 70",
+        "buff_duration": 4.5,
+        "bonus_attack_range": "150 200 250 300",
+        "distance_scale": "5 10 15 20",
+        "dryad_duration": 12.0,
+        "summon_health_pct": 45,
+        "attack_damage_pct": "45 55 65 75",
+        "dryad_count": 1,
+        "spirit_count": 2,
+        "scepter_pct_damage": 40
+      },
+      "en": [
+        "Hunter's Mark",
+        "Dispel enemies within %radius%, deal %damage% magic damage and slow by %slow_pct%%% for %debuff_duration%s. Gain %bonus_attack_range% attack range for %buff_duration%s. You and allied summons deal [effect]%distance_scale% extra pure damage per 100 units[/] to the marked target. [effect]Summon %dryad_count% spirits[/] for %dryad_duration%s with %summon_health_pct%%% health and %attack_damage_pct%%% attack. All summons focus the target."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Summon %spirit_count% spirits. Their attacks gain %scepter_pct_damage%%% of the distance bonus as [effect]pure damage against any enemy[/]."
+    },
+    {
+      "id": "meepo_pack_ambush",
+      "hero_npc": "npc_dota_hero_meepo",
+      "target_ability": "meepo_divided_we_stand",
+      "runtime_ability": "ot_meepo_divided_we_stand",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "28 24 20",
+      "mana_cost": "100 130 160",
+      "cast_range": "850",
+      "vals": {
+        "radius": 375,
+        "poof_damage": "150 230 310",
+        "clone_count": "3 4 5",
+        "clone_duration": "9 10 11",
+        "clone_hp": "650 950 1300",
+        "clone_atk": "45 70 95",
+        "inherit_pct": 40,
+        "root_duration": 1.5,
+        "root_dur": 0.75,
+        "ransack_heal": "14 22 30",
+        "barrier_max_hp_pct": 25,
+        "low_hp_pct": 35,
+        "low_hp_heal_pct": 25,
+        "fling_damage": 180,
+        "second_target_dmg_pct": 25,
+        "slow_pct": 40,
+        "slow_duration": 2.5
+      },
+      "en": [
+        "Pack Ambush",
+        "[effect]Summon %clone_count% clones[/] within %radius% for %clone_duration%s. Each has %clone_hp% health, %clone_atk% attack and %inherit_pct%%% of your stats. Their deaths [effect]cannot kill you[/]. Gain a %barrier_max_hp_pct%%% max health barrier. Below %low_hp_pct%%% health, heal %low_hp_heal_pct%%% max health. On arrival and expiry, deal %poof_damage% magic damage and root for %root_duration%s/%root_dur%s. Clones [effect]repeat Poof and Earthbind[/] and heal %ransack_heal% per hit."
+      ],
+      "has_shard": true,
+      "shard_en": "Each clone lands for [effect]%fling_damage% magic damage[/] and slows by %slow_pct%%% for %slow_duration%s. Repeat hits deal [limit]%second_target_dmg_pct%%% damage[/]."
+    },
+    {
+      "id": "lone_druid_guardian_bear",
+      "hero_npc": "npc_dota_hero_lone_druid",
+      "target_ability": "lone_druid_spirit_bear",
+      "runtime_ability": "ot_lone_druid_spirit_bear",
+      "script_file": "units/abilities/ot_overhaul_druid.lua",
+      "birth_slot": "basic1",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "texture": "lone_druid_spirit_bear",
+      "cast_point": "0",
+      "cooldown": "30",
+      "mana_cost": "0",
+      "vals": {
+        "duration": "12 16 20 24",
+        "inherit_pct": "30 45 60 75",
+        "spawn_distance": 140
+      },
+      "en": [
+        "Summon Spirit Bear",
+        "Summon a bear for %duration%s. It [effect]inherits %inherit_pct%%% of your permanent attributes[/], health, mana, regeneration, attack, defenses, speed, range and Spell Amp. It [effect]repeats eligible basic spells[/] when you cast. [limit]Temporary bonuses, item effects and relics[/] stay with you."
+      ]
+    },
+    {
+      "id": "lone_druid_spirit_link",
+      "hero_npc": "npc_dota_hero_lone_druid",
+      "target_ability": "lone_druid_spirit_link",
+      "runtime_ability": "ot_lone_druid_spirit_link",
+      "script_file": "units/abilities/ot_overhaul_druid.lua",
+      "birth_slot": "innate0",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_INNATE_UI | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE",
+      "texture": "lone_druid_spirit_link",
+      "vals": {
+        "shared_lifesteal_pct": 25,
+        "damage_redirect_pct": 15,
+        "solo_cd_shave_sec": 0.5,
+        "solo_cd_shave_icd": 0.3,
+        "scepter_lifesteal_pct": 50,
+        "scepter_spell_heal_share_pct": 20,
+        "scepter_redirect_pct": 25,
+        "scepter_bear_death_cd_refund_pct": 30,
+        "scepter_surge_duration": 4.0,
+        "scepter_surge_barrier_pct": 15
+      },
+      "en": [
+        "Spirit Link",
+        "You and your bear [effect]heal one another[/] for %shared_lifesteal_pct%%% of attack damage. The bear [effect]absorbs %damage_redirect_pct%%% of your damage taken[/] without dying from it. [trigger]While absent[/], your attacks shorten its summon cooldown by %solo_cd_shave_sec%s every %solo_cd_shave_icd%s."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Share %scepter_lifesteal_pct%%% of attack damage and %scepter_spell_heal_share_pct%%% of spell damage as healing. Redirect %scepter_redirect_pct%%% of damage. [trigger]When the bear dies[/], [effect]refund %scepter_bear_death_cd_refund_pct%%% of its summon cooldown[/], dispel yourself and gain a %scepter_surge_barrier_pct%%% max health barrier for %scepter_surge_duration%s."
+    },
+    {
+      "id": "earth_spirit_geomagnetic_crush",
+      "hero_npc": "npc_dota_hero_earth_spirit",
+      "target_ability": "earth_spirit_geomagnetic_grip",
+      "runtime_ability": "ot_earth_spirit_geomagnetic_grip",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "11 9 7 5",
+      "mana_cost": "75",
+      "cast_range": "1250",
+      "vals": {
+        "radius": 260,
+        "damage": "100 160 220 280",
+        "silence_duration": "2.0 2.5 3.0 3.5",
+        "pull_distance": 220,
+        "pull_speed": 1200,
+        "ally_barrier": "150 220 290 360",
+        "barrier_duration": 5.0,
+        "bonus_dmg_pct": 25,
+        "silence_dur": 1.0,
+        "shard_cd_reduction": 3.0,
+        "speed_bonus": 40,
+        "ally_barrier_pct": 150
+      },
+      "en": [
+        "Magnetic Pull",
+        "Pull a spire toward you at %pull_speed% speed along a %radius%-wide path. Deal %damage% magic damage, [effect]pull foes %pull_distance% units[/] and silence them for %silence_duration%s. [trigger]Breaking a Stone Remnant[/] adds %bonus_dmg_pct%%% damage and %silence_dur%s of silence. Allies at the spire or along its path gain a [effect]%ally_barrier% barrier[/] for %barrier_duration%s."
+      ],
+      "has_shard": true,
+      "shard_en": "Reduce cooldown by %shard_cd_reduction%s. Increase [effect]pull speed by %speed_bonus%%%[/] and scale the [effect]ally barrier to %ally_barrier_pct%%%[/]."
+    },
+    {
+      "id": "earth_spirit_auto_remnant",
+      "hero_npc": "npc_dota_hero_earth_spirit",
+      "target_ability": "earth_spirit_stone_caller",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "vals": {
+        "search_radius": 240,
+        "remnant_lifetime": 12.0,
+        "max_charges": 3
+      },
+      "en": [
+        "Free Remnant",
+        "Casting Boulder Smash, Rolling Boulder or Magnetize with [trigger]no allied remnant within %search_radius%[/] [effect]creates one ahead[/] for %remnant_lifetime%s. Keep [limit]up to %max_charges% free remnants[/] at once."
+      ]
+    },
+    {
+      "id": "kez_auto_stance_weaver",
+      "hero_npc": "npc_dota_hero_kez",
+      "target_ability": "kez_switch_weapons",
+      "script_file": "units/abilities/ot_overhaul_batch_d.lua",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "vals": {
+        "attacks_per_weave": 4,
+        "radius": 280,
+        "finisher_damage": 110,
+        "bleed_damage_cap": 450,
+        "stun_dur": 0.5,
+        "mark_duration": 8.0,
+        "damage_reduction_pct": 35,
+        "buff_duration": 1.5,
+        "icd": 0.4
+      },
+      "en": [
+        "Stance Mastery",
+        "[trigger]A cast or %attacks_per_weave% hits[/] [effect]alternates stances[/], once per %icd%s. Katana adds a %finisher_damage% physical slash within %radius% to your next hit, bursts your bleeds up to %bleed_damage_cap% and stuns for %stun_dur%s. Sai reduces one hit by %damage_reduction_pct%%% within %buff_duration%s and marks for %mark_duration%s. Your next attack or non-item spell triggers a [effect]pure critical hit and brief stun[/]."
+      ]
+    },
+    {
+      "id": "lc_gladiators_unite",
+      "hero_npc": "npc_dota_hero_legion_commander",
+      "target_ability": "legion_commander_duel",
+      "runtime_ability": "ot_legion_commander_duel",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "cooldown": "32 27 22",
+      "mana_cost": "100 120 140",
+      "cast_range": "700",
+      "vals": {
+        "radius": 450,
+        "duration": "5.0 6.0 7.0",
+        "outer_ward_pct": "50 60 70",
+        "ring_damage": "160 250 340",
+        "boss_hp_step_pct": 20,
+        "triumph_missing_hp_pct": "12 16 20",
+        "triumph_barrier": "140 220 300",
+        "scepter_bkb_dur": 2.0,
+        "scepter_triumph_ring_ext": 1.5,
+        "scepter_triumph_bkb_ext": 1.0,
+        "cleanse_heal": 140
+      },
+      "en": [
+        "Duel",
+        "Create a %radius% arena for %duration%s, deal %ring_damage% physical damage and gain a %triumph_barrier% barrier. [effect]Taunt the strongest foe[/] and remove its evasion. Outside enemies deal %outer_ward_pct%%% less damage. [trigger]Kill inside[/] or take %boss_hp_step_pct%%% of a boss rival's max health to heal %triumph_missing_hp_pct%%% missing health, refresh the barrier, cleave for 60%% and [effect]challenge another foe[/]."
+      ],
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "has_scepter": true,
+      "scepter_en": "Strongly dispel yourself, heal %cleanse_heal% and gain %scepter_bkb_dur%s debuff immunity. [trigger]Each win[/] [effect]repeats the dispel and heal[/], extending the arena by %scepter_triumph_ring_ext%s and immunity by %scepter_triumph_bkb_ext%s."
+    },
+    {
+      "id": "mirana_solar_flare",
+      "hero_npc": "npc_dota_hero_mirana",
+      "target_ability": "mirana_invis",
+      "runtime_ability": "ot_mirana_invis",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "28 24 20",
+      "mana_cost": "90 110 130",
+      "vals": {
+        "radius": 800,
+        "duration": "6.0 7.0 8.0",
+        "blind_pct": "45 55 65",
+        "blind_duration": 3.5,
+        "barrier": "250 400 550",
+        "lance_damage": "180 280 380",
+        "boss_mult": 2.0,
+        "mark_barrier": "120 180 240",
+        "cd_shave": 1.0,
+        "boss_rearm_sec": 2.5
+      },
+      "en": [
+        "Eclipse",
+        "[effect]Dodge projectiles[/] and gain a %barrier% barrier for %duration%s. Mark enemies within %radius% and blind them by %blind_pct%%% for %blind_duration%s. [trigger]Hitting a marked foe[/] deals %lance_damage% magic damage, adds %mark_barrier% barrier and [effect]shortens Arrow and Leap cooldowns by %cd_shave%s[/]. Bosses take %boss_mult% times damage and can trigger again after %boss_rearm_sec%s."
+      ]
+    },
+    {
+      "id": "wyvern_diamondize_carapace",
+      "hero_npc": "npc_dota_hero_winter_wyvern",
+      "target_ability": "winter_wyvern_cold_embrace",
+      "runtime_ability": "ot_winter_wyvern_cold_embrace",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_FRIENDLY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "14 12 10 8",
+      "mana_cost": "65 75 85 95",
+      "cast_range": "850",
+      "vals": {
+        "radius": 425,
+        "duration": 4.5,
+        "base_heal_per_sec": "30 45 60 75",
+        "max_hp_heal_pct": "3 4 5 6",
+        "burst_damage": "120 190 260 330",
+        "slow_pct": 35,
+        "slow_duration": 3.0,
+        "barrier_pct": 25,
+        "shard_cooldown_reduction": 3.0,
+        "shard_bonus_atk_pct": 60,
+        "shard_fury_dur": 6.0
+      },
+      "en": [
+        "Ice Shell",
+        "Protect a moving ally for %duration%s with an [effect]undispellable %barrier_pct%%% max health barrier[/]. Heal %base_heal_per_sec% plus %max_hp_heal_pct%%% max health each second. [trigger]On expiry[/], deal %burst_damage% magic damage within %radius% and slow by %slow_pct%%% for %slow_duration%s. The closest enemy [effect]splashes 50%% damage[/] to others."
+      ],
+      "has_shard": true,
+      "shard_en": "Reduce cooldown by %shard_cooldown_reduction%s. [trigger]On expiry[/], grant [effect]%shard_bonus_atk_pct%%% extra attack damage[/] for %shard_fury_dur%s."
+    },
+    {
+      "id": "wyvern_rimebound_curse",
+      "hero_npc": "npc_dota_hero_winter_wyvern",
+      "target_ability": "winter_wyvern_winters_curse",
+      "runtime_ability": "ot_winter_wyvern_winters_curse",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "36 30 24",
+      "mana_cost": "125 150 175",
+      "cast_range": "800",
+      "vals": {
+        "radius": 450,
+        "curse_duration": "2.5 3.25 4.0",
+        "cursed_bonus_as": 65,
+        "shatter_damage": "75 115 155",
+        "shatter_icd": 0.35,
+        "collapse_bank_pct": 20,
+        "solo_bank_mult": 1.5,
+        "collapse_min_damage": "120 200 280",
+        "collapse_boss_cap": "650 1000 1350"
+      },
+      "en": [
+        "Winter's Curse",
+        "Pierce debuff immunity to [effect]dispel and freeze the target[/] for %curse_duration%s. Allies deal full damage. Enemies within %radius% attack it with %cursed_bonus_as% extra speed. Attacks splash %shatter_damage% magic damage every %shatter_icd%s. Store all damage taken, multiplied by %solo_bank_mult% against a lone boss. [trigger]On death or expiry[/], [effect]release %collapse_bank_pct%%% of stored damage[/], at least %collapse_min_damage% and up to %collapse_boss_cap% against bosses."
+      ],
+      "target_flags": "DOTA_UNIT_TARGET_FLAG_MAGIC_IMMUNE_ENEMIES",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES"
+    },
+    {
+      "id": "od_astral_singularity",
+      "hero_npc": "npc_dota_hero_obsidian_destroyer",
+      "target_ability": "obsidian_destroyer_astral_imprisonment",
+      "runtime_ability": "ot_obsidian_destroyer_astral_imprisonment",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "90 105 120 135",
+      "cast_range": "700",
+      "vals": {
+        "radius": 460,
+        "prison_duration": "1.8 2.2 2.6 3.0",
+        "damage": "120 190 260 330",
+        "pull_distance": 180,
+        "self_barrier": "180 260 340 420",
+        "mana_restore": "72 108 144 180",
+        "shard_surge_ms_pct": 30,
+        "shard_bonus_radius": 100,
+        "shard_mana_restore_pct": 4
+      },
+      "en": [
+        "Gravity Well",
+        "Pull enemies within %radius% by %pull_distance% units. [effect]Root and silence them for %prison_duration%s[/], then [effect]pull again[/] for %damage% magic damage. Restore %mana_restore% mana, plus 50%% per extra major enemy [limit]up to four[/]. Gain a %self_barrier% barrier for 4s."
+      ],
+      "has_shard": true,
+      "shard_en": "Increase radius by %shard_bonus_radius%. Restore [effect]%shard_mana_restore_pct%%% max mana per enemy[/], [limit]up to six[/]. Move through units at %shard_surge_ms_pct%%% extra speed for 4s."
+    },
+    {
+      "id": "sd_fractured_prism",
+      "hero_npc": "npc_dota_hero_shadow_demon",
+      "target_ability": "shadow_demon_disruption",
+      "runtime_ability": "ot_shadow_demon_disruption",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "18 16 14 12",
+      "mana_cost": "80 90 100 110",
+      "cast_range": "700",
+      "vals": {
+        "radius": 240,
+        "fracture_duration": "4.5 5.0 5.5 6.0",
+        "slow_pct": 35,
+        "slow_duration": "1.2 1.4 1.6 1.8",
+        "echo_pct": "18 24 30 36",
+        "echo_boss_cap": "220 340 460 580",
+        "echo_icd": 0.45,
+        "slash_damage": "55 85 115 145",
+        "max_poison_procs": 2,
+        "mr_shred_pct": 4,
+        "mr_shred_max_stacks": 3,
+        "mr_shred_duration": 4.0
+      },
+      "en": [
+        "Soul Fracture",
+        "Mark an enemy for %fracture_duration%s and slow by %slow_pct%%% for %slow_duration%s. [trigger]Every %echo_icd%s[/], [effect]damage echoes for %echo_pct%%% as magic damage[/], [limit]capped at %echo_boss_cap% against bosses[/]. Also deal %slash_damage% magic damage within %radius%. Apply Shadow Poison up to %max_poison_procs% times or reduce magic resistance by %mr_shred_pct%%% for %mr_shred_duration%s, up to %mr_shred_max_stacks% stacks."
+      ]
+    },
+    {
+      "id": "pugna_nether_veil",
+      "hero_npc": "npc_dota_hero_pugna",
+      "target_ability": "pugna_decrepify",
+      "runtime_ability": "ot_pugna_decrepify",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "14 12 10 8",
+      "mana_cost": "60 70 80 90",
+      "cast_range": "800",
+      "vals": {
+        "radius": 360,
+        "veil_damage": "95 150 205 260",
+        "debuff_duration": 7.0,
+        "magic_amp_pct": "40 47 54 61",
+        "slow_pct": "30 38 46 54"
+      },
+      "en": [
+        "Nether Veil",
+        "Deal %veil_damage% magic damage within %radius%. For %debuff_duration%s, enemies move %slow_pct%%% slower and [effect]take %magic_amp_pct%%% more magic damage[/]. Attacks and physical damage [effect]still hit them[/]."
+      ]
+    },
+    {
+      "id": "tb_soul_sever",
+      "hero_npc": "npc_dota_hero_terrorblade",
+      "target_ability": "terrorblade_sunder",
+      "runtime_ability": "ot_terrorblade_sunder",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "cooldown": "28 22 16",
+      "mana_cost": "90 110 130",
+      "cast_range": "650",
+      "vals": {
+        "radius": 325,
+        "base_damage": "200 320 440",
+        "current_hp_ratio": "0.14 0.18 0.22",
+        "boss_hp_dmg_cap": "450 700 950",
+        "splash_damage": "130 210 290",
+        "max_desp_mult": 2.2,
+        "clutch_floor_pct": "20 28 36",
+        "heal_ratio": 0.65,
+        "vamp_pct": "35 45 55",
+        "backlash_pct": 25,
+        "contract_duration": 5.0
+      },
+      "en": [
+        "Soul Pact",
+        "Pierce debuff immunity for %base_damage% plus %current_hp_ratio% times current health as pure damage, [limit]capped at %boss_hp_dmg_cap% against bosses[/]. Deal %splash_damage% magic damage within %radius%. Damage scales up to %max_desp_mult% times at [trigger]25%% health or less[/]. Heal %clutch_floor_pct%%% missing health plus %heal_ratio% times damage dealt. For %contract_duration%s, [effect]heal for %vamp_pct%%% of damage to the target[/] and return %backlash_pct%%% of its damage to you as pure damage."
+      ],
+      "target_flags": "DOTA_UNIT_TARGET_FLAG_MAGIC_IMMUNE_ENEMIES",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES"
+    },
+    {
+      "id": "venge_rift_projection",
+      "hero_npc": "npc_dota_hero_vengefulspirit",
+      "target_ability": "vengefulspirit_nether_swap",
+      "runtime_ability": "ot_vengefulspirit_nether_swap",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "24 19 14",
+      "mana_cost": "90 110 130",
+      "cast_range": "950",
+      "vals": {
+        "radius": 325,
+        "damage": "220 330 440",
+        "rupture_bonus_pct": 35,
+        "dmg_amp_pct": "15 20 25",
+        "debuff_duration": 6.0,
+        "peel_range": 300,
+        "peel_distance": 550,
+        "abduct_targets": 3,
+        "barrier_amount": "180 280 380",
+        "barrier_dmg_pct": 25,
+        "barrier_cap": "540 840 1140"
+      },
+      "en": [
+        "Phantom Swap",
+        "Send a shade [effect]while staying in place[/]. Interrupt channels, deal %damage% magic damage and increase damage taken by %dmg_amp_pct%%% for %debuff_duration%s within %radius%, piercing debuff immunity. [effect]Pull up to %abduct_targets% foes[/] from beyond %peel_range% or [effect]push closer foes[/] to %peel_distance% units. Immovable bosses take %rupture_bonus_pct%%% extra damage. Gain a barrier of %barrier_amount% plus %barrier_dmg_pct%%% of damage dealt, capped at %barrier_cap%."
+      ],
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES"
+    },
+    {
+      "id": "phoenix_sunfire_volley",
+      "hero_npc": "npc_dota_hero_phoenix",
+      "target_ability": "phoenix_fire_spirits",
+      "runtime_ability": "ot_phoenix_fire_spirits",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "18 16 14 12",
+      "mana_cost": "80 90 100 110",
+      "cast_range": "1000",
+      "vals": {
+        "radius": 340,
+        "spirit_count": 4,
+        "impact_damage": "55 85 115 145",
+        "repeat_hit_pct": 35,
+        "burn_dps": "25 45 65 85",
+        "burn_duration": 4.0,
+        "tick_interval": 1.0,
+        "attack_slow": "60 85 110 135",
+        "shard_charges": 2,
+        "shard_charge_restore_time": 7.0,
+        "shard_bonus_spirits": 1
+      },
+      "en": [
+        "Fire Spirits",
+        "Launch [effect]%spirit_count% spirits[/] within %radius%. Each deals %impact_damage% magic damage on impact, [limit]reduced to %repeat_hit_pct%%% on repeat hits[/]. Burn for %burn_dps% damage per second and [effect]reduce attack speed by %attack_slow%[/] for %burn_duration%s."
+      ],
+      "has_shard": true,
+      "shard_en": "Gain [effect]%shard_charges% charges[/], restoring one every %shard_charge_restore_time%s. Launch [effect]%shard_bonus_spirits% extra spirits[/]."
+    },
+    {
+      "id": "phoenix_solar_rebirth",
+      "hero_npc": "npc_dota_hero_phoenix",
+      "target_ability": "phoenix_supernova",
+      "runtime_ability": "ot_phoenix_supernova",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "42 36 30",
+      "mana_cost": "130 165 200",
+      "vals": {
+        "radius": 700,
+        "corona_duration": 3.5,
+        "tick_interval": 0.5,
+        "burn_dps": "80 125 170",
+        "nova_damage": "350 550 750",
+        "stun_duration": "2.0 2.4 2.8",
+        "barrier_pct": "40 50 60",
+        "rebirth_restore_pct": "50 65 80",
+        "shatter_dmg_pct": 50,
+        "scepter_barrier_bonus_pct": 50,
+        "scepter_twin_sun_dmg_pct": 40,
+        "ally_barrier_pct": 25
+      },
+      "en": [
+        "Rebirth",
+        "Gain a %barrier_pct%%% max health barrier for %corona_duration%s and deal %burn_dps% magic damage per second within %radius%. [trigger]Survive[/] to deal %nova_damage% magic damage, stun through debuff immunity for %stun_duration%s, recover %rebirth_restore_pct%%% health and mana and [effect]refresh basic spells[/]. [limit]If the shell breaks early[/], survive and deal %shatter_dmg_pct%%% damage with a half-length stun that respects immunity. Cooldowns stay unchanged."
+      ],
+      "has_scepter": true,
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "scepter_en": "Increase the barrier by %scepter_barrier_bonus_pct%%%. [trigger]Lethal damage[/] triggers [effect]full rebirth at 1 health[/]. Leave a second sun at the start for %scepter_twin_sun_dmg_pct%%% damage. Summons within 800 gain a %ally_barrier_pct%%% max health barrier."
+    },
+    {
+      "id": "ta_psionic_resonance",
+      "hero_npc": "npc_dota_hero_templar_assassin",
+      "target_ability": "templar_assassin_psionic_trap",
+      "runtime_ability": "ot_templar_assassin_psionic_trap",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "0.25",
+      "charges": "3",
+      "charge_restore_time": "11 9 7",
+      "mana_cost": "45",
+      "cast_range": "1100",
+      "vals": {
+        "radius": 480,
+        "pulse_damage": "122 189 257",
+        "burst_damage": "216 338 459",
+        "detonate_delay": 1.1,
+        "slow_pct": "35 45 55",
+        "slow_duration": 4.0,
+        "scepter_silence_duration": 2.5,
+        "scepter_bonus_dmg_pct": 25
+      },
+      "en": [
+        "Psionic Trap",
+        "Place a trap that deals %pulse_damage% magic damage within %radius% and slows by %slow_pct%%% for %slow_duration%s. [trigger]After %detonate_delay%s[/], it [effect]explodes for %burst_damage% magic damage[/] and refreshes the slow."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Explosions deal %scepter_bonus_dmg_pct%%% more damage and [effect]silence enemies for %scepter_silence_duration%s[/]."
+    },
+    {
+      "id": "clockwerk_pinball_cogs",
+      "hero_npc": "npc_dota_hero_rattletrap",
+      "target_ability": "rattletrap_power_cogs",
+      "runtime_ability": "ot_rattletrap_power_cogs",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "70",
+      "vals": {
+        "radius": 300,
+        "cog_count": 6,
+        "duration": 5.0,
+        "shock_damage": "75 115 155 195",
+        "pinball_damage": "95 145 195 245",
+        "pinball_distance": 700,
+        "pinball_width": 150,
+        "barrier_amount": "110 170 230 290",
+        "push_duration": 0.35
+      },
+      "en": [
+        "Power Cogs",
+        "Gain a %barrier_amount% barrier. Shock enemies within %radius% for %shock_damage% magic damage and push them back. [effect]Fire %cog_count% cogs[/] up to %pinball_distance% units. Each enemy can be [limit]hit once[/] for %pinball_damage% magic damage and another push."
+      ]
+    },
+    {
+      "id": "storm_lightning_surge",
+      "hero_npc": "npc_dota_hero_storm_spirit",
+      "target_ability": "storm_spirit_ball_lightning",
+      "runtime_ability": "ot_storm_spirit_ball_lightning",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_ROOT_DISABLES",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "10 8 6",
+      "mana_cost": "90 110 130",
+      "cast_range": "1100",
+      "vals": {
+        "radius": 300,
+        "base_damage": "160 250 340",
+        "distance_scale": "0.12 0.16 0.2",
+        "speed": 1800,
+        "barrier_amount": "140 220 300",
+        "buff_duration": 4.0,
+        "remnant_stride": 300
+      },
+      "en": [
+        "Lightning Dash",
+        "Spend a [limit]fixed amount of mana[/] to dash to a point. Leave an [effect]exploding remnant[/] [trigger]every %remnant_stride% units[/]. Deal %base_damage% plus %distance_scale% times distance as magic damage along the path and within %radius% at the end. Gain a %barrier_amount% barrier for %buff_duration%s."
+      ]
+    },
+    {
+      "id": "brood_silken_snare",
+      "hero_npc": "npc_dota_hero_broodmother",
+      "target_ability": "broodmother_spin_web",
+      "runtime_ability": "ot_broodmother_spin_web",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "13 11 9 7",
+      "mana_cost": "65",
+      "cast_range": "900",
+      "vals": {
+        "radius": 500,
+        "duration": 8.0,
+        "max_webs": 2,
+        "damage": "85 135 185 235",
+        "bind_duration": "0.9 1.1 1.3 1.5",
+        "slow_pct": "20 26 32 38",
+        "attack_amp_pct": "12 16 20 24",
+        "slow_resist_pct": "25 35 45 55",
+        "summon_amp_pct": "25 35 45 55",
+        "scepter_root_duration": 1.75,
+        "scepter_snare_damage": 180
+      },
+      "en": [
+        "Hunting Web",
+        "Create [limit]up to %max_webs% webs[/] lasting %duration%s. Each deals %damage% magic damage and roots for %bind_duration%s within %radius%. [trigger]Inside[/], you and your summons move freely, turn faster and resist %slow_resist_pct%%% of slows. Enemies move %slow_pct%%% slower and take %attack_amp_pct%%% more attack damage and [effect]%summon_amp_pct%%% more summon damage[/]."
+      ],
+      "has_scepter": true,
+      "scepter_en": "An enemy's [trigger]first entry[/] deals %scepter_snare_damage% magic damage, roots for %scepter_root_duration%s and reveals it with [effect]True Sight[/]."
+    },
+    {
+      "id": "brood_swarm_hatch",
+      "hero_npc": "npc_dota_hero_broodmother",
+      "target_ability": "broodmother_spawn_spiderlings",
+      "runtime_ability": "ot_broodmother_spawn_spiderlings",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "12 9 6",
+      "mana_cost": "90 105 120",
+      "cast_range": "750",
+      "vals": {
+        "radius": 340,
+        "damage": "190 290 390",
+        "spider_count": "5 6 7",
+        "spider_duration": 14.0,
+        "spider_hp": "486 702 945",
+        "spider_atk": "38 59 84",
+        "poison_dps": "18 28 38",
+        "poison_duration": 5.0,
+        "root_duration": 1.6,
+        "slow_pct": 25
+      },
+      "en": [
+        "Spider Swarm",
+        "Deal %damage% magic damage within %radius% and [effect]root for %root_duration%s[/]. Poison deals %poison_dps% damage per second and slows by %slow_pct%%% for %poison_duration%s. [effect]Hatch %spider_count% spiderlings[/] for %spider_duration%s with %spider_hp% health and %spider_atk% attack damage."
+      ]
+    },
+    {
+      "id": "sb_nether_slam",
+      "hero_npc": "npc_dota_hero_spirit_breaker",
+      "target_ability": "spirit_breaker_nether_strike",
+      "runtime_ability": "ot_spirit_breaker_nether_strike",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_ROOT_DISABLES",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "26 21 16",
+      "mana_cost": "100 125 150",
+      "cast_range": "850",
+      "vals": {
+        "radius": 360,
+        "wake_distance": 450,
+        "fade_time": 0.3,
+        "damage": "180 290 400",
+        "stun_duration": "1.3 1.6 1.9",
+        "knockback_distance": 280,
+        "ms_scale": 0.45,
+        "scepter_knockback_dist": 520,
+        "scepter_sr_pct": 60,
+        "scepter_sr_dur": 3.0,
+        "scepter_crash_radius": 240,
+        "scepter_crash_dmg_pct": 50,
+        "scepter_crash_stun": 0.8,
+        "shard_bonus_damage": 120,
+        "shard_break_duration": 2.5
+      },
+      "en": [
+        "Nether Strike",
+        "[trigger]After %fade_time%s[/], appear behind a target. [effect]Bash through debuff immunity[/] within %radius% and %wake_distance% units ahead. Deal %damage% plus [effect]%ms_scale% times speed[/] as magic damage, using Greater Bash scaling if higher. Stun for %stun_duration%s and push foes %knockback_distance% units."
+      ],
+      "has_scepter": true,
+      "has_shard": true,
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "scepter_en": "Push enemies %scepter_knockback_dist% units. Gain %scepter_sr_pct%%% status resistance for %scepter_sr_dur%s. [trigger]Landing[/] deals %scepter_crash_dmg_pct%%% damage within %scepter_crash_radius% and [effect]stuns for %scepter_crash_stun%s[/].",
+      "shard_en": "Add %shard_bonus_damage% magic damage and [effect]disable passives for %shard_break_duration%s[/] through debuff immunity."
+    },
+    {
+      "id": "zuus_arena_wrath",
+      "hero_npc": "npc_dota_hero_zuus",
+      "target_ability": "zuus_thundergods_wrath",
+      "runtime_ability": "ot_zuus_thundergods_wrath",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "34 28 22",
+      "mana_cost": "150 200 250",
+      "vals": {
+        "radius": 1400,
+        "target_count": "10 12 14",
+        "damage": "240 360 480",
+        "max_hp_pct": "5 7 9",
+        "boss_hp_cap": "320 480 640",
+        "mini_stun": 0.2,
+        "nimbus_duration": 6.0,
+        "nimbus_radius": 450,
+        "nimbus_interval": 1.5,
+        "nimbus_dmg_pct": 50
+      },
+      "en": [
+        "Thunderstorm",
+        "Strike %target_count% enemies within %radius%, prioritizing bosses and captains. Stun for %mini_stun%s and deal %damage% plus [effect]%max_hp_pct%%% max health[/] as magic damage. The health bonus [limit]caps at %boss_hp_cap% against bosses[/]. A cloud [effect]follows the highest-priority survivor[/] for %nimbus_duration%s, striking within %nimbus_radius% for %nimbus_dmg_pct%%% damage every %nimbus_interval%s."
+      ]
+    },
+    {
+      "id": "batrider_burning_whip",
+      "hero_npc": "npc_dota_hero_batrider",
+      "target_ability": "batrider_flaming_lasso",
+      "runtime_ability": "ot_batrider_flaming_lasso",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "25 20 15",
+      "mana_cost": "110 130 150",
+      "cast_range": "550",
+      "vals": {
+        "radius": 350,
+        "duration": "2.5 3.0 3.5",
+        "tick_interval": 0.5,
+        "total_damage": "240 360 480",
+        "pull_distance": 280,
+        "oil_duration": 5.0,
+        "oil_dps": "50 75 100",
+        "napalm_stacks": "3 4 5",
+        "splash_radius": 260,
+        "splash_pct": 35,
+        "scepter_grab_radius": 450,
+        "scepter_extra_targets": 1,
+        "scepter_link_splash_pct": 50
+      },
+      "en": [
+        "Flaming Lasso",
+        "Pull an enemy %pull_distance% units and [effect]stun through debuff immunity[/] for %duration%s. Deal %total_damage% magic damage while moving and attacking freely. Ignite a %radius% area for %oil_duration%s, dealing %oil_dps% magic damage per second and adding %napalm_stacks% Napalm stacks. [trigger]Spell damage to the target[/] [effect]splashes %splash_pct%%%[/] within %splash_radius%."
+      ],
+      "has_scepter": true,
+      "target_flags": "DOTA_UNIT_TARGET_FLAG_MAGIC_IMMUNE_ENEMIES",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "scepter_en": "Lasso [effect]%scepter_extra_targets% more nearby foes[/] within %scepter_grab_radius%. Linked enemies [effect]share %scepter_link_splash_pct%%% of spell damage[/]."
+    },
+    {
+      "id": "ringmaster_carnival_barker",
+      "hero_npc": "npc_dota_hero_ringmaster",
+      "target_ability": "ringmaster_dark_carnival_souvenirs",
+      "runtime_ability": "ot_ringmaster_dark_carnival_souvenirs",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE",
+      "texture": "ringmaster_dark_carnival_souvenirs",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "0",
+      "vals": {
+        "mirror_hp_pct": 75,
+        "mirror_leap_distance": 350,
+        "mirror_decoy_duration": 1.5,
+        "tonic_hp_pct": 50,
+        "tonic_barrier_pct": 18,
+        "tonic_status_res_pct": 50,
+        "tonic_duration": 5.0,
+        "cushion_hp_pct": 25,
+        "cushion_delay": 0.6,
+        "cushion_radius": 380,
+        "cushion_damage": 320,
+        "cushion_slow_pct": 35,
+        "cushion_slow_duration": 2.5,
+        "cushion_knockback": 320
+      },
+      "en": [
+        "Carnival Tricks",
+        "Each trick triggers [limit]once per boss fight[/]. At %mirror_hp_pct%%% health, dispel yourself, sidestep %mirror_leap_distance% units and [effect]leave a decoy[/] for %mirror_decoy_duration%s. At %tonic_hp_pct%%%, gain a [effect]%tonic_barrier_pct%%% max health barrier[/] and %tonic_status_res_pct%%% status resistance for %tonic_duration%s. At %cushion_hp_pct%%%, wait %cushion_delay%s, deal %cushion_damage% magic damage within %cushion_radius%, push %cushion_knockback% units and slow by %cushion_slow_pct%%% for %cushion_slow_duration%s."
+      ]
+    },
+    {
+      "id": "oracle_diviners_deck",
+      "hero_npc": "npc_dota_hero_oracle",
+      "target_ability": "oracle_prognosticate",
+      "runtime_ability": "ot_oracle_prognosticate",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE",
+      "texture": "oracle_false_promise",
+      "vals": {
+        "omen_duration": 2.5,
+        "omen_radius": 320,
+        "omen_search_radius": 1200,
+        "ruin_burst_pct": 25,
+        "ruin_min_damage": 60,
+        "grace_barrier_pct": 12,
+        "grace_heal_pct": 50
+      },
+      "en": [
+        "Twin Omens",
+        "[trigger]Boss spells[/] alternate two dispellable omens lasting %omen_duration%s. Break pauses them. On expiry, [effect]Ruin deals %ruin_burst_pct%%% of damage taken[/] by a marked foe within %omen_radius%, at least %ruin_min_damage%. [effect]Grace shields you or the weaker twin[/] for %grace_barrier_pct%%% max health. On expiry, heal for %grace_heal_pct%%% of the remaining barrier."
+      ],
+      "damage_type": "DAMAGE_TYPE_MAGICAL"
+    },
+    {
+      "id": "tinker_eureka_amp",
+      "hero_npc": "npc_dota_hero_tinker",
+      "target_ability": "tinker_eureka",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "vals": {
+        "rearm_mana_refund_pct": 12,
+        "overclock_duration": 8.0,
+        "overclock_barrier_pct": 10,
+        "overclock_barrier_duration": 5.0,
+        "overclock_damage": 200,
+        "overclock_radius": 320,
+        "overclock_slow_pct": 30,
+        "overclock_slow_duration": 1.5
+      },
+      "en": [
+        "Overclock",
+        "Rearm restores %rearm_mana_refund_pct%%% max mana. Within %overclock_duration%s, [trigger]the next other spell[/] grants a [effect]%overclock_barrier_pct%%% max health barrier[/] for %overclock_barrier_duration%s if cast on an ally or using Defense Matrix. Otherwise, deal [effect]%overclock_damage% magic damage[/] within %overclock_radius% and slow by %overclock_slow_pct%%% for %overclock_slow_duration%s."
+      ],
+      "damage_type": "DAMAGE_TYPE_MAGICAL"
+    },
+    {
+      "id": "mk_trickster_jab",
+      "hero_npc": "npc_dota_hero_monkey_king",
+      "target_ability": "monkey_king_mischief",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "vals": {
+        "trigger_hp_pct": 12,
+        "icd": 8.0,
+        "invuln_duration": 0.35,
+        "step_distance": 220,
+        "decoy_duration": 1.5,
+        "sweep_radius": 280,
+        "sweep_damage": 150,
+        "taunt_duration": 0.8,
+        "crit_pct": 135,
+        "crit_window": 3.0
+      },
+      "en": [
+        "Decoy",
+        "Cast Mischief, get stunned or take a hit worth %trigger_hp_pct%%% max health to dodge projectiles and become [effect]invulnerable for %invuln_duration%s[/]. Step %step_distance% units, leaving a decoy for %decoy_duration%s. Deal %sweep_damage% physical damage within %sweep_radius% and disrupt enemies for %taunt_duration%s. Your [trigger]next attack within %crit_window%s[/] deals [effect]%crit_pct%%% critical damage[/]. Cooldown %icd%s."
+      ]
+    },
+    {
+      "id": "ns_umbral_eclipse",
+      "hero_npc": "npc_dota_hero_night_stalker",
+      "target_ability": "night_stalker_hunter_in_the_night",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "vals": {
+        "night": 1,
+        "rend_base_damage": 200,
+        "rend_missing_hp_pct": 6,
+        "rend_boss_cap": 400,
+        "rend_heal_pct": 50,
+        "rend_icd": 6.0,
+        "rend_low_hp_pct": 50,
+        "rend_as_slow": 20,
+        "rend_slow_duration": 1.5,
+        "kill_cd_shave": 2.0
+      },
+      "en": [
+        "Night Hunt",
+        "Combat stays dark. Strike a [trigger]fresh target or one below %rend_low_hp_pct%%% health[/] for %rend_base_damage% plus [effect]%rend_missing_hp_pct%%% of missing health[/] as physical damage, [limit]capped at %rend_boss_cap% against bosses[/]. Heal for %rend_heal_pct%%% and reduce attack speed by %rend_as_slow% for %rend_slow_duration%s. Kills reset the %rend_icd%s cooldown per target and shorten basic cooldowns by %kill_cd_shave%s."
+      ],
+      "damage_type": "DAMAGE_TYPE_PHYSICAL"
+    },
+    {
+      "id": "pb_primal_uproar",
+      "hero_npc": "npc_dota_hero_primal_beast",
+      "target_ability": "primal_beast_uproar",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "vals": {
+        "dmg_per_stack": 60,
+        "stack_charge_icd": 0.4,
+        "roar_radius": 500,
+        "roar_dmg_per_stack": "55 85 115 145",
+        "roar_knockback_per_stack": 60,
+        "roar_barrier_per_stack": "80 120 160 200",
+        "roar_barrier_duration": 5.0,
+        "roar_heal_per_stack": "35 55 75 95"
+      },
+      "en": [
+        "Uproar",
+        "[trigger]Non-hero damage[/] adds a stack every %dmg_per_stack% damage, [limit]once per %stack_charge_icd%s[/]. Roar within %roar_radius%. [effect]Each stack deals %roar_dmg_per_stack% physical damage[/], pushes enemies %roar_knockback_per_stack% units, heals %roar_heal_per_stack% and grants a %roar_barrier_per_stack% barrier for %roar_barrier_duration%s."
+      ],
+      "damage_type": "DAMAGE_TYPE_PHYSICAL"
+    },
+    {
+      "id": "doom_lvl_pain_pve",
+      "hero_npc": "npc_dota_hero_doom_bringer",
+      "target_ability": "doom_bringer_lvl_pain",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "vals": {
+        "pve_duration": 2.5,
+        "pve_radius": 250,
+        "pve_burst_pct": 15
+      },
+      "en": [
+        "Hellfire",
+        "Attacks and spells also [effect]curse non-heroes[/]. [trigger]After %pve_duration%s[/], fire erupts within %pve_radius% for [effect]%pve_burst_pct%%% of the damage Doom dealt[/] during the curse."
+      ]
+    },
+    {
+      "id": "arc_tempest_simulacrum",
+      "hero_npc": "npc_dota_hero_arc_warden",
+      "target_ability": "arc_warden_tempest_double",
+      "runtime_ability": "ot_arc_warden_tempest_double",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "28 24 20",
+      "mana_cost": "120 150 180",
+      "cast_range": "900",
+      "vals": {
+        "radius": 380,
+        "rift_damage": "260 416 572",
+        "clone_duration": "12 14 16",
+        "outgoing_pct": "80 95 110",
+        "blind_pct": 35,
+        "slow_pct": 30,
+        "slow_duration": 3.0,
+        "bubble_radius": 340,
+        "barrier_duration": 3.5,
+        "field_barrier": "234 320 406",
+        "proc_icd": 1.2,
+        "max_range": 950,
+        "burst_radius": 300,
+        "burst_damage": "110 175 240",
+        "flux_dps": "45 70 95",
+        "clone_hp_pct": 90,
+        "inherit_pct": 80,
+        "rune_dur": 6.0,
+        "bonus_cdr_pct": 20
+      },
+      "en": [
+        "Tempest Double",
+        "Deal %rift_damage% magic damage within %radius%, blind by %blind_pct%%% and slow by %slow_pct%%% for %slow_duration%s. A field within %bubble_radius% grants a %field_barrier% barrier. [effect]Summon a twin[/] with %outgoing_pct%%% attack for %clone_duration%s. [trigger]Casting[/] triggers a blast within %max_range% [limit]every %proc_icd%s[/]. It hits within %burst_radius% for %burst_damage% magic damage, then %flux_dps% per second and a %slow_pct%%% slow."
+      ],
+      "has_shard": true,
+      "shard_en": "For %rune_dur%s both heroes move through units, [effect]ignore slows[/] and gain %bonus_cdr_pct%%% cooldown reduction. Immediately [effect]cut remaining basic cooldowns by %bonus_cdr_pct%%%[/]."
+    },
+    {
+      "id": "brew_elemental_triad",
+      "hero_npc": "npc_dota_hero_brewmaster",
+      "target_ability": "brewmaster_primal_split",
+      "runtime_ability": "ot_brewmaster_primal_split",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "32 27 22",
+      "mana_cost": "125 150 175",
+      "vals": {
+        "radius": 450,
+        "duration": "10 12 14",
+        "spirit_hp": "800 1200 1650",
+        "spirit_atk": "55 85 115",
+        "summon_health_pct": 65,
+        "outgoing_pct": 55,
+        "boulder_damage": "120 190 260",
+        "impact_radius": 240,
+        "stun_duration": 1.2,
+        "immolation_dps": "40 65 90",
+        "burn_radius": 320,
+        "scepter_stat_pct": 35,
+        "scepter_cd_reduction": 30,
+        "scepter_pct_damage": 25,
+        "aoe_radius": 120
+      },
+      "en": [
+        "Four Spirits",
+        "Blast enemies within %radius% and [effect]summon four spirits[/] for %duration%s while [effect]staying in control[/]. Spirits inherit %summon_health_pct%%% of your health and %outgoing_pct%%% attack, at least %spirit_hp% and %spirit_atk%. Earth deals %boulder_damage% and stuns for %stun_duration%s within %impact_radius%. Storm dispels and strikes three foes. Fire deals %immolation_dps% magic damage per second within %burn_radius%. Void pulls and slows."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Give spirits [effect]%scepter_stat_pct%%% more health, attack and armor[/]. They [effect]cast %scepter_cd_reduction%%% faster[/] and deal %scepter_pct_damage%%% more spell damage. Add %aoe_radius% to the blast radius."
+    },
+    {
+      "id": "et_astral_sweep",
+      "hero_npc": "npc_dota_hero_elder_titan",
+      "target_ability": "elder_titan_ancestral_spirit",
+      "runtime_ability": "ot_elder_titan_ancestral_spirit",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "14 12 10 8",
+      "mana_cost": "80",
+      "cast_range": "1000",
+      "vals": {
+        "radius": 320,
+        "pass_damage": "100 155 210 265",
+        "return_barrier": 200,
+        "return_barrier_per_hit": 40,
+        "buff_duration": 8.0,
+        "slow_pct": 20,
+        "slow_duration": 2.0,
+        "dur_ext_per_new_enemy": 0.5,
+        "immune_dur": 1.5,
+        "max_duration": 6.0,
+        "bonus_mr_pct": 60
+      },
+      "en": [
+        "Spirit Sweep",
+        "Send a spirit through a %radius% area, dealing %pass_damage% magic damage and slowing by %slow_pct%%% for %slow_duration%s. [trigger]Its return[/] grants a [effect]%return_barrier% barrier[/] for %buff_duration%s, plus %return_barrier_per_hit% per hit for [limit]1 to 12 hits[/]."
+      ],
+      "has_scepter": true,
+      "scepter_en": "On return, gain [effect]debuff immunity[/] and %bonus_mr_pct%%% magic resistance for %dur_ext_per_new_enemy%s per creep and %immune_dur%s per hero, elite or boss hit, [limit]up to %max_duration%s[/]."
+    },
+    {
+      "id": "et_twin_stomp",
+      "hero_npc": "npc_dota_hero_elder_titan",
+      "target_ability": "elder_titan_echo_stomp",
+      "runtime_ability": "ot_elder_titan_echo_stomp",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "13 12 11 10",
+      "mana_cost": "85",
+      "vals": {
+        "radius": 475,
+        "stomp_damage": "110 170 230 290",
+        "stun_duration": "1.2 1.5 1.8 2.1",
+        "pull_distance": 165,
+        "delay": 0.45,
+        "echo_pct": 55,
+        "stun_dur": "0.4 0.5 0.6 0.7",
+        "bonus_dmg_pct": 45,
+        "shard_cd_reduction": 2.0,
+        "shard_bonus_damage_pct": 35,
+        "shard_distance": 160
+      },
+      "en": [
+        "Echo Stomp",
+        "Instantly pull enemies without magic immunity %pull_distance% units closer. Stomp within %radius% of you and your spirit for %stomp_damage% split physical and magic damage and a %stun_duration%s stun. [trigger]After %delay%s[/], [effect]repeat for %echo_pct%%% damage[/] and [effect]extend the stun by %stun_dur%s[/]."
+      ],
+      "has_shard": true,
+      "shard_en": "Reduce cooldown by %shard_cd_reduction%s. The echo deals %shard_bonus_damage_pct%%% more damage and [effect]pulls enemies %shard_distance% units[/]."
+    },
+    {
+      "id": "pl_spirit_lancers",
+      "hero_npc": "npc_dota_hero_phantom_lancer",
+      "target_ability": "phantom_lancer_juxtapose",
+      "runtime_ability": "ot_phantom_lancer_juxtapose",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "18 15 12",
+      "mana_cost": "75 95 115",
+      "vals": {
+        "radius": 700,
+        "lancer_count": "5 6 7",
+        "lancer_duration": 8.0,
+        "lance_damage": "110 170 230",
+        "proc_chance_pct": "24 30 36",
+        "outgoing_pct": "30 38 46",
+        "slow_pct": 30,
+        "slow_duration": 3.0,
+        "bounce_radius": 550,
+        "clone_cap": "8 10 12",
+        "bounce_dmg_pct": 35,
+        "shard_count": 2,
+        "debuff_dur": 1.5,
+        "buff_duration": 2.0
+      },
+      "en": [
+        "Lance Volley",
+        "Attacks have a [trigger]%proc_chance_pct%%% chance[/] to [effect]summon a lancer[/] at %outgoing_pct%%% power, [limit]up to %clone_cap%[/]. Cast to summon %lancer_count% for %lancer_duration%s. Each throws a %lance_damage% spear that slows by %slow_pct%%% for %slow_duration%s and bounces once within %bounce_radius%. Repeat hits deal %bounce_dmg_pct%%% damage."
+      ],
+      "has_shard": true,
+      "shard_en": "Raise the lancer limit by %shard_count%. Casting [effect]dodges projectiles[/], grants %buff_duration%s of movement through units and leaves a [effect]decoy that taunts foes[/] without magic immunity for %debuff_dur%s."
+    },
+    {
+      "id": "pl_phantom_rush_dash",
+      "hero_npc": "npc_dota_hero_phantom_lancer",
+      "target_ability": "phantom_lancer_phantom_edge",
+      "runtime_ability": "ot_phantom_lancer_phantom_edge",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_ROOT_DISABLES",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "cooldown": "11 9 7 5",
+      "mana_cost": "45",
+      "cast_range": "750",
+      "vals": {
+        "radius": 260,
+        "width": 220,
+        "dash_damage": "85 140 195 250",
+        "lancer_count": "1 2 2 3",
+        "lancer_duration": 6.5,
+        "outgoing_pct": 35,
+        "mark_duration": 3.0,
+        "bonus_dmg_pct": "12 16 20 24",
+        "search_radius": 900,
+        "attack_damage_pct": 75,
+        "bonus_range": 350,
+        "distance_per_clone": 250,
+        "crit_damage": 150
+      },
+      "en": [
+        "Lancer Charge",
+        "Dash along a %width%-wide path, hitting within %radius% on arrival. Deal %dash_damage% physical damage and [effect]mark foes for %mark_duration%s[/] to take %bonus_dmg_pct%%% more damage from you and your summons. [trigger]Lancers within %search_radius%[/] [effect]charge for %attack_damage_pct%%% damage[/]. Summon up to %lancer_count% more at %outgoing_pct%%% power for %lancer_duration%s."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Gain %bonus_range% cast range and [effect]spawn a lancer every %distance_per_clone% units[/]. Charge attacks [effect]cannot miss[/] and deal %crit_damage%%% critical damage."
+    },
+    {
+      "id": "spectre_desolate_step",
+      "hero_npc": "npc_dota_hero_spectre",
+      "target_ability": "spectre_shadow_step",
+      "runtime_ability": "ot_spectre_shadow_step",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "70",
+      "cast_range": "1100",
+      "vals": {
+        "radius": 320,
+        "damage": "100 160 220 280",
+        "bonus_dmg_pct": 35,
+        "slow_pct": 35,
+        "slow_duration": 3.0,
+        "damage_echo_duration": 4.5,
+        "attack_count": 2,
+        "echo_damage": "55 85 115 145",
+        "echo_pct": 50
+      },
+      "en": [
+        "Shadow Strike",
+        "Dodge projectiles and [effect]blink behind any enemy[/]. Deal %damage% pure damage within %radius%, increased by %bonus_dmg_pct%%% [trigger]against isolated targets[/]. Slow foes without debuff immunity by %slow_pct%%% for %slow_duration%s. Leave a shadow for %damage_echo_duration%s that [effect]repeats %attack_count% attacks[/] for %echo_damage% pure damage plus %echo_pct%%% attack damage."
+      ]
+    },
+    {
+      "id": "spectre_nemesis_haunt",
+      "hero_npc": "npc_dota_hero_spectre",
+      "target_ability": "spectre_haunt",
+      "runtime_ability": "ot_spectre_haunt",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "cooldown": "32 26 20",
+      "mana_cost": "120 150 180",
+      "vals": {
+        "radius": 1400,
+        "shade_count": "5 6 7",
+        "shade_duration": 7.0,
+        "shade_atk_ratio": 0.65,
+        "arrival_damage": "150 235 320",
+        "echo_pct": 25,
+        "desolate_bonus": "53 83 113",
+        "debuff_radius": 320,
+        "curse_duration": 3.0,
+        "stun_dur": 0.75,
+        "slow_pct": 35,
+        "miss_pct": 35,
+        "incoming_amp_pct": 12,
+        "aoe_radius": 400,
+        "debuff_duration": 1.5,
+        "bonus_dmg_pct": 25
+      },
+      "en": [
+        "Haunt",
+        "Send %shade_count% shadows within %radius% for %shade_duration%s, [effect]targeting bosses and elites first[/]. They strike for %shade_atk_ratio% times your attack plus %desolate_bonus% pure damage. [trigger]On arrival[/] deal %arrival_damage% pure damage, [effect]repeating twice at %echo_pct%%% power[/]. Stun within %debuff_radius% for %stun_dur%s. For %curse_duration%s, foes move %slow_pct%%% slower, miss %miss_pct%%% of attacks and take %incoming_amp_pct%%% more damage."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Increase the first hit by %bonus_dmg_pct%%%. [effect]Fear enemies[/] within %aoe_radius% for %debuff_duration%s. Immovable bosses are [limit]slowed and disarmed instead[/]."
+    },
+    {
+      "id": "mk_untethered_ring",
+      "hero_npc": "npc_dota_hero_monkey_king",
+      "target_ability": "monkey_king_wukongs_command",
+      "runtime_ability": "ot_monkey_king_wukongs_command",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "cooldown": "34 28 22",
+      "mana_cost": "110 140 170",
+      "cast_range": "750",
+      "vals": {
+        "radius": 550,
+        "duration": "7 8 9",
+        "soldier_count": "6 8 10",
+        "soldier_reach": 320,
+        "max_hits": 2,
+        "strike_interval": 0.85,
+        "attack_dmg_pct": "80 95 110",
+        "base_strike_dmg": "75 120 165",
+        "spawn_interval": 3.5,
+        "spawn_distance": 350,
+        "scepter_attack_damage_pct": 100
+      },
+      "en": [
+        "Wukong's Command",
+        "Place %soldier_count% soldiers in a %radius% ring for %duration%s. It [effect]lasts until you die even if you leave[/]. [trigger]Every %strike_interval%s[/] each soldier attacks the nearest foe within %soldier_reach% for %attack_dmg_pct%%% damage with attack effects and Jingu Mastery. Each target takes [limit]up to %max_hits% strikes per wave[/]."
+      ],
+      "has_scepter": true,
+      "scepter_en": "[trigger]Attacking or casting[/] [effect]summons a soldier[/] to hit the nearest enemy within %spawn_distance% once for %scepter_attack_damage_pct%%% attack damage. Cooldown %spawn_interval%s."
+    },
+    {
+      "id": "mk_cloud_somersault",
+      "hero_npc": "npc_dota_hero_monkey_king",
+      "target_ability": "monkey_king_tree_dance",
+      "runtime_ability": "ot_monkey_king_tree_dance",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE | DOTA_ABILITY_BEHAVIOR_ROOT_DISABLES",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "13 11 9 7",
+      "mana_cost": "65",
+      "cast_range": "950",
+      "vals": {
+        "radius": 375,
+        "damage": "110 180 250 320",
+        "slow_pct": "35 45 55 65",
+        "slow_duration": 3.5,
+        "max_range": 650,
+        "width": 180,
+        "attack_damage_pct": 65,
+        "stun_duration": 0.9
+      },
+      "en": [
+        "Staff Leap",
+        "Leap to any point [effect]without a tree[/]. Deal %damage% magic damage within %radius% and slow by %slow_pct%%% for %slow_duration%s. Send a %width%-wide wave forward %max_range% units for %attack_damage_pct%%% physical damage and a [effect]%stun_duration%s stun[/] against foes without magic immunity."
+      ]
+    },
+    {
+      "id": "ember_blazing_remnant",
+      "hero_npc": "npc_dota_hero_ember_spirit",
+      "target_ability": "ember_spirit_fire_remnant",
+      "runtime_ability": "ot_ember_spirit_fire_remnant",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "0.25",
+      "charges": "3",
+      "charge_restore_time": "12 10 8",
+      "mana_cost": "60",
+      "cast_range": "1650",
+      "vals": {
+        "radius": 375,
+        "damage": "160 260 360",
+        "burn_dps": "35 55 75",
+        "burn_duration": 3.5,
+        "trail_width": 185,
+        "impact_damage_pct": 65,
+        "delay": 0.35,
+        "explode_radius": 450,
+        "echo_pct": 65,
+        "bonus_range": 500,
+        "max_extra_charges": 2,
+        "aoe_radius": 100,
+        "search_radius": 900,
+        "shard_count": 4,
+        "damage_multiplier": 1.0
+      },
+      "en": [
+        "Fire Remnant",
+        "Spend [limit]one of three charges[/] to dodge projectiles and dash. Deal %impact_damage_pct%%% damage along a %trail_width%-wide path. Explode within %radius% for %damage% magic damage and burn for %burn_dps% per second for %burn_duration%s. [trigger]After %delay%s[/] [effect]explode again[/] within %explode_radius% for %echo_pct%%% damage."
+      ],
+      "has_scepter": true,
+      "has_shard": true,
+      "scepter_en": "Gain %bonus_range% cast range, [effect]%max_extra_charges% extra charges[/] and %aoe_radius% more radius on both explosions.",
+      "shard_en": "[effect]Recover a charge[/] when a hero, elite or boss dies within %search_radius% or [trigger]after %shard_count% creep kills[/]. Trigger a full explosion on death."
+    },
+    {
+      "id": "puck_apex_orb",
+      "hero_npc": "npc_dota_hero_puck",
+      "target_ability": "puck_illusory_orb",
+      "runtime_ability": "ot_puck_illusory_orb",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "11 10 9 8",
+      "mana_cost": "80",
+      "cast_range": "1100",
+      "vals": {
+        "radius": 320,
+        "orb_speed": 900,
+        "width": 210,
+        "damage": "95 150 205 260",
+        "apex_damage": "80 125 170 215",
+        "blind_pct": 35,
+        "slow_pct": 25,
+        "blind_duration": 2.5
+      },
+      "en": [
+        "Illusory Orb",
+        "Launch a %width%-wide orb at %orb_speed% speed. It deals %damage% magic damage and blinds by %blind_pct%%% and slows by %slow_pct%%% for %blind_duration%s. [trigger]Recast for free[/] to [effect]blink to it and dodge projectiles[/]. On recast or at full range, it deals %apex_damage% magic damage within %radius% and [effect]repeats the blind and slow[/]."
+      ]
+    },
+    {
+      "id": "puck_fae_phase",
+      "hero_npc": "npc_dota_hero_puck",
+      "target_ability": "puck_phase_shift",
+      "runtime_ability": "ot_puck_phase_shift",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "12 10 8 6",
+      "mana_cost": "45",
+      "vals": {
+        "radius": 550,
+        "duration": "0.6 0.75 0.9 1.05",
+        "bonus_ms_pct": 25,
+        "target_count": "3 4 5 6",
+        "bolt_damage": "70 115 160 205",
+        "burst_radius": 280,
+        "knockback_dist": 150,
+        "slow_pct": 25,
+        "slow_duration": 1.5,
+        "cd_shave_sec": "0.6 0.9 1.2 1.5",
+        "shard_bonus_damage": 35,
+        "bonus_attack_range": 200
+      },
+      "en": [
+        "Phase Shift",
+        "Dodge projectiles. For %duration%s, move through units at %bonus_ms_pct%%% extra speed. You [limit]cannot attack[/], be targeted or take damage. [trigger]On return[/], [effect]cut basic cooldowns by %cd_shave_sec%s[/] and push foes within %burst_radius% back %knockback_dist% units. Hit %target_count% enemies within %radius% for %bolt_damage% magic damage, slowing by %slow_pct%%% for %slow_duration%s."
+      ],
+      "has_shard": true,
+      "shard_en": "Attacks add %shard_bonus_damage% magic damage against enemies without magic immunity. [trigger]On return[/], [effect]attack every enemy[/] within your attack range plus %bonus_attack_range% instead of firing bolts."
+    },
+    {
+      "id": "hoodwink_deadeye_bolt",
+      "hero_npc": "npc_dota_hero_hoodwink",
+      "target_ability": "hoodwink_sharpshooter",
+      "runtime_ability": "ot_hoodwink_sharpshooter",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "26 21 16",
+      "mana_cost": "110 135 160",
+      "cast_range": "1400",
+      "vals": {
+        "radius": 180,
+        "bolt_distance": 1400,
+        "bolt_speed": 2200,
+        "damage": "280 430 580",
+        "slow_pct": 45,
+        "debuff_duration": 3.5,
+        "kill_cdr_pct": 40,
+        "scepter_speed_pct": 40,
+        "scepter_bonus_slow_pct": 20,
+        "scepter_bonus_break_dur": 1.5
+      },
+      "en": [
+        "Piercing Shot",
+        "Fire while moving. The bolt travels %bolt_distance% units along a %radius%-wide path, dealing %damage% magic damage, slowing by %slow_pct%%% and [effect]disabling passives for %debuff_duration%s[/]. [trigger]Hero, elite and boss kills[/] [effect]refund %kill_cdr_pct%%% cooldown[/]."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Increase speed by %scepter_speed_pct%%%, add %scepter_bonus_slow_pct%%% slow and [effect]disable passives for %scepter_bonus_break_dur%s longer[/]."
+    },
+    {
+      "id": "shredder_saw_boomerang",
+      "hero_npc": "npc_dota_hero_shredder",
+      "target_ability": "shredder_chakram",
+      "runtime_ability": "ot_shredder_chakram",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "cooldown": "14 11 8",
+      "mana_cost": "90 115 140",
+      "cast_range": "1000",
+      "vals": {
+        "radius": 300,
+        "pass_damage": "110 165 220",
+        "dps": "60 95 130",
+        "duration": 4.5,
+        "tick_interval": 0.5,
+        "slow_pct": 35,
+        "travel_speed": 950,
+        "max_travel_dist": 1200,
+        "twin_dmg_pct": 75,
+        "twin_offset": 115,
+        "pass_slow_duration": 1.2
+      },
+      "en": [
+        "Twin Saws",
+        "Launch two spinning blades [effect]without disarming yourself or draining mana[/]. Each deals %pass_damage% pure damage [trigger]on the way out and back[/]. They spin within %radius% for %duration%s, dealing %dps% pure damage per second and slowing by %slow_pct%%%. The second blade deals [limit]%twin_dmg_pct%%% damage[/]."
+      ],
+      "drops_vanilla_scepter_reason": "Vanilla 7.42 Timbersaw Scepter upgrades shredder_reactive_armor; shredder_chakram only retains a legacy castpoint_scepter KV key and Saw Boomerang already integrates the twin Twisted Chakram natively."
+    },
+    {
+      "id": "aa_hailstorm_comet",
+      "hero_npc": "npc_dota_hero_ancient_apparition",
+      "target_ability": "ancient_apparition_ice_blast",
+      "runtime_ability": "ot_ancient_apparition_ice_blast",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "30 25 20",
+      "mana_cost": "125 150 175",
+      "cast_range": "1400",
+      "vals": {
+        "radius": 450,
+        "impact_damage": "220 340 460",
+        "dot_dps": "35 55 75",
+        "frost_duration": 6.0,
+        "shatter_pct": "10 12 14",
+        "boss_shatter_dmg": "280 420 560",
+        "vortex_radius": 380,
+        "vortex_dps_pct": 30,
+        "vortex_slow_pct": 25,
+        "vortex_mr_red": 20,
+        "shard_cold_feet_pct": 60,
+        "shard_fallback_freeze_dur": 1.5
+      },
+      "en": [
+        "Ice Blast",
+        "Strike within %radius% for %impact_damage% magic damage. [effect]Block healing through debuff immunity[/] for %frost_duration%s and deal %dot_dps% damage per second. Shatter targets [trigger]below %shatter_pct%%% health[/]. Bosses take [limit]%boss_shatter_dmg% pure damage instead[/]. Leave a vortex within %vortex_radius% that deals %vortex_dps_pct%%% per second, slows by %vortex_slow_pct%%% and reduces magic resistance by %vortex_mr_red%%%."
+      ],
+      "has_shard": true,
+      "shard_en": "[effect]Freeze enemies[/] for %shard_cold_feet_pct%%% of the current Cold Feet stun, or [limit]%shard_fallback_freeze_dur%s if unlearned[/]."
+    },
+    {
+      "id": "sd_auto_shadow_poison",
+      "hero_npc": "npc_dota_hero_shadow_demon",
+      "target_ability": "shadow_demon_shadow_poison",
+      "runtime_ability": "ot_shadow_demon_shadow_poison",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "4.5",
+      "mana_cost": "40",
+      "cast_range": "1100",
+      "vals": {
+        "radius": 240,
+        "speed": 1150,
+        "travel_distance": 1100,
+        "hit_damage": "55 80 105 130",
+        "stack_base_dmg": "35 50 65 80",
+        "max_auto_stacks": 4,
+        "poison_duration": 7.0
+      },
+      "en": [
+        "Shadow Poison",
+        "Fire a %radius%-wide wave up to %travel_distance% units. Deal %hit_damage% magic damage and [effect]stack undispellable poison[/] for %poison_duration%s. [trigger]At %max_auto_stacks% stacks or on expiry[/], the poison explodes. Damage [effect]grows exponentially[/] from %stack_base_dmg%."
+      ]
+    },
+    {
+      "id": "kunkka_sea_legs",
+      "hero_npc": "npc_dota_hero_kunkka",
+      "target_ability": "kunkka_x_marks_the_spot",
+      "runtime_ability": "ot_kunkka_x_marks_the_spot",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "65",
+      "vals": {
+        "radius": 500,
+        "duration": 5.0,
+        "wake_damage": "130 195 260 325",
+        "torrent_interval": 1.25,
+        "torrent_radius": 260,
+        "torrent_stun_dur": 0.75,
+        "wave_dmg_pct": 70,
+        "wave_distance": 650,
+        "wave_speed": 850,
+        "wave_width": 280,
+        "wave_knockback_dist": 160
+      },
+      "en": [
+        "Tidal Wake",
+        "For %duration%s, [effect]trigger a Torrent[/] [trigger]every %torrent_interval%s[/] beneath the nearest enemy within %radius%. It deals %wake_damage% magic damage in a %torrent_radius% radius and stuns for %torrent_stun_dur%s. [trigger]At the start and end[/], a wave pushes enemies away for %wave_dmg_pct%%% of Torrent damage."
+      ]
+    },
+    {
+      "id": "tusk_avalanche_bowl",
+      "hero_npc": "npc_dota_hero_tusk",
+      "target_ability": "tusk_snowball",
+      "runtime_ability": "ot_tusk_snowball",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "75",
+      "cast_range": "1000",
+      "vals": {
+        "start_radius": 200,
+        "radius": 320,
+        "speed": 950,
+        "damage": "70 110 150 190",
+        "slam_damage": "80 125 170 215",
+        "bonus_dmg_per_enemy": "25 35 45 55",
+        "stun_duration": "1.0 1.2 1.4 1.6",
+        "bonus_stun_per_enemy": 0.15,
+        "max_pack_stacks": 6
+      },
+      "en": [
+        "Snowball",
+        "Roll up enemies for %damage% magic damage as the snowball grows from %start_radius% to %radius% radius. At the end, slam them for %slam_damage% magic damage and a %stun_duration%s stun. [trigger]Each enemy[/] adds [effect]%bonus_dmg_per_enemy% damage and %bonus_stun_per_enemy%s stun[/], [limit]up to %max_pack_stacks% times[/]."
+      ]
+    },
+    {
+      "id": "bane_waking_nightmare",
+      "hero_npc": "npc_dota_hero_bane",
+      "target_ability": "bane_nightmare",
+      "runtime_ability": "ot_bane_nightmare",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "15 13 11 9",
+      "mana_cost": "80",
+      "cast_range": "700",
+      "vals": {
+        "trance_duration": 1.0,
+        "trance_break_hp_pct": 15,
+        "dread_duration": 3.5,
+        "backlash_damage": "75 115 155 195",
+        "slow_pct": 25,
+        "heal_pct": 50,
+        "backlash_icd": 0.25
+      },
+      "en": [
+        "Nightmare",
+        "Put a target to sleep for %trance_duration%s or [limit]until it takes %trance_break_hp_pct%%% max health in damage[/]. For %dread_duration%s afterward, [trigger]its attacks and spells[/] cause %backlash_damage% magic damage, slow it by %slow_pct%%% and [effect]heal Bane for %heal_pct%%% of damage dealt[/]."
+      ]
+    },
+    {
+      "id": "naga_sirens_undertow",
+      "hero_npc": "npc_dota_hero_naga_siren",
+      "target_ability": "naga_siren_song_of_the_siren",
+      "runtime_ability": "ot_naga_siren_song_of_the_siren",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "34 28 22",
+      "mana_cost": "120 150 180",
+      "vals": {
+        "radius": 750,
+        "duration": 6.0,
+        "slow_pct": 40,
+        "lure_distance": 180,
+        "boss_miss_pct": 50,
+        "crescendo_base_dmg": "140 220 300",
+        "crescendo_stored_pct": "20 25 30",
+        "crescendo_boss_cap": "450 650 850",
+        "shard_hp_regen_pct": 5.0,
+        "shard_mana_regen_pct": 5.0
+      },
+      "en": [
+        "Siren's Song",
+        "Sing for %duration%s within %radius%. Pull foes %lure_distance% units closer, slow by %slow_pct%%% and disarm. Bosses have a %boss_miss_pct%%% miss chance. [trigger]Finish[/] with %crescendo_base_dmg% plus [effect]%crescendo_stored_pct%%% of damage enemies took[/] during the song, [limit]up to %crescendo_boss_cap% bonus against bosses[/]."
+      ],
+      "has_shard": true,
+      "shard_en": "[trigger]Each second[/], [effect]restore %shard_hp_regen_pct%%% max health and %shard_mana_regen_pct%%% max mana[/] to Naga and allied illusions and summons within %radius%."
+    },
+    {
+      "id": "dw_bedlam_vortex",
+      "hero_npc": "npc_dota_hero_dark_willow",
+      "target_ability": "dark_willow_terrorize",
+      "runtime_ability": "ot_dark_willow_terrorize",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "28 23 18",
+      "mana_cost": "100 125 150",
+      "cast_range": "900",
+      "vals": {
+        "radius": 425,
+        "vortex_duration": 4.5,
+        "pull_distance": 200,
+        "pull_duration": 0.35,
+        "stun_duration": "1.3 1.6 1.9",
+        "bolt_interval": 0.4,
+        "bolt_damage": "65 100 135",
+        "bolt_speed": 1250
+      },
+      "en": [
+        "Fairy Vortex",
+        "Pull enemies within %radius% inward by %pull_distance% units and [effect]stun for %stun_duration%s[/]. Jex then circles for %vortex_duration%s, [effect]firing bolts[/] [trigger]every %bolt_interval%s[/] for %bolt_damage% magic damage each."
+      ]
+    },
+    {
+      "id": "dw_pixie_twilight",
+      "hero_npc": "npc_dota_hero_dark_willow",
+      "target_ability": "dark_willow_shadow_realm",
+      "runtime_ability": "ot_dark_willow_shadow_realm",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "65",
+      "vals": {
+        "duration": 4.5,
+        "dmg_reduction_pct": 30,
+        "bonus_magic_dmg": "90 140 190 240",
+        "max_charge_pct": 150,
+        "charge_time": 2.5,
+        "recharge_delay": 2.0,
+        "splash_radius": 220,
+        "scepter_bonus_duration": 2.0,
+        "scepter_bounce_targets": 1,
+        "scepter_bounce_radius": 450
+      },
+      "en": [
+        "Shadow Realm",
+        "Dodge projectiles and move through units for %duration%s, taking %dmg_reduction_pct%%% less damage. [effect]Charge a shot over %charge_time%s[/] for up to %max_charge_pct%%% of %bonus_magic_dmg% magic damage. [trigger]Attack[/] to hit within %splash_radius%. Recharge [limit]once after %recharge_delay%s[/]."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Extend duration by %scepter_bonus_duration%s. [trigger]Every attack[/] fires a [effect]fully charged shot[/] that bounces to %scepter_bounce_targets% more enemies within %scepter_bounce_radius%."
+    },
+    {
+      "id": "bh_shadowblade_slash",
+      "hero_npc": "npc_dota_hero_bounty_hunter",
+      "target_ability": "bounty_hunter_wind_walk",
+      "runtime_ability": "ot_bounty_hunter_wind_walk",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "cooldown": "14 12 10 8",
+      "mana_cost": "55",
+      "vals": {
+        "cloak_duration": 4.0,
+        "dmg_reduction_pct": 25,
+        "step_range": 275,
+        "slash_damage": "110 175 240 305",
+        "stun_duration": "1.0 1.2 1.4 1.6",
+        "low_hp_pct": 40,
+        "followup_radius": 425,
+        "followup_dmg_pct": 75,
+        "tracked_gold": "25 35 45 55",
+        "shard_dr_pct": 40
+      },
+      "en": [
+        "Ambush",
+        "Dodge projectiles and move through units for %cloak_duration%s, taking %dmg_reduction_pct%%% less damage. Your next attack [effect]leaps up to %step_range% units[/], deals %slash_damage% physical damage and stuns for %stun_duration%s. Against [trigger]tracked foes or those below %low_hp_pct%%% health[/], [effect]earn %tracked_gold% gold[/] and slash one enemy within %followup_radius% for %followup_dmg_pct%%% damage."
+      ],
+      "has_shard": true,
+      "shard_en": "Increase damage reduction to %shard_dr_pct%%%, [effect]keep the cloak after attacking[/] and [effect]refresh Jinada[/]."
+    },
+    {
+      "id": "nyx_vendetta_impale",
+      "hero_npc": "npc_dota_hero_nyx_assassin",
+      "target_ability": "nyx_assassin_vendetta",
+      "runtime_ability": "ot_nyx_assassin_vendetta",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_POINT",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "cooldown": "24 19 14",
+      "mana_cost": "100 125 150",
+      "cast_range": "750",
+      "vals": {
+        "search_radius": 320,
+        "damage": "300 460 620",
+        "mana_burn_pct": 25,
+        "incoming_amp_pct": 22,
+        "debuff_duration": 5.0,
+        "kill_cdr_pct": 35,
+        "shard_cd_reduction": 12,
+        "shard_skewer_width": 220,
+        "shard_skewer_length": 420,
+        "shard_skewer_dmg_pct": 70,
+        "shard_free_pathing_dur": 3.0
+      },
+      "en": [
+        "Vendetta",
+        "Dodge projectiles and burrow behind the target unless rooted. Deal %damage% pure damage, plus %mana_burn_pct%%% of current mana burned as pure damage. [effect]Disable passives[/] and increase damage taken by %incoming_amp_pct%%% for %debuff_duration%s. [trigger]Kill the marked enemy[/] to [effect]refund %kill_cdr_pct%%% cooldown[/]."
+      ],
+      "has_shard": true,
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "shard_en": "Reduce cooldown by %shard_cd_reduction%s. Strike enemies in a %shard_skewer_width%-wide path %shard_skewer_length% units [trigger]behind the target[/] for %shard_skewer_dmg_pct%%% damage and [effect]both debuffs[/]. Move freely for %shard_free_pathing_dur%s."
+    },
+    {
+      "id": "clinkz_skeleton_volley",
+      "hero_npc": "npc_dota_hero_clinkz",
+      "target_ability": "clinkz_wind_walk",
+      "runtime_ability": "ot_clinkz_wind_walk",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "cooldown": "24 20 16",
+      "mana_cost": "95 120 145",
+      "cast_range": "800",
+      "vals": {
+        "radius": 320,
+        "volley_distance": 750,
+        "arrow_damage": "140 220 300",
+        "archer_count": "4 5 6",
+        "archer_duration": 14.0,
+        "archer_hp": "420 620 850",
+        "archer_atk": "42 65 92",
+        "inherit_stat_pct": 20,
+        "max_active_archers": 8
+      },
+      "en": [
+        "Skeleton Archers",
+        "Fire [effect]piercing arrows[/] %volley_distance% units for %arrow_damage% physical damage. [effect]Summon %archer_count% archers[/] for %archer_duration%s, [limit]up to %max_active_archers%[/]. They have %archer_hp% health and %archer_atk% attack, plus %inherit_stat_pct%%% of your health, attack and armor."
+      ]
+    },
+    {
+      "id": "slark_depth_shroud",
+      "hero_npc": "npc_dota_hero_slark",
+      "target_ability": "slark_shadow_dance",
+      "runtime_ability": "ot_slark_shadow_dance",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "28 23 18",
+      "mana_cost": "100 125 150",
+      "vals": {
+        "duration": 4.5,
+        "deflect_pct": "60 70 80",
+        "heal_max_hp_pct": "3.5 4.5 5.5",
+        "cd_shave": 0.5,
+        "proc_icd": 0.35
+      },
+      "en": [
+        "Shadow Dance",
+        "Dispel yourself, dodge projectiles and move through units for %duration%s. [effect]Deflect %deflect_pct%%%[/] of targeted attacks and spells. [limit]Area damage[/] still hits. Every %proc_icd%s, [trigger]a deflection or landed attack[/] heals %heal_max_hp_pct%%% max health and shortens Pounce and Dark Pact cooldowns by %cd_shave%s."
+      ]
+    },
+    {
+      "id": "pa_fan_of_knives_veil",
+      "hero_npc": "npc_dota_hero_phantom_assassin",
+      "target_ability": "phantom_assassin_blur",
+      "runtime_ability": "ot_phantom_assassin_blur",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "birth_slot": "innate0",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "cooldown": "13",
+      "mana_cost": "50",
+      "vals": {
+        "duration": 3.5,
+        "blur_cooldown": {
+          "value": "13",
+          "hero_levelup": "-2",
+          "levelup_interval": "8"
+        },
+        "mirage_charges": {
+          "value": "2",
+          "hero_levelup": "+1",
+          "levelup_interval": "12"
+        },
+        "mirage_negate_pct": 85,
+        "counter_dagger_pct": 65,
+        "counter_range": 1000,
+        "veil_cut_pct": {
+          "value": "40",
+          "hero_levelup": "+15",
+          "levelup_interval": "8"
+        },
+        "shard_cd_reduction": 5,
+        "shard_bonus_charges": 2,
+        "shard_kill_cd_refund_pct": 40,
+        "shard_creep_kills_per_refund": 3
+      },
+      "en": [
+        "Blur",
+        "Dodge projectiles and gain %mirage_charges% charges for %duration%s. Each enemy attack or targeted spell [limit]spends one charge[/] to [effect]block %mirage_negate_pct%%% damage[/] and [effect]return a dagger[/] for %counter_dagger_pct%%% attack damage. The dagger can trigger Coup de Grace. Your first attack deals %veil_cut_pct%%% extra physical damage."
+      ],
+      "has_shard": true,
+      "shard_en": "Reduce cooldown by %shard_cd_reduction%s and add %shard_bonus_charges% charges. [effect]Cut all ability cooldowns by %shard_kill_cd_refund_pct%%%[/] on a hero, elite or boss kill, or [trigger]every %shard_creep_kills_per_refund% creep kills[/]."
+    },
+    {
+      "id": "doom_infernal_feast",
+      "hero_npc": "npc_dota_hero_doom_bringer",
+      "target_ability": "doom_bringer_devour",
+      "runtime_ability": "ot_doom_bringer_devour",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "18 16 14 12",
+      "mana_cost": "60",
+      "cast_range": "550",
+      "vals": {
+        "radius": 300,
+        "chomp_damage": "140 220 300 380",
+        "splash_pct": 60,
+        "bonus_gold": "50 50 100 100",
+        "soul_duration": 10.0,
+        "nova_radius": 350,
+        "nova_damage": "130 200 270 340",
+        "nova_slow_pct": 35,
+        "nova_slow_dur": 1.5,
+        "brand_duration": 3.0,
+        "brand_heal_red_pct": 50,
+        "brand_max_hp_pct": "8 10 12 14",
+        "brand_boss_cap": "300 450 600 750",
+        "shard_charges": 2,
+        "shard_aspect_aoe_bonus": 120,
+        "shard_max_banked_souls": 2
+      },
+      "en": [
+        "Devour",
+        "Deal %chomp_damage% magic damage and splash %splash_pct%%% within %radius%. [effect]Execute ordinary creeps[/] below 50%% health. Gain %bonus_gold% gold and [effect]store a soul[/] for %soul_duration%s. [trigger]Your next attack[/] spends a creep soul for %nova_damage% magic damage and a %nova_slow_pct%%% slow within %nova_radius%. A hero or boss soul cuts healing by %brand_heal_red_pct%%% for %brand_duration%s and burns %brand_max_hp_pct%%% max health as pure damage, capped at %brand_boss_cap% against bosses."
+      ],
+      "has_shard": true,
+      "shard_en": "Gain [effect]%shard_charges% charges[/]. Add %shard_aspect_aoe_bonus% to both blast radii and store [limit]up to %shard_max_banked_souls% souls[/]."
+    },
+    {
+      "id": "clinkz_soul_pact",
+      "hero_npc": "npc_dota_hero_clinkz",
+      "target_ability": "clinkz_death_pact",
+      "runtime_ability": "ot_clinkz_death_pact",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_BOTH",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC | DOTA_UNIT_TARGET_OTHER",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "16 14 12 10",
+      "mana_cost": "60",
+      "cast_range": "700",
+      "vals": {
+        "damage": "130 200 270 340",
+        "bonus_hp": "220 340 460 580",
+        "tether_duration": 6.0,
+        "tether_archer_count": 2,
+        "archer_duration": 14.0,
+        "archer_hp": "400 580 780 1000",
+        "archer_atk": "36 54 74 96",
+        "inherit_stat_pct": 20,
+        "max_active_archers": 8,
+        "sacrifice_heal_pct": 150,
+        "overcharge_bonus_dur": 6.0,
+        "overcharge_shots": 3,
+        "overcharge_splash_radius": 220,
+        "overcharge_splash_pct": 75
+      },
+      "en": [
+        "Death Pact",
+        "Deal %damage% magic damage, execute creeps below 50%% health and heal %bonus_hp%. [trigger]If the enemy dies within %tether_duration%s[/], [effect]raise %tether_archer_count% archers[/] with inherited stats, up to %max_active_archers%. [limit]Sacrifice a friendly archer[/] to heal %sacrifice_heal_pct%%% and give the rest %overcharge_bonus_dur%s more life and %overcharge_shots% shots with %overcharge_splash_pct%%% splash within %overcharge_splash_radius%."
+      ]
+    },
+    {
+      "id": "ns_umbral_feast",
+      "hero_npc": "npc_dota_hero_night_stalker",
+      "target_ability": "night_stalker_midnight_feast",
+      "runtime_ability": "ot_night_stalker_midnight_feast",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "12 10 8 6",
+      "mana_cost": "60",
+      "cast_range": "450",
+      "vals": {
+        "lunge_range": 400,
+        "bite_damage": "140 215 290 365",
+        "heal_amount": "190 297 405 513",
+        "mana_restore_pct": 30,
+        "day_slow_pct": 25,
+        "day_slow_dur": 3.0,
+        "day_kill_cdr": 3.0,
+        "night_fear_dur": 1.0,
+        "night_maul_attacks": 2,
+        "night_leech_pct": 15
+      },
+      "en": [
+        "Midnight Feast",
+        "Leap %lunge_range% units and bite for %bite_damage% magic damage. [effect]Execute creeps[/] below 50%% health. Restore %heal_amount% health and %mana_restore_pct%%% as mana. [trigger]By day[/], slow by %day_slow_pct%%% for %day_slow_dur%s and refund %day_kill_cdr%s on kill. [trigger]At night or during Dark Ascension[/], fear for %night_fear_dur%s and strike %night_maul_attacks% times, restoring %night_leech_pct%%% of damage as health and mana."
+      ]
+    },
+    {
+      "id": "enigma_infernus_forge_spirits",
+      "hero_npc": "npc_dota_hero_enigma",
+      "target_ability": "invoker_forge_spirit_ad",
+      "runtime_ability": "ot_enigma_forge_spirit",
+      "script_file": "units/abilities/ot_overhaul_batch_f2.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cooldown": "22 20 18 16",
+      "mana_cost": "95",
+      "vals": {
+        "spirit_count": 2,
+        "spirit_duration": 24.0,
+        "spirit_hp": "520 720 940 1180",
+        "spirit_atk": "45 65 88 112",
+        "inherit_stat_pct": 30,
+        "attack_range": 690,
+        "armor_shred_per_hit": 2.25,
+        "max_armor_stacks": 20,
+        "shred_duration": 5.0
+      },
+      "en": [
+        "Forge Spirits",
+        "[effect]Summon %spirit_count% spirits[/] for %spirit_duration%s, [limit]replacing earlier summons[/]. They have %attack_range% range, %spirit_hp% health and %spirit_atk% attack plus %inherit_stat_pct%%% of your health, armor, magic resistance and attack. Each hit [effect]removes %armor_shred_per_hit% armor[/] for %shred_duration%s, up to %max_armor_stacks% stacks."
+      ]
+    },
+    {
+      "id": "sven_frost_warcry",
+      "hero_npc": "npc_dota_hero_sven",
+      "target_ability": "sven_warcry",
+      "script_file": "units/abilities/ot_overhaul_batch_a.lua",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "vals": {
+        "radius": 550,
+        "damage_reduction_pct": "18 22 26 30",
+        "debuff_duration": 5.0,
+        "buff_duration": 8.0,
+        "damage_block": "45 70 95 120",
+        "count": 2,
+        "max_stacks": 8,
+        "self_barrier": 350,
+        "shield_per_damage_pct": 15,
+        "max_shield": 525
+      },
+      "en": [
+        "Warcry",
+        "Enemies within %radius% deal [effect]%damage_reduction_pct%%% less damage[/] for %debuff_duration%s. Move through units for %buff_duration%s and gain [effect]%count%–%max_stacks% guard charges[/] based on enemies affected. Each charge blocks %damage_block% damage. [trigger]Kills[/] restore one charge."
+      ],
+      "has_shard": true,
+      "shard_en": "The buff [effect]cannot be dispelled[/]. Gain a %self_barrier% barrier and reinforce it with %shield_per_damage_pct%%% of melee damage, [limit]up to %max_shield%[/]."
+    },
+    {
+      "id": "brood_spotlight_hunger",
+      "hero_npc": "npc_dota_hero_broodmother",
+      "target_ability": "broodmother_insatiable_hunger",
+      "script_file": "units/abilities/ot_overhaul_batch_e2.lua",
+      "vals": {
+        "barrier_amount": "140 210 280 350",
+        "barrier_cap": "420 630 840 1050",
+        "box_duration_sync": 1,
+        "box_fallback_duration": 8.0,
+        "siphon_damage": "25 35 45 55",
+        "venom_duration": 3.0,
+        "summon_vuln_pct": 30,
+        "spiderite_hatch_count": 2,
+        "spiderite_cap": 8,
+        "spiderite_duration": 10.0,
+        "spiderite_hp": "180 250 320 400",
+        "spiderite_atk": "18 26 34 42",
+        "shard_hits_per_tier": 3,
+        "shard_amp_per_tier": 12,
+        "shard_max_tiers": 5
+      },
+      "en": [
+        "Brood Frenzy",
+        "Move through units and gain a %barrier_amount% barrier, capped at %barrier_cap%. Bites deal %siphon_damage% magic damage to [effect]restore the barrier[/] and heal nearby spiderlings. Poisoned enemies take [effect]%summon_vuln_pct%%% more summon damage[/] for %venom_duration%s. [trigger]On death[/], hatch %spiderite_hatch_count% spiderites, up to %spiderite_cap%."
+      ],
+      "has_shard": true,
+      "shard_en": "[trigger]Every %shard_hits_per_tier% combined hits[/] by Broodmother and spiderlings, spread venom and [effect]increase bite damage by %shard_amp_per_tier%%%[/], up to %shard_max_tiers% times."
+    },
+    {
+      "id": "omni_seraph_ward_volley",
+      "hero_npc": "npc_dota_hero_omniknight",
+      "target_ability": "omniknight_guardian_angel",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "vals": {
+        "pulse_radius": 450,
+        "max_range": 650,
+        "base_pulse_damage": "180 280 380",
+        "max_burst_damage": "450 700 950",
+        "damage_absorb_pct": 75,
+        "accumulated_damage_pct": 40,
+        "min_damage": 45,
+        "heal_pct": 35,
+        "icd": 0.75,
+        "bonus_mr_pct": 35,
+        "status_resist_pct": 35,
+        "damage_multiplier": 2.0
+      },
+      "en": [
+        "Holy Charge",
+        "During Guardian Angel, store %damage_absorb_pct%%% of blocked attack damage, at least %min_damage%, and %accumulated_damage_pct%%% of non-physical hits, [limit]up to %max_burst_damage%[/]. [trigger]Casting a spell or ending the effect[/] [effect]releases stored pure damage[/] within %pulse_radius% at up to %max_range% range. Deal at least %base_pulse_damage% and heal for %heal_pct%%% of damage dealt. Scepter doubles the cap, fires on cast and grants %bonus_mr_pct%%% magic resistance and %status_resist_pct%%% status resistance."
+      ]
+    },
+    {
+      "id": "dazzle_destiny_wave",
+      "hero_npc": "npc_dota_hero_dazzle",
+      "target_ability": "dazzle_shadow_wave",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "vals": {
+        "echo_damage": "90 135 180 225",
+        "echo_heal": "50 75 100 125",
+        "blight_duration": 4.0,
+        "enemy_heal_reduc_pct": 50,
+        "scepter_nova_radius": 325,
+        "scepter_nova_damage": "120 180 240 300"
+      },
+      "en": [
+        "Shadow Echo",
+        "[trigger]Unused ally bounces[/] hit enemies, including [effect]repeated hits on a lone boss[/]. Each deals %echo_damage% physical damage, heals you for %echo_heal% and [effect]reduces enemy healing by %enemy_heal_reduc_pct%%%[/] for %blight_duration%s. With Scepter, the last echo deals %scepter_nova_damage% physical damage within %scepter_nova_radius%."
+      ]
+    },
+    {
+      "id": "bex_madness_all_foes",
+      "hero_npc": "npc_dota_hero_bex",
+      "target_ability": "bex_madness",
+      "script_file": "units/abilities/ot_overhaul_bex.lua",
+      "vals": {
+        "max_madness": 100,
+        "debuff_duration": 2.5,
+        "madness_on_hit": 6,
+        "victim_madness_on_hit": 10,
+        "attack_speed": 150,
+        "attack_damage_pct": 35,
+        "bonus_magic_damage": 36,
+        "movement_speed_pct": 35,
+        "ability_draft_spell_damage_madness": 4,
+        "boss_overload_damage": 220
+      },
+      "en": [
+        "Madness",
+        "Spells add %ability_draft_spell_damage_madness% Madness, even to creeps and bosses. [trigger]At %max_madness%[/], non-heroes [effect]attack allies for %debuff_duration%s[/] with %attack_speed% extra attack speed and %movement_speed_pct%%% extra movement speed. Hits add %bonus_magic_damage% magic damage and %victim_madness_on_hit% Madness. [limit]Immune bosses[/] take %boss_overload_damage% magic damage instead."
+      ]
+    },
+    {
+      "id": "bex_radial_shriek",
+      "hero_npc": "npc_dota_hero_bex",
+      "target_ability": "bex_shriek",
+      "runtime_ability": "ot_bex_shriek",
+      "script_file": "units/abilities/ot_overhaul_bex.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cast_point": "0.0",
+      "cast_range": "550",
+      "cooldown": "18 16 14 12",
+      "mana_cost": "100 110 120 130",
+      "vals": {
+        "duration": 4.0,
+        "radial_blast_radius": 550,
+        "projectile_count": 20,
+        "damage": "12 22 32 42",
+        "damage_per_second_tooltip": "60 110 160 210",
+        "madness": 4,
+        "madness_per_second_tooltip": 20
+      },
+      "en": [
+        "Shriek",
+        "[trigger]While moving and attacking[/], send [effect]%projectile_count% waves in all directions[/] over %duration%s. Each hits within %radial_blast_radius% for %damage% magic damage and %madness% Madness. That is %damage_per_second_tooltip% damage and %madness_per_second_tooltip% Madness per second."
+      ]
+    },
+    {
+      "id": "bex_bogg_clone_summon",
+      "hero_npc": "npc_dota_hero_bex",
+      "target_ability": "bex_howling_mass",
+      "runtime_ability": "ot_bex_howling_mass",
+      "script_file": "units/abilities/ot_overhaul_bex.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cast_point": "0.3",
+      "cooldown": "40 35 30",
+      "mana_cost": "150 200 250",
+      "vals": {
+        "duration": "12 14 16",
+        "clone_hp_pct": 100,
+        "shield_base": "600 1200 1800",
+        "slow_resistance": 100,
+        "move_speed": 420,
+        "roll_radius": 120,
+        "roll_tumble_ratio": 0.49315,
+        "roll_start_tilt": 3.45,
+        "damage_radius": 250,
+        "damage_tick_rate": 0.25,
+        "damage_per_second": "100 140 180",
+        "madness_per_second": "18 20 22",
+        "shard_horror_threshold": 300,
+        "shard_horror_cap": 16,
+        "shard_horror_duration": 19,
+        "clone_cap": 2,
+        "ai_refresh_remaining": 2.5,
+        "chase_distance": 1600,
+        "return_distance": 220,
+        "mirror_duplicate_window": 0.05,
+        "mirror_pending_duration": 0.6,
+        "mirror_cast_range_bonus": 600,
+        "spawn_distance": 180,
+        "minimum_hp": 700,
+        "resistance_floor": 0,
+        "resistance_cap": 85,
+        "native_bloodstone_area": 75,
+        "scepter_tendril_min_duration": 8,
+        "scepter_tendril_dmg_pct": 125,
+        "scepter_tendril_interval": 1.5,
+        "scepter_tendril_search_radius": 800,
+        "scepter_tendril_slam_radius": 225,
+        "scepter_tendril_stun": 0.35
+      },
+      "en": [
+        "Summon Bogg",
+        "[effect]Summon Bogg[/] for %duration%s, [limit]up to %clone_cap%[/]. Bogg inherits %clone_hp_pct%%% of your max health, armor and magic resistance, plus permanent Spell Amp and area bonuses. It has a %shield_base% barrier, %slow_resistance%%% slow resistance and %move_speed% speed. It rolls over foes within %damage_radius% for %damage_per_second% magic damage and %madness_per_second% Madness per second. It [effect]repeats your active basic spells[/], casting Eldritch Grasp on itself when you do."
+      ],
+      "has_scepter": true,
+      "has_shard": true,
+      "scepter_en": "A tendril lasts at least %scepter_tendril_min_duration%s. [trigger]Every %scepter_tendril_interval%s[/] it strikes enemies within %scepter_tendril_search_radius%, hitting a %scepter_tendril_slam_radius% area for %scepter_tendril_dmg_pct%%% of Bogg's damage per second. It [effect]stuns for %scepter_tendril_stun%s[/] and adds Madness.",
+      "shard_en": "[trigger]Every %shard_horror_threshold% damage[/] to Bogg or its barrier [effect]releases a Cosmic Horror[/] for %shard_horror_duration%s, up to %shard_horror_cap% per Bogg."
+    },
+    {
+      "id": "razor_static_lifedrain",
+      "hero_npc": "npc_dota_hero_razor",
+      "target_ability": "razor_static_link",
+      "script_file": "units/abilities/ot_overhaul_batch_e1.lua",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "vals": {
+        "drain_attack": "6 12 18 24",
+        "drain_dps": "120 190 260 330",
+        "max_stacks": 8,
+        "snap_base_damage": "80 120 160 200",
+        "snap_damage_per_stack": "35 55 75 95",
+        "corridor_width": 175,
+        "snap_heal_pct": 45,
+        "shard_break_range_bonus": 150,
+        "shard_slow_per_stack": 6,
+        "shard_jolt_damage": "75 115 155 195",
+        "shard_jolt_radius": 450
+      },
+      "en": [
+        "Static Link",
+        "Each hit on the linked enemy [effect]steals %drain_attack% attack damage[/], [limit]up to %max_stacks% stacks[/]. At the limit or [trigger]when the link breaks[/], deal %snap_base_damage% plus %snap_damage_per_stack% magic damage per stack along the %corridor_width%-wide link and heal for %snap_heal_pct%%% of damage dealt. Shard extends the link by %shard_break_range_bonus%, slows by %shard_slow_per_stack%%% per stack and deals %shard_jolt_damage% magic damage within %shard_jolt_radius% every third stack."
+      ]
+    },
+    {
+      "id": "bloodseeker_blood_mist_scepter",
+      "hero_npc": "npc_dota_hero_bloodseeker",
+      "target_ability": "bloodseeker_blood_mist",
+      "runtime_ability": "ot_bloodseeker_blood_mist",
+      "script_file": "units/abilities/ot_overhaul_batch_f1.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_HIDDEN | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE",
+      "texture": "bloodseeker_blood_mist",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "cast_point": "0.0",
+      "cooldown": "3.0",
+      "mana_cost": "0",
+      "vals": {
+        "radius": 450,
+        "duration": 5.0,
+        "stop_hp_pct": 20,
+        "ai_on_hp_pct": 38,
+        "ai_off_hp_pct": 22,
+        "max_hp_dps_pct": 7,
+        "movement_slow": 30,
+        "max_barrier_pct": 50,
+        "barrier_decay_pct": 0.5
+      },
+      "en": [
+        "Blood Mist",
+        "With Scepter, [effect]excess healing grants a barrier[/] up to %max_barrier_pct%%% max health. It decays by %barrier_decay_pct%%% max health per second. [trigger]Attacking or casting above %ai_on_hp_pct%%% health[/] starts a %duration%s mist. You and enemies within %radius% take %max_hp_dps_pct%%% max health as magic damage each second. Foes move %movement_slow%%% slower. Self-damage cannot kill, [limit]stops at %stop_hp_pct%%% health[/] and respects debuff immunity."
+      ]
+    },
+    {
+      "id": "nevermore_triple_shadowraze",
+      "hero_npc": "npc_dota_hero_nevermore",
+      "target_ability": "nevermore_shadowraze1",
+      "runtime_ability": "ot_nevermore_shadowraze",
+      "script_file": "units/abilities/ot_overhaul_slot_bake.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING",
+      "texture": "nevermore_shadowraze1",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": "0.40",
+      "cast_range": "850",
+      "cooldown": "9 8 7 6",
+      "mana_cost": "90 100 110 120",
+      "vals": {
+        "shadowraze_damage": "80 130 180 230",
+        "stack_bonus_damage": "25 45 65 85",
+        "shadowraze_radius": 250,
+        "range_near": 200,
+        "range_mid": 450,
+        "range_far": 700,
+        "stagger_delay": 0.07,
+        "duration": 6.0,
+        "damage_per_soul": 2,
+        "shard_move_slow_pct": 12,
+        "shard_slow_cap_pct": 60,
+        "shard_cdr_per_hero": 2.0,
+        "shard_max_cdr_per_cast": 4.0,
+        "shard_min_cd_floor": 0.5
+      },
+      "en": [
+        "Triple Shadowraze",
+        "Blast at [effect]%range_near%, %range_mid% and %range_far% units[/] in sequence. Each hits within %shadowraze_radius% for %shadowraze_damage% magic damage plus [effect]%stack_bonus_damage% per prior hit[/] and %damage_per_soul% per soul. Stacks last %duration%s."
+      ],
+      "has_shard": true,
+      "shard_en": "Slow by %shard_move_slow_pct%%% per stack up to %shard_slow_cap_pct%%%. [trigger]Each different hero hit[/] [effect]cuts cooldown by %shard_cdr_per_hero%s[/], up to %shard_max_cdr_per_cast%s per cast. Minimum cooldown %shard_min_cd_floor%s."
+    },
+    {
+      "id": "jakiro_liquid_dual",
+      "hero_npc": "npc_dota_hero_jakiro",
+      "target_ability": "jakiro_liquid_fire",
+      "runtime_ability": "ot_jakiro_liquid_fire",
+      "script_file": "units/abilities/ot_overhaul_slot_bake.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AUTOCAST | DOTA_ABILITY_BEHAVIOR_ATTACK | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC | DOTA_UNIT_TARGET_BUILDING",
+      "target_flags": "DOTA_UNIT_TARGET_FLAG_MAGIC_IMMUNE_ENEMIES",
+      "texture": "jakiro_liquid_fire",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": "0.0",
+      "cast_range": "600",
+      "cooldown": "12 9 6 4",
+      "mana_cost": "20",
+      "vals": {
+        "radius": 300,
+        "duration": 5.0,
+        "slow_attack_speed_pct": "30 40 50 60",
+        "fire_damage": "12 24 36 48",
+        "movement_slow": "15 20 25 30",
+        "ice_damage": "8 16 24 32",
+        "bonus_instance_damage": "8 16 24 32",
+        "building_dmg_pct": 75,
+        "shard_pct_health_damage": 3.5,
+        "shard_cd_reduction": 1.5,
+        "shard_cd_floor": 1.5,
+        "boss_max_hp_dps_cap": 180
+      },
+      "en": [
+        "Fire and Ice",
+        "Attacks [effect]burn and chill enemies[/] within %radius% for %duration%s. Fire deals %fire_damage% damage per second and cuts attack speed by %slow_attack_speed_pct%. Buildings take %building_dmg_pct%%% damage. Ice deals %ice_damage% per second, slows movement by %movement_slow%%% and [effect]adds %bonus_instance_damage% magic damage[/] to other spells."
+      ],
+      "has_shard": true,
+      "shard_en": "[effect]Remove the mana cost[/] and cut cooldown by %shard_cd_reduction%s to a minimum of %shard_cd_floor%s. Burn for [effect]%shard_pct_health_damage%%% max health per second[/], capped at %boss_max_hp_dps_cap% against bosses."
+    },
+    {
+      "id": "troll_warlord_whirling_axes_merged",
+      "hero_npc": "npc_dota_hero_troll_warlord",
+      "target_ability": "troll_warlord_whirling_axes_ranged",
+      "runtime_ability": "ot_troll_warlord_whirling_axes",
+      "script_file": "units/abilities/ot_overhaul_slot_bake.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "texture": "troll_warlord_whirling_axes_ranged",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": "0.2",
+      "cast_range": "950",
+      "cooldown": "9",
+      "mana_cost": "50",
+      "vals": {
+        "axe_damage": "60 80 100 120",
+        "axe_range": 950,
+        "axe_speed": 1500,
+        "axe_width": 100,
+        "axe_count": 5,
+        "axe_spread": 25,
+        "movement_speed": 40,
+        "axe_slow_duration": "2.5 3.0 3.5 4.0",
+        "melee_damage": "75 120 165 210",
+        "hit_radius": 110,
+        "max_range": 450,
+        "blind_pct": 60,
+        "blind_duration": 5.0,
+        "whirl_duration": 3.0,
+        "scepter_cd_reduction": 5.0,
+        "scepter_cd_floor": 2.0,
+        "scepter_mana_reduction": 25
+      },
+      "en": [
+        "Whirling Axes",
+        "[effect]Throw %axe_count% axes[/] for %axe_damage% magic damage and a %movement_speed%%% slow for %axe_slow_duration%s. Two more [effect]spin around you[/] within %max_range% for %whirl_duration%s, dealing %melee_damage% magic damage and blinding by %blind_pct%%% for %blind_duration%s."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Cut cooldown by %scepter_cd_reduction%s to a [limit]minimum of %scepter_cd_floor%s[/]. Reduce mana cost by %scepter_mana_reduction%. Apply a [effect]basic dispel[/] to yourself and enemies hit."
+    },
+    {
+      "id": "naga_siren_ensnare_reel",
+      "hero_npc": "npc_dota_hero_naga_siren",
+      "target_ability": "naga_siren_ensnare",
+      "runtime_ability": "ot_naga_siren_ensnare",
+      "script_file": "units/abilities/ot_overhaul_slot_bake.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "texture": "naga_siren_ensnare",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": "0.3",
+      "cast_range": "500 525 550 575",
+      "cooldown": "21 18 15 12",
+      "mana_cost": "70 80 90 100",
+      "vals": {
+        "duration": "2.75 3.5 4.25 5.0",
+        "net_speed": 1500,
+        "pull_strength": 200,
+        "min_pull_distance": 100,
+        "reel_radius": 1600,
+        "scepter_cast_range_mult": 1.5,
+        "scepter_speed_mult": 1.6
+      },
+      "en": [
+        "Ensnare",
+        "[effect]Interrupt, root and reveal[/] the target for %duration%s. [effect]Pull it toward you[/] at %pull_strength% units per second [limit]until %min_pull_distance% units away[/]. No channeling needed."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Multiply cast range by %scepter_cast_range_mult% and net speed by %scepter_speed_mult%. [effect]Pierce debuff immunity[/] and [effect]disable passives[/]."
+    },
+    {
+      "id": "phoenix_sun_ray_glide",
+      "hero_npc": "npc_dota_hero_phoenix",
+      "target_ability": "phoenix_sun_ray",
+      "runtime_ability": "ot_phoenix_sun_ray",
+      "script_file": "units/abilities/ot_overhaul_slot_bake.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_IGNORE_BACKSWING",
+      "texture": "phoenix_sun_ray",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_NO",
+      "cast_point": "0.01",
+      "cast_range": "1200",
+      "cooldown": "30",
+      "mana_cost": "90 105 120 135",
+      "vals": {
+        "duration": 6.0,
+        "beam_length": 1200,
+        "radius": 130,
+        "base_damage": "20 25 30 35",
+        "hp_perc_damage": "1.5 3.0 4.5 6.0",
+        "base_heal": "7 10 13 16",
+        "hp_perc_heal": "0.4 0.8 1.2 1.6",
+        "hp_cost_perc_per_second": 5.0,
+        "forward_move_speed": 250,
+        "turn_rate": 30,
+        "shard_move_slow_pct": 25,
+        "shard_supernova_amp_pct": 20,
+        "boss_max_hp_dps_cap": 240
+      },
+      "en": [
+        "Sun Ray",
+        "Glide at %forward_move_speed% speed, [limit]spending %hp_cost_perc_per_second%%% current health each second[/] to project a %beam_length%-unit beam for %duration%s. [trigger]Recast[/] to stop. Each second, deal %base_damage% plus %hp_perc_damage%%% max health as magic damage, capped at %boss_max_hp_dps_cap% against bosses. Heal allies for %base_heal% plus %hp_perc_heal%%% max health. Both build to [effect]double strength[/]."
+      ],
+      "has_shard": true,
+      "shard_en": "Slow by %shard_move_slow_pct%%%. [trigger]Cast during Supernova[/] for [effect]%shard_supernova_amp_pct%%% more damage and healing[/]."
+    },
+    {
+      "id": "centaur_hellfire_meteor",
+      "hero_npc": "npc_dota_hero_centaur",
+      "target_ability": "centaur_stampede",
+      "runtime_ability": "ot_centaur_stampede",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "texture": "centaur_stampede",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.3,
+      "cast_range": 1000,
+      "cooldown": "65 55 45",
+      "mana_cost": "150 200 250",
+      "vals": {
+        "radius": 750,
+        "distance": 1150,
+        "lane_offset": 240,
+        "lane_width": 160,
+        "speed": 1100,
+        "base_damage": "160 250 340",
+        "str_scale": "1.6 2.2 2.8",
+        "trample_slow_pct": 100,
+        "slow_duration": 1.8,
+        "barrier_max_hp_pct": "5 6 7",
+        "max_shield_pct": "35 45 55",
+        "shield_duration": 6.0,
+        "scepter_delay": 1.0,
+        "scepter_radius": 360,
+        "damage_scepter": "140 220 300",
+        "scepter_stun_duration": "1.4 1.7 2.0"
+      },
+      "en": [
+        "Stampede",
+        "Lead [effect]three parallel herds[/] for %distance% units, charging through enemies. Deal %base_damage% plus %str_scale% times Strength or primary attribute as magic damage and slow by %trample_slow_pct%%% for %slow_duration%s. [trigger]Each hit[/] grants a [effect]%barrier_max_hp_pct%%% max health barrier[/] for %shield_duration%s, up to %max_shield_pct%%%."
+      ],
+      "has_scepter": true,
+      "scepter_en": "[trigger]After %scepter_delay%s[/], a herd crosses the first. Deal %damage_scepter% Strength-based magic damage within %scepter_radius% and [effect]stun through debuff immunity[/] for %scepter_stun_duration%s."
+    },
+    {
+      "id": "bloodseeker_blood_bond",
+      "hero_npc": "npc_dota_hero_bloodseeker",
+      "target_ability": "bloodseeker_thirst",
+      "runtime_ability": "ot_bloodseeker_thirst",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+      "texture": "bloodseeker_thirst",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "vals": {
+        "hp_threshold_pct": 75,
+        "max_bonus_pct": "24 32 40 48",
+        "lone_prey_mult": 1.5,
+        "lone_prey_radius": 900,
+        "proc_icd": 0.25,
+        "health_threshold_pct": 30,
+        "heal_max_hp_pct": "6 8 10 12",
+        "scent_duration": 2.5
+      },
+      "en": [
+        "Thirst",
+        "Every %proc_icd%s, attacks and spells against foes [trigger]below %hp_threshold_pct%%% health[/] deal up to [effect]%max_bonus_pct%%% extra magic damage[/] based on missing health. Multiply by %lone_prey_mult% if [trigger]at most two enemies remain[/] within %lone_prey_radius%. When an enemy first falls below %health_threshold_pct%%% health, heal %heal_max_hp_pct%%% max health, ignore slows and move through units for %scent_duration%s."
+      ]
+    },
+    {
+      "id": "bloodseeker_blood_boil",
+      "hero_npc": "npc_dota_hero_bloodseeker",
+      "target_ability": "bloodseeker_bloodrage",
+      "runtime_ability": "ot_bloodseeker_bloodrage",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "texture": "bloodseeker_bloodrage",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.15,
+      "cooldown": "16 14 12 10",
+      "mana_cost": "45 50 55 60",
+      "vals": {
+        "duration": 8.0,
+        "hp_cost_pct": 2.0,
+        "proc_icd": 0.2,
+        "sanguine_echo_pct": "18 24 30 36",
+        "low_hp_pct": 50,
+        "low_bonus_mult": 1.5,
+        "heal_max_hp_pct": "18 22 26 30",
+        "max_hp_dmg_pct": 2.0,
+        "boss_hp_cap": 160
+      },
+      "en": [
+        "Bloodrage",
+        "For %duration%s, attacks and spells [limit]spend %hp_cost_pct%%% current health[/] every %proc_icd%s to deal [effect]%sanguine_echo_pct%%% extra magic damage[/]. This cannot kill you. Multiply the bonus by %low_bonus_mult% [trigger]below %low_hp_pct%%% health[/]. Kills heal for %heal_max_hp_pct%%% of the victim's max health."
+      ],
+      "has_shard": true,
+      "shard_en": "Attacks deal %max_hp_dmg_pct%%% of the target's max health as [effect]pure damage[/], [limit]capped at %boss_hp_cap% against bosses[/]. Heal for the same amount."
+    },
+    {
+      "id": "lion_abyssal_vortex",
+      "hero_npc": "npc_dota_hero_lion",
+      "target_ability": "lion_mana_drain",
+      "runtime_ability": "ot_lion_mana_drain",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "texture": "lion_mana_drain",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.2,
+      "cast_range": 850,
+      "cooldown": "16 14 12 10",
+      "mana_cost": "40 45 50 55",
+      "vals": {
+        "radius": 600,
+        "duration": 4.0,
+        "extra_targets": 2,
+        "break_distance": 1000,
+        "initial_damage": "70 115 160 205",
+        "slow_pct": "25 30 35 40",
+        "pulse_damage": "55 85 115 145",
+        "mana_restore": "35 45 55 65",
+        "explosion_damage": "110 175 240 305",
+        "implosion_radius": 260,
+        "shard_bonus_targets": 2,
+        "shard_magic_resist_pct": 50
+      },
+      "en": [
+        "Mana Drain",
+        "Link to a target and %extra_targets% nearby enemies within %radius% for %duration%s. Break the link [limit]beyond %break_distance%[/]. Deal %initial_damage% magic damage, slow by %slow_pct%%% and destroy non-boss illusions. Move freely. [trigger]Casting[/] deals %pulse_damage% magic damage to linked enemies and [effect]restores %mana_restore% mana[/]. On expiry or kill, deal up to %explosion_damage% magic damage within %implosion_radius%."
+      ],
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "has_shard": true,
+      "shard_en": "Link %shard_bonus_targets% more enemies, up to five. [trigger]While linked[/], gain [effect]debuff immunity[/] and %shard_magic_resist_pct%%% magic resistance."
+    },
+    {
+      "id": "arc_astral_pylon",
+      "hero_npc": "npc_dota_hero_arc_warden",
+      "target_ability": "arc_warden_magnetic_field",
+      "runtime_ability": "ot_arc_warden_magnetic_field",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_POINT",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_BOTH",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "texture": "arc_warden_magnetic_field_tempest",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": "0.2",
+      "cast_range": "700",
+      "cooldown": "24 20 16 12",
+      "mana_cost": "65 75 85 95",
+      "vals": {
+        "duration": 6.0,
+        "coil_duration_mult": 1.5,
+        "shock_radius": 425,
+        "explosion_radius": 425,
+        "base_shock_damage": "80 120 160 200",
+        "damage": "70 120 170 220",
+        "disarm_duration": 0.75,
+        "disarm_icd": 2.5,
+        "attack_interval": 1.0
+      },
+      "en": [
+        "Lightning Field",
+        "Charge yourself or an ally for %duration%s, or [effect]place a pylon[/] for %coil_duration_mult% times as long. [trigger]Every %attack_interval%s[/], strike within %shock_radius% for %base_shock_damage% magic damage and a basic dispel. [effect]Disarm for %disarm_duration%s[/] every %disarm_icd%s per target. Finish with %damage% magic damage within %explosion_radius%."
+      ]
+    },
+    {
+      "id": "hoodwink_clockwork_rollers",
+      "hero_npc": "npc_dota_hero_hoodwink",
+      "target_ability": "hoodwink_scurry",
+      "runtime_ability": "ot_hoodwink_scurry",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT",
+      "texture": "hoodwink_scurry",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.1,
+      "cast_range": 400,
+      "cooldown": 0.25,
+      "charges": 2,
+      "charge_restore_time": "12 10.5 9 7.5",
+      "mana_cost": "45 50 55 60",
+      "vals": {
+        "vault_distance": 400,
+        "tree_duration": 6.0,
+        "canopy_duration": 2.5,
+        "canopy_deflect_pct": 40,
+        "bolt_damage": "120 190 260 330",
+        "splinter_distance": 750,
+        "splinter_width": 140,
+        "splinter_speed": 1600,
+        "shred_pct": "15 20 25 30",
+        "armor_shred": "3 4 5 6",
+        "debuff_duration": 4.0
+      },
+      "en": [
+        "Scurry",
+        "Use one of two charges to [effect]dodge projectiles[/] and leap %vault_distance% units. Leave a tree for %tree_duration%s. Gain %canopy_deflect_pct%%% deflection for %canopy_duration%s. [trigger]Your next attack[/] [effect]pierces %splinter_distance% units[/], dealing %bolt_damage% split physical and magic damage. Reduce magic resistance by %shred_pct%%% and armor by %armor_shred% for %debuff_duration%s."
+      ]
+    },
+    {
+      "id": "sniper_overclock_salvo",
+      "hero_npc": "npc_dota_hero_sniper",
+      "target_ability": "sniper_take_aim",
+      "runtime_ability": "ot_sniper_take_aim",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "texture": "sniper_take_aim",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.1,
+      "cooldown": "18 16 14 12",
+      "mana_cost": "55 65 75 85",
+      "vals": {
+        "duration": 6.0,
+        "rounds": "3 4 5 6",
+        "bash_damage": "55 85 115 145",
+        "headshot_slow_pct": 100,
+        "knockback_dist": 45,
+        "hits_required": 3,
+        "line_damage": "120 190 260 330",
+        "damage_hp_pct": "8 10 12 14",
+        "boss_hp_cap": 350,
+        "railgun_distance": 900,
+        "railgun_width": 140,
+        "cd_shave": 1.5
+      },
+      "en": [
+        "Take Aim",
+        "Load %rounds% shots for %duration%s. Each [effect]cannot miss[/], deals %bash_damage% bonus physical damage, knocks back %knockback_dist% units and briefly slows. [trigger]After %hits_required% hits on one target[/] or on the last shot, [effect]pierce %railgun_distance% units[/] for %line_damage% plus %damage_hp_pct%%% missing health as physical damage. Boss bonus caps at %boss_hp_cap%. Cut other basic cooldowns by %cd_shave%s."
+      ]
+    },
+    {
+      "id": "slardar_depth_charge",
+      "hero_npc": "npc_dota_hero_slardar",
+      "target_ability": "slardar_sprint",
+      "runtime_ability": "ot_slardar_sprint",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "texture": "slardar_sprint_ti9",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.1,
+      "cast_range": 650,
+      "cooldown": "13 11.5 10 8.5",
+      "mana_cost": "45 50 55 60",
+      "vals": {
+        "lunge_distance": 550,
+        "radius": 300,
+        "wake_damage": "90 140 190 240",
+        "bonus_damage": "60 95 130 165",
+        "armor_shred": "4 6 8 10",
+        "debuff_duration": 5.0,
+        "puddle_duration": 6.0,
+        "surge_duration": 2.5,
+        "strike_damage": "45 75 105 135",
+        "cd_shave": 1.0
+      },
+      "en": [
+        "Sprint",
+        "Dash up to %lunge_distance% units. Ignore slows and move through units for %surge_duration%s. Deal %wake_damage% physical damage within %radius%, remove %armor_shred% armor for %debuff_duration%s and [effect]leave a pool[/] for %puddle_duration%s. [trigger]Landing in a pool[/] adds %bonus_damage% damage and refreshes Soaked. While sprinting, [trigger]attack in water or against Soaked foes[/] for %strike_damage% physical damage and %cd_shave%s off cooldown."
+      ]
+    },
+    {
+      "id": "slardar_riptide_crush",
+      "hero_npc": "npc_dota_hero_slardar",
+      "target_ability": "slardar_slithereen_crush",
+      "runtime_ability": "ot_slardar_slithereen_crush",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "texture": "slardar_slithereen_crush",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "has_shard": true,
+      "has_scepter": true,
+      "cast_point": "0.35",
+      "cooldown": "11 10 9 8",
+      "mana_cost": "90 100 110 120",
+      "vals": {
+        "radius": 350,
+        "damage": "80 140 200 260",
+        "stun_duration": "1.0 1.2 1.4 1.6",
+        "soak_duration": 5.0,
+        "soak_move_slow_pct": "20 25 30 35",
+        "soak_attack_slow": "15 20 25 30",
+        "puddle_duration": 5.0,
+        "puddle_radius": 350,
+        "scepter_puddle_radius_bonus": 75,
+        "collapse_damage": "60 100 140 180",
+        "collapse_root_duration": "0.8 1.0 1.2 1.4",
+        "shard_amp_duration": 5.0,
+        "shard_max_puddles": 1,
+        "shard_armor_reduction": 8,
+        "shard_puddle_radius": 240,
+        "shard_scepter_puddle_radius_bonus": 110,
+        "shard_puddle_duration": 5.0,
+        "shard_collapse_damage": 100,
+        "shard_collapse_root_duration": 0.9
+      },
+      "en": [
+        "Riptide Crush",
+        "Deal %damage% physical damage within %radius% and [effect]stun for %stun_duration%s[/]. Soak enemies for %soak_duration%s, reducing movement by %soak_move_slow_pct%%% and attack speed by %soak_attack_slow%. [trigger]After %puddle_duration%s[/] the pool deals %collapse_damage% physical damage within %puddle_radius% and [effect]roots Soaked foes[/] for %collapse_root_duration%s."
+      ],
+      "shard_en": "Apply [effect]Corrosive Haze[/] for %shard_amp_duration%s and [effect]create a second pool[/] under the main target.",
+      "scepter_en": "Increase [effect]pool radius by %scepter_puddle_radius_bonus%[/]."
+    },
+    {
+      "id": "slardar_corrosive_tide",
+      "hero_npc": "npc_dota_hero_slardar",
+      "target_ability": "slardar_amplify_damage",
+      "runtime_ability": "ot_slardar_amplify_damage",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "target_flags": "DOTA_UNIT_TARGET_FLAG_MAGIC_IMMUNE_ENEMIES",
+      "texture": "slardar_amplify_damage",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "has_scepter": true,
+      "cast_point": "0.3",
+      "cast_range": "900",
+      "cooldown": "5",
+      "mana_cost": "25",
+      "vals": {
+        "armor_reduction": "8 14 20",
+        "duration": 18.0,
+        "soak_duration": 5.0,
+        "soak_move_slow_pct": "20 25 30",
+        "soak_attack_slow": "15 20 25",
+        "puddle_duration": 5.0,
+        "puddle_radius": 240,
+        "scepter_puddle_radius_bonus": 110,
+        "collapse_damage": "100 160 220",
+        "collapse_root_duration": "0.9 1.1 1.3"
+      },
+      "en": [
+        "Corrosive Haze",
+        "[effect]Remove %armor_reduction% armor[/] and reveal the target for %duration%s. Create a %puddle_radius% pool for %puddle_duration%s. Soak foes for %soak_duration%s, reducing movement by %soak_move_slow_pct%%% and attack speed by %soak_attack_slow%. [trigger]When the pool dries[/], deal %collapse_damage% physical damage within %puddle_radius% and [effect]root Soaked foes[/] for %collapse_root_duration%s."
+      ],
+      "scepter_en": "Increase [effect]pool radius by %scepter_puddle_radius_bonus%[/]."
+    },
+    {
+      "id": "undying_plague_mire",
+      "hero_npc": "npc_dota_hero_undying",
+      "target_ability": "undying_decay",
+      "runtime_ability": "ot_undying_decay",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT | DOTA_ABILITY_BEHAVIOR_AOE",
+      "texture": "undying_decay",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.25,
+      "cast_range": 750,
+      "cooldown": "10 8.5 7 5.5",
+      "mana_cost": "75 85 95 105",
+      "vals": {
+        "radius": 375,
+        "damage": "110 175 240 305",
+        "return_barrier_per_hit": "65 95 125 155",
+        "max_shield": "325 475 625 775",
+        "wither_duration": 12.0,
+        "wither_amp_pct": "4 5 6 7",
+        "wither_max_stacks": 5,
+        "heal_cut_pct": "15 20 25 30",
+        "rupture_radius": 250,
+        "explosion_damage": "90 140 190 240",
+        "scepter_scale_mult": 2.0,
+        "scepter_wither_cap_bonus": 3,
+        "damage_to_heal": 35,
+        "scepter_zombie_duration": 8.0
+      },
+      "en": [
+        "Decay",
+        "Deal %damage% magic damage within %radius%. For %wither_duration%s, foes heal %heal_cut_pct%%% less and take [effect]%wither_amp_pct%%% more damage per stack[/], up to %wither_max_stacks%. Gain [effect]%return_barrier_per_hit% barrier per enemy[/], up to %max_shield%. [trigger]When afflicted foes die[/], deal %explosion_damage% magic damage within %rupture_radius% and spread one stack."
+      ],
+      "has_scepter": true,
+      "scepter_en": "Multiply barrier gain and cap by %scepter_scale_mult%. Add %scepter_wither_cap_bonus% stacks, [effect]heal for %damage_to_heal%%% of damage dealt[/] and [effect]raise zombies[/] beside elites and bosses for %scepter_zombie_duration%s."
+    },
+    {
+      "id": "ns_eclipse_tempest",
+      "hero_npc": "npc_dota_hero_night_stalker",
+      "target_ability": "night_stalker_darkness",
+      "runtime_ability": "ot_night_stalker_darkness",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "texture": "night_stalker_darkness",
+      "damage_type": "DAMAGE_TYPE_PURE",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_NO",
+      "cast_point": 0.2,
+      "cooldown": "75 65 55",
+      "mana_cost": "125 175 225",
+      "vals": {
+        "duration": "12.0 14.0 16.0",
+        "base_damage": "120 190 260",
+        "damage_hp_pct": "10 12 14",
+        "boss_hp_cap": "260 340 420",
+        "terror_duration": 1.2,
+        "terror_slow_pct": 40,
+        "heal_max_hp_pct": 10,
+        "kill_extend_sec": 2.0,
+        "max_extend_sec": 8.0
+      },
+      "en": [
+        "Dark Ascension",
+        "Bring night for %duration%s, [effect]fly freely and refresh basic spells[/]. [trigger]Your first hit on each foe[/] deals %base_damage% plus %damage_hp_pct%%% missing health as pure damage. The bonus caps at %boss_hp_cap% against bosses. Silence and slow by %terror_slow_pct%%% for %terror_duration%s. [trigger]Each kill[/] heals %heal_max_hp_pct%%% max health and adds %kill_extend_sec%s, up to %max_extend_sec%s extra."
+      ]
+    },
+    {
+      "id": "marci_radiant_implosion",
+      "hero_npc": "npc_dota_hero_marci",
+      "target_ability": "marci_bodyguard",
+      "runtime_ability": "ot_marci_bodyguard",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "texture": "marci_guardian",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.15,
+      "cooldown": "16 14 12 10",
+      "mana_cost": "65 75 85 95",
+      "vals": {
+        "duration": 5.0,
+        "barrier_amount": "160 250 340 430",
+        "barrier_max_hp_pct": "10 12 14 16",
+        "counter_range": 500,
+        "counter_icd": 0.35,
+        "counter_damage": "50 80 110 140",
+        "heal_per_trigger": "35 55 75 95",
+        "radius": 350,
+        "wave_damage": "90 140 190 240",
+        "accumulated_damage_pct": "35 40 45 50",
+        "stun_duration": "0.8 0.95 1.1 1.25"
+      },
+      "en": [
+        "Bodyguard",
+        "Guard for %duration%s with a barrier of %barrier_amount% plus %barrier_max_hp_pct%%% max health. Every %counter_icd%s, [effect]counter an attacker[/] within %counter_range% with an attack plus %counter_damage% physical damage and heal %heal_per_trigger%. [trigger]When the barrier breaks or expires[/], [effect]stun enemies[/] within %radius% for %stun_duration%s and deal %wave_damage% plus %accumulated_damage_pct%%% of absorbed damage as magic damage."
+      ]
+    },
+    {
+      "id": "dark_seer_astral_rift",
+      "hero_npc": "npc_dota_hero_dark_seer",
+      "target_ability": "dark_seer_surge",
+      "runtime_ability": "ot_dark_seer_surge",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_POINT",
+      "texture": "dark_seer_surge",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.15,
+      "cast_range": 650,
+      "cooldown": "13 11.5 10 8.5",
+      "mana_cost": "65 75 85 95",
+      "vals": {
+        "distance": 650,
+        "width": 220,
+        "pull_distance": 180,
+        "base_damage": "100 160 220 280",
+        "damage_per_target": "30 45 60 75",
+        "slow_pct": "30 35 40 45",
+        "slow_duration": 2.0,
+        "surge_duration": 3.5,
+        "shard_wake_dur": 4.0,
+        "shard_wake_slow_pct": 30,
+        "shard_damage": "55 80 105 130",
+        "shard_resonance_icd": 0.5
+      },
+      "en": [
+        "Surge",
+        "Dash up to %distance% units. For %surge_duration%s, [effect]ignore slows[/] and move through units. [effect]Pull foes[/] along a %width%-wide path %pull_distance% units inward, dealing %base_damage% magic damage plus [effect]%damage_per_target% per extra foe[/] and slowing by %slow_pct%%% for %slow_duration%s."
+      ],
+      "has_shard": true,
+      "shard_en": "[effect]Leave a trail[/] for %shard_wake_dur%s that slows by %shard_wake_slow_pct%%%. When you or your illusions [trigger]hit a slowed foe[/], deal %shard_damage% extra magic damage every %shard_resonance_icd%s."
+    },
+    {
+      "id": "wisp_starlight_anchor",
+      "hero_npc": "npc_dota_hero_wisp",
+      "target_ability": "wisp_overcharge",
+      "runtime_ability": "ot_wisp_overcharge",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AOE",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "texture": "wisp_overcharge",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.15,
+      "cast_range": 700,
+      "cooldown": "15 13 11 9",
+      "mana_cost": "70 80 90 100",
+      "vals": {
+        "duration": 6.0,
+        "break_distance": 1000,
+        "tether_slow_pct": "20 25 30 35",
+        "pulse_icd": 0.4,
+        "line_width": 180,
+        "pulse_damage": "50 80 110 140",
+        "heal_pct": "30 35 40 45",
+        "max_charges": 10,
+        "radius": 400,
+        "nova_damage": "110 170 230 290",
+        "damage_per_stack": "25 38 52 65"
+      },
+      "en": [
+        "Overcharge",
+        "Link to an enemy for %duration%s and slow by %tether_slow_pct%%%. The link [limit]breaks beyond %break_distance%[/]. [trigger]Dealing damage[/] sends a %line_width%-wide pulse for %pulse_damage% magic damage every %pulse_icd%s. [effect]Heal yourself and allied summons[/] within %radius% for %heal_pct%%% of damage dealt. Each pulse adds a charge, up to %max_charges%. On expiry, deal %nova_damage% plus %damage_per_stack% magic damage per charge within %radius%."
+      ]
+    },
+    {
+      "id": "sf_soul_blight",
+      "hero_npc": "npc_dota_hero_nevermore",
+      "target_ability": "nevermore_frenzy",
+      "runtime_ability": "ot_nevermore_frenzy",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "texture": "nevermore_frenzy_demon",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.1,
+      "cooldown": "18 16 14 12",
+      "mana_cost": "60 70 80 90",
+      "vals": {
+        "duration": 6.0,
+        "cd_shave_pct": "25 30 35 40",
+        "max_stacks": 8,
+        "amp_per_stack": 8,
+        "burn_damage": "35 55 75 95",
+        "damage_per_soul": 1.5,
+        "mr_shred_per_stack": 4,
+        "blight_max_stacks": 5,
+        "burn_duration": 5.0
+      },
+      "en": [
+        "Feast of Souls",
+        "For %duration%s, cast spells to [effect]cut their own cooldown by %cd_shave_pct%%%[/]. Burn enemies for %burn_damage% plus %damage_per_soul% magic damage per soul. Each stack reduces magic resistance by %mr_shred_per_stack%%% for %burn_duration%s, up to %blight_max_stacks%. [trigger]Each attack[/] adds a charge, up to %max_stacks%. Your next spell spends them for [effect]%amp_per_stack%%% extra magic damage each[/]."
+      ]
+    },
+    {
+      "id": "clinkz_hellfire_volley",
+      "hero_npc": "npc_dota_hero_clinkz",
+      "target_ability": "clinkz_strafe",
+      "runtime_ability": "ot_clinkz_strafe",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "texture": "clinkz_strafe",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.0,
+      "cooldown": "16 14 12 10",
+      "mana_cost": "55 65 75 85",
+      "vals": {
+        "duration": 7.0,
+        "attack_count": "3 4 5 6",
+        "radius": 750,
+        "extra_targets": 2,
+        "arrow_damage_pct": "65 75 85 95",
+        "hits_required": 3,
+        "burst_damage": "120 185 250 315",
+        "cinder_radius": 260,
+        "cinder_duration": 5.0
+      },
+      "en": [
+        "Strafe",
+        "For %duration%s your next %attack_count% attacks [effect]dodge projectiles[/] and fire arrows for %arrow_damage_pct%%% attack damage at the target and %extra_targets% foes within %radius%. Nearby skeleton archers [effect]fire with you[/]. Marks last %cinder_duration%s. [trigger]At %hits_required% stacks[/], explode for %burst_damage% magic damage within %cinder_radius%."
+      ]
+    },
+    {
+      "id": "sven_paladin_crusade",
+      "hero_npc": "npc_dota_hero_sven",
+      "target_ability": "sven_gods_strength",
+      "runtime_ability": "ot_sven_gods_strength",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "texture": "sven_gods_strength",
+      "damage_type": "DAMAGE_TYPE_PHYSICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_YES",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_NO",
+      "cast_point": 0.2,
+      "cooldown": "70 60 50",
+      "mana_cost": "100 150 200",
+      "vals": {
+        "duration": "12.0 14.0 16.0",
+        "strike_damage": "90 150 210",
+        "stat_dmg_pct": "80 120 160",
+        "wave_distance": 700,
+        "wave_width": 220,
+        "overkill_radius": 650,
+        "overkill_pct": 50,
+        "min_damage": "140 220 300",
+        "max_damage": "420 620 820"
+      },
+      "en": [
+        "God's Strength",
+        "Apply a basic dispel and ignore slows for %duration%s. Attacks deal %strike_damage% plus %stat_dmg_pct%%% of your primary attribute as extra physical damage. A [effect]piercing wave[/] deals the same damage along a %wave_distance%-long, %wave_width%-wide path. [trigger]Kills[/] carry [effect]%overkill_pct%%% of excess damage[/] to the nearest foe within %overkill_radius%, dealing %min_damage% to %max_damage% physical damage."
+      ]
+    },
+    {
+      "id": "brewmaster_flying_keg",
+      "hero_npc": "npc_dota_hero_brewmaster",
+      "target_ability": "brewmaster_drunken_brawler",
+      "runtime_ability": "ot_brewmaster_drunken_brawler",
+      "script_file": "units/abilities/ot_overhaul_redistributed.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "texture": "brewmaster_drunken_brawler",
+      "damage_type": "DAMAGE_TYPE_MAGICAL",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": 0.1,
+      "cooldown": "15 13.5 12 10.5",
+      "mana_cost": "55 65 75 85",
+      "vals": {
+        "duration": 8.0,
+        "stomp_damage": "80 130 180 230",
+        "earth_stun": 0.7,
+        "self_barrier": "110 170 230 290",
+        "shock_damage": "85 135 185 235",
+        "storm_radius": 325,
+        "storm_disarm": 1.8,
+        "wind_deflect_pct": 35,
+        "fire_damage": "100 160 220 280",
+        "fire_cone_distance": 350,
+        "pulse_damage": "95 150 205 260",
+        "void_radius": 375,
+        "void_resist_shred": 20,
+        "void_debuff_duration": 3.0,
+        "cd_refund_pct": 25
+      },
+      "en": [
+        "Drunken Brawler",
+        "For %duration%s, [trigger]your next four attacks[/] [effect]cycle through the elements[/]. Earth deals %stomp_damage% physical damage, stuns for %earth_stun%s and grants a %self_barrier% barrier. Storm hits two foes within %storm_radius% for %shock_damage% magic damage, disarms for %storm_disarm%s and grants %wind_deflect_pct%%% deflection. Fire deals %fire_damage% magic damage in a %fire_cone_distance% cone and [effect]ignites Cinder Brew[/]. Void pulls within %void_radius% for %pulse_damage% magic damage, cuts magic and status resistance by %void_resist_shred%%% for %void_debuff_duration%s and refunds %cd_refund_pct%%% cooldown."
+      ]
+    },
+    {
+      "id": "slark_saltwater_shiv",
+      "hero_npc": "npc_dota_hero_slark",
+      "target_ability": "slark_saltwater_shiv",
+      "runtime_ability": "ot_slark_saltwater_shiv",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_UNIT_TARGET | DOTA_ABILITY_BEHAVIOR_AUTOCAST | DOTA_ABILITY_BEHAVIOR_ATTACK",
+      "target_team": "DOTA_UNIT_TARGET_TEAM_ENEMY",
+      "target_type": "DOTA_UNIT_TARGET_HERO | DOTA_UNIT_TARGET_BASIC",
+      "texture": "slark_saltwater_shiv",
+      "spell_immunity_type": "SPELL_IMMUNITY_ENEMIES_NO",
+      "spell_dispellable_type": "SPELL_DISPELLABLE_YES",
+      "cast_point": "0.0",
+      "cast_range": "200",
+      "cooldown": "8.0 7.0 6.0 5.0",
+      "mana_cost": "25 30 35 40",
+      "vals": {
+        "duration": 12,
+        "loss_pct": "4 8 12 16",
+        "max_stacks": 4,
+        "melee_range_buffer": 50,
+        "bonus_damage": "50 85 120 155",
+        "siphon_heal_per_stack": "20 35 50 65",
+        "rupture_missing_hp_pct": "6 8 10 12",
+        "rupture_boss_cap": 350,
+        "rupture_radius": 260
+      },
+      "en": [
+        "Saltwater Shiv",
+        "Attacks add %bonus_damage% magic damage and [effect]steal %siphon_heal_per_stack% health[/] per existing stack. Each stack cuts movement speed, regeneration, healing and lifesteal by %loss_pct%%% for %duration%s. Hits refresh the effect. [trigger]At %max_stacks% stacks[/], deal %rupture_missing_hp_pct%%% of the target's missing health as magic damage within %rupture_radius%, [limit]capped at %rupture_boss_cap% against bosses[/]."
+      ],
+      "damage_type": "DAMAGE_TYPE_MAGICAL"
+    },
+    {
+      "id": "skywrath_shield_of_the_scion",
+      "hero_npc": "npc_dota_hero_skywrath_mage",
+      "target_ability": "skywrath_mage_shield_of_the_scion",
+      "runtime_ability": "ot_skywrath_mage_shield_of_the_scion",
+      "script_file": "units/abilities/ot_overhaul_innates.lua",
+      "birth_slot": "innate0",
+      "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE | DOTA_ABILITY_BEHAVIOR_INNATE_UI | DOTA_ABILITY_BEHAVIOR_NOT_LEARNABLE",
+      "texture": "skywrath_mage_shield_of_the_scion",
+      "vals": {
+        "bonus_intelligence": 2,
+        "armor_per_stack": 1.5,
+        "stack_duration": 12,
+        "max_stacks": 15,
+        "icd": 0.5,
+        "hero_stacks": 2,
+        "creep_stacks": 1
+      },
+      "en": [
+        "Shield of the Scion",
+        "[trigger]Damaging enemies with hero spells[/] grants %hero_stacks% stacks against heroes, elites or bosses and %creep_stacks% stack against creeps, [limit]once every %icd%s[/]. Each stack grants [effect]+%bonus_intelligence% temporary Intelligence and +%armor_per_stack% armor[/] for %stack_duration%s, [limit]up to %max_stacks% stacks[/]."
+      ]
+    }
+  ]
+}

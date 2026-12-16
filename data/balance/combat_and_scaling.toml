@@ -1,0 +1,344 @@
+# Combat, optional mechanics and attribute scaling
+# [server] stays out of the HUD. [shared] feeds the server and HUD.
+
+[server]
+# PROGRESSIVE and ROUND_SCALED use the slot order below. Use positive whole
+# encounter indices in nondecreasing order. Shorten a list to remove its last slots.
+# OFF disables ordinary gear. FULL_6 fills every available slot. Boss relics
+# are independent. Leaders and twins each get their own ordinary loadout.
+enemyLoadoutMode = "PROGRESSIVE"
+enemySlotUnlockRounds = [1, 3, 6, 11, 16, 22]
+# The opening pair showcases its signature. Later pairs add ordinary items.
+enemyBossSlotUnlockRounds = [8, 9, 10, 11, 16, 22]
+enemyNeutralUnlockRounds = [8, 16]
+enemyCmBaseHpFloor = 540
+# Ordinary hero encounters only. Minimum encounter indices before
+# tier/act item budgets apply. Use 1 for immediate availability, 0 to disable.
+enemyCmEquipmentFromRound = 3
+enemyCmUpgradesFromRound = 8
+# First encounter for free Heart passives and zero-stat Scepter/Shard grants.
+# Nonnegative whole indices, 0 disables the free source. Purchased items
+# and signature relics remain independent. Rank is capped by the ability.
+enemyCmHeartFromRound = 13
+enemyBossHeartFromRound = 13
+enemyBossUpgradesFromRound = 13
+# Enemy hero levels at which R gains a rank, up to its native maximum.
+# Use an empty list to leave R untrained. Innates keep their own progression.
+enemyCmUltimateLevels = [6, 11, 16, 21]
+# Flat unit-catalog baselines only. Actual hero encounters use the selected
+# hero and the tier scaling table. HP must be positive, attack nonnegative.
+commanderCatalogStats = { hp = 600, attack = 55, armor = 3 }
+
+# Minimum damage in HP for ordinary damage listeners. Use a nonnegative number.
+# Zero disables filtering. Effects that count every hit opt in to smaller hits.
+damageEventThreshold = 15
+# Engine safety floor in seconds for flat BAT reductions. Must lie in (0, 1].
+batEngineSafetyFloor = 0.25
+# Fraction of omnivamp applied to spells, 0 to disable and 1 for full recovery.
+spellOmnivampShare = 0.75
+# Damage as a percentage of maximum health for the zero-mana proc. Zero disables it.
+zeroManaHealthPct = 18
+
+# Maledict against non-hero creatures. Total maximum HP percent by rank,
+# from 0 to 100, split evenly over all bursts. Zero leaves only the DoT.
+creatureMaledictBurstPct = [24, 32, 40, 48]
+
+# Commander hits mark at most one enemy per interval. Times in seconds.
+# Set duration to 0 to disable the mark. Amplification is in percentage points.
+focusMarkDurationSec = 8.0
+focusMarkIntervalSec = 0.25
+focusMarkAmpPct = 14
+
+# Isolated optional mechanics — all disabled by default in the trimmed build.
+# Set a flag to true to re-enable that subsystem in runtime code.
+[server.optionalMechanics]
+twinBossesEnabled = false
+amonDirectorEnabled = false
+mirageDuelEnabled = false
+
+# Commander respawns are uncapped. Item Potency only affects protection time.
+[server.aegis]
+startingCharges = 3
+cleanRoundCharges = 1
+protectionSeconds = 1.5
+protectionSecondsCap = 2.5
+protectionAttrShare = 0.25
+protectionPerChargePct = 5
+protectionCapPct = 150
+protectionBonusMultiplierCap = 1.5
+
+# Tier-weighted AoE saturation for splash and delayed-AoE damage.
+# Set enabled = false to disable saturation. Full knees are nonnegative weighted target
+# counts (0 disables saturation for that caller); min multipliers lie in [0, 1]; weights >= 0.
+[server.aoeSaturation]
+enabled = true
+defaultFullKnee = 6
+defaultMinMult = 0.30
+splashFullKnee = 4
+splashMinMult = 0.25
+captainMinMult = 0.65
+tier0Weight = 0.5
+tier4Weight = 0.75
+troopWeight = 1.0
+
+# Combat summon population caps (nonnegative whole counts; 0 disables combat summons).
+[server.summonLimits]
+maxCombatSummonsDefault = 12
+liveUnitSummonCutoff = 80
+
+# The Pugna pair uses these native ability overrides. Rank one is the
+# first Act Boss encounter. Lists follow ability ranks, all values positive.
+# Cooldowns and charge recovery in seconds. Charges and hits are whole
+# counts. Damage and drain are HP per hit and HP/s respectively. Ward
+# multiplier is damage per mana spent. Structure and shard values are %.
+[server.bossAbilityValues.pugna_nether_blast]
+blast_damage = [150, 380, 460, 540]
+AbilityCooldown = 4
+AbilityCharges = 2
+AbilityChargeRestoreTime = 14
+structure_damage_mod = 75
+
+[server.bossAbilityValues.pugna_nether_ward]
+mana_multiplier = [1.25, 3.1, 3.3, 3.5]
+AbilityCastRange = 375
+attacks_to_destroy = 6
+
+[server.bossAbilityValues.pugna_life_drain]
+life_drain = [85, 300, 400]
+AbilityCooldown = 4
+shard_damage_pct_from_ward = 75
+
+[shared]
+# The Commander ledger supplies invested bonuses to both curves.
+# Starting attributes, natural growth and temporary effects stay outside the ledger.
+# Use nonnegative weights. Curves require 0 < k1 < k2, 0 < delta < gamma,
+# and nonnegative alpha and beta. Set both amplitudes to 0 to disable the curve.
+attrScalingWeights = { prim = 1.0, off = 0.35, univ = 0.62 }
+attrSpellAmpCurve = { beta = 85.0, k1 = 112.0, alpha = 62.0, gamma = 1.48, k2 = 1420.0, delta = 0.52 }
+attrItemPotencyCurve = { beta = 75.0, k1 = 99.0, alpha = 40.75, gamma = 1.14, k2 = 1350.0, delta = 0.52 }
+
+# Per-item bases, policy overrides and damage shares live with each item.
+[shared.customItemPotencyConfig]
+enabled = true
+inverseFloorRatio = 0.5
+
+# w is the attribute-derived share. For client-only damage, -1 selects the item policy.
+# Inverse categories reduce a duration, cost or other penalty toward its floor.
+[shared.customItemPotencyConfig.categories]
+proc_chance = { mode = "both", w = 0.3, cap = 85.0, round = "int" }
+crit_bonus = { mode = "offset", w = 0.35, cap = 380.0, offset = 100.0, round = "int" }
+onhit_value = { mode = "both", w = 1.0, round = "int" }
+flat_block = { mode = "both", w = 0.65, round = "int" }
+cdr_bonus = { mode = "both", w = 0.35, cap = 50.0, round = "int" }
+lifesteal_bonus = { mode = "both", w = 0.45, cap = 75.0, round = "int" }
+client_dmg = { mode = "client_only", w = -1.0, round = "int" }
+client_pct = { mode = "client_only", w = -1.0, round = "int" }
+effect = { mode = "both", w = 0.5, round = "int" }
+effect_pct = { mode = "both", w = 0.4, round = "int" }
+effect_count = { mode = "both", w = 0.3, round = "int" }
+duration = { mode = "both", w = 0.25, round = "tenths" }
+radius = { mode = "both", w = 0.25, round = "int" }
+inverse = { mode = "inverse", w = 0.3, round = "tenths" }
+inverse_count = { mode = "inverse", w = 0.3, round = "int" }
+heal_amount = { mode = "both", w = 0.55, round = "int" }
+barrier_shield = { mode = "both", w = 0.55, round = "int" }
+debuff_shred = { mode = "both", w = 0.4, round = "int" }
+
+# Default policies for engine cast parameters
+[shared.customItemPotencyConfig.castKeys]
+AbilityCooldown = { cat = "inverse" }
+AbilityManaCost = { cat = "inverse_count" }
+AbilityCastRange = { cat = "radius" }
+AbilityChargeRestoreTime = { cat = "inverse" }
+AbilityDuration = { cat = "duration" }
+
+[shared.tempAttrScaling]
+# Conversion weights applied to eligible temporary STR/AGI/INT deltas on the
+# Spell Amp and Item Potency curves:
+#   delta = curve(max(0, P + w * effectiveT)) - curve(P)
+# Set 0 to keep permanent-only curves; 1 gives temporary attributes full curve weight.
+spellAmpWeight = 1.0
+itemPotencyWeight = 1.0
+# When true, net negative temporary attribute drains clamp to 0 for curve math
+# (they still reduce ordinary Dota stats, health, mana and attack damage).
+clampNegativeToZero = true
+
+# Engine settings (vanilla 1x Dota 2 scale). Percentages are 0–100, 0 removes the base defense.
+# Attack speed is a positive engine setting, independent of BAT and proc rates.
+# hpRegenPerStr and manaRegenPerInt are Valve 7.42a built-in gameplay rates
+# (server.dll hardcodes 0.1 HP/s per STR and 0.05 MP/s per INT) passed through as-is.
+# Rates are nonnegative, zero removes a contribution. Armor is an exact ratio.
+[server.numericRules]
+baseMagicResistancePct = 0
+innateMeleeBlockPct = 0
+maximumAttackSpeed = 10000
+baseHealth = 200
+baseMana = 75
+trainingPerRank = 2.5
+hpPerStr = 20
+hpRegenPerStr = 0.1
+manaPerInt = 12
+manaRegenPerInt = 0.05
+primaryDamage = 1
+universalDamage = 0.45
+armorNumerator = 1
+armorDenominator = 6
+speedPerAgi = 1
+# Nonnegative gameplay HP threshold. Hits with post-mitigation damage below
+# damageCarryCutoff accumulate exact fractional carry; hits at or above it skip
+# new carry writes (flushing any prior banked carry once). Set 0 to disable.
+damageCarryCutoff = 0
+
+# Vanilla 1x HP and damage amounts. Zero disables the corresponding grant.
+[server.combatAmounts]
+telemetryHealthReference = 2800
+zeroManaBossDamageCap = 420
+zeroManaBreakBase = 28
+zeroManaBreakPerRank = 12
+lethalDamageBuffer = 10000
+# Caps on native execution spells when targeting creatures.
+arrowDamageCap = 500
+hookDamageCap = 450
+frostbiteAncientBase = 45
+frostbiteAncientPerRank = 15
+
+# Flat mana in vanilla 1x units. Reference costs must be positive and ordered.
+# Gains and eligibility threshold are nonnegative. Ratios, scales and
+# the per-attacker interval (seconds) are independent of resource units.
+[server.manaGain]
+referenceMin = 100
+reference = 160
+referenceMax = 420
+minimum = 0.5
+hurtMax = 68
+attackMax = 52
+attackBase = 24
+attackDamageCap = 34
+# Flat mana per second. Zero disables only the grant, not aura updates.
+ordinaryPerSec = 10
+milestonePerSec = 12
+# Floors for enemies. Zero removes a floor.
+eliteActiveMinimum = 850
+eliteActiveFill = 340
+hurtManaFraction = 0.22
+hurtDamageRatio = 0.13
+attackDamageRatio = 0.07
+hurtScaleMin = 0.75
+hurtScaleMax = 1.85
+attackScaleMin = 0.8
+attackScaleMax = 1.75
+attackInterval = 0.18
+
+
+# Fraction of the committed attribute Spell Amp retained by this inflictor.
+# 0 removes the attribute portion, 1 restores the full share. Omit an ordinary
+# skill for the full share. Direct Spell Amp and Item Potency stay independent.
+[server.abilityAttrAmpShare]
+enigma_midnight_pulse = 0.0
+necrolyte_heartstopper_aura = 0.0
+zuus_static_field = 0.0
+life_stealer_feast = 0.0
+huskar_life_break = 0.0
+elder_titan_earth_splitter = 0.0
+winter_wyvern_arctic_burn = 0.0
+necrolyte_reapers_scythe = 0.0
+viper_predator = 0.0
+bloodseeker_bloodrage = 0.0
+ot_bloodseeker_bloodrage = 0.0
+ot_innate_iron_retaliation = 0.0
+ot_innate_solar_pulse = 0.0
+phoenix_dying_light = 0.1
+phoenix_sun_ray = 0.15
+ot_phoenix_sun_ray = 0.15
+doom_bringer_infernal_blade = 0.15
+abyssal_underlord_firestorm = 0.15
+ringmaster_impalement = 0.15
+kez_raptor_dance = 0.15
+bloodseeker_rupture = 0.15
+witch_doctor_maledict = 0.15
+venomancer_noxious_plague = 0.2
+death_prophet_spirit_siphon = 0.2
+sandking_caustic_finale = 0.2
+jakiro_liquid_fire = 0.2
+ot_jakiro_liquid_fire = 0.2
+obsidian_destroyer_arcane_orb = 0.35
+obsidian_destroyer_sanity_eclipse = 0.35
+silencer_glaives_of_wisdom = 0.35
+skywrath_mage_arcane_bolt = 0.35
+morphling_adaptive_strike_agi = 0.35
+centaur_stampede = 0.35
+ot_centaur_stampede = 0.35
+centaur_return = 0.35
+pudge_dismember = 0.35
+disruptor_electromagnetic_repulsion = 0.35
+nyx_assassin_jolt = 0.35
+ot_innate_soul_eater_rite = 0.35
+ot_innate_spellblade_surge = 0.35
+ot_innate_pack_resonance = 0.35
+ot_innate_vanguard_disruption = 0.35
+centaur_double_edge = 0.4
+silencer_last_word = 0.4
+largo_frogstomp = 0.4
+shredder_whirling_death = 0.5
+ot_monkey_king_wukongs_command = 0.4
+gyrocopter_flak_cannon = 0.45
+lina_fiery_soul = 0.45
+ot_puck_phase_shift = 0.45
+ot_shredder_timber_chain = 0.5
+ot_earth_spirit_geomagnetic_grip = 0.5
+pangolier_gyroshell = 0.5
+omniknight_hammer_of_purity = 0.45
+kez_kazurai_katana = 0.45
+batrider_smoldering_resin = 0.5
+death_prophet_witchcraft = 0.5
+
+# Creature-only spell rules. All flat values use vanilla 1x combat units.
+# Per-rank terms multiply the trained rank. Zero disables a component.
+# The special's own value takes precedence whenever that field exists.
+[server.heroCombat]
+cullingBase = 175
+cullingPerRank = 75
+cullingSurplus = 500
+enchantDamage = 90
+enchantPerRank = 55
+assumptionMinimum = 25
+unownedWardBase = 75
+hauntDamage = 90
+hauntPerRank = 60
+reflectionMinimum = 45
+maledictBase = 8
+maledictPerRank = 8
+protectedPactBase = 125
+protectedPactPerRank = 75
+protectedCreepBase = 220
+protectedCreepPerRank = 90
+duelRestorePerRank = 10
+coilInitialMinimum = 125
+coilBreakMinimum = 150
+
+# Vanilla 1x mana per INT, positive (casterManaPerInt is derived from
+# numericRules.manaPerInt). Ability coefficients over the threshold use damage
+# per attribute, others use damage per mana.
+[server.eclipse]
+targetManaPerInt = 24
+targetIntLimit = 0.6
+statMultiplierThreshold = 1.5
+
+# Priority order follows UNIT_DR_BIT_* in core/unit_state_soa.ts.
+# These are per-mechanic percentages in [0,100]. Zero removes a contribution.
+[server.damageReduction]
+combinedCapPct = 82
+defaultSelfCapPct = 55
+priorityRawPct = [55, 25, 40, 55, 40, 28, 25, 16, 18, 78, 40, 36, 68]
+prioritySelfPct = [55, 25, 40, 55, 40, 28, 25, 16, 18, 55, 28, 34, 58]
+
+# Attribute-equivalent item inputs when a carrier has no hero stats.
+# Minimum and maximum are in vanilla 1x attribute points. The factors multiply
+# the sum of minimum and maximum attack damage. Zero removes the contribution.
+[server.itemAttributeBasis]
+allMinimum = 60
+allPerAttackSum = 0.6
+primaryMinimum = 80
+primaryMaximum = 320
+primaryPerAttackSum = 0.25
+universalShare = 0.45

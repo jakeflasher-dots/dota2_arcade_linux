@@ -1,0 +1,11 @@
+"Layer0"
+{
+    "shader"                "global_lit_simple.vfx"
+    "F_FULLBRIGHT"          "1"
+    "F_PAINT_VERTEX_COLORS" "1"
+    "F_SPECULAR"            "0"
+    "F_DO_NOT_CAST_SHADOWS" "1"
+    "F_DO_NOT_REFLECT"      "1"
+    "g_vColorTint"          "[1.000000 1.000000 1.000000 0.000000]"
+    "TextureColor"          "[1.000000 1.000000 1.000000 1.000000]"
+}

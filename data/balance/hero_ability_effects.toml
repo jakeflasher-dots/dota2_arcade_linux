@@ -1,0 +1,27 @@
+# Each trained rank after the first adds this percentage of the listed amount.
+# 0 disables rank scaling. Barrier lifetime (seconds) and pulse radius (units) must be positive.
+rank_bonus_pct = 25
+barrier_seconds = 5
+pulse_radius = 550
+
+# Rank-one bonuses for non-innate basic/ultimate passives. Attack, speed, move, armor and area are flat,
+# regen is HP/s. Evade and status are percentage points. Values must be positive. Remove a field to
+# disable it, or remove the entire row together with its {effect} card reference.
+# Native stat suppression is independent and remains in effect.
+[passives]
+bristleback_warpath = { attack = 28, move = 12 }
+huskar_berserkers_blood = { speed = 28, regen = 9 }
+monkey_king_jingu_mastery = { attack = 18 }
+shredder_reactive_armor = { armor = 5, regen = 8 }
+troll_warlord_fervor = { speed = 30 }
+
+# Exactly one positive rank-one amount per cast. Heal and barrier use HP,
+# pulse deals physical damage around a friendly target or the caster.
+[casts]
+invoker_alacrity = { pulse = 150 }
+legion_commander_press_the_attack = { heal = 140 }
+ogre_magi_bloodlust = { pulse = 160 }
+spirit_breaker_bulldoze = { barrier = 160 }
+terrorblade_demon_zeal = { pulse = 200 }
+troll_warlord_rampage = { pulse = 200 }
+ursa_enrage = { barrier = 260 }

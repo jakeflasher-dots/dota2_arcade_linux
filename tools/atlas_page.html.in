@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotus Ascent · Switchback 24</title>
+<style>
+:root {
+    color-scheme:light dark;
+    --foreground:light-dark(#142d32,#e4f0ef);
+    --background:light-dark(#fafaf6,#10252f);
+    --viz-series-1:light-dark(#007564,#63debe);
+    --viz-series-2:light-dark(#a6421a,#ffb575);
+    --viz-series-3:light-dark(#3f59a4,#a4bcff);
+    --rule:color-mix(in srgb,var(--foreground) 21%,var(--background));
+}
+body {margin:0; color:var(--foreground); background:var(--background); font:15px/1.55 system-ui,sans-serif}
+main {max-width:780px; margin:auto; padding:24px clamp(8px,2vw,20px)}
+header {font-size:12px; color:var(--viz-series-1); letter-spacing:.14em; font-weight:600; margin-bottom:6px}
+h3 {font-size:1.55rem; margin:0; padding-bottom:12px; border-bottom:1px solid var(--rule)}
+.viz-controls,.viz-row {display:flex; align-items:center; flex-wrap:wrap; gap:9px 18px}
+.form-label {display:flex; align-items:center; gap:10px; font-size:14px}
+.form-select {font:inherit; font-weight:500; color:inherit; border:1px solid var(--rule); border-radius:6px; background:var(--background); padding:7px 10px}
+.text-small,.trail-summary {font-size:14px}
+.trail-summary {color:color-mix(in srgb,var(--foreground) 82%,var(--background))}
+.viz-row {padding:8px 0; border-top:1px solid var(--rule)}
+.cursor-interaction,select {cursor:pointer}
+footer {padding:12px 0; border-top:1px solid var(--rule); font-size:13px}
+@media (pointer:coarse) {select.form-select {min-height:44px; font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>LOTUS ASCENT / SWITCHBACK 24</header>
+__VIEW__
+<footer>Read from the trailhead (S) up to the Black Dragon (B) and throne (T). Select a stop to see the next three tiers. The two encounter layouts share every connection.</footer>
+</main>
+</body>
+</html>

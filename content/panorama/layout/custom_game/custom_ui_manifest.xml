@@ -1,0 +1,6 @@
+<root>
+    <Panel>
+        <CustomUIElement type="HeroSelection" layoutfile="file://{resources}/layout/custom_game/commander_select.xml" />
+        <CustomUIElement type="Hud" layoutfile="file://{resources}/layout/custom_game/lotus.xml" />
+    </Panel>
+</root>

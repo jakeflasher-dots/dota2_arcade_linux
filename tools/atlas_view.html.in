@@ -1,0 +1,226 @@
+<div id="lotus-trail-map">
+<style>
+#lotus-trail-map {
+    --flow: var(--viz-series-1);
+    --back: var(--viz-series-2);
+    --trail: var(--viz-series-3);
+    --ink: color-mix(in srgb, var(--foreground) 81%, var(--background));
+    --line: color-mix(in srgb, var(--foreground) 41%, var(--background));
+    display:grid;
+    gap:10px;
+}
+#lotus-trail-map .trail-summary { line-height:1.55; min-height:2.9em }
+#lotus-trail-map .trail-label { display:inline-flex; align-items:center; gap:5px }
+#lotus-trail-map .trail-line { width:20px; border-top:3px solid var(--flow) }
+#lotus-trail-map .trail-line.reverse { border-color:var(--back); border-top-style:dashed }
+#lotus-trail-map .trail-drawing { display:block; width:100%; overflow:visible; font-variant-numeric:tabular-nums }
+#lotus-trail-map .trail-drawing text { font-family:inherit; font-weight:500; pointer-events:none }
+#lotus-trail-map .stop { touch-action:manipulation }
+#lotus-trail-map .stop:hover .outline { stroke:var(--foreground); stroke-width:2.6px }
+#lotus-trail-map [hidden] { display:none }
+</style>
+<h3>Crossing the mountain</h3>
+<div class="viz-controls">
+    <label class="form-label">View
+        <select class="form-select" id="lotus-display">
+            <option value="switch">Four crossings</option><option value="full">All four in one run</option>
+            <option value="reach">Next three tiers</option>
+            <option value="H">Most heroes</option><option value="C">Most creeps</option><option value="E">Most courier events</option>
+        </select>
+    </label>
+    <label class="form-label" id="lotus-focusbox">Scout
+        <select class="form-select" id="lotus-stop"></select>
+    </label>
+    <label class="form-label" id="lotus-seedbox" hidden>Encounters
+        <select class="form-select" id="lotus-seed"><option value="0">Layout A</option><option value="1">Layout B</option></select>
+    </label>
+</div>
+<div class="trail-summary tabular-nums" aria-live="polite" id="lotus-detail"></div>
+<div class="viz-row text-small" id="lotus-key">
+    <span class="trail-label"><span class="trail-line"></span>Eastbound</span>
+    <span class="trail-label"><span class="trail-line reverse"></span>Westbound</span>
+    <span>● Fork</span><span>○ One exit</span>
+</div>
+<div class="viz-row text-small" id="lotus-types" hidden>
+    <span>C · Creep</span><span>H · Hero</span><span>E · Courier event</span>
+</div>
+<svg class="trail-drawing" id="lotus-plan" role="img" aria-label="Climb from the trailhead at the bottom to the Black Dragon and throne at the top."></svg>
+<script type="application/json" id="lotus-data">__ATLAS__</script>
+<script>
+(() => {
+    const host = document.getElementById("lotus-trail-map")
+    const find = id => host.querySelector("#lotus-"+id)
+    const {graph, traversals} = JSON.parse(find("data").textContent)
+    const {rows,links,examples} = graph
+    const mode = find("display"), stop = find("stop"), seed = find("seed")
+    const drawing = find("plan")
+    const kinds = {C:"creeps",H:"heroes",E:"courier events"}
+    const accents = ["var(--flow)", "var(--back)", "var(--trail)"]
+    const bg = "var(--background)", ink = "var(--ink)"
+    const accent = index => accents[index % accents.length]
+    const metrics = n => n.toLocaleString("en-US")
+    const nodeIndex = new Map()
+    rows.forEach((row,i) => row.forEach((v,j) => {
+        nodeIndex.set(v,[i,j])
+        stop.add(new Option(({S:"S · Trailhead",B:"B · Black Dragon",T:"T · Throne"})[v] || v,v))
+    }))
+    const first = traversals.paths[0][0]
+    stop.insertBefore(new Option("Select a stop", ""),stop.firstChild)
+    if(!examples.length) for(const option of mode.options) if(Object.hasOwn(kinds,option.value)) option.disabled=true
+    const exampleMode = () => Object.hasOwn(kinds,mode.value)
+    const vector = (el,attrs,content) => {
+        const node = document.createElementNS("http://www.w3.org/2000/svg",el)
+        for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,String(v))
+        if(content !== undefined) node.textContent = content
+        drawing.append(node)
+        return node
+    }
+    function draw() {
+        const width = Math.floor(drawing.getBoundingClientRect().width)
+        if(width < 1) return
+        const short = width < 500, modeKey = mode.value
+        const typed = exampleMode()
+        const demo = examples[+seed.value]
+        const marks = new Map(), roads = new Map()
+        const edge = (v,w) => JSON.stringify([v,w])
+        function mark(path,group) {
+            path.forEach((v,i) => {
+                marks.set(v,group)
+                if(i>0) roads.set(edge(path[i-1],v),group)
+            })
+        }
+        let info
+        if(typed) {
+            const route = demo.best[modeKey]
+            mark(route.path,0)
+            const [c,h,e] = route.counts
+            const tally = Object.entries({C:c,H:h,E:e}).map(([key,n])=>
+                n+" "+(n===1?{C:"creep",H:"hero",E:"courier event"}[key]:kinds[key])).join(" · ")
+            info = tally+" — "+(route.ties===1?"The only route":"One of "+metrics(route.ties)+" routes")+" with the most "+kinds[modeKey]+"."
+        } else if(modeKey === "switch" || modeKey === "full") {
+            if(modeKey === "full") mark(traversals.example,2)
+            traversals.paths.forEach(p => mark(p,nodeIndex.get(p[0])[1]===0 ? 0 : 1))
+            info = modeKey==="full" ? "One of "+metrics(traversals.combined)+" routes that visit all four crossings on the way to the throne." :
+                traversals.paths.map(p=>p[0]+" → "+p[p.length-1]+" ("+(p.length-1)+" steps)").join("  ·  ")
+        } else {
+            const src=stop.value || first
+            stop.value=src
+            let layer=[src]
+            marks.set(src,2)
+            const reach=[]
+            for(let step=0;step<3;step++) {
+                const next = new Set()
+                for(const v of layer) for(const w of links[v]) {
+                    next.add(w)
+                    marks.set(w,step)
+                    roads.set(edge(v,w),step)
+                }
+                if(!next.size) break
+                layer=[...next]
+                reach.push("+"+(step+1)+"  "+layer.join(", "))
+            }
+            info="From "+src+"  ·  "+(reach.join("  /  ") || "You have reached the throne.")
+        }
+        find("detail").textContent=info
+        find("key").hidden=typed || modeKey==="reach"
+        find("types").hidden=!typed
+        find("focusbox").hidden=typed
+        find("seedbox").hidden=!typed
+        if(modeKey!=="reach") stop.value=""
+        const coarse=matchMedia("(pointer:coarse)").matches
+        const pitch=coarse?45:short?31:34, head=41
+        const height=head+pitch*(rows.length-1)+18
+        const left=short?31:93, right=short?73:111
+        const space=width-left-right
+        const centers=new Map(), h=short?11:13
+        const typeLabel={S:"S",B:"B",T:"T"}
+        const regions=graph.districts
+        const yFor=i=>head+(rows.length-i-1)*pitch
+        drawing.setAttribute("viewBox","0 0 "+width+" "+height)
+        drawing.setAttribute("height",height)
+        drawing.replaceChildren()
+        const label=(x,y,s,c=ink,size=h)=>vector("text",{x,y:y+size*.35,"font-size":size,"text-anchor":"middle",fill:c},s)
+        const rowX=short?12:65
+        label(rowX,11,"Tier")
+        label(width-right*.74,11,"Stops")
+        label(width-right*.22,11,"Exits")
+        label(left+space/2,11,short?"W     ↑ Ascent     E":"West       ↑ Climb north       East")
+        const stripes = [...new Set(graph.regions.slice(1,-2))]
+        stripes.forEach((area,i)=>{
+            const a=yFor(graph.regions.lastIndexOf(area))-pitch*.5
+            const b=yFor(graph.regions.indexOf(area))+pitch*.5
+            if(i%2) vector("rect",{x:0,y:a,width,height:b-a,fill:"color-mix(in srgb, var(--foreground) 4%, var(--background))"})
+            if(!short) label(20,(a+b)/2,regions[area] || area)
+                .setAttribute("transform","rotate(-90 20 "+(a+b)/2+")")
+        })
+        rows.forEach((row,i)=>{
+            const y=yFor(i), step=Math.min(short?56:90,space/row.length)
+            const bend=i&&i<rows.length-2?Math.sin(i*.62)*Math.min(space*.034,15):0
+            label(rowX,y,typeLabel[row[0]] || String(i).padStart(2,"0"))
+            label(width-right*.74,y,row.length)
+            label(width-right*.22,y,row.reduce((n,k)=>n+links[k].length,0))
+            row.forEach((k,j)=>centers.set(k,[left+space/2+(j-(row.length-1)*.5)*step+bend,y]))
+        })
+        const tint=(a,b)=>"color-mix(in srgb, "+a+" "+b+"%, var(--background))"
+        for(const [v,[x,y]] of centers) for(const w of links[v]){
+            const [u,z]=centers.get(w)
+            const group=roads.get(edge(v,w))
+            const lit=group!==undefined
+            const dashed=group===1&&(modeKey==="switch"||modeKey==="full")
+            const color=lit?accent(group):"var(--line)"
+            vector("line",{x1:x,y1:y,x2:u,y2:z,stroke:color,"stroke-width":lit?3.1:1.4,"stroke-dasharray":dashed?"6 3":"none"})
+        }
+        for(const [v,[x,y]] of centers) {
+            const active=marks.has(v)
+            const selected=modeKey==="reach"&&stop.value===v
+            const fork=links[v].length>1
+            const tone=active?accent(marks.get(v)):ink
+            const radius=short?9.5:10.7
+            const g=vector("g",{transform:"translate("+x+" "+y+")",class:"stop cursor-interaction"})
+            const circle=(r,fill,stroke="none",weight=0,cls="")=>{
+                const dot=vector("circle",{r,fill,stroke,"stroke-width":weight,class:cls})
+                g.append(dot)
+            }
+            circle(radius,bg)
+            const filled=!typed && fork
+            circle(radius,filled?ink:active?tint(tone,19):bg,active?tone:"var(--line)",active?2.5:1.25,"outline")
+            if(selected) circle(radius+3.4,"none",ink,1.3)
+            const text=label(0,0,typeLabel[v] || (typed ? demo.labels[v] : v.slice(2)),filled?bg:ink,h)
+            g.append(text)
+            circle(Math.min(coarse?22:15,space/rows[nodeIndex.get(v)[0]].length*.49),"transparent")
+            g.addEventListener("click",()=>{
+                mode.value="reach"
+                stop.value=v
+                refresh()
+            })
+        }
+    }
+    function refresh(){
+        draw()
+        const state={mode:mode.value,stop:stop.value,sample:seed.value}
+        window.openai?.setWidgetState?.({modelContent:state,privateContent:null})?.catch(()=>{})
+    }
+    function restore(state) {
+        const s=state?.modelContent
+        mode.value=Array.from(mode.options).some(o=>o.value===s?.mode&&!o.disabled)?s.mode:"switch"
+        stop.value=nodeIndex.has(s?.stop)?s.stop:first
+        seed.value=s?.sample==="1"?"1":"0"
+        draw()
+    }
+    mode.addEventListener("change",refresh)
+    stop.addEventListener("change",()=>{mode.value="reach";refresh()})
+    seed.addEventListener("change",refresh)
+    window.addEventListener("openai:set_globals",e=>{
+        if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)
+    })
+    let lastWidth=0
+    new ResizeObserver(entries=>{
+        const w=Math.floor(entries[0].contentRect.width)
+        if(w===lastWidth)return
+        lastWidth=w
+        requestAnimationFrame(draw)
+    }).observe(drawing)
+    restore(window.openai?.widgetState)
+})()
+</script>
+</div>

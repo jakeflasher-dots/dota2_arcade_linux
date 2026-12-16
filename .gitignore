@@ -1,0 +1,65 @@
+# Python, Virtualenv, Caches & Node Toolchain
+.venv/
+.cache/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Standalone local research archives & raw asset sandboxes (kept on disk, untracked in git)
+research/
+assets/
+assets_in_use/
+
+# Runtime state, logs, temporary VPK builds, and session mailboxes
+*.vpk.building
+*.partial
+*.raw.log
+.ahb-operation.lock
+settings.local.json
+runtime/
+logs/
+save_data/
+/profiling/
+
+# Local tools and game intermediates
+.ruff_cache/
+tmp/
+/content/maps/*_*_*.dmx
+/content/maps/*.kv2.vmap
+/game/**/*.vpk.lock
+/game/**/readonly_tools_asset_info.bin
+/game/tools_asset_info.bin
+/game/tools_thumbnail_cache.sqlite3*
+/game/scripts/ahb_*/
+/game/scripts/aghs_http_bridge.txt
+/game/scripts/lkv/
+**/scripts/lkv/
+
+# Generated addon resources
+/content/maps/
+/content/panorama/layout/custom_game/lotus.xml
+/content/panorama/layout/custom_game/commander_select.xml
+/content/panorama/styles/custom_game/fonts_generated.css
+/content/panorama/styles/custom_game/relics_generated.css
+/content/panorama/styles/custom_game/symbols_generated.css
+/content/panorama/images/custom_game/lotus_symbols/
+/content/panorama/scripts/
+/src/vscripts/shared/*_generated.ts
+/src/vscripts/data/*_generated.ts
+/src/vscripts/units/data/*.d.ts
+/src/panorama/generated/
+/src/vscripts/scenery_generated.ts
+/game/maps/
+/game/materials/
+/game/particles/
+/game/panorama/
+/game/resource/addon_english.txt
+/game/models/ot_hitbox_units/
+/game/scripts/npc/*.txt
+/game/scripts/npc/units/*.kv
+/game/scripts/shops.txt
+/game/scripts/vscripts/**/*.lua
+!/game/scripts/vscripts/modifier_lotus_traveler.lua
+!/game/scripts/vscripts/lkv_store.lua
+/exceptions.txt

@@ -1,0 +1,274 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/dotastyles.vcss_c" />
+        <include src="file://{resources}/styles/custom_game/fonts_generated.css" />
+        <include src="file://{resources}/styles/custom_game/commander_select.css" />
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/custom_game/commander_select.js" />
+    </scripts>
+    <Panel class="Climbers" hittest="false">
+        <Panel id="Draft" hittest="true" acceptsfocus="true">
+            <Panel class="Shade" hittest="false" />
+            <Panel id="Folio">
+                <Panel id="Ribbon">
+                    <Panel class="Masthead">
+                        <Label class="Kicker" text="LOTUS ASCENT" />
+                        <Label class="Headline" text="Choose a Commander" />
+                    </Panel>
+                    <Label id="Matches" />
+                    <Panel class="Tabs">
+                        <Button id="Any" class="Chip" acceptsfocus="false" hittestchildren="false"><Label text="All" /></Button>
+                        <Button id="Melee" class="Chip" acceptsfocus="false" hittestchildren="false"><Label text="Melee" /></Button>
+                        <Button id="Ranged" class="Chip" acceptsfocus="false" hittestchildren="false"><Label text="Ranged" /></Button>
+                    </Panel>
+                    <TextEntry id="Query" placeholder="Search by name or #UID" />
+                    <Button id="Clear" class="Clear" acceptsfocus="false" hittestchildren="false"><Label text="Clear" /></Button>
+                </Panel>
+                <Panel id="Pages">
+                    <Panel id="Roster">
+                        <Panel class="Pair">
+                            <Panel class="House STR">
+                                <Panel class="HouseHeading">
+                                    <Image class="Attribute" src="s2r://panorama/images/primary_attribute_icons/mini_primary_attribute_icon_strength_psd.vtex" />
+                                    <Label text="Strength" class="HouseName" />
+                                    <Label id="CountSTR" class="HouseCount" />
+                                </Panel>
+                                <Panel class="Portraits">
+                                    <!-- STR -->
+                                </Panel>
+                            </Panel>
+                            <Panel class="House AGI">
+                                <Panel class="HouseHeading">
+                                    <Image class="Attribute" src="s2r://panorama/images/primary_attribute_icons/mini_primary_attribute_icon_agility_psd.vtex" />
+                                    <Label text="Agility" class="HouseName" />
+                                    <Label id="CountAGI" class="HouseCount" />
+                                </Panel>
+                                <Panel class="Portraits">
+                                    <!-- AGI -->
+                                </Panel>
+                            </Panel>
+                        </Panel>
+                        <Panel class="Pair LastPair">
+                            <Panel class="House INT">
+                                <Panel class="HouseHeading">
+                                    <Image class="Attribute" src="s2r://panorama/images/primary_attribute_icons/mini_primary_attribute_icon_intelligence_psd.vtex" />
+                                    <Label text="Intelligence" class="HouseName" />
+                                    <Label id="CountINT" class="HouseCount" />
+                                </Panel>
+                                <Panel class="Portraits">
+                                    <!-- INT -->
+                                </Panel>
+                            </Panel>
+                            <Panel class="House ALL">
+                                <Panel class="HouseHeading">
+                                    <Image class="Attribute" src="s2r://panorama/images/primary_attribute_icons/mini_primary_attribute_icon_all_psd.vtex" />
+                                    <Label text="Universal" class="HouseName" />
+                                    <Label id="CountALL" class="HouseCount" />
+                                </Panel>
+                                <Panel class="Portraits">
+                                    <!-- ALL -->
+                                </Panel>
+                            </Panel>
+                        </Panel>
+                    </Panel>
+                    <Panel id="Profile">
+                        <Panel id="Identity">
+                            <DOTAHeroImage id="Portrait" heroimagestyle="portrait" heroname="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                            <Panel class="Details">
+                                <Panel class="Byline">
+                                    <Label id="Code" />
+                                    <Label id="Role" />
+                                    <Label id="Inspect" text="PREVIEW" />
+                                </Panel>
+                                <Label id="Name" />
+                                <Panel id="Skills">
+                                    <Panel class="Skill" id="Skill0" hittest="true" hittestchildren="false">
+                                        <DOTAAbilityImage id="Art0" abilityname="" />
+                                        <Image id="Alias0" visible="false" />
+                                        <Label text="Q" />
+                                    </Panel>
+                                    <Panel class="Skill" id="Skill1" hittest="true" hittestchildren="false">
+                                        <DOTAAbilityImage id="Art1" abilityname="" />
+                                        <Image id="Alias1" visible="false" />
+                                        <Label text="W" />
+                                    </Panel>
+                                    <Panel class="Skill" id="Skill2" hittest="true" hittestchildren="false">
+                                        <DOTAAbilityImage id="Art2" abilityname="" />
+                                        <Image id="Alias2" visible="false" />
+                                        <Label text="E" />
+                                    </Panel>
+                                    <Panel class="Skill" id="Skill3" hittest="true" hittestchildren="false">
+                                        <DOTAAbilityImage id="Art3" abilityname="" />
+                                        <Image id="Alias3" visible="false" />
+                                        <Label text="R" />
+                                    </Panel>
+                                    <Panel class="Skill" id="Skill4" hittest="true" hittestchildren="false">
+                                        <DOTAAbilityImage id="Art4" abilityname="" />
+                                        <Image id="Alias4" visible="false" />
+                                        <Label text="Innate" />
+                                    </Panel>
+                                </Panel>
+                            </Panel>
+                        </Panel>
+                        <Panel id="Build">
+                            <Panel id="Presets">
+                                <Button id="Preset0" class="Chip" acceptsfocus="false" hittestchildren="false"><Label id="PresetName0" /></Button>
+                                <Button id="Preset1" class="Chip" acceptsfocus="false" hittestchildren="false"><Label id="PresetName1" /></Button>
+                                <Button id="Preset2" class="Chip" acceptsfocus="false" hittestchildren="false"><Label id="PresetName2" /></Button>
+                                <Button id="Preset3" class="Chip" acceptsfocus="false" hittestchildren="false"><Label id="PresetName3" /></Button>
+                                <Button id="Preset4" class="Chip" acceptsfocus="false" hittestchildren="false"><Label id="PresetName4" /></Button>
+                                <Button id="Preset5" class="Chip" acceptsfocus="false" hittestchildren="false"><Label id="PresetName5" /></Button>
+                            </Panel>
+                            <Panel id="Primary">
+                                <Label text="Primary attribute" class="GroupTitle" />
+                                <Button id="Primary0" class="Chip" acceptsfocus="false" hittestchildren="false"><Label text="Native" /></Button>
+                                <Button id="Primary1" class="Chip" acceptsfocus="false" hittestchildren="false"><Label text="STR" /></Button>
+                                <Button id="Primary2" class="Chip" acceptsfocus="false" hittestchildren="false"><Label text="AGI" /></Button>
+                                <Button id="Primary3" class="Chip" acceptsfocus="false" hittestchildren="false"><Label text="INT" /></Button>
+                                <Button id="Primary4" class="Chip" acceptsfocus="false" hittestchildren="false"><Label text="ALL" /></Button>
+                            </Panel>
+                            <Panel class="Line">
+                                <Label class="GroupTitle" text="Base stats" />
+                                <Label id="BaseBudget" class="Budget" />
+                            </Panel>
+                            <Panel id="BaseStats">
+                                <Panel class="Column">
+                                    <Panel class="Stat" id="Row_str">
+                                        <Label class="StatName" text="Strength" />
+                                        <Button id="Less_str" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_str" />
+                                            <Panel id="Spent_str" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_str" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_agi">
+                                        <Label class="StatName" text="Agility" />
+                                        <Button id="Less_agi" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_agi" />
+                                            <Panel id="Spent_agi" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_agi" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_int">
+                                        <Label class="StatName" text="Intelligence" />
+                                        <Button id="Less_int" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_int" />
+                                            <Panel id="Spent_int" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_int" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_hp">
+                                        <Label class="StatName" text="Health" />
+                                        <Button id="Less_hp" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_hp" />
+                                            <Panel id="Spent_hp" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_hp" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_hp_regen">
+                                        <Label class="StatName" text="HP regen" />
+                                        <Button id="Less_hp_regen" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_hp_regen" />
+                                            <Panel id="Spent_hp_regen" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_hp_regen" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                </Panel>
+                                <Panel class="Column LastColumn">
+                                    <Panel class="Stat" id="Row_atk">
+                                        <Label class="StatName" text="Attack" />
+                                        <Button id="Less_atk" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_atk" />
+                                            <Panel id="Spent_atk" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_atk" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_armor">
+                                        <Label class="StatName" text="Armor" />
+                                        <Button id="Less_armor" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_armor" />
+                                            <Panel id="Spent_armor" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_armor" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_ms">
+                                        <Label class="StatName" text="Move speed" />
+                                        <Button id="Less_ms" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_ms" />
+                                            <Panel id="Spent_ms" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_ms" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_bat">
+                                        <Label class="StatName" text="Attack time" />
+                                        <Button id="Less_bat" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_bat" />
+                                            <Panel id="Spent_bat" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_bat" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_mp_regen">
+                                        <Label class="StatName" text="Mana regen" />
+                                        <Button id="Less_mp_regen" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_mp_regen" />
+                                            <Panel id="Spent_mp_regen" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_mp_regen" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                </Panel>
+                            </Panel>
+                            <Panel class="Line">
+                                <Label class="GroupTitle" text="Growth per level" />
+                                <Label id="GrowthBudget" class="Budget" />
+                            </Panel>
+                            <Panel id="GrowthStats">
+                                    <Panel class="Stat" id="Row_str_g">
+                                        <Label class="StatName" text="STR" />
+                                        <Button id="Less_str_g" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_str_g" />
+                                            <Panel id="Spent_str_g" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_str_g" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_agi_g">
+                                        <Label class="StatName" text="AGI" />
+                                        <Button id="Less_agi_g" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_agi_g" />
+                                            <Panel id="Spent_agi_g" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_agi_g" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                                    <Panel class="Stat" id="Row_int_g">
+                                        <Label class="StatName" text="INT" />
+                                        <Button id="Less_int_g" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="−" /></Button>
+                                        <Panel class="Reading">
+                                            <Label id="Value_int_g" />
+                                            <Panel id="Spent_int_g" class="Meter" />
+                                        </Panel>
+                                        <Button id="More_int_g" class="Step" acceptsfocus="false" hittestchildren="false"><Label text="+" /></Button>
+                                    </Panel>
+                            </Panel>
+                        </Panel>
+                        <Panel id="Send">
+                            <Label id="Notice" />
+                            <Button id="Lock" acceptsfocus="false" hittestchildren="false"><Label id="Call" /></Button>
+                        </Panel>
+                    </Panel>
+                </Panel>
+            </Panel>
+        </Panel>
+    </Panel>
+</root>

@@ -1,0 +1,5 @@
+<Button id="Pick@uid@" class="Candidate" acceptsfocus="false" hittestchildren="false">
+    <Panel class="Mount">
+        <DOTAHeroImage heroname="@heroNpc@" heroimagestyle="portrait" scaling="stretch-to-fit-preserve-aspect" />
+    </Panel>
+</Button>

@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lotus Ascent · Four mountain routes</title>
+<style>
+:root{color-scheme:dark;--bg:#0b141e;--ink:#f3f1e9;--soft:#aab9c5;--border:#2e414e;--gold:#ffda8a;--a:#70e1db;--b:#ffbd75;--c:#d4a9ff;--join:#f8f6df;--step:clamp(20px,calc((100vh - 321px)/26),31px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 30% -10%,#153542 0,transparent 58%),var(--bg);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(97%,1710px);margin:auto;padding:16px 0 42px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,"Noto Serif",serif;font-weight:600;letter-spacing:.015em}
+h1{font-size:clamp(21px,2.1vw,36px);line-height:1.28}
+h2{font-size:21px}
+h3{font-size:19px}
+a{color:var(--a);text-decoration:none}
+a:hover{text-decoration:underline}
+.mast,.actions,.tools,.legend,.row,.summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mast{justify-content:space-between;margin-bottom:12px}
+.brand{display:flex;gap:12px;align-items:center}
+.seal{width:40px;height:40px;color:var(--gold)}
+.overline{font:600 10px/1.4 system-ui;letter-spacing:.22em;color:var(--gold)}
+.actions{font-size:13px;color:var(--soft);gap:20px}
+.tools{border-block:1px solid var(--border);padding:10px 0;gap:10px 18px;font-size:13px}
+label{display:flex;gap:7px;align-items:center;color:var(--soft)}
+button,select{font:inherit;color:var(--ink);background:#142631;border:1px solid #395060;border-radius:4px;padding:5px 9px;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #faf8bc;outline-offset:3px}
+#examples{margin-left:auto;background:#24363d;border-color:#85744d;color:var(--gold)}
+.legend{padding:10px 0;font-size:12px;color:var(--soft);gap:8px 17px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:inline-block;width:10px;height:10px;border:1px solid var(--ink);border-radius:50%}
+.legend i.solid{background:#e8e7d7}
+.legend i.must{transform:rotate(45deg);border-radius:1px}
+.legend i.halo{border:3px double var(--gold);width:13px;height:13px}
+.legend i.edge{height:3px;width:16px;border:0;border-radius:0;background:var(--tone)}
+.legend .tip{margin-left:auto;max-width:480px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--border);border-radius:8px;overflow:hidden}
+article{min-width:0;background:linear-gradient(180deg,var(--wash),#101d27 30%);border-right:1px solid var(--border)}
+article:last-child{border:0}
+.zone0{--ink2:#7fddba;--wash:#183734}
+.zone1{--ink2:#ff9477;--wash:#42272b}
+.zone2{--ink2:#c5b1ff;--wash:#2b2850}
+.zone3{--ink2:#70d9ee;--wash:#103949}
+.cover{position:relative;overflow:hidden;padding:12px 13px 10px;border-bottom:1px solid var(--border)}
+.cover>svg{position:absolute;inset:auto 0 0 auto;width:62%;max-width:240px;color:var(--ink2);pointer-events:none}
+.cover>*:not(svg){position:relative}
+.signature{color:var(--ink2);letter-spacing:.04em;font-size:11px;font-weight:600;text-transform:uppercase}
+.signature b{font:12px ui-monospace,monospace;letter-spacing:.05em}
+.cover p{font-size:12px;color:#c1d1d8;margin-top:3px}
+.cover p strong{color:var(--ink);font-weight:600}
+.chart{padding:0 12px;position:relative}
+.field{position:relative;height:calc(26 * var(--step) + 32px);width:100%;isolation:isolate}
+.lines{position:absolute;width:100%;height:100%;inset:0;pointer-events:none;overflow:visible}
+.band{position:absolute;display:flex;align-items:center;width:100%;pointer-events:none;left:0;transform:translateY(-50%);font:11px/1 ui-monospace,monospace;color:#879ead;justify-content:space-between}
+.band:before{content:"";position:absolute;inset:50% 20px auto;border-top:1px solid #b2ccd009;z-index:-1}
+.band.chapter:before{top:calc(50% + var(--step)/2);border-top:1px dashed #9cbec932}
+.band.chapter{color:var(--ink2)}
+.band.selected{color:var(--gold);font-weight:700}
+.link{fill:none;stroke:#718b99;stroke-width:1.26;opacity:.73;vector-effect:non-scaling-stroke}
+.link.alt{opacity:.35}
+.link.live{stroke:var(--t);opacity:1;stroke-width:2.55}
+.pin{position:absolute;transform:translate(-50%,-50%);width:22px;height:var(--step);padding:0;display:grid;place-items:center;border:0;background:transparent;z-index:3;cursor:pointer}
+.mark{display:grid;place-items:center;width:15px;height:15px;font:600 10.5px/1 ui-monospace,monospace;border-radius:50%;background:#10222f;border:1.45px solid var(--ink2);color:var(--ink2)}
+.pin.fork .mark{background:var(--ink2);color:#0a1e2b}
+.pin.term .mark{background:#1b2731;border-color:#fff1b7;color:#fff1b7;border-radius:3px;width:16px;height:16px}
+.pin.gate .mark{border-radius:2px;transform:rotate(45deg);width:14px;height:14px}
+.pin.gate .mark span{transform:rotate(-45deg)}
+.pin.faded .mark{filter:saturate(.38);color:#b0bec6;background:#10202a;border-color:#4c6575}
+.pin.faded.fork .mark{color:#d1dce4;background:#38515f}
+.pin.active .mark{background:var(--t);border-color:var(--t);color:#061b29}
+.pin.earliest .mark,.pin:hover .mark,.pin.picked .mark{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--gold);z-index:4}
+.pin:hover .mark,.pin.picked .mark{color:#131e2b;background:var(--gold);border-color:var(--gold)}
+.pin.picked .mark{box-shadow:0 0 0 1px var(--bg),0 0 0 3px var(--gold),0 0 14px #ffe9a264}
+.mark.kind{font-family:inherit;font-weight:600}
+.summary{padding:9px 13px;gap:6px;min-height:44px;background:#0b1720aa;line-height:1.45;border-block:1px solid var(--border);font-size:12px}
+.summary strong{font:700 14px/1.3 ui-monospace,monospace;color:var(--gold)}
+.summary span{color:#d8e2e8}
+.readout{padding:10px 13px 14px;color:var(--soft);font-size:12px;line-height:1.65}
+.readout button{border:1px solid var(--t);color:var(--t);padding:2px 6px;margin:6px 6px 6px 0;background:#0e1e29}
+.readout b{color:var(--ink)}
+.reach{display:grid;grid-template-columns:repeat(auto-fit,minmax(83px,1fr));gap:5px;margin:6px 0}
+.reach button{margin:0;padding:4px 2px;line-height:1.55}
+.reach small{display:block;color:#bbcbd1;font:11px/1.5 system-ui}
+h2.block{margin:27px 0 10px}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;line-height:1.6;white-space:nowrap;font-size:13px}
+td,th{padding:7px 12px;border-bottom:1px solid var(--border);text-align:right}
+thead th{color:var(--ink2);background:var(--wash);letter-spacing:.04em}
+th:first-child{text-align:left;color:var(--soft);background:var(--bg);position:sticky;left:0;font-weight:500}
+td{font-variant-numeric:tabular-nums}
+td.lit{color:var(--gold)}
+tbody tr:hover{background:#edf4ff09}
+.notes{margin-top:16px;font-size:13px;color:var(--soft);max-width:1050px;display:grid;gap:8px}
+footer{padding-top:24px;color:var(--soft);font-size:12px}
+@media(min-width:1480px){.mark{font-size:12px;width:18px;height:18px}.pin{width:26px}.mark.kind{font-size:11px}.cover p,.summary,.readout,.legend,.band{font-size:13px}}
+@media(min-width:1091px) and (max-height:855px){
+ :root{--step:clamp(17px,calc((100vh - 270px)/26),22px)}
+ main{padding-top:7px}.mast{margin-bottom:6px}.seal{width:35px;height:35px}
+ h1{font-size:24px}.legend,.tools{padding:5px 0}.cover{padding:6px 13px}.cover h2{font-size:19px}
+ .summary{min-height:32px;padding:5px 13px}.mark{width:14px;height:14px;font-size:10px}
+}
+@media(max-width:1090px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}article:nth-child(even){border-right:0}article:nth-child(-n+2){border-bottom:1px solid var(--border)}.legend .tip,#examples{margin-left:0}main{width:95%}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}article{border-bottom:1px solid var(--border);border-right:0}header .actions{gap:10px}label,select,button{font-size:14px}.tools{gap:8px}main{width:94%}.mast{gap:7px}.brand{gap:8px}.overline{font-size:9px}.cover>svg{width:55%}.tip{display:none!important}.readout{min-height:0}}
+@media(pointer:coarse){:root{--step:36px}.pin{height:35px;width:29px}.mark{width:20px;height:20px;font-size:13px}select,button{min-height:34px}}
+</style>
+</head>
+<body>
+<main id="top">
+<header class="mast">
+ <div class="brand">
+  <svg class="seal" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+   <path d="M24 2C21 9 10 17 24 31C38 17 27 9 24 2ZM7 10Q29 19 24 37Q8 31 7 10ZM41 10Q19 19 24 37Q40 31 41 10ZM2 24Q7 39 22 39Q16 29 2 24ZM46 24Q41 39 26 39Q32 29 46 24ZM11 43H37"/>
+  </svg>
+  <div><div class="overline">LOTUS ASCENT / ROUTE ATLAS</div><h1>Four mountain routes</h1></div>
+ </div>
+ <div class="actions"><span id="trip"></span><a href="#stats">Compare routes ↓</a><a href="figures.json" download>Download JSON</a></div>
+</header>
+<section class="tools" aria-label="Route explorer">
+ <label>Show<select id="layer"><option value="route">Node IDs</option><option value="live">Current encounters</option><option value="alt">Alternate seed</option></select></label>
+ <label>Trace<select id="depth"><option value="3">Next three tiers</option><option value="0">To first merge</option><option value="26">To summit</option></select></label>
+ <label>Plan<select id="plan"><option value="inspect">Inspect exits</option><option value="C">Most creeps</option><option value="H">Most heroes</option><option value="E">Most events</option></select></label>
+ <button type="button" id="examples">Explore key forks</button><button type="button" id="clear">Clear selection</button>
+</section>
+<div class="legend">
+ <span><i></i>One exit</span><span><i class="solid"></i>Fork</span><span><i class="must"></i>Required</span><span><i class="halo"></i>First merge</span>
+ <span><i class="edge" style="--tone:var(--a)"></i>Exit 1</span><span><i class="edge" style="--tone:var(--b)"></i>Exit 2</span>
+ <span><i class="edge" style="--tone:var(--c)"></i>Exit 3</span>
+ <span class="tip" id="tip">Climb from the bottom. Tier numbers are on the left, exit counts on the right.</span>
+</div>
+<section class="grid" id="maps" aria-label="Four mountain routes"></section>
+<h2 class="block" id="stats">Route comparison</h2>
+<div class="scroll"><table id="numbers"></table></div>
+<section class="notes">
+<p id="product"></p>
+<p>Climb from S through 24 encounters and boss B to summit T in each act. The maps line up by tier and use the same horizontal scale. On the ID layer, letters run west to east. The encounter layers show creeps (C), heroes (H) and courier events (E).</p>
+<p>Exits run west to east. White lines are reachable from multiple exits. A first merge marks the earliest place all exits can meet. You can still take a path around it. Choose “To first merge” to trace a long split.</p>
+<p>Averages assume each exit has an equal chance at its fork. Shared tiers count ordinary stops visited by both of two independent runs. The numbers describe the route graph. Changing the seed redistributes encounters and can change the best route for each goal.</p>
+</section>
+<footer>Lotus Ascent · 24 tiers per act · <a href="#top">Back to maps ↑</a></footer>
+</main>
+<script type="application/json" id="data">__ROUTES__</script>
+<script>
+"use strict";
+const maps = JSON.parse(document.getElementById("data").textContent);
+const get = id=>document.getElementById(id);
+const fmt = value=>value.toLocaleString("en-US");
+const kind = {S:"Start",C:"Creep",H:"Hero",E:"Event",B:"Boss",T:"Summit"};
+const count = (n,unit)=>fmt(n)+" "+unit+(n===1?"":"s");
+const tones = ["var(--a)","var(--b)","var(--c)"];
+const tone = mask=>mask===1 ? tones[0] : mask===2 ? tones[1] : mask===4 ? tones[2] : "var(--join)";
+const seed = ()=>get("layer").value==="alt" ? 1:0;
+const motifs = [
+  '<path d="M-10 86 55 56 70 60 113 20 130 40 136 33 175 70 194 51 228 79V108H-10Z" fill="currentColor" opacity=".14"/><path d="m45 82 62-43-6 28 39-19 29 29 64-35M94 61l25 9 12-10 48 25" /><circle cx="162" cy="27" r="13"/><path d="M142 60h62m-95 16h45"/>',
+  '<path d="m26 92 43-34 25 8 6-37 8 26 21-45 19 45 12-29 5 41 20-15 58 47Z" fill="currentColor" opacity=".19"/><path d="m61 84 19-16 7 16 15-41 5 28 22-46 17 45 13-27 4 41 34-17M118 86V58l11-12 11 12v28"/><circle cx="129" cy="51" r="37"/>',
+  '<circle cx="133" cy="55" r="38" fill="currentColor" opacity=".11"/><circle cx="133" cy="55" r="29"/><ellipse cx="133" cy="55" rx="68" ry="15" transform="rotate(-25 133 55)"/><ellipse cx="133" cy="55" rx="68" ry="15" transform="rotate(25 133 55)"/><path d="m133 33 10 22-10 22-10-22Z" fill="currentColor"/>',
+  '<path d="M27 86Q69 62 96 81T163 81T235 64M51 92Q76 73 123 92T241 83M60 62Q105 80 136 55T226 57" /><path d="m102 75 4-35 33-18 33 18 2 40-68-8Z" fill="currentColor" opacity=".15"/><path d="M110 76V46h58v28m-51-1V50m14 21V50m15 17V50m15 14V50m-60-9 38-20 38 20Z"/><circle cx="188" cy="34" r="5"/><circle cx="205" cy="20" r="3"/>'
+];
+const board = get("maps");
+const state = maps.map(()=>null);
+get("trip").textContent=maps.length+" acts · "+maps.reduce((n,g)=>n+g.rows.length-3,0)+" encounters · "+maps.length+" bosses";
+get("product").textContent="The four acts allow "+fmt(maps.reduce((n,g)=>n*BigInt(g.stats.routes),1n))+" complete itineraries. Each act starts at a single landing, so every path through one mountain can lead to any path through the next.";
+const maxX=Math.max(...maps.flatMap(g=>Object.values(g.xyz).map(xyz=>Math.abs(xyz[0]))));
+function build(g,i) {
+ const s=g.stats;
+ const el=document.createElement("article");
+ el.className="zone"+g.zone;
+ el.innerHTML='<header class="cover"><svg viewBox="0 0 220 100" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".6" aria-hidden="true">'+motifs[g.zone]+'</svg>'+
+   '<div class="signature"><b>0'+(i+1)+'</b> '+g.theme+' · '+g.signature+'</div><h2>'+g.name+'</h2>'+
+   '<p><strong>'+s.nodes+'</strong> sites · <strong>'+s.edges+'</strong> links · <strong>'+fmt(s.routes)+'</strong> paths</p></header>'+
+   '<div class="summary" aria-live="polite"></div><div class="chart"><div class="field"><svg class="lines" aria-hidden="true"></svg></div></div><div class="readout"></div>';
+ board.append(el);
+ const field=el.querySelector(".field");
+ const pins={},rows=[],edges=[];
+ const width=field.clientWidth;
+ const height=field.clientHeight;
+ const px=x=>width/2+x*(width-68)/(2*maxX);
+ const py=r=>16+(height-32)*(g.rows.length-1-r)/(g.rows.length-1);
+ const lines=field.querySelector("svg");
+ g.rows.forEach((row,r)=>{
+   const band=document.createElement("div");
+   band.className="band"+([7,13,19].includes(r)?" chapter":"");
+   band.style.top=py(r)+"px";
+   band.innerHTML="<span>"+(r===0?"S":r===25?"B":r===26?"T":String(r).padStart(2,"0"))+"</span><span>"+row.reduce((sum,v)=>sum+g.links[v].length,0)+"</span>";
+   field.append(band);rows.push(band);
+   row.forEach(v=>{
+     const x=px(g.xyz[v][0]),y=py(r);
+     const pin=document.createElement("button");
+     pin.type="button";pin.className="pin";pin.style.left=x+"px";pin.style.top=y+"px";
+     pin.innerHTML='<span class="mark"><span></span></span>';
+     pin.onclick=()=>choose(i,v);
+     pins[v]=pin;field.append(pin);
+     g.links[v].forEach(w=>{
+       const line=document.createElementNS("http://www.w3.org/2000/svg","path");
+       const ex=px(g.xyz[w][0]);
+       line.setAttribute("d","M"+x+" "+y+" Q"+((x+ex)/2+px(2*g.roads[v][0])-width/2)+" "+((y+py(r+1))/2)+" "+ex+" "+py(r+1));
+       lines.append(line);edges.push({v,w,line});
+     });
+   });
+ });
+ return {pins,rows,edges,summary:el.querySelector(".summary"),readout:el.querySelector(".readout")};
+}
+function choose(i,v){
+ const changed=get("plan").value!=="inspect";
+ get("plan").value="inspect"; state[i]=state[i]===v&&!changed ? null:v;
+ paint();
+}
+function render(g,i){
+ const {pins,rows,edges,summary,readout}=views[i], s=g.stats;
+ const selection=state[i], mode=get("plan").value;
+ const v=mode==="inspect" ? selection:null;
+ const sample=g.examples[seed()], labels=sample.labels;
+ const colors={},routes={},first=new Set();
+ const focus=mode!=="inspect"||!!v;
+ if(mode!=="inspect"){
+    const path=sample.best[mode].path;
+    path.forEach((id,j)=>{colors[id]=1;if(j)routes[path[j-1]+"-"+id]=1;});
+ } else if(v){
+    const outs=g.links[v], join=g.branches[v].earliest;
+    const steps=Number(get("depth").value)||(join.length?g.tier[join[0]]-g.tier[v]:26);
+    colors[v]=1;
+    for(const node of join)if(g.tier[node]-g.tier[v]<=steps)first.add(node);
+    for(let r=g.tier[v];r<Math.min(g.rows.length-1,g.tier[v]+steps);r++){
+       for(const source of g.rows[r]){
+          if(!colors[source])continue;
+          g.links[source].forEach((w,k)=>{
+             const mask=source===v?1<<k:colors[source];
+             routes[source+"-"+w]=mask;
+             colors[w]=(colors[w]||0)|mask;
+          });
+       }
+    }
+ }
+ for(const {v:from,w,line} of edges){
+   const mask=routes[from+"-"+w];
+   line.setAttribute("class","link"+(mask?" live":focus?" alt":""));
+   if(mask)line.style.setProperty("--t",tone(mask));
+ }
+ rows.forEach((row,k)=>row.classList.toggle("selected",!!v&&g.tier[v]===k));
+ for(const [id,pin] of Object.entries(pins)){
+   const fork=g.links[id].length>1;
+   const mask=colors[id], label=labels[id]||id;
+   const typed=!!labels[id]&&get("layer").value!=="route";
+   pin.className="pin"+(fork?" fork":"")+(id.length===1?" term":"")+(s.mandatory.includes(id)?" gate":"")+
+    (id===v?" picked":mask?" active":focus?" faded":"")+(first.has(id)?" earliest":"");
+   pin.style.setProperty("--t",tone(mask));
+   pin.firstChild.classList.toggle("kind",typed);
+   pin.firstChild.firstChild.textContent=typed?label:id.length===1?id:id.slice(2);
+   pin.title=id+" · "+kind[label]+" · Elevation "+fmt(g.xyz[id][2])+" · "+count(g.links[id].length,"exit");
+   pin.setAttribute("aria-label",pin.title);pin.setAttribute("aria-pressed",String(id===v));
+ }
+ if(mode!=="inspect"){
+    const best=sample.best[mode], [c,h,e]=best.counts;
+    summary.innerHTML="<strong>"+get("plan").selectedOptions[0].textContent+"</strong><span>C "+c+" · H "+h+" · E "+e+"</span>";
+    readout.textContent=(best.ties===1?"One route reaches":count(best.ties,"route")+" reach")+" this maximum. One is highlighted. Select a node to inspect its exits.";
+ } else if(!v){
+    summary.innerHTML="<strong>"+s.min_decisions+"–"+s.max_decisions+" choices</strong><span>· "+s.forks+" forks</span>";
+    readout.textContent="Select a node to compare the destinations each exit can reach.";
+ } else {
+    const outs=g.links[v], join=g.branches[v].earliest;
+    const target=join.length?"First merge "+join.slice(0,2).join(" / ")+(join.length>2?"…":""):outs.length?"Next "+outs[0]:"Summit reached";
+    summary.innerHTML="<strong>"+v+"</strong><span>"+target+"</span>";
+    readout.replaceChildren();
+    const meta=document.createElement("div");
+    meta.textContent=kind[labels[v]||v]+" · Elevation "+fmt(g.xyz[v][2])+" · "+count(s.node_routes[v],"route");
+    readout.append(meta);
+    const reach=document.createElement("div");
+    reach.className="reach";
+    outs.forEach((w,k)=>{
+       const btn=document.createElement("button");
+       btn.textContent=w+" "+kind[labels[w]||w];
+       btn.style.setProperty("--t",tones[k]);btn.onclick=()=>choose(i,w);
+       const lost=g.branches[v].lost_at_three[k];
+       if(outs.length>1&&lost){
+          const caption=document.createElement("small");
+          caption.textContent=lost.length?lost.length+" missed":"All reachable";
+          btn.append(caption);
+       }
+       btn.title=count(s.suffixes[w],"route")+" from "+w+(lost?.length?". Three moves from "+v+" you miss "+lost.join(", "):"");
+       reach.append(btn);
+    });
+    if(outs.length)readout.append(reach);
+    const text=document.createElement("div");
+    text.textContent=join.length?count(g.tier[join[0]]-g.tier[v]-1,"tier")+" before a shared destination is possible."+(g.branches[v].lost_at_three.length?" Missed sites are counted three moves from "+v+".":""):v==="T"?"End of this climb.":count(s.suffixes[v],"route")+" to the summit.";
+    readout.append(text);
+ }
+}
+function compare(){
+ const items=[
+   ["Ordinary sites / all links",s=>s.nodes+" / "+s.edges],
+   ["Sites per tier",s=>Math.min(...s.widths)+"–"+Math.max(...s.widths)],
+   ["Required ordinary sites",s=>s.mandatory.join(", ")||"None"],
+   ["Two-way / three-way forks",s=>(s.ordinary_exits[2]||0)+" / "+(s.ordinary_exits[3]||0)],
+   ["Choices per climb",s=>s.min_decisions+"–"+s.max_decisions],
+   ["Mean choices",s=>s.expected_decisions.toFixed(2)],
+   ["Longest forced stretch",s=>count(s.longest_forced_steps,"move")],
+   ["Splits lasting 3+ tiers / forks",s=>s.separated_three+" / "+s.forks],
+   ["Mean shared tiers",s=>s.mean_shared_steps.toFixed(2)],
+   ["Complete routes",s=>fmt(s.routes)],
+   ["Distinct encounter totals",(_,g)=>fmt(g.examples[seed()].compositions)],
+   ["Total rise",s=>fmt(s.rise)],
+   ["Rise per move",s=>s.min_rise+"–"+s.max_rise]
+ ];
+ get("numbers").innerHTML='<thead><tr><th>Measure</th>'+maps.map(g=>'<th class="zone'+g.zone+'">'+g.name+"</th>").join("")+'</tr></thead><tbody>'+
+ items.map(([name,value])=>'<tr><th scope="row">'+name+'</th>'+maps.map(g=>'<td>'+value(g.stats,g)+'</td>').join("")+'</tr>').join("")+"</tbody>";
+}
+function paint(){
+ get("depth").disabled=get("plan").value!=="inspect";
+ get("tip").textContent=get("layer").value==="route"?"Climb from the bottom. Tier numbers are on the left, exit counts on the right.":"C · Creep     H · Hero     E · Courier event     B · Boss     S · Start     T · Summit";
+ maps.forEach(render);compare();
+}
+let views;
+function mount(){board.replaceChildren();views=maps.map(build);paint();}
+get("clear").onclick=()=>{state.fill(null);get("plan").value="inspect";paint();};
+get("examples").onclick=()=>{maps.forEach((g,i)=>state[i]=g.selected);get("plan").value="inspect";get("depth").value="0";paint();};
+get("depth").onchange=paint;
+get("layer").onchange=paint;
+get("plan").onchange=()=>{if(get("plan").value!=="inspect"&&get("layer").value==="route")get("layer").value="live";paint();};
+let pending;
+window.addEventListener("resize",()=>{clearTimeout(pending);pending=setTimeout(mount,90);});
+mount();
+</script>
+</body>
+</html>

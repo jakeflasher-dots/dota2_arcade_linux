@@ -1,0 +1,742 @@
+@define parchment: #f5e8c9;
+@define brass: #ffda8b;
+@define jade: #65dec3;
+@define vermilion: #ff927d;
+@define straw: #edcc8c;
+@define mist: #b6d2cc;
+@define edge: #9dc2ab42;
+@define well: #071d20fa;
+
+.Lotus {
+    width: 100%;
+    height: 100%;
+    font-family: defaultFont;
+}
+.Lotus Label {
+    color: parchment;
+    font-size: fs_body;
+    vertical-align: center;
+}
+.Paper {
+    margin-top: 84px;
+    flow-children: down;
+    border: 1px solid #cba86e85;
+    border-top: 2px solid #e8c68b;
+    border-radius: 5px;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#123238f9), to(#061619fa));
+    box-shadow: #000a -3px -3px 14px 6px;
+}
+#Journal .Waiting { visibility: collapse; }
+#Journal.Ready .Waiting { visibility: visible; }
+
+/* The left chart is independent of the camera and also works as a travel log. */
+#Atlas { width: 304px; margin-left: 26px; margin-top: 56px; }
+#AtlasHead {
+    width: 100%;
+    height: 44px;
+    flow-children: right;
+    border-bottom: 1px solid edge;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#4c75744a), to(#18353630));
+}
+.Glyph {
+    background-size: 100% 100%;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+#AtlasTitle, #PinHint {
+    width: fill-parent-flow(1);
+    margin-left: 9px;
+    font-size: fs_body;
+    font-family: titleFont;
+    white-space: nowrap;
+    text-overflow: shrink;
+    color: brass;
+}
+#PinHint { color: parchment; font-family: defaultFont; font-size: fs_caption; }
+#CurrentStop {
+    margin-right: 8px;
+    font-size: fs_caption;
+    color: jade;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+#Chart { width: 280px; height: 640px; horizontal-align: center; margin: 4px 0px; }
+.MapSheet { width: 100%; height: 100%; visibility: collapse; }
+.MapSheet.Active { visibility: visible; }
+.Lotus .RowNumber {
+    width: 23px;
+    height: 20px;
+    text-align: right;
+    vertical-align: top;
+    font-size: fs_tier;
+    color: #a4c4bfce;
+}
+.Lotus .RowNumber.Chapter { color: brass; font-weight: bold; }
+.Road {
+    width: 2px;
+    background-color: #60858291;
+}
+.Road.Blocked { background-color: #73939836; }
+.Road.Passed { width: 4px; margin-left: -1px; background-color: #68e3b9; }
+.Road.Open { width: 4px; margin-left: -1px; background-color: brass; box-shadow: #ffb74c55 0px 0px 5px 1px; }
+.Road.Preview { background-color: #fff3cc; box-shadow: #ffe1a455 0px 0px 4px 1px; }
+/* Future encounters retain their art. The other route states have dedicated
+   silhouettes in symbols_generated.css, independent of encounter type. */
+.Pin { overflow: noclip; }
+.Pin .Bead {
+    height: 22px;
+    width: 22px;
+    align: center center;
+    background-color: #0c1419;
+    border-radius: 50%;
+    transition-property: brightness, pre-transform-scale2d;
+    transition-duration: 0.1s;
+}
+.Bead .Glyph { width: 18px; height: 18px; align: center center; }
+.Pin.Blocked .Bead { width: 15px; height: 15px; opacity: 0.66; }
+.Pin.Blocked .Glyph { width: 13px; height: 13px; }
+.Pin.Passed .Bead { width: 19px; height: 19px; background-color: #112e29; }
+.Pin.Passed .Glyph { width: 15px; height: 15px; }
+.Pin.Open .Bead {
+    width: 24px;
+    height: 24px;
+    border: 2px solid brass;
+    box-shadow: #fba440aa 0px 0px 4px 1px;
+    background-color: #352b1e;
+}
+.Pin.Current .Bead {
+    width: 25px;
+    height: 25px;
+    background-color: #4a3218;
+    box-shadow: #fbd288bb 0px 0px 5px 1px;
+}
+.Pin.Current .Glyph { width: 21px; height: 21px; }
+.Pin:hover .Bead, .Pin.Preview .Bead { opacity: 1; brightness: 1.18; pre-transform-scale2d: 1.13; }
+.MegaPip {
+    visibility: collapse;
+    align: center center;
+    width: 12px;
+    height: 12px;
+    transform: translateX(8px) translateY(-8px);
+    background-color: #160a07;
+    border: 1px solid #f49760;
+    border-radius: 50%;
+    transition-property: brightness, pre-transform-scale2d;
+    transition-duration: 0.1s;
+}
+.MegaFlame {
+    width: 9px;
+    height: 9px;
+    align: center center;
+    background-size: 100% 100%;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+/* Mega modifier shows only while an encounter is Ahead (Future) or Next (Open).
+   Cleared, Unavailable, and Here keep their own state iconography untouched. */
+.Pin.Future.Mega .Bead {
+    background-color: #24130d;
+    border: 1px solid #f49760cc;
+}
+.Pin.Future.Mega .Glyph,
+.Pin.Open.Mega .Glyph {
+    wash-color: #F49760;
+}
+.Pin.Future.Mega .MegaPip,
+.Pin.Open.Mega .MegaPip {
+    visibility: visible;
+}
+.Pin.Open.Mega .MegaPip {
+    transform: translateX(9px) translateY(-9px);
+}
+.Pin:hover .MegaPip, .Pin.Preview .MegaPip { brightness: 1.18; pre-transform-scale2d: 1.13; }
+
+/* The illustration leaves its western edge dark for the chapter and location names. */
+#Journal { width: 304px; horizontal-align: right; margin-right: 26px; }
+#Cover {
+    width: 100%;
+    height: 151px;
+    background-image: url("file://{images}/custom_game/lotus_ascent/summit.png");
+    background-size: 100% 100%;
+    border-bottom: 1px solid #bba2738a;
+}
+#Journal.Snow #Cover {
+    background-image: url("file://{images}/custom_game/lotus_ascent/glacier.png");
+}
+#Journal.Snow {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#203d55fa), to(#091220fb));
+}
+#Journal.Snow #Fill {
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#65acd8), to(#baf7ff));
+}
+#Ink {
+    width: 100%;
+    height: 100%;
+    background-color: gradient(linear, 0% 100%, 70% 8%, from(#041516ee), color-stop(0.55, #04151670), to(#04151600));
+}
+#Title {
+    margin: 0px 0px 40px 16px;
+    vertical-align: bottom;
+    font-family: titleFont;
+    font-size: fs_title;
+    font-weight: bold;
+    text-shadow: 0px 2px 6px 3.0 #000d;
+}
+#Region {
+    margin: 0px 0px 15px 19px;
+    vertical-align: bottom;
+    font-size: fs_body;
+    letter-spacing: 2px;
+    color: brass;
+    text-shadow: 0px 2px 4px 2.0 #011213;
+}
+#OtRoundPill { width: 100%; height: 62px; padding: 0px 20px; flow-children: right; }
+#SummitGlyph { visibility: collapse; width: 25px; height: 25px; margin-right: 8px; vertical-align: center; }
+#Journal.Complete #SummitGlyph { visibility: visible; }
+#ProgressLabel { width: fill-parent-flow(1); color: mist; }
+#Progress { color: brass; font-size: fs_count; font-family: titleFont; }
+#Total { margin: 6px 0px 0px 6px; color: mist; }
+#Track { width: 262px; height: 3px; background-color: #54746c66; horizontal-align: center; }
+#Fill {
+    height: 100%;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#2b9889), to(brass));
+    transition-property: width;
+    transition-duration: 0.28s;
+}
+#Prompt { margin: 18px 18px 8px 18px; font-size: fs_choice; font-weight: semi-bold; }
+#Choices { width: 100%; flow-children: down; }
+.Choice {
+    width: 266px;
+    height: 56px;
+    horizontal-align: center;
+    margin-top: 6px;
+    flow-children: right;
+    background-color: gradient(linear, 0% 50%, 100% 50%, from(#255052), to(#142f32));
+    border: 1px solid edge;
+    border-left: 3px solid straw;
+    border-radius: 3px;
+    transition-property: brightness, transform, border-color;
+    transition-duration: 0.14s;
+    sound: "ui_rollover_micro";
+}
+.Sigil { width: 25px; height: 25px; vertical-align: center; margin: 0px 12px; wash-color: straw; }
+.Choice .Kind {
+    width: fill-parent-flow(1);
+    font-size: fs_choice;
+    font-weight: semi-bold;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+.ChoiceMark {
+    width: 32px;
+    height: 32px;
+    margin: 0px 12px 0px 4px;
+    vertical-align: center;
+    overflow: noclip;
+}
+.ChoiceMark .Glyph { width: 26px; height: 26px; align: center center; }
+.Choice.Mega {
+    border-left-color: #f49760;
+    background-color: gradient(linear, 0% 50%, 100% 50%, from(#432722), to(#1d1414));
+}
+.Choice.Mega .ChoiceMark .Glyph { wash-color: #F49760; }
+.Choice.Mega .MegaPip {
+    visibility: visible;
+    width: 15px;
+    height: 15px;
+    transform: translateX(10px) translateY(-10px);
+}
+.Choice.Mega .MegaFlame { width: 11px; height: 11px; }
+.Choice:hover, .Choice.Preview, .Tool:hover { brightness: 1.2; border-color: brass; }
+.Choice:active, .Tool:active { transform: translateY(1px); }
+.Choice:disabled { saturation: 0.45; brightness: 0.85; }
+#Hint { width: 264px; min-height: 52px; horizontal-align: center; margin: 13px 0px 7px 0px; font-size: fs_caption; color: mist; line-height: 21px; }
+#Controls { width: 100%; flow-children: right; background-color: well; border-top: 1px solid edge; }
+.Tool {
+    width: fill-parent-flow(1);
+    height: 52px;
+    flow-children: right;
+    padding-left: 20px;
+    background-color: #13333990;
+    transition-property: brightness;
+    transition-duration: 0.12s;
+}
+.Tool Image { width: 20px; height: 20px; margin-right: 8px; wash-color: jade; vertical-align: center; }
+.Tool Label { font-size: fs_caption; }
+#Restart { border-left: 1px solid edge; }
+#Restart Image { wash-color: straw; }
+#Restart.Confirm Label { color: vermilion; }
+#Restart:disabled { brightness: 0.5; }
+#NextStage { visibility: collapse; width: 100%; height: 44px; border-top: 1px solid edge; }
+#Journal.Transition #NextStage { visibility: visible; }
+#Journal.Complete #Prompt { font-size: fs_chapter; color: brass; }
+#Journal.Complete #Restart { background-color: #36675d; }
+#Summary {
+    visibility: collapse;
+    width: 266px;
+    horizontal-align: center;
+    flow-children: right;
+    background-color: #31545580;
+    border: 1px solid edge;
+}
+#Journal.Complete #Summary { visibility: visible; }
+.Tally { width: fill-parent-flow(1); height: 58px; flow-children: down; }
+.Tally .Glyph { width: 25px; height: 25px; margin-top: 5px; horizontal-align: center; }
+.Tally Label { font-size: fs_choice; color: brass; horizontal-align: center; }
+
+.lotus_infernal .Paper {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#48212af9), to(#160e19fc));
+    border-top-color: #fa9e61;
+}
+.lotus_astral .Paper {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#26294ff9), to(#10112afc));
+    border-top-color: #b7caff;
+}
+.lotus_abyss .Paper {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#113653fa), to(#061728fc));
+    border-top-color: #7ce8ef;
+}
+.lotus_infernal #Fill { background-color: #f79b68; }
+.lotus_astral #Fill { background-color: #b4a1f7; }
+.lotus_abyss #Fill { background-color: #65ddd9; }
+.lotus_infernal #Cover {
+    background-image: url("file://{images}/custom_game/lotus_ascent/infernal.png");
+}
+.lotus_astral #Cover {
+    background-image: url("file://{images}/custom_game/lotus_ascent/astral.png");
+}
+.lotus_abyss #Cover {
+    background-image: url("file://{images}/custom_game/lotus_ascent/abyss.png");
+}
+.lotus_infernal #Journal.High #Cover {
+    background-image: url("file://{images}/custom_game/lotus_ascent/infernal_peak.png");
+}
+.lotus_astral #Journal.High #Cover {
+    background-image: url("file://{images}/custom_game/lotus_ascent/astral_peak.png");
+}
+.lotus_abyss #Journal.High #Cover {
+    background-image: url("file://{images}/custom_game/lotus_ascent/abyss_peak.png");
+}
+.lotus_infernal #Journal.High {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#462030fb), to(#1c111bfb));
+    border-top-color: #ffce91;
+}
+.lotus_astral #Journal.High {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#473352fb), to(#1a182dfb));
+    border-top-color: #f9cb90;
+}
+.lotus_abyss #Journal.High {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#124654fb), to(#081a2bfc));
+    border-top-color: #b7f4df;
+}
+
+/* The model card stays independent from both the chart and the route controls. */
+#UnitPreview {
+    width: 332px;
+    align: left bottom;
+    margin-left: 26px;
+    margin-bottom: 6px;
+    padding: 15px 17px;
+    flow-children: down;
+    border-radius: 6px;
+    background-color: gradient(linear, 0% 0%, 74% 100%, from(#123238f5), to(#061619f7));
+    border: 1px solid #cba86e85;
+    border-top: 2px solid #e8c68b;
+    box-shadow: #000a -3px -3px 14px 6px;
+    visibility: collapse;
+}
+#UnitPreview.Ready { visibility: visible; }
+.Announcing #UnitPreview.Ready { visibility: collapse; }
+#Profile { width: 100%; flow-children: down; }
+#Identity, #Legends, #RewardGlyphs { flow-children: right; }
+#Identity {
+    width: 100%;
+    min-height: 41px;
+    overflow: noclip;
+}
+#BaseUID {
+    background-color: #ffda8b;
+    color: well;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: fs_cardTitle;
+    font-weight: bold;
+}
+#TypeMark {
+    width: 34px;
+    height: 34px;
+    margin: 0px 7px 0px 10px;
+    vertical-align: center;
+    overflow: noclip;
+}
+#TypeGlyph {
+    width: 31px;
+    height: 31px;
+    align: center center;
+}
+#UnitPreview.Mega { border-top-color: #f49760; }
+#UnitPreview.Mega #TypeGlyph { wash-color: #F49760; }
+#UnitPreview.Mega .MegaPip {
+    visibility: visible;
+    width: 16px;
+    height: 16px;
+    transform: translateX(11px) translateY(-11px);
+}
+#UnitPreview.Mega .MegaFlame { width: 12px; height: 12px; }
+#BaseRole {
+    width: fill-parent-flow(1);
+    font-size: fs_body;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+#BaseName {
+    width: 100%;
+    margin-top: 4px;
+    font-family: titleFont;
+    font-size: fs_cardTitle;
+    line-height: 31px;
+    max-height: 65px;
+    text-overflow: shrink;
+    color: #fff3da;
+}
+#Pinned { width: 20px; height: 20px; vertical-align: center; wash-color: jade; }
+
+/* Only the Commander's profile spans one line. Keep the compact encounter layout. */
+#UnitPreview.Traveler { width: 544px; padding: 11px 16px; }
+.Traveler #Profile { flow-children: right; }
+.Traveler #Identity { width: fit-children; }
+.Traveler #BaseUID { font-size: fs_choice; }
+.Traveler #TypeMark { width: 34px; height: 34px; }
+.Traveler #TypeGlyph { width: 34px; height: 34px; }
+.Traveler #BaseRole { width: fit-children; font-size: fs_caption; }
+.Traveler #Pinned { width: 24px; height: 24px; margin-left: 6px; }
+.Traveler #BaseName {
+    width: fill-parent-flow(1);
+    height: 31px;
+    margin: 0px 10px 0px 14px;
+    padding-left: 12px;
+    border-left: 1px solid #cae7dd50;
+    white-space: nowrap;
+}
+#LevelBadge {
+    visibility: collapse;
+    flow-children: right;
+    vertical-align: center;
+}
+#Level { font-weight: bold; font-size: fs_choice; }
+#Legends {
+    width: 100%;
+    border-top: 1px solid #cae7dd30;
+    margin-top: 12px;
+    padding-top: 12px;
+}
+#EventSeal {
+    padding-right: 10px;
+    margin-right: 10px;
+    border-right: 1px solid #cae7dd50;
+}
+#EventGlyph { width: 40px; height: 40px; }
+#RewardGlyphs .Glyph {
+    width: 36px;
+    height: 36px;
+    margin-right: 14px;
+    vertical-align: center;
+}
+#RewardGlyphs { vertical-align: center; }
+#Vitals {
+    visibility: collapse;
+    width: 100%;
+    flow-children: down;
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px solid #cae7dd30;
+}
+.Traveler.StatsReady #Vitals, .Traveler.StatsReady #LevelBadge { visibility: visible; }
+.StatLine, #Gear { width: 100%; flow-children: right; }
+.StatCell {
+    width: fill-parent-flow(1);
+    height: 34px;
+    flow-children: right;
+}
+.StatCell .Glyph, #LevelSymbol { width: 28px; height: 28px; margin-right: 7px; vertical-align: center; }
+.StatCell Label {
+    width: fill-parent-flow(1);
+    margin-right: 6px;
+    font-size: fs_caption;
+    text-overflow: shrink;
+    white-space: nowrap;
+    color: #e2efe9;
+}
+.StatCell Label.Primary { color: brass; font-weight: bold; }
+#Gear { margin-top: 6px; }
+#Gear DOTAItemImage { width: 36px; height: 27px; margin-right: 3px; }
+#Gear15 { border: 1px solid brass; }
+#Gear16 { border: 1px solid jade; }
+
+/* Fit next to the native portrait. Spend header space before shrinking the stat grid. */
+#UnitPreview.Traveler.Compact { padding: 11px 10px; }
+.Traveler.Compact #BaseUID { font-size: fs_body; padding: 2px 5px; }
+.Traveler.Compact #TypeMark { margin: 0px 4px 0px 6px; }
+.Traveler.Compact #BaseRole { font-size: fs_folio; letter-spacing: 0px; }
+.Traveler.Compact #BaseName { font-size: fs_choice; padding-left: 6px; margin: 0px 5px; }
+.Traveler.Compact #Gear DOTAItemImage { width: 28px; height: 21px; margin-right: 4px; }
+.Traveler.Narrow #BaseRole { visibility: collapse; }
+.Traveler.Narrow .StatCell .Glyph { margin-right: 4px; }
+.Traveler.Narrow .StatCell Label { margin-right: 2px; }
+.Traveler.Narrow #Gear DOTAItemImage { width: 24px; height: 18px; margin-right: 3px; }
+
+
+/* The field guide is read-only. Its twelve native images load on first open. */
+.GuideRow {
+    width: 100%;
+    height: 42px;
+    flow-children: right;
+    border-top: 1px solid edge;
+}
+#Guide {
+    visibility: collapse;
+    width: 650px;
+    margin-top: 56px;
+    margin-left: 346px;
+    background-color: gradient(linear, 0% 0%, 85% 100%, from(#123238fc), to(#061619ff));
+}
+#Guide.Shown { visibility: visible; }
+.Announcing #Guide.Shown { visibility: collapse; }
+.BookTab, #PageNumber {
+    width: fill-parent-flow(1);
+    height: 100%;
+    border-left: 1px solid edge;
+}
+.BookTab Label { align: center center; font-size: fs_body; color: mist; }
+.BookTab.Marked { background-color: #37504b; border-bottom: 2px solid brass; }
+.BookTab.Marked Label, .BookTab:hover Label, .Ref:hover Label { color: brass; }
+.BookTab:disabled { opacity: 0.35; }
+#AtlasHead .BookTab Label { color: brass; font-size: fs_caption; }
+#LegendToggle { width: 70px; }
+#GuideToggle { width: 54px; }
+#EventsToggle { width: 62px; }
+#CloseGuide { width: 80px; }
+#CloseGuide Label { font-size: fs_caption; }
+#PageNumber { text-align: center; padding-top: 9px; color: mist; }
+#GearDetail {
+    width: 100%;
+    height: 238px;
+    flow-children: right;
+    padding: 14px;
+    background-color: #020c10b8;
+    border-bottom: 1px solid edge;
+}
+#GearArt { width: 88px; height: 64px; border: 1px solid #e8c68b8a; }
+/* Custom relics use the complete square portrait. Native items keep their own renderer. */
+.RelicArt {
+    visibility: collapse;
+    background-size: 100% 100%;
+    background-position: center center;
+    background-repeat: no-repeat;
+    border: 1px solid #e8c68b8a;
+}
+.RelicPage .RelicArt { visibility: visible; }
+.RelicPage DOTAItemImage { visibility: collapse; }
+#GearRelic { width: 88px; height: 88px; }
+.Ref .RelicArt { width: 44px; height: 44px; margin: 0px 14px; vertical-align: center; }
+#GearCaption { width: fill-parent-flow(1); margin-left: 16px; flow-children: down; }
+#GearCaption Label { width: 100%; vertical-align: top; text-overflow: shrink; }
+#GearRole { color: jade; font-size: fs_caption; white-space: nowrap; }
+#GearName { font-family: titleFont; font-size: fs_chapter; color: parchment; margin: 3px 0px; }
+#GearCast { color: #b6dafe; font-size: fs_caption; white-space: nowrap; margin-bottom: 3px; }
+#GearStats { color: parchment; font-size: fs_caption; max-height: 42px; }
+#GearText { color: mist; font-size: fs_body; max-height: 96px; margin-top: 4px; }
+/* Fixed column containers prevent Panorama from squeezing overflow into the last row. */
+#GuideList, #StatList { flow-children: right; width: 100%; }
+.BookColumn { width: fill-parent-flow(1); height: 100%; flow-children: down; }
+.SecondColumn { border-left: 1px solid edge; }
+#GuideList { height: 324px; }
+.Ref { flow-children: right; width: 100%; height: 54px; border-bottom: 1px solid edge; }
+.Ref.Marked { background-color: #204541; border-left: 2px solid jade; }
+.Ref:hover { background-color: #36675d; }
+.Ref DOTAItemImage { width: 48px; height: 36px; margin: 0px 12px; vertical-align: center; }
+.Ref Label { width: fill-parent-flow(1); font-size: fs_body; white-space: nowrap; text-overflow: shrink; margin-right: 8px; }
+
+/* One compact legend next to the chart, with the same art as the pins and card. */
+#LegendBook, #EventBook {
+    visibility: collapse;
+    width: 760px;
+    margin-left: 346px;
+    margin-top: 56px;
+    background-color: gradient(linear, 0% 0%, 88% 100%, from(#123238ff), to(#061619ff));
+}
+#LegendBook.Shown, #EventBook.Shown { visibility: visible; }
+.Announcing #LegendBook.Shown, .Announcing #EventBook.Shown { visibility: collapse; }
+#LegendTitle, #EventTitle {
+    width: 100%;
+    height: 49px;
+    padding-left: 18px;
+    flow-children: right;
+    border-bottom: 1px solid edge;
+    background-color: #365a5c55;
+}
+#LegendTitle > Label, #EventTitle > Label { width: fill-parent-flow(1); font-family: titleFont; font-size: fs_chapter; color: brass; }
+#CloseLegend, #CloseEvents { width: 80px; }
+/* The same warm dark ground keeps the mineral tints stable in all four acts. */
+#LegendBook {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#201e1b), to(#110f0e));
+    border-radius: 2px;
+    border-color: #756344;
+    border-top-color: #dec28e;
+}
+#LegendTitle {
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#443725), to(#1c1916));
+    border-bottom-color: #79664a94;
+    padding-left: 12px;
+}
+.LegendInfo { width: 23px; height: 23px; vertical-align: center; margin-right: 9px; wash-color: #dec28e; }
+#LegendTitle #LegendHint {
+    width: fit-children;
+    margin-right: 18px;
+    font-family: defaultFont;
+    font-size: fs_caption;
+    color: #c1b6a4;
+}
+#CloseLegend { border-left-color: #79664a94; }
+#CloseLegend Label { color: #efdebe; }
+#CloseLegend:hover { background-color: #c3995726; }
+#KeyColumns { flow-children: right; width: 100%; padding: 4px 0px 10px 0px; }
+.KeyColumn { flow-children: down; padding: 0px 9px; }
+#RouteKey { width: 164px; }
+#RewardKey { width: 202px; border-left: 1px solid #79664a70; border-right: 1px solid #79664a70; }
+#StatKey { width: fill-parent-flow(1); }
+.KeyHeading, .StatHeading {
+    width: 100%;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+.KeyColumn .KeyHeading {
+    height: 36px;
+    font-size: fs_caption;
+    padding: 8px 0px 0px 4px;
+    color: #ebcf96;
+    border-bottom: 1px solid #ad8b5655;
+}
+#RouteKey .KeyHeading { color: #adcce1; border-bottom-color: #9cbdda66; }
+#StatKey .KeyHeading { color: #a1d2b2; border-bottom-color: #89b89866; }
+.KeyEntry {
+    width: 100%;
+    height: 33px;
+    flow-children: right;
+    background-color: #ffffff04;
+    border-bottom: 1px solid #0006;
+}
+.KeyIcon {
+    width: 30px;
+    height: 30px;
+    vertical-align: center;
+    background-color: #100f0e;
+    border: 1px solid #635b493d;
+    border-radius: 2px;
+    overflow: noclip;
+}
+.KeyIcon > .Glyph { width: 23px; height: 23px; align: center center; }
+.KeyIcon > .Pin { width: 26px; height: 26px; align: center center; }
+.KeyEntry Label {
+    width: fill-parent-flow(1);
+    margin-left: 8px;
+    margin-right: 2px;
+    font-size: fs_caption;
+    font-weight: semi-bold;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+#RouteKey .TrailTitle { margin-top: 12px; }
+#RouteKey .KeyEntry { height: 35px; }
+/* Reward and Stat columns end at 597px; Route stays compact with 6 Map and 6 Route rows. */
+#StatList { height: 561px; }
+#StatList .BookColumn { padding-right: 5px; }
+#StatList .SecondColumn { border-left-color: #79664a70; padding: 0px 0px 0px 5px; }
+#StatList .StatHeading {
+    height: 33px;
+    padding: 9px 0px 0px 4px;
+    color: #c4b8a3;
+    font-size: fs_folio;
+}
+#StatList .KeyEntry { height: 42px; }
+#StatList .KeyIcon { width: 34px; height: 34px; }
+#StatList .Glyph { width: 25px; height: 25px; }
+
+/* All five regions stay visible. A single pinned detail card serves every portrait. */
+#EventTitle .Glyph { width: 24px; height: 24px; vertical-align: center; margin-right: 8px; }
+#EventTitle #EventMode {
+    width: fit-children;
+    margin-right: 16px;
+    color: jade;
+    text-transform: uppercase;
+    font-weight: bold;
+    font-family: defaultFont;
+    font-size: fs_readout;
+    letter-spacing: 1px;
+}
+#EventGrid { width: 100%; flow-children: down; padding: 6px 12px; }
+.VisitRow {
+    width: 100%;
+    height: 74px;
+    flow-children: right;
+    border-bottom: 1px solid #8cc9c331;
+}
+.VisitRow > Label { width: 122px; color: mist; font-size: fs_caption; text-overflow: shrink; white-space: nowrap; }
+.Visit {
+    width: fill-parent-flow(1);
+    height: 66px;
+    vertical-align: center;
+    flow-children: down;
+    margin: 0px 2px;
+    border-radius: 3px;
+    border: 1px solid #87bbb438;
+    background-color: #051819;
+}
+.Visit Image { height: 46px; width: 100%; }
+.Visit Label {
+    width: 100%;
+    height: 18px;
+    text-align: center;
+    font-size: fs_readout;
+    color: mist;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+.Visit:hover { brightness: 1.32; border-color: jade; background-color: #18433e; }
+.Visit.Marked { border-color: brass; background-color: #513e24; }
+.Visit.Marked Label { color: brass; }
+#EventDetail {
+    width: 100%;
+    flow-children: down;
+    padding: 8px 14px 14px 14px;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#18413e7a), to(#050f15b8));
+}
+#EventCaption, .EventLine, #EventRewards, #EventChoices { width: 100%; flow-children: right; }
+#EventCaption { height: 106px; }
+#EventPortrait { width: 140px; height: 96px; border: 1px solid #deb06180; vertical-align: center; }
+#EventInfo { width: fill-parent-flow(1); margin-left: 16px; flow-children: down; vertical-align: center; }
+#EventName { width: 100%; font-size: fs_chapter; color: parchment; font-family: titleFont; white-space: nowrap; text-overflow: shrink; }
+#EventHost { width: 100%; font-size: fs_body; color: mist; white-space: nowrap; text-overflow: shrink; }
+.EventLine { height: 33px; margin-top: 3px; }
+.EventLine .Glyph { width: 29px; height: 29px; vertical-align: center; margin-right: 6px; }
+#EventType { font-size: fs_caption; font-weight: bold; }
+#EventRewards { width: fill-parent-flow(1); margin-left: 12px; padding-left: 12px; border-left: 1px solid edge; }
+#EventChoices { margin-top: 8px; }
+.VisitOffer {
+    width: fill-parent-flow(1);
+    height: 100px;
+    flow-children: right;
+    background-color: #26434786;
+    border-top: 1px solid #6addbb69;
+    border-radius: 3px;
+    padding: 8px 10px;
+}
+.VisitRight { margin-left: 8px; }
+.VisitOffer Label { width: fill-parent-flow(1); font-size: fs_caption; line-height: 19px; text-overflow: shrink; }
+.VisitOffer .OfferLetter { width: 26px; font-family: titleFont; color: brass; font-size: fs_choice; }

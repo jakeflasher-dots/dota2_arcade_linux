@@ -1,0 +1,121 @@
+# Relative to s2r://panorama/images/. Use the mounted resource name without the _c suffix.
+# "native" keeps an image's own colors. The tint still applies to its legend label.
+[palette]
+carnelian = "#F2AFA3"
+copper    = "#ECB88A"
+amber     = "#E8C67A"
+gold      = "#ECCE86"
+brass     = "#DEC28E"
+nephrite  = "#8ED2A6"
+celadon   = "#AAD6B6"
+jade      = "#A4D8D2"
+ice       = "#ACCFE4"
+sapphire  = "#96C6EE"
+lapis     = "#9ECAEF"
+amethyst  = "#D2B6EC"
+silver    = "#D6DEE8"
+# Chart signals
+ember     = "#F49760"
+danger    = "#FF897D"
+mint      = "#72E0BE"
+beacon    = "#FFDA8B"
+slate     = "#97A5AC"
+
+[Route]
+C = { label = "Creep",       tint = "brass",    icon = "hud/facets/icons/creep_png.vtex" }
+N = { label = "Neutral",     tint = "nephrite", icon = "control_icons/24px/effigy_pet.vsvg" }
+H = { label = "Hero-Creep",  tint = "sapphire", icon = "control_icons/24px/hero.vsvg" }
+M = { label = "Mirror",      tint = "amethyst", icon = "hud/facets/icons/illusion_png.vtex" }
+E = { label = "Courier",     tint = "mint",     icon = "control_icons/24px/help.vsvg", legend = "Courier event" }
+B = { label = "Act Boss",    tint = "danger",   icon = "hud/facets/icons/skull_png.vtex" }
+
+# Non-legend HUD badges. Validated against the VPK, never shown in Legends.
+[Badge]
+Summit    = { label = "Summit",    tint = "gold",   icon = "events/crownfall/tokens/mountain_png.vtex" }
+Commander = { label = "Commander", tint = "beacon", icon = "events/crownfall/tokens/pride_png.vtex" }
+
+# Next and Ahead display the encounter itself. Only Next has a gold rim.
+[State]
+Current = { label = "Here",        tint = "beacon", icon = "control_icons/24px/location.vsvg" }
+Open    = { label = "Next",        tint = "beacon" }
+Future  = { label = "Ahead",       tint = "silver" }
+Passed  = { label = "Cleared",     tint = "mint",   icon = "control_icons/24px/check.vsvg" }
+Blocked = { label = "Unavailable", tint = "slate",  icon = "control_icons/24px/disabled.vsvg" }
+
+# Orthogonal encounter modifiers layered over Creep and Neutral icons on the chart and HUD.
+[Modifier]
+Mega = { label = "Mega", tint = "ember", icon = "events/crownfall/tokens/flame_png.vtex" }
+
+[Reward]
+Gold           = { label = "Gold",           tint = "gold",     icon = "hud/reborn/gold_small_psd.vtex", native = true }
+Score          = { label = "Score",          tint = "jade",     icon = "hud/facets/icons/chrono_cube_png.vtex" }
+XP             = { label = "Experience",     tint = "gold",     icon = "hud/facets/icons/xp_png.vtex" }
+Stats          = { label = "Attributes",     tint = "brass",    icon = "hud/facets/icons/unique_png.vtex" }
+Reforge        = { label = "Reforge",        tint = "copper",   icon = "hud/facets/icons/dawnbreaker_hammer_png.vtex" }
+Equipment      = { label = "Equipment",      tint = "silver",   icon = "hud/facets/icons/item_png.vtex" }
+"TP neutral"   = { label = "TP Neutral · passive", tint = "amber", icon = "events/crownfall/tokens/nature_png.vtex" }
+"Neutral item" = { label = "Neutral · active", tint = "jade",   icon = "events/crownfall/tokens/storm_png.vtex" }
+"Boss relic"   = { label = "Boss relic",     tint = "gold",     icon = "control_icons/24px/relics.vsvg" }
+Blessing       = { label = "Blessing",       tint = "nephrite", icon = "events/crownfall/tokens/god_png.vtex" }
+Skill          = { label = "Skill",          tint = "sapphire", icon = "events/crownfall/overworld/nodes/icons/encounter_library_png.vtex" }
+Redraw         = { label = "Redraw",         tint = "ice",      icon = "control_icons/24px/reroll.vsvg" }
+Modifier       = { label = "Modifier",       tint = "celadon",  icon = "hud/facets/icons/empower_png.vtex" }
+Mutation       = { label = "Mutation",       tint = "amethyst", icon = "hud/facets/icons/vortex_in_png.vtex" }
+Aegis          = { label = "Aegis",          tint = "lapis",    icon = "control_icons/24px/aegis_23_png.vtex", native = true }
+Contract       = { label = "Contract",       tint = "brass",    icon = "control_icons/filter_guild_contracts_png.vtex" }
+Relief         = { label = "Debt relief",    tint = "nephrite", icon = "control_icons/24px/undo.vsvg" }
+
+[Stat]
+Level        = { label = "Level",              tint = "gold",      icon = "control_icons/24px/star.vsvg" }
+Health       = { label = "Max HP",             tint = "nephrite",  icon = "hud/facets/icons/full_heart_png.vtex" }
+Mana         = { label = "Max mana",           tint = "lapis",     icon = "hud/facets/icons/mana_png.vtex" }
+Strength     = { label = "Strength",           tint = "carnelian", icon = "hud/facets/icons/strength_png.vtex" }
+Agility      = { label = "Agility",            tint = "nephrite",  icon = "hud/facets/icons/agility_png.vtex" }
+Intellect    = { label = "Intelligence",       tint = "sapphire",  icon = "hud/facets/icons/intelligence_png.vtex" }
+Attack       = { label = "Avg. damage",        tint = "copper",    icon = "hud/facets/icons/damage_png.vtex" }
+AttackSpeed  = { label = "Attack speed",       tint = "amber",     icon = "hud/facets/icons/speed_png.vtex" }
+Interval     = { label = "Sec per attack",     tint = "silver",    icon = "control_icons/24px/timer.vsvg" }
+Range        = { label = "Attack range",       tint = "celadon",   icon = "events/crownfall/tokens/bow_png.vtex" }
+BaseAttack   = { label = "Base damage",        tint = "silver",    icon = "control_icons/24px/kill_streak_effects.vsvg" }
+Armor        = { label = "Armor",              tint = "silver",    icon = "hud/facets/icons/armor_png.vtex" }
+MagicResist  = { label = "Magic resist",       tint = "sapphire",  icon = "hud/facets/icons/silencer_png.vtex" }
+StatusResist = { label = "Status resist",      tint = "amethyst",  icon = "hud/facets/icons/broken_chain_png.vtex" }
+Evasion      = { label = "Evasion",            tint = "jade",      icon = "hud/facets/icons/spectre_png.vtex" }
+SpellAmp     = { label = "Spell amp",          tint = "sapphire",  icon = "hud/facets/icons/nuke_png.vtex" }
+Potency      = { label = "Item potency",       tint = "amber",     icon = "hud/facets/icons/execute_png.vtex" }
+Cooldown     = { label = "Cooldown reduction", tint = "ice",       icon = "hud/facets/icons/cooldown_png.vtex" }
+CastRange    = { label = "Bonus cast range",   tint = "celadon",   icon = "hud/facets/icons/range_png.vtex" }
+HealthRegen  = { label = "HP per second",      tint = "nephrite",  icon = "hud/facets/icons/healing_png.vtex" }
+ManaRegen    = { label = "Mana per second",    tint = "lapis",     icon = "hud/facets/icons/rune_png.vtex" }
+Speed        = { label = "Move speed",         tint = "celadon",   icon = "hud/facets/icons/movement_png.vtex" }
+
+# The activity appears before the divider, the possible rewards after it.
+[Event]
+Chest                = { label = "Chest",         tint = "gold",     icon = "control_icons/24px/treasure.vsvg" }
+Relic                = { label = "Boss Relic",    tint = "gold",     icon = "control_icons/24px/high_value_item.vsvg" }
+Reforge              = { label = "Reforge",       tint = "copper",   icon = "control_icons/24px/crafting_hammer.vsvg" }
+Trade                = { label = "Trade",         tint = "jade",     icon = "control_icons/24px/trade.vsvg" }
+Service              = { label = "Apothecary",    tint = "nephrite", icon = "events/crownfall/tokens/potion_png.vtex" }
+Wager                = { label = "Wager",         tint = "amber",    icon = "hud/facets/icons/rng_png.vtex" }
+Delivery             = { label = "Delivery",      tint = "brass",    icon = "control_icons/24px/gift.vsvg" }
+Route                = { label = "Route",         tint = "jade",     icon = "events/crownfall/tokens/pathfinder_png.vtex" }
+XP                   = { label = "Experience",    tint = "gold",     icon = "events/crownfall/tokens/puffball_png.vtex" }
+Discovery            = { label = "Discovery",     tint = "ice",      icon = "control_icons/24px/search.vsvg" }
+Growth               = { label = "Growth",        tint = "nephrite", icon = "hud/facets/icons/tree_png.vtex" }
+Draft                = { label = "Skill Draft",   tint = "sapphire", icon = "control_icons/24px/modifier_icon.vsvg" }
+"Mandatory exchange" = { label = "Forced Trade",  tint = "danger",   icon = "control_icons/24px/alert.vsvg" }
+Quest                = { label = "Quest",         tint = "brass",    icon = "events/crownfall/tokens/walking_png.vtex" }
+Contract             = { label = "Contract",      tint = "brass",    icon = "events/crownfall/overworld/nodes/icons/encounter_jail_png.vtex" }
+Mutation             = { label = "Mutation",      tint = "amethyst", icon = "control_icons/24px/modifier_custom_effects.vsvg" }
+Risk                 = { label = "Risk",          tint = "danger",   icon = "events/crownfall/tokens/bomb_png.vtex" }
+Recovery             = { label = "Recovery",      tint = "nephrite", icon = "hud/facets/icons/twin_hearts_png.vtex" }
+Bargain              = { label = "Bargain",       tint = "amber",    icon = "control_icons/24px/marketable.vsvg" }
+Excavation           = { label = "Excavation",    tint = "gold",     icon = "cavern/icon_pickaxe_png.vtex", native = true }
+Forecast             = { label = "Forecast",      tint = "sapphire", icon = "events/crownfall/tokens/mystic_png.vtex" }
+"Mirror quest"       = { label = "Mirror Quest",  tint = "amethyst", icon = "control_icons/24px/mirror_horizontal.vsvg" }
+Streak               = { label = "Win Streak",    tint = "gold",     icon = "control_icons/24px/trophy.vsvg" }
+Salvage              = { label = "Salvage",       tint = "ice",      icon = "events/crownfall/overworld/nodes/icons/encounter_fish_png.vtex" }
+Exchange             = { label = "Gear Swap",     tint = "silver",   icon = "events/crownfall/tokens/armor_png.vtex" }
+Shop                 = { label = "Shop",          tint = "gold",     icon = "control_icons/24px/secret_shop.vsvg" }
+Conversion           = { label = "Conversion",    tint = "jade",     icon = "control_icons/24px/shuffle.vsvg" }
+Courier              = { label = "Courier",       tint = "jade",     icon = "control_icons/24px/couriers.vsvg" }

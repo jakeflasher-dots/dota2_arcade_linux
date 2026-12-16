@@ -1,0 +1,60 @@
+# The first climb highlights Juggernaut. Starting still requires an explicit pick.
+initial_commander = "CM021"
+
+# Live cast for each terrace. Columns correspond to the existing sand, coral
+# and jade pedestal inlays. Each six-tier district increases Mega density to
+# preview level-scaled Mega Creep and Mega Neutral rolling.
+# C creep, C+ mega creep, H hero-creep, N neutral, N+ mega neutral, E courier.
+# After the Act Boss (B), the throne (T) hosts the only Mirror (M) of the act.
+# Changing the cast here requires a scripts build only. No in-game rolls.
+lotus_ascent = [
+    "C  H  E ", "C+ H  N ", "C  H  N+", "C  H  E ", "C  H  N ", "C  H  E ",
+    "C+ H  N ", "C  H  E ", "C  H  N ", "C+ H  E ", "C  H  N+", "C+ H  E ",
+    "C  H  E ", "C+ H  N+", "C  H  E ", "C+ H  N ", "C+ H  E ", "C  H  N+",
+    "C+ H  E ", "C  H  N+", "C+ H  E ", "C+ H  N+", "C+ H  E ", "C+ H  N+",
+]
+lotus_infernal = [
+    "C  H  E ", "C  H  N ", "C+ H  N ", "C  H  E ", "C  H  E ", "C  H  N ",
+    "C  H  N ", "C+ H  E ", "C+ H  N+", "C  H  E ", "C  H  N ", "C+ H  E ",
+    "C  H  N ", "C+ H  N+", "C  H  E ", "C+ H  E ", "C+ H  N+", "C  H  E ",
+    "C+ H  E ", "C  H  N+", "C+ H  E ", "C+ H  N+", "C+ H  N+", "C+ H  E ",
+]
+lotus_astral = [
+    "C  H  E ", "C+ H  N ", "C  H  E ", "C  H  N ", "C  H  E ", "C  H  N ",
+    "C+ H  E ", "C  H  N ", "C  H  E ", "C+ H  N+", "C+ H  N ", "C  H  E ",
+    "C  H  N+", "C+ H  E ", "C  H  E ", "C+ H  N+", "C+ H  N ", "C  H  E ",
+    "C+ H  N+", "C+ H  E ", "C  H  N+", "C+ H  E ", "C+ H  N+", "C+ H  E ",
+]
+lotus_abyss = [
+    "C  H  N ", "C+ H  E ", "C  H  E ", "C  H  N ", "C  H  N ", "C  H  E ",
+    "C  H  N ", "C+ H  E ", "C  H  N+", "C+ H  E ", "C  H  N ", "C+ H  E ",
+    "C+ H  N+", "C  H  N ", "C  H  E ", "C+ H  N+", "C+ H  E ", "C+ H  N+",
+    "C+ H  E ", "C  H  N+", "C+ H  E ", "C+ H  N+", "C+ H  E ", "C+ H  N+",
+]
+
+# These are live prop replacements. The generator reads their real idle sequences
+# from the installed game. Scale multipliers in (0, 2], lift in world units,
+# yaw in degrees. All four reuse the Creep's centered, open treasure chest on departure.
+[figures.C]
+model = "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_crystal.vmdl"
+scale = 0.85
+lift = 0
+yaw = -90
+
+[figures.L]
+model = "models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mega_crystal.vmdl"
+scale = 0.85
+lift = 0
+yaw = -90
+
+[figures.N]
+model = "models/creeps/neutral_creeps/n_creep_golem_b/n_creep_golem_b.vmdl"
+scale = 0.82
+lift = 1
+yaw = -90
+
+[figures.NM]
+model = "models/creeps/neutral_creeps/n_creep_golem_a/neutral_creep_golem_a.vmdl"
+scale = 0.78
+lift = 1
+yaw = -90

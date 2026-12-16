@@ -1,0 +1,268 @@
+# The graph owns IDs and links. These survey stations bind each ID to the mountain.
+# World units. y and z are the northing and reference elevation of the shelf.
+# Sites are [absolute x, north offset, extra elevation, eastward bow of outgoing roads].
+# west/east = [verge beyond last basin centre, distance from verge to stream axis,
+#              relief of opposite ridge above water]. Crossing leads to the NEXT shelf.
+# spill = [northing of waterfall lip, run down to the pool], omitted at the headwater.
+# Optional decks lists which sites get spans. Omit for a full crossing.
+# The build seed fixes one arrangement of the three display types. No in-game rolls.
+graph = "switchback24"
+encounter_seed = "lotus-A"
+model_growth_pct = 32
+
+# Lotus Ferry · two low wetland shelves and a stand of cedars on the western bluff.
+[[terrace]]
+y = -8000
+spill = [-7552, 113]
+z = 256
+west = [440, 265, 516]
+east = [468, 248, 390]
+crossing = "cut"
+sites = { S = [0, 0, 0, -9] }
+
+[[terrace]]
+y = -7376
+spill = [-6915, 82]
+z = 512
+west = [368, 214, 580]
+east = [309, 319, 360]
+crossing = "cut"
+sites = { 01A = [-526, 23, 64, -52], 01B = [-19, -24, 0, 15], 01C = [486, 12, 0, 29] }
+
+# East inlet. Timber walkways across the lowest spillway.
+[[terrace]]
+y = -6760
+spill = [-6340, 81]
+z = 832
+west = [408, 176, 639]
+east = [258, 284, 468]
+crossing = "timber"
+sites = { 02A = [-782, -12, 64, 15], 02B = [-251, 17, 0, -24], 02C = [224, 29, 0, 18], 02D = [702, -13, 64, 14] }
+
+[[terrace]]
+y = -6176
+spill = [-5668, 88]
+z = 1024
+west = [293, 211, 524]
+east = [383, 258, 596]
+crossing = "cut"
+sites = { 03A = [-1136, 12, 64, -32], 03B = [-660, 27, 96, 7], 03C = [-190, -27, 0, 23], 03D = [499, -14, 64, 42], 03E = [965, 16, 64, -15] }
+
+# First long diagonal. Right branch of 04A looks across the island to the notch at 07D.
+[[terrace]]
+y = -5520
+spill = [-5140, 126]
+z = 1344
+west = [279, 322, 411]
+east = [320, 183, 688]
+crossing = "cut"
+sites = { 04A = [-1076, -8, 0, 27], 04B = [-606, 23, 64, -18], 04C = [-126, 14, 96, -28], 04D = [528, -33, 0, -41], 04E = [980, 16, 0, 13] }
+
+[[terrace]]
+y = -4936
+spill = [-4481, 93]
+z = 1536
+west = [351, 260, 488]
+east = [282, 169, 742]
+crossing = "cut"
+sites = { 05A = [-895, 20, 0, -38], 05B = [-392, -28, 64, 18], 05C = [109, -16, 128, 42], 05D = [707, 24, 0, -44] }
+
+[[terrace]]
+y = -4296
+spill = [-3862, 89]
+z = 1856
+west = [265, 183, 648]
+east = [422, 168, 694]
+crossing = "cut"
+sites = { 06A = [-901, -9, 64, -14], 06B = [-426, 20, 96, 37], 06C = [246, -18, 32, -15], 06D = [739, 37, 0, -42] }
+
+# Pine Ridge · the western and eastern tracks sit on two distinct ridges, split by a gorge.
+[[terrace]]
+y = -3680
+spill = [-3298, 109]
+z = 2240
+west = [318, 156, 812]
+east = [327, 234, 551]
+crossing = "cut"
+sites = { 07A = [-802, -14, 64, 22], 07B = [-329, 15, 128, -25], 07C = [357, 33, 64, -22], 07D = [854, -31, 0, 26] }
+
+[[terrace]]
+y = -3088
+spill = [-2611, 87]
+decks = ["08A", "08B", "08C"]
+z = 2496
+west = [322, 196, 765]
+east = [411, 226, 493]
+crossing = "timber"
+sites = { 08A = [-1087, -17, 64, 20], 08B = [-589, 27, 0, -9], 08C = [195, -26, 0, 7], 08D = [671, -3, 64, 17], 08E = [1144, 17, 96, 13] }
+
+# Three fingers of land around the double falls, with a high east lookout.
+[[terrace]]
+y = -2456
+spill = [-2058, 93]
+z = 2688
+west = [373, 169, 643]
+east = [287, 207, 601]
+crossing = "cut"
+sites = { 09A = [-1326, 28, 96, -14], 09B = [-828, -14, 0, 36], 09C = [-120, -28, 0, 45], 09D = [344, 9, 0, 24], 09E = [849, 24, 96, -26], 09F = [1332, -15, 128, -42] }
+
+[[terrace]]
+y = -1872
+spill = [-1522, 119]
+z = 3072
+west = [259, 247, 689]
+east = [354, 188, 742]
+crossing = "cut"
+sites = { 10A = [-1144, 20, 64, 18], 10B = [-656, -30, 0, 37], 10C = [51, 13, 64, -26], 10D = [554, 31, 96, 6], 10E = [1060, -8, 64, -44] }
+
+# The two western decks wind around a stone needle. East approach sweeps back to 12B.
+[[terrace]]
+y = -1296
+spill = [-833, 78]
+z = 3328
+west = [302, 162, 786]
+east = [288, 228, 740]
+crossing = "viaduct"
+sites = { 11A = [-968, -23, 0, 24], 11B = [-487, 12, 64, -12], 11C = [236, 28, 128, 17], 11D = [720, -18, 64, 19] }
+
+[[terrace]]
+y = -664
+spill = [-266, 118]
+z = 3584
+west = [340, 178, 855]
+east = [408, 262, 581]
+crossing = "cut"
+sites = { 12A = [-605, 23, 0, -40], 12B = [31, -15, 64, -10], 12C = [652, 14, 128, 39] }
+
+# Maple Pool · sheltered shoulders below the saddle. The eastern pair wrap around a spring.
+[[terrace]]
+y = -40
+spill = [392, 81]
+z = 3840
+west = [298, 256, 707]
+east = [352, 338, 493]
+crossing = "cut"
+sites = { 13A = [-676, -27, 0, -13], 13B = [-182, 13, 96, 42], 13C = [372, 27, 128, 32], 13D = [889, -11, 64, 26] }
+
+[[terrace]]
+y = 560
+spill = [977, 129]
+z = 4224
+west = [356, 318, 529]
+east = [295, 261, 573]
+crossing = "cut"
+sites = { 14A = [-876, -19, 0, 27], 14B = [-379, 17, 64, -29], 14C = [94, 31, 128, -37], 14D = [746, 5, 64, 26], 14E = [1223, -15, 0, 38] }
+
+# Bell terrace. The stream at the east shoulder drains into the maple basin here.
+[[terrace]]
+y = 1192
+spill = [1658, 77]
+decks = ["15B", "15C", "15D", "15E"]
+z = 4480
+west = [327, 275, 619]
+east = [353, 155, 744]
+crossing = "viaduct"
+sites = { 15A = [-970, 18, 64, -11], 15B = [-414, -22, 0, 15], 15C = [105, -36, 0, 28], 15D = [776, 14, 64, -23], 15E = [1247, 29, 96, -33] }
+
+[[terrace]]
+y = 1832
+spill = [2244, 103]
+z = 4800
+west = [273, 187, 761]
+east = [384, 185, 833]
+crossing = "cut"
+sites = { 16A = [-997, 19, 96, 28], 16B = [-479, -28, 0, 39], 16C = [240, -4, 0, -14], 16D = [805, 18, 64, 46] }
+
+[[terrace]]
+y = 2440
+spill = [2810, 117]
+z = 5184
+west = [309, 162, 804]
+east = [274, 242, 739]
+crossing = "cut"
+sites = { 17A = [-870, -17, 64, -27], 17B = [-381, 24, 128, -10], 17C = [295, 22, 64, 32], 17D = [779, -24, 0, 22] }
+
+[[terrace]]
+y = 3056
+spill = [3480, 79]
+decks = ["18A", "18B", "18C"]
+z = 5440
+west = [379, 196, 677]
+east = [319, 215, 648]
+crossing = "timber"
+sites = { 18A = [-1172, 31, 96, -14], 18B = [-649, 0, 64, 19], 18C = [97, -31, 0, -21], 18D = [628, 0, 0, -11], 18E = [1138, 23, 96, 17] }
+
+# Frostcrown · last rocky saddle, the exposed western arête and a blue ice ravine.
+[[terrace]]
+y = 3648
+spill = [4120, 82]
+z = 5760
+west = [262, 216, 696]
+east = [283, 179, 825]
+crossing = "cut"
+sites = { 19A = [-1420, -13, 128, 15], 19B = [-949, 11, 64, 36], 19C = [-445, 27, 0, -25], 19D = [285, -21, 0, 13], 19E = [775, -10, 64, 27], 19F = [1284, 21, 128, -42] }
+
+[[terrace]]
+y = 4296
+spill = [4660, 116]
+z = 6144
+west = [362, 174, 879]
+east = [309, 192, 794]
+crossing = "cut"
+sites = { 20A = [-1101, -24, 96, 19], 20B = [-615, 27, 0, -8], 20C = [127, 11, 64, -38], 20D = [625, -21, 0, -26], 20E = [1108, 10, 64, 19] }
+
+# Each span converges toward the frozen rift. 21D begins the last westbound sweep.
+[[terrace]]
+y = 4888
+spill = [5368, 71]
+decks = ["21B", "21C", "21D"]
+z = 6400
+west = [270, 199, 921]
+east = [345, 161, 853]
+crossing = "viaduct"
+sites = { 21A = [-928, -24, 64, 6], 21B = [-434, 18, 128, -17], 21C = [268, 27, 64, 15], 21D = [783, -10, 0, 32] }
+
+[[terrace]]
+y = 5536
+spill = [5883, 127]
+z = 6784
+west = [333, 189, 853]
+east = [280, 237, 752]
+crossing = "cut"
+sites = { 22A = [-885, 11, 96, -41], 22B = [-401, -18, 32, -14], 22C = [126, -29, 0, 19], 22D = [708, 24, 64, 40] }
+
+[[terrace]]
+y = 6128
+spill = [6528, 98]
+z = 6976
+west = [369, 157, 776]
+east = [269, 190, 877]
+crossing = "cut"
+sites = { 23A = [-758, -26, 0, 34], 23B = [-261, 12, 64, -18], 23C = [235, 32, 128, -22], 23D = [761, -15, 64, -48] }
+
+# Three royal approaches and the black dragon's eyrie.
+[[terrace]]
+y = 6736
+spill = [7176, 83]
+z = 7360
+west = [306, 179, 870]
+east = [285, 158, 868]
+crossing = "viaduct"
+sites = { 24A = [-532, -14, 64, 14], 24B = [-20, 0, 0, 9], 24C = [483, -12, 64, -9] }
+
+[[terrace]]
+y = 7392
+spill = [7860, 78]
+z = 7616
+west = [397, 244, 815]
+east = [403, 225, 797]
+crossing = "viaduct"
+sites = { B = [0, 0, 0, 0] }
+
+[[terrace]]
+y = 8032
+z = 7872
+west = [660, 221, 997]
+east = [660, 207, 950]
+crossing = "cut"
+sites = { T = [0, 0, 0, 0] }

@@ -1,0 +1,10 @@
+{
+  "C": {"name": "Crystal Soldier", "rewards": ["Gold", "XP"]},
+  "L": {"name": "Crystal Vanguard", "rewards": ["Modifier", "Gold", "TP neutral"]},
+  "N": {"name": "Mud Golem", "rewards": ["Gold", "Neutral item"]},
+  "NM": {"name": "Ancient Granite Golem", "rewards": ["Modifier", "Score", "Gold", "Neutral item"]},
+  "M": {"name": "Mirror", "rewards": ["XP", "Gold", "Boss relic"]},
+  "H": {"name": "Muerta", "hero": "npc_dota_hero_muerta", "rewards": ["Gold", "XP", "Skill"]},
+  "B": {"name": "Black Dragon", "rewards": ["Boss relic", "Gold"]},
+  "E": {"name": "Slobbering Strong Boxhound", "item_def": 34478}
+}

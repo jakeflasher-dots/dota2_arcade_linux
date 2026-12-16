@@ -1,0 +1,253 @@
+# Mount Cineris • S, 06A, 12A, 18A and B anchor four concentric processions.
+# Same world-unit survey notation as route.toml. The gate bends bring the
+# next district into sight without putting two consecutive gates on one axis.
+graph = "infernal"
+encounter_seed = "cineris-vespers"
+model_growth_pct = 30
+
+# Ashen Graveyard. Three funerary stairs split around a broken vault.
+[[terrace]]
+y = -8000
+z = 256
+spill = [-7576, 105]
+west = [458, 212, 452]
+east = [476, 228, 648]
+crossing = "cut"
+sites = { S = [0, 0, 0, 0] }
+
+[[terrace]]
+y = -7400
+z = 544
+spill = [-6998, 118]
+west = [326, 153, 508]
+east = [390, 168, 573]
+crossing = "cut"
+sites = { 01A = [-512, 16, 48, -32], 01B = [0, -22, 0, 9], 01C = [518, 23, 64, 34] }
+
+[[terrace]]
+y = -6800
+z = 768
+spill = [-6320, 90]
+west = [310, 194, 670]
+east = [340, 144, 468]
+crossing = "viaduct"
+sites = { 02A = [-884, 8, 64, 9], 02B = [-361, -21, 0, -19], 02C = [328, -18, 0, 25], 02D = [853, 24, 96, -15] }
+
+[[terrace]]
+y = -6152
+z = 1088
+spill = [-5718, 99]
+west = [269, 191, 613]
+east = [291, 212, 542]
+crossing = "cut"
+sites = { 03A = [-930, -19, 0, 39], 03B = [-418, 25, 96, 7], 03C = [274, 28, 64, -8], 03D = [784, -19, 0, -43] }
+
+[[terrace]]
+y = -5520
+z = 1344
+spill = [-5132, 134]
+west = [380, 172, 503]
+east = [303, 194, 704]
+crossing = "cut"
+sites = { 04A = [-704, 17, 64, 15], 04B = [-153, -10, 0, -9], 04C = [439, 29, 96, -21] }
+
+[[terrace]]
+y = -4936
+z = 1568
+spill = [-4460, 92]
+west = [342, 252, 785]
+east = [380, 222, 686]
+crossing = "viaduct"
+sites = { 05A = [-496, 8, 64, 36], 05B = [108, -12, 0, -34] }
+
+[[terrace]]
+y = -4288
+z = 1952
+spill = [-3866, 109]
+west = [484, 276, 863]
+east = [508, 253, 755]
+crossing = "cut"
+sites = { 06A = [-205, 0, 0, 16] }
+
+# Crimson Abbey. The west cloister feeds the cantors' gallery at 09C.
+[[terrace]]
+y = -3680
+z = 2240
+spill = [-3251, 104]
+west = [387, 215, 648]
+east = [362, 163, 751]
+crossing = "cut"
+sites = { 07A = [-421, 19, 64, -23], 07B = [196, -17, 0, 27] }
+
+[[terrace]]
+y = -3072
+z = 2496
+spill = [-2668, 117]
+west = [298, 173, 817]
+east = [327, 164, 611]
+crossing = "cut"
+sites = { 08A = [-860, 30, 96, 4], 08B = [-362, -12, 32, -19], 08C = [334, -29, 0, 24], 08D = [894, 12, 64, 15] }
+
+[[terrace]]
+y = -2464
+z = 2752
+spill = [-2024, 86]
+west = [315, 185, 756]
+east = [290, 218, 805]
+crossing = "viaduct"
+sites = { 09A = [-966, 4, 64, 34], 09B = [-486, -18, 0, -5], 09C = [6, 24, 96, -4], 09D = [676, -27, 0, -11], 09E = [1188, -8, 64, -38] }
+
+[[terrace]]
+y = -1848
+z = 3040
+spill = [-1402, 102]
+west = [284, 256, 704]
+east = [339, 203, 883]
+crossing = "cut"
+sites = { 10A = [-628, 14, 96, 11], 10B = [-112, -15, 0, -22], 10C = [430, -12, 32, 23], 10D = [992, 26, 96, -40] }
+
+[[terrace]]
+y = -1240
+z = 3392
+spill = [-774, 90]
+west = [382, 173, 712]
+east = [331, 246, 664]
+crossing = "cut"
+sites = { 11A = [-367, -19, 0, 35], 11B = [181, 24, 96, -4], 11C = [755, -22, 0, -27] }
+
+[[terrace]]
+y = -608
+z = 3680
+spill = [-166, 87]
+west = [493, 273, 939]
+east = [486, 215, 822]
+crossing = "viaduct"
+sites = { 12A = [206, 0, 0, -4] }
+
+# Magma Rift. The middle spoke breaks open into two shores under the six summits.
+[[terrace]]
+y = 24
+z = 3936
+spill = [462, 93]
+west = [313, 238, 653]
+east = [307, 266, 761]
+crossing = "cut"
+sites = { 13A = [-469, -24, 0, -13], 13B = [91, 23, 96, 34], 13C = [639, -19, 32, 18] }
+
+[[terrace]]
+y = 632
+z = 4256
+spill = [1073, 83]
+west = [257, 265, 763]
+east = [328, 224, 861]
+crossing = "viaduct"
+decks = ["14B", "14C", "14D"]
+sites = { 14A = [-984, 26, 96, -19], 14B = [-482, -10, 32, 6], 14C = [36, -22, 0, -7], 14D = [525, -17, 32, -13], 14E = [1077, 14, 64, 11] }
+
+[[terrace]]
+y = 1248
+z = 4512
+spill = [1658, 93]
+west = [287, 274, 824]
+east = [261, 296, 773]
+crossing = "cut"
+sites = { 15A = [-1389, 18, 96, -18], 15B = [-903, -24, 32, 15], 15C = [-414, -11, 0, 22], 15D = [342, -17, 0, -31], 15E = [857, 14, 64, -17], 15F = [1352, 26, 96, 28] }
+
+[[terrace]]
+y = 1848
+z = 4800
+spill = [2266, 98]
+west = [305, 261, 732]
+east = [269, 266, 889]
+crossing = "cut"
+sites = { 16A = [-1044, 11, 96, 14], 16B = [-524, -22, 0, -27], 16C = [255, -12, 32, 32], 16D = [766, 16, 96, -23] }
+
+[[terrace]]
+y = 2456
+z = 5152
+spill = [2907, 74]
+west = [321, 281, 863]
+east = [309, 238, 730]
+crossing = "viaduct"
+sites = { 17A = [-612, -13, 0, 37], 17B = [151, 12, 64, -21] }
+
+[[terrace]]
+y = 3096
+z = 5504
+spill = [3476, 90]
+west = [506, 304, 919]
+east = [483, 241, 988]
+crossing = "cut"
+sites = { 18A = [-233, 0, 0, 16] }
+
+# Bloodmoon Court. The nave, a three-way central balcony and a double royal stair.
+[[terrace]]
+y = 3696
+z = 5760
+spill = [4101, 122]
+west = [344, 225, 710]
+east = [358, 210, 754]
+crossing = "cut"
+sites = { 19A = [-412, -24, 0, -13], 19B = [190, 18, 64, 12] }
+
+[[terrace]]
+y = 4304
+z = 6080
+spill = [4735, 95]
+west = [274, 212, 790]
+east = [362, 168, 871]
+crossing = "viaduct"
+sites = { 20A = [-520, 17, 64, -20], 20B = [17, -23, 0, 6], 20C = [597, 11, 64, 14] }
+
+[[terrace]]
+y = 4920
+z = 6336
+spill = [5352, 99]
+west = [297, 181, 784]
+east = [282, 191, 780]
+crossing = "cut"
+sites = { 21A = [-927, -26, 0, -13], 21B = [-436, 9, 64, -11], 21C = [78, 28, 96, 8], 21D = [562, -19, 32, 13], 21E = [1068, -21, 0, 21] }
+
+[[terrace]]
+y = 5520
+z = 6688
+spill = [5953, 84]
+west = [315, 216, 816]
+east = [290, 207, 897]
+crossing = "cut"
+sites = { 22A = [-781, -22, 0, -14], 22B = [-262, 12, 64, 27], 22C = [378, 18, 96, -16], 22D = [906, -16, 0, 23] }
+
+[[terrace]]
+y = 6136
+z = 6976
+spill = [6575, 80]
+west = [278, 234, 882]
+east = [269, 247, 912]
+crossing = "viaduct"
+sites = { 23A = [-819, 16, 64, 21], 23B = [-312, -18, 0, -32], 23C = [307, -18, 0, 29], 23D = [832, 16, 64, -14] }
+
+[[terrace]]
+y = 6744
+z = 7296
+spill = [7171, 91]
+west = [301, 193, 891]
+east = [312, 211, 811]
+crossing = "cut"
+sites = { 24A = [-309, -8, 0, 27], 24B = [309, -8, 0, -27] }
+
+[[terrace]]
+y = 7392
+z = 7616
+spill = [7851, 86]
+west = [438, 215, 827]
+east = [438, 215, 860]
+crossing = "viaduct"
+sites = { B = [0, 0, 0, 0] }
+
+[[terrace]]
+y = 8032
+z = 7872
+west = [665, 243, 940]
+east = [665, 243, 970]
+crossing = "cut"
+sites = { T = [0, 0, 0, 0] }

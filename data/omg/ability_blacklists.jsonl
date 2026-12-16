@@ -1,0 +1,194 @@
+{"record_type": "blacklist", "ability": "generic_hidden"}
+{"record_type": "blacklist", "ability": "attribute_bonus"}
+{"record_type": "blacklist", "ability": "default_attack"}
+{"record_type": "blacklist", "ability": "ability_capture"}
+{"record_type": "blacklist", "ability": "ability_lamp_use"}
+{"record_type": "blacklist", "ability": "lamp_use"}
+{"record_type": "blacklist", "ability": "ability_pluck_lotus"}
+{"record_type": "blacklist", "ability": "abyssal_underlord_portal_warp"}
+{"record_type": "blacklist", "ability": "twin_gate_portal_warp"}
+{"record_type": "blacklist", "ability": "stone_of_recall_teleport"}
+{"record_type": "blacklist", "ability": "plus_high_five"}
+{"record_type": "blacklist", "ability": "plus_guild_banner"}
+{"record_type": "blacklist", "ability": "neutral_upgrade"}
+{"record_type": "blacklist", "ability": "invoker_empty1"}
+{"record_type": "blacklist", "ability": "invoker_empty2"}
+{"record_type": "blacklist", "ability": "doom_bringer_empty1"}
+{"record_type": "blacklist", "ability": "doom_bringer_empty2"}
+{"record_type": "blacklist", "ability": "rubick_empty1"}
+{"record_type": "blacklist", "ability": "rubick_empty2"}
+{"record_type": "blacklist", "ability": "rubick_hidden1"}
+{"record_type": "blacklist", "ability": "rubick_hidden2"}
+{"record_type": "blacklist", "ability": "rubick_hidden3"}
+{"record_type": "blacklist", "ability": "rubick_hidden4"}
+{"record_type": "blacklist", "ability": "rubick_hidden5"}
+{"record_type": "blacklist", "ability": "ringmaster_empty_souvenir"}
+{"record_type": "blacklist", "ability": "invoker_invoke"}
+{"record_type": "blacklist", "ability": "invoker_quas"}
+{"record_type": "blacklist", "ability": "invoker_wex"}
+{"record_type": "blacklist", "ability": "invoker_exort"}
+{"record_type": "blacklist", "ability": "morphling_morph_str"}
+{"record_type": "blacklist", "ability": "morphling_morph_replicate"}
+{"record_type": "blacklist", "ability": "lone_druid_true_form_druid"}
+{"record_type": "blacklist", "ability": "kez_switch_weapons"}
+{"record_type": "blacklist", "ability": "kez_shodo_sai_parry_cancel"}
+{"record_type": "blacklist", "ability": "bounty_hunter_track"}
+{"record_type": "blacklist", "ability": "bex_engorge"}
+{"record_type": "blacklist", "ability": "bex_shriek_stop"}
+{"record_type": "blacklist", "ability": "bex_cosmic_horrors_unit"}
+{"record_type": "blacklist", "ability": "pugna_nether_blast"}
+{"record_type": "blacklist", "ability": "pugna_decrepify"}
+{"record_type": "blacklist", "ability": "ot_pugna_decrepify"}
+{"record_type": "blacklist", "ability": "pugna_nether_ward"}
+{"record_type": "blacklist", "ability": "pugna_life_drain"}
+{"record_type": "blacklist", "ability": "pugna_oblivion_savant"}
+{"record_type": "blacklist", "ability": "visage_grave_chill"}
+{"record_type": "blacklist", "ability": "visage_soul_assumption"}
+{"record_type": "blacklist", "ability": "visage_gravekeepers_cloak"}
+{"record_type": "blacklist", "ability": "visage_silent_as_the_grave"}
+{"record_type": "blacklist", "ability": "visage_summon_familiars"}
+{"record_type": "blacklist", "ability": "visage_stone_form_self_cast"}
+{"record_type": "blacklist", "ability": "visage_summon_familiars_stone_form"}
+{"record_type": "minion_excluded", "ability": "visage_summon_familiars_stone_form"}
+{"record_type": "minion_excluded", "prefix": "lone_druid_spirit_bear_"}
+{"record_type": "chained_sub_excluded", "ability": "snapfire_spit_creep"}
+{"record_type": "chained_sub_excluded", "ability": "centaur_mount"}
+{"record_type": "chained_sub_excluded", "ability": "nyx_assassin_unburrow"}
+{"record_type": "chained_sub_excluded", "ability": "pangolier_rollup_stop"}
+{"record_type": "chained_sub_excluded", "ability": "rattletrap_jetpack_toggle"}
+{"record_type": "chained_sub_excluded", "ability": "techies_reactive_tazer_stop"}
+{"record_type": "chained_sub_excluded", "ability": "shredder_return_chakram_2"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "broodmother_sticky_snare"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "phantom_assassin_fan_of_knives"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "slark_depth_shroud"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "oracle_rain_of_destiny"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "oracle_diviners_deck"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "ringmaster_spotlight"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "dazzle_through_the_realm"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "meepo_megameepo"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "meepo_fling_release"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "templar_assassin_trap_teleport"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "techies_minefield_sign"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "nyx_assassin_burrow"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "nyx_assassin_unburrow"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "lone_druid_spirit_bear_summon_druid"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "bounty_hunter_wind_walk_ally"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "riki_poison_dart"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "snapfire_spit_creep"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "bex_engorge"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_b", "ability": "bex_shriek_stop"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_c", "ability": "bex_tendril"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_c", "ability": "ot_riki_backstab"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "alchemist_berserk_potion"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "beastmaster_summon_thunderhide"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "bristleback_hairball"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "centaur_work_horse"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "centaur_mount"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "clinkz_burning_army"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "clinkz_burning_barrage"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "crystal_maiden_crystal_clone"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "disruptor_kinetic_fence"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "dragon_knight_fireball"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "drow_ranger_glacier"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "earth_spirit_petrify"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "enchantress_bunny_hop"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "enchantress_little_friends"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "faceless_void_time_walk_reverse"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "grimstroke_dark_portrait"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "gyrocopter_side_gunner_spawn_ability"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "hoodwink_decoy"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "hoodwink_hunters_boomerang"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "keeper_of_the_light_radiant_bind"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "keeper_of_the_light_will_o_wisp"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "kunkka_tidal_wave"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "leshrac_greater_lightning_storm"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "lich_ice_spire"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "lina_flame_cloak"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "lycan_wolf_bite"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "magnataur_horn_toss"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "meepo_petrify"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "muerta_spectral_slug"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "necrolyte_death_seeker"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "ogre_magi_smash"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "ogre_magi_unrefined_fireblast"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "pangolier_rollup"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "pangolier_rollup_stop"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "primal_beast_rock_throw"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "rattletrap_jetpack"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "rattletrap_jetpack_toggle"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "rattletrap_overclocking"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "shadow_demon_demonic_cleanse"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "shadow_shaman_urnaconda"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "shredder_flamethrower"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "snapfire_gobble_up"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "sniper_concussive_grenade"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "spirit_breaker_planar_pocket"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "terrorblade_demon_zeal"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "terrorblade_terror_wave"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "tidehunter_dead_in_the_water"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "tinker_warp_grenade"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "tiny_tree_channel"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "treant_eyes_in_the_forest"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "tusk_drinking_buddies"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "tusk_walrus_kick"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "undying_bite"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "viper_nose_dive"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "weaver_time_lapse_ally"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "windrunner_gale_force"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "witch_doctor_voodoo_switcheroo"}
+{"record_type": "scepter_shard_excluded", "bucket": "bucket_d", "ability": "zuus_cloud"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "dark_willow_bedlam"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "doom_bringer_empty1"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "doom_bringer_empty2"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "elder_titan_move_spirit"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "elder_titan_return_spirit"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "ember_spirit_activate_fire_remnant"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "jakiro_liquid_ice"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "monkey_king_primal_spring"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "monkey_king_primal_spring_early"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "monkey_king_transfiguration"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "morphling_morph_str"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "morphling_morph_replicate"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "naga_siren_reel_in"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "nevermore_shadowraze2"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "nevermore_shadowraze3"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "phoenix_sun_ray_toggle_move"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "phoenix_sun_ray_stop"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "puck_ethereal_jaunt"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "ringmaster_empty_souvenir"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "rubick_empty1"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "rubick_empty2"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "rubick_hidden1"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "rubick_hidden2"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "rubick_hidden3"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "rubick_hidden4"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "rubick_hidden5"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "shadow_demon_shadow_poison_release"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "spectre_reality"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "templar_assassin_trap"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "troll_warlord_whirling_axes_melee"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "wisp_spirits_in"}
+{"record_type": "scepter_shard_excluded", "bucket": "retired_4plus2", "ability": "wisp_spirits_out"}
+{"record_type": "companion_passive_map", "ability": "ot_abyssal_underlord_dark_portal", "passives": ["abyssal_underlord_atrophy_aura"]}
+{"record_type": "companion_passive_map", "ability": "ot_earth_spirit_geomagnetic_grip", "passives": ["earth_spirit_stone_caller"]}
+{"record_type": "companion_passive_map", "ability": "ot_arc_warden_tempest_double", "passives": ["arc_warden_flux", "arc_warden_magnetic_field"]}
+{"record_type": "companion_passive_map", "ability": "ot_phantom_lancer_phantom_edge", "passives": ["phantom_lancer_spirit_lance"]}
+{"record_type": "companion_passive_map", "ability": "ot_phantom_lancer_juxtapose", "passives": ["phantom_lancer_spirit_lance"]}
+{"record_type": "companion_passive_map", "ability": "ot_elder_titan_ancestral_spirit", "passives": ["elder_titan_natural_order"]}
+{"record_type": "companion_passive_map", "ability": "bex_cosmic_horrors", "passives": ["bex_madness"]}
+{"record_type": "companion_passive_map", "ability": "bex_eldritch_grasp", "passives": ["bex_madness"]}
+{"record_type": "companion_passive_map", "ability": "bex_tendril", "passives": ["bex_madness"]}
+{"record_type": "companion_passive_map", "ability": "ot_bex_shriek", "passives": ["bex_madness"]}
+{"record_type": "companion_passive_map", "ability": "ot_bex_howling_mass", "passives": ["bex_madness"]}
+{"record_type": "boss_skip", "ability": "generic_hidden"}
+{"record_type": "boss_skip", "ability": "attribute_bonus"}
+{"record_type": "boss_skip", "ability": "neutral_upgrade"}
+{"record_type": "boss_skip", "ability": "default_attack"}
+{"record_type": "boss_skip", "ability": "ability_capture"}
+{"record_type": "boss_skip", "ability": "abyssal_underlord_portal_warp"}
+{"record_type": "boss_skip", "ability": "twin_gate_portal_warp"}
+{"record_type": "boss_skip", "ability": "ot_u_phase_pulse_applier"}
+{"record_type": "stand_crash", "ability": "bounty_hunter_jinada"}
+{"record_type": "stand_crash", "ability": "bounty_hunter_cutpurse"}
+{"record_type": "stand_crash", "ability": "tiny_tree_grab"}
+{"record_type": "stand_crash", "ability": "tidehunter_leviathans_catch"}

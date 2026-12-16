@@ -1,0 +1,51 @@
+# The first entry is the title, the second is shown before Commander selection.
+# %field% is resolved from ability_extras.toml. %% prints a percent.
+# Level-based fields show the range from level 1 to max level before selection.
+ot_innate_thaumaturgy_weave = [
+    "Dual-School Weave",
+    "Cast [trigger]two different abilities within %weave_duration%s[/] to refund %mana_refund_pct%%% of the second spell’s mana cost and [effect]shorten the first spell’s remaining cooldown[/] by %cd_shave_sec%s.",
+]
+ot_innate_murmurwood_echo = [
+    "Cadence Refresh",
+    "[trigger]Every %casts_required% active casts[/], apply a basic dispel to yourself and [effect]refresh the basic ability[/] with the longest remaining cooldown. If all basic abilities are ready, shorten the longest ultimate cooldown by %ult_cd_shave_pct%%%. [limit]Items and toggles do not count[/].",
+]
+ot_innate_soul_eater_rite = [
+    "Soul Harvest",
+    "Enemies leave souls for %soul_duration%s. [trigger]Attacks and kills[/] [effect]harvest souls[/] within %move_harvest_radius% units. Active spells harvest them within %cast_harvest_radius% units. Each soul bolt targets an enemy within %wight_radius% units and deals magical damage equal to %wight_stat_dmg_pct%%% of your primary attribute.",
+]
+ot_innate_overheat_detonation = [
+    "Overheat Detonation",
+    "For every [trigger]%damage_threshold% spell damage[/] you deal to an enemy, it [effect]explodes for %detonation_damage% magical damage[/] in a %aoe_radius% radius.",
+]
+ot_innate_battle_crescendo = [
+    "Battle Crescendo",
+    "[trigger]Every %hits_required% attacks[/], slash enemies in a %cleave_radius% radius for %attack_dmg_pct%%% of your attack damage as bonus physical damage and [effect]stun them for %ministun_duration%s[/]. [limit]Cooldown %icd%s[/].",
+]
+ot_innate_iron_retaliation = [
+    "Iron Retaliation",
+    "Each time you take damage equal to [trigger]%hp_threshold_pct%%% of your max health[/], [effect]release a shockwave[/] in a %shock_radius% radius. It deals %max_hp_dmg_pct%%% of your max health as physical damage, slowing movement by %slow_move_pct%%% and attack speed by %slow_attack% for %slow_duration%s. [limit]Cooldown %icd%s[/].",
+]
+ot_innate_spellblade_surge = [
+    "Spellblade Surge",
+    "[trigger]After casting, attack within %buff_duration%s[/] to hit enemies in a %splash_radius% radius. Deal magical damage equal to %stat_dmg_pct%%% of your primary attribute and [effect]reduce armor by %armor_reduction%[/] for %debuff_duration%s. Cooldown %icd%s.",
+]
+ot_innate_ricochet_barrage = [
+    "Ricochet Barrage",
+    "[trigger]Every %hits_required% attacks[/], [effect]hit up to %max_targets% additional enemies[/] within %bounce_radius% units for %bounce_dmg_pct%%% of your attack damage as physical damage.",
+]
+ot_innate_pack_resonance = [
+    "Pack Resonance",
+    "Every [trigger]%hits_required% hits against the same target[/] from you, your summons or your illusions [effect]trigger a burst[/] in a %burst_radius% radius. It deals %stat_dmg_pct%%% of your primary attribute as physical damage and reduces armor by %armor_reduction% for %debuff_duration%s. [limit]Cooldown %target_icd%s per target[/].",
+]
+ot_innate_execution_mark = [
+    "Execution Mark",
+    "Attacking an enemy [trigger]below %hp_threshold_pct%%% health[/] marks it for %mark_duration%s. You and your summons deal [effect]%bonus_dmg_pct%%% more damage[/] to marked enemies. Kills shorten basic cooldowns by %kill_cd_shave%s, [limit]once every %kill_icd%s[/].",
+]
+ot_innate_vanguard_disruption = [
+    "Vanguard Disruption",
+    "Spell hits [effect]reduce armor[/] by %armor_per_stack% and magic resistance by %mr_per_stack_pct%%% per stack for %stack_duration%s. Gain a stack [limit]every %stack_icd%s per target[/]. [trigger]At %max_stacks% stacks[/], deal %stat_dmg_pct%%% of your primary attribute as magical damage in a %burst_radius% radius.",
+]
+ot_innate_solar_pulse = [
+    "Solar Pulse",
+    "[trigger]Casting an active ability[/] [effect]heals you and allies[/] within %pulse_radius% units for %max_hp_pct%%% of your max health. Enemies in the area take the same amount as magical damage. [limit]Cooldown %icd%s[/].",
+]

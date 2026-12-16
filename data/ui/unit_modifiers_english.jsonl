@@ -1,0 +1,27 @@
+{"mod":"mod_ot_u_generic_slow","title":"Slow","desc":"Reduces move speed."}
+{"mod":"mod_ot_u_armor_shred","title":"Shred","desc":"Reduces armor or attack damage."}
+{"mod":"mod_ot_u_break_debuff","title":"Break","desc":"Disables passive abilities."}
+{"mod":"mod_ot_u_orchid_soulburn","title":"Soul Burn","desc":"Repeats part of the damage taken as magic damage when the mark expires."}
+{"mod":"mod_ot_u_chrono_freeze","title":"Frozen","desc":"Cannot move, attack or cast."}
+{"mod":"mod_ot_u_disseminate_debuff","title":"Disseminate","desc":"Nearby allies also take a share of the damage received."}
+{"mod":"mod_ot_u_sword_array_buff","title":"Blade Guard","desc":"Reduces damage taken. Slashes nearby enemies and makes them more vulnerable."}
+{"mod":"mod_ot_u_primal_entangle_claws","title":"Grasping Claws","desc":"Attacks can root the target."}
+{"mod":"mod_ot_u_flesh_golem_zombie_bite","title":"Plague Bite","desc":"Drains nearby enemies' HP and increases the damage they take."}
+{"mod":"mod_ot_u_overclock_artillery","title":"Barrage","desc":"Mortars damage and slow enemies near each impact."}
+{"mod":"mod_ot_u_tiny_tree_grab","title":"Tree Grab","desc":"Attacks splash onto nearby enemies."}
+{"mod":"mod_ot_u_entangle_root_debuff","title":"Entangled","desc":"Roots the target and deals damage over time."}
+{"mod":"mod_ot_u_plague_sap_debuff","title":"Plague","desc":"Increases damage taken."}
+{"mod":"mod_ot_u_creature_duel","title":"Duel","desc":"Both duelists must attack each other. Spells and items are disabled."}
+{"mod":"mod_ot_u_dream_coil_creature","title":"Dream Coil","desc":"Breaking the tether deals magic damage and stuns the target."}
+{"mod":"mod_ot_u_pounce_leash","title":"Pounce","desc":"Roots the target in place."}
+{"mod":"mod_ot_u_enchant_slow","title":"Enchant","desc":"Reduces move speed."}
+{"mod":"mod_ot_u_air_elevation","title":"Flight","desc":"Flies over terrain and other units."}
+{"mod":"mod_ot_u_essence_shift_buff","title":"Essence Shift","desc":"Gaining +%dMODIFIER_PROPERTY_TOOLTIP% temporary Agility from striking enemy heroes, elites and bosses."}
+{"mod":"mod_ot_u_essence_shift_debuff","title":"Essence Shift","desc":"Attack damage, attack speed and armor reduced by Essence Shift stacks."}
+{"mod":"mod_ot_u_glaives_int_buff","title":"Glaives of Wisdom","desc":"Gaining +%dMODIFIER_PROPERTY_TOOLTIP% temporary Intelligence stolen from enemy heroes, elites and bosses."}
+{"mod":"modifier_ot_oh_scion_shield","title":"Shield of the Scion","desc":"Gaining +%dMODIFIER_PROPERTY_TOOLTIP% temporary Intelligence and +%fMODIFIER_PROPERTY_TOOLTIP2% armor from damaging enemies with hero spells."}
+{"mod":"modifier_omniknight_repel","title":"Repel","desc":"Gaining bonus Strength, HP regeneration, and status resistance."}
+{"mod":"modifier_ot_tw_sabatons_unholy","title":"Unholy Strength","desc":"Gaining +%dMODIFIER_PROPERTY_TOOLTIP% temporary Strength, bonus attack damage, armor, slow resistance and phased movement speed while draining health per second."}
+{"mod":"modifier_ot_tw_butterfly_blade_form","title":"Blade Form","desc":"Gaining +%dMODIFIER_PROPERTY_TOOLTIP%% temporary Agility based on deployment Agility."}
+{"mod":"modifier_ot_swift_blink_buff","title":"Swift Blink","desc":"Gaining +%dMODIFIER_PROPERTY_TOOLTIP% temporary Agility, phased movement and bonus movement speed."}
+{"mod":"modifier_ot_innate_execution_mark_debuff","title":"Execution Mark","desc":"Marked for execution, taking increased damage from the caster and their summons."}

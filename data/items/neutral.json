@@ -1,0 +1,2298 @@
+{
+  "$schema": "./item.schema.json",
+  "items": [
+    {
+      "itemName": "item_poor_mans_shield",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 1,
+      "stats": {
+        "bonus_agility": 8
+      },
+      "effects": [
+        {
+          "values": {
+            "damage_block_melee": {"base": 40, "cat": "flat_block"},
+            "damage_block_ranged": {"base": 25, "cat": "flat_block"},
+            "block_chance": {"base": 50, "cat": "proc_chance"},
+            "block_chance_hero": {"base": 100, "cat": "proc_chance", "cap": 100}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_impact_pct": {"base": 45, "cat": "effect_pct", "cap": 70},
+            "ot_impact_limit": {"base": 12, "cat": "effect_pct", "cap": 18},
+            "ot_window": {"base": 3, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_armor": {"base": 60, "cat": "effect"},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_iron_talon",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 1,
+      "engine": {
+        "AbilityCooldown": 20.0,
+        "AbilityManaCost": 0,
+        "AbilityCastPoint": 0.0,
+        "AbilityCastRange": {"from": "quelling_range_tooltip"}
+      },
+      "damageAttrShare": 0.15,
+      "stats": {
+        "bonus_attack_speed": 20,
+        "bonus_armor": 3
+      },
+      "effects": [
+        {
+          "values": {
+            "cast_range_ward": {"base": 450, "cat": "radius"},
+            "creep_damage_pct": {"base": 45, "cat": "client_pct"},
+            "alternative_cooldown": {"base": 4, "cat": "inverse"},
+            "quelling_range_tooltip": {"base": 350, "cat": "radius"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_hunt_hits": {"base": 6, "cat": "inverse_count", "cap": 4},
+            "ot_missing_pct": {"base": 5, "cat": "effect_pct", "cap": 10},
+            "ot_attack_pct": {"base": 65, "cat": "effect_pct"},
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_heal": {"base": 65, "cat": "heal_amount"},
+            "ot_speed": {"base": 40, "cat": "effect"},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ring_of_aquila",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 1,
+      "engine": {
+        "AbilityBehavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE"
+      },
+      "stats": {
+        "bonus_damage": 7,
+        "bonus_strength": 3,
+        "bonus_agility": 9,
+        "bonus_intellect": 3
+      },
+      "disabled": ["aura_radius", "aura_mana_regen", "aura_bonus_armor"],
+      "effects": [
+        {
+          "values": {
+            "wearer_mana_regen": {"base": 1.75, "cat": "effect", "round": "tenths"},
+            "wearer_armor": {"base": 3, "cat": "effect"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_pool_pct": {"base": 4, "cat": "effect_pct", "cap": 8},
+            "ot_overflow_pct": {"base": 100, "fixed": "Converts already scaled excess mana"},
+            "ot_duration": {"base": 4, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_mana": {"base": 18, "cat": "heal_amount"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_arcane_ring",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 1,
+      "engine": {
+        "AbilityCooldown": 60.0
+      },
+      "stats": {
+        "bonus_intelligence": 8,
+        "bonus_armor": 3
+      },
+      "effects": [
+        {
+          "values": {
+            "mana_restore": {"base": 30, "cat": "heal_amount"},
+            "mana_restore_pct": {"base": 3, "cat": "effect_pct", "cap": 20},
+            "radius": {"base": 1200, "cat": "radius"}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_pool_pct": {"base": 8, "cat": "effect_pct", "cap": 15},
+            "ot_window": {"base": 8, "cat": "duration"},
+            "ot_refund": {"base": 55, "cat": "effect_pct", "cap": 100},
+            "ot_cap": {"base": 90, "cat": "heal_amount"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_vambrace",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 1,
+      "stats": {
+        "bonus_primary_stat": 6,
+        "bonus_secondary_stat": 6
+      },
+      "engine": {
+        "AbilityBehavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE"
+      },
+      "disabled": ["bonus_spell_amp", "bonus_magic_resistance", "bonus_attack_speed"],
+      "effects": [
+        {
+          "values": {}
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_base": {"base": 6, "cat": "effect_pct"},
+            "ot_step": {"base": 10, "cat": "inverse", "round": "int"},
+            "ot_per": {"base": 1, "cat": "effect_pct", "cap": 3, "round": "tenths"},
+            "ot_cap": {"base": 18, "cat": "effect_pct", "cap": 45},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_imp_claw",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "bonus_damage": 24
+      },
+      "effects": [
+        {
+          "values": {
+            "crit_multiplier": {"base": 130, "cat": "crit_bonus"}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 95, "cat": "client_pct"},
+            "ot_hp": {"base": 65, "cat": "inverse", "cap": 35, "round": "int"},
+            "ot_hit": {"base": 55, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_essence_ring",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 25.0,
+        "AbilityManaCost": 160
+      },
+      "stats": {
+        "bonus_int": 6,
+        "mp_regen": 2.5
+      },
+      "disabled": ["health_gain"],
+      "effects": [
+        {
+          "values": {
+            "essence_shield": {"base": 240, "cat": "heal_amount"},
+            "health_gain_duration": {"base": 14, "cat": "duration"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_pool_pct": {"base": 15, "cat": "effect_pct"},
+            "ot_delay": {"base": 2, "cat": "inverse"},
+            "ot_heal": {"base": 18, "cat": "effect_pct", "cap": 100},
+            "ot_cap": {"base": 180, "cat": "heal_amount"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_vampire_fangs",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "stats": {
+        "attack_damage": 12
+      },
+      "shared": {
+        "attack_lifesteal": {"base": 16, "cat": "lifesteal_bonus"}
+      },
+      "disabled": ["spell_lifesteal", "vision_loss"],
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_missing_pct": {"base": 6, "cat": "client_pct"},
+            "ot_hit": {"base": 75, "cat": "client_dmg"},
+            "ot_heal": {"base": 90, "cat": "effect_pct", "cap": 125}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_craggy_coat",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 12
+      },
+      "stats": {
+        "armor_bonus": 8,
+        "bonus_health": 150
+      },
+      "disabled": ["active_armor"],
+      "effects": [
+        {
+          "values": {
+            "move_speed": {"base": 20, "cat": "inverse", "round": "int"},
+            "coat_shield": {"base": 120, "cat": "effect"},
+            "active_duration": {"base": 6, "cat": "duration"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_armor_factor": {"base": 4, "cat": "effect", "round": "tenths"},
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_radius": {"base": 375, "cat": "radius"},
+            "ot_attack": {"base": 22, "cat": "effect"},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_quickening_charm",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 2,
+      "stats": {
+        "bonus_health_regen": 10
+      },
+      "shared": {
+        "bonus_cooldown": {"base": 10, "cat": "cdr_bonus"}
+      },
+      "effects": [
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_cost_pct": {"base": 120, "cat": "effect_pct"},
+            "ot_window": {"base": 4, "cat": "duration"},
+            "ot_speed": {"base": 45, "cat": "effect"},
+            "ot_move": {"base": 15, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_orb_of_destruction",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "disabled": ["armor_reduction"],
+      "effects": [
+        {
+          "values": {
+            "slow_melee": {"base": 8, "cat": "debuff_shred", "cap": 50},
+            "slow_range": {"base": 4, "cat": "debuff_shred", "cap": 50},
+            "duration": {"base": 3, "cat": "duration", "cap": 6}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_primary_pct": {"base": 135, "cat": "client_pct"},
+            "ot_delay": {"base": 2, "cat": "inverse"},
+            "ot_radius": {"base": 275, "cat": "radius"},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8},
+            "ot_hit": {"base": 55, "cat": "client_dmg"},
+            "ot_distance": {"base": 180, "cat": "inverse", "round": "int"},
+            "ot_burst": {"base": 115, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_titan_sliver",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "stats": {
+        "base_attack_damage": 22,
+        "status_resistance": 12,
+        "magic_resistance": 16
+      },
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_hp_pct": {"base": 6, "cat": "client_pct"},
+            "ot_window": {"base": 4, "cat": "duration"},
+            "ot_factor": {"base": 4, "cat": "client_pct", "round": "tenths"},
+            "ot_cap": {"base": 160, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_spider_legs",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 15
+      },
+      "disabled": ["turn_rate", "bonus_movement_speed_active"],
+      "effects": [
+        {
+          "values": {
+            "duration": {"base": 12, "cat": "duration"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_distance": {"base": 300, "cat": "inverse", "round": "int"},
+            "ot_root": {"base": 1.1, "cat": "duration", "cap": 2.4}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_paladin_sword",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "stats": {
+        "bonus_damage": 16
+      },
+      "shared": {
+        "bonus_lifesteal": {"base": 16, "cat": "lifesteal_bonus"},
+        "bonus_spell_lifesteal": {"base": 8, "cat": "lifesteal_bonus"},
+        "bonus_amp": {"base": 14, "cat": "effect_pct", "cap": 55},
+        "creep_lifesteal_reduction_pct": {"base": 40, "cat": "inverse", "round": "int"}
+      },
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_shield_share": {"base": 60, "fixed": "Share of a potency-scaled barrier"},
+            "ot_low": {"base": 50, "cat": "effect_pct", "cap": 58},
+            "ot_high": {"base": 70, "cat": "inverse", "cap": 63, "round": "int"},
+            "ot_attack": {"base": 48, "cat": "effect"},
+            "ot_status": {"base": 18, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_nemesis_curse",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "stats": {
+        "bonus_damage": 35
+      },
+      "disabled": ["debuff_self"],
+      "effects": [
+        {
+          "values": {
+            "debuff_enemy": {"base": 12, "cat": "debuff_shred", "cap": 45},
+            "debuff_enemy_duration": {"base": 5, "cat": "duration", "cap": 8}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_hp_pct": {"base": 9, "cat": "client_pct"},
+            "ot_window": {"base": 3, "cat": "duration"},
+            "ot_return": {"base": 55, "cat": "client_pct"},
+            "ot_cap": {"base": 180, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_helm_of_the_undying",
+      "intrinsicOwner": "damageHub",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "engine": {
+        "ItemPermanent": 1,
+        "ItemDisplayCharges": 1,
+        "AbilityCooldown": 0,
+        "ItemInitialCharges": {"from": "round_charges"}
+      },
+      "effects": [
+        {
+          "values": {
+            "round_charges": {"base": 1, "fixed": "One shared wraith window per carrier per round"},
+            "duration": {"base": 6, "cat": "duration", "cap": 9},
+            "bonus_kill_duration": {"base": 5, "cat": "duration", "cap": 7},
+            "kill_radius": {"base": 1200, "cat": "radius"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 65, "cat": "effect_pct"},
+            "ot_speed": {"base": 150, "cat": "effect"},
+            "ot_duration": {"base": 2, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_mind_breaker",
+      "intrinsicOwner": "companion",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "attack_speed": 30
+      },
+      "disabled": ["magic_damage"],
+      "effects": [
+        {
+          "values": {
+            "duration": {"base": 2, "cat": "duration", "cap": 4}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_hits": {"base": 4, "cat": "inverse_count", "cap": 3},
+            "ot_pool_pct": {"base": 4, "cat": "effect_pct", "cap": 8},
+            "ot_stolen_pct": {"base": 120, "fixed": "Converts mana already scaled by potency"},
+            "ot_mana": {"base": 55, "cat": "heal_amount"},
+            "ot_hit": {"base": 45, "cat": "onhit_value"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_necronomicon_3",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "statLabels": [["bonus_strength", "+$str"], ["bonus_intellect", "+$int"]],
+      "engine": {
+        "AbilityCooldown": 80,
+        "AbilityManaCost": 150,
+        "AbilityCastPoint": 0.0
+      },
+      "stats": {
+        "bonus_strength": 18,
+        "bonus_intellect": 25
+      },
+      "disabled": ["archer_aura_radius_tooltip", "archer_move_speed"],
+      "effects": [
+        {
+          "values": {
+            "summon_duration": {"base": 60, "cat": "duration"},
+            "summon_level_pct": {"base": 14, "fixed": "Level curve multiplied by summon_power_pct"},
+            "summon_power_pct": {"base": 100, "cat": "effect"},
+            "warrior_health_tooltip": {"base": 800, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "warrior_damage_tooltip": {"base": 80, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "warrior_mana_feedback": {"base": 50, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "warrior_mana_break_tooltip": {"base": 50, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "explosion": {"base": 800, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "warrior_truesight": {"base": 1200, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "archer_health_tooltip": {"base": 650, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "archer_damage_tooltip": {"base": 75, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "archer_mana_burn": {"base": 225, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "summon_search_radius": {"base": 1200, "fixed": "Spawn detection distance"},
+            "summon_search_delay": {"base": 0.06, "fixed": "Spawn detection delay"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_wraith_pact",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 60,
+        "AbilityManaCost": 100,
+        "AbilityCastPoint": 0.2,
+        "AbilityCastRange": 350,
+        "AbilityDuration": 25
+      },
+      "stats": {
+        "bonus_health": 250,
+        "bonus_mana": 250
+      },
+      "disabled": [
+        "armor_aura",
+        "mana_regen_aura",
+        "lifesteal_aura",
+        "creep_lifesteal_reduction_pct",
+        "damage_aura",
+        "aura_radius"
+      ],
+      "effects": [
+        {
+          "values": {
+            "pact_aura_radius": {"base": 900, "cat": "radius"},
+            "damage_penalty_aura": {"base": 20, "cat": "debuff_shred", "cap": 55},
+            "aura_dps": {"base": 45, "cat": "client_dmg"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_missing_pct": {"base": 6, "cat": "effect_pct", "cap": 10},
+            "ot_leader_hits": {"base": 4, "cat": "inverse_count", "cap": 3},
+            "ot_window": {"base": 12, "cat": "duration"},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8},
+            "ot_heal": {"base": 85, "cat": "heal_amount"},
+            "ot_mana": {"base": 30, "cat": "heal_amount"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_penta_edged_sword",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "stats": {
+        "damage": 45,
+        "melee_attack_range": 100
+      },
+      "effects": [
+        {
+          "values": {
+            "maim_chance": {"base": 25, "cat": "proc_chance"},
+            "maim_slow_movement": {"base": 20, "cat": "debuff_shred", "cap": 70},
+            "maim_slow_attack": {"base": 60, "cat": "effect", "cap": 180},
+            "maim_duration": {"base": 3, "cat": "duration", "cap": 6}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 130, "cat": "client_pct"},
+            "ot_count": {"base": 5, "cat": "inverse_count", "cap": 2},
+            "ot_radius": {"base": 425, "cat": "radius"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_splash": {"base": 80, "cat": "client_dmg"},
+            "ot_hit": {"base": 32, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_minotaur_horn",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 40.0
+      },
+      "effects": [
+        {
+          "values": {
+            "duration": {"base": 3, "cat": "duration", "cap": 5},
+            "magic_resist": {"base": 60, "cat": "effect_pct", "cap": 90},
+            "model_scale": {"base": 40, "fixed": "Visual scale"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_hp_pct": {"base": 5, "cat": "client_pct"},
+            "ot_window": {"base": 3, "cat": "duration"},
+            "ot_radius": {"base": 290, "cat": "radius"},
+            "ot_hit": {"base": 185, "cat": "client_dmg"},
+            "ot_slow": {"base": 35, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 1.5, "cat": "duration"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_princes_knife",
+      "intrinsicOwner": "companion",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "projectile_bonus": 60
+      },
+      "effects": [
+        {
+          "values": {
+            "duration": {"base": 1.5, "cat": "duration", "cap": 3},
+            "movespeed": {"base": 140, "cat": "inverse", "round": "int"}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_casts": {"base": 2, "cat": "inverse_count", "cap": 2},
+            "ot_cost_pct": {"base": 180, "cat": "client_pct"},
+            "ot_window": {"base": 4, "cat": "duration"},
+            "ot_hit": {"base": 210, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_flicker",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 8
+      },
+      "stats": {
+        "bonus_movement_speed": 35
+      },
+      "disabled": ["max_range", "min_range"],
+      "effects": [
+        {
+          "values": {}
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_radius": {"base": 175, "cat": "radius"},
+            "ot_wait": {"base": 1.5, "cat": "inverse"},
+            "ot_status": {"base": 35, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ninja_gear",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 60.0,
+        "AbilityManaCost": 100
+      },
+      "stats": {
+        "bonus_agility": 25,
+        "passive_movement_bonus": 25
+      },
+      "disabled": ["secondary_application_radius", "bonus_movement_speed"],
+      "effects": [
+        {
+          "values": {
+            "visibility_radius": {"base": 1025, "cat": "inverse", "round": "int"},
+            "duration": {"base": 15, "cat": "duration"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 120, "cat": "client_pct"},
+            "ot_window": {"base": 6, "cat": "duration"},
+            "ot_hit": {"base": 60, "cat": "client_dmg"},
+            "ot_step": {"base": 150, "cat": "inverse", "round": "int"},
+            "ot_bonus": {"base": 20, "cat": "client_dmg"},
+            "ot_cap": {"base": 120, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_the_leveller",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "stats": {
+        "bonus_attack_speed": 50,
+        "bonus_armor": 6
+      },
+      "effects": [
+        {
+          "values": {
+            "demolish": {"base": 35, "cat": "effect_pct", "cap": 115}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 125, "cat": "client_pct"},
+            "ot_gap": {"base": 3, "cat": "client_pct"},
+            "ot_cap": {"base": 160, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_havoc_hammer",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 10.0
+      },
+      "damageAttrShare": 0.4,
+      "stats": {
+        "bonus_damage": 16,
+        "bonus_strength": 14
+      },
+      "effects": [
+        {
+          "values": {
+            "range": {"base": 400, "cat": "radius"},
+            "slow": {"base": 50, "cat": "debuff_shred", "cap": 85},
+            "slow_duration": {"base": 3, "cat": "duration", "cap": 5},
+            "angle": {"base": 360, "fixed": "Full circle"},
+            "knockback_duration": {"base": 0.2, "cat": "duration", "cap": 0.4},
+            "pull_distance": {"base": 100, "cat": "radius", "cap": 220},
+            "nuke_base_dmg": {"base": 175, "cat": "client_dmg"},
+            "nuke_str_dmg": {"base": 1.5, "cat": "client_pct", "round": "tenths"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_hp_pct": {"base": 3, "cat": "effect_pct", "cap": 5},
+            "ot_leader": {"base": 2, "cat": "effect_count", "cap": 3},
+            "ot_radius": {"base": 450, "cat": "radius"},
+            "ot_attack": {"base": 12, "cat": "effect"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_duration": {"base": 5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_witless_shako",
+      "statLabels": [["max_mana", "-Max mana"]],
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "stats": {
+        "max_health": 1350,
+        "max_mana": 400
+      },
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_low": {"base": 30, "cat": "effect_pct", "cap": 65},
+            "ot_mana": {"base": 9, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_panic_button",
+      "intrinsicOwner": "companion",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "lamp_health": 300
+      },
+      "disabled": ["bonus_health", "heal", "health_threshold"],
+      "effects": [
+        {
+          "values": {
+            "lamp_heal": {"base": 1500, "cat": "heal_amount"},
+            "lamp_trigger_pct": {"base": 20, "cat": "effect_pct", "cap": 45},
+            "lamp_recovery_pct": {"base": 75, "cat": "inverse", "cap": 70, "round": "int"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_low": {"base": 45, "cat": "effect_pct", "cap": 65},
+            "ot_radius": {"base": 550, "cat": "radius"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_speed": {"base": 60, "cat": "effect"},
+            "ot_duration": {"base": 2.5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_timeless_relic",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "stats": {
+        "spell_amp": 15
+      },
+      "shared": {
+        "debuff_amp": {"base": 15, "cat": "effect_pct", "cap": 40}
+      },
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_pool_pct": {"base": 12, "cat": "client_pct"},
+            "ot_delay": {"base": 1.25, "cat": "inverse", "round": "hundredths"},
+            "ot_hit": {"base": 75, "cat": "client_dmg"},
+            "ot_bonus": {"base": 100, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_spell_prism",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "stats": {
+        "bonus_all_stats": 5,
+        "mana_regen": 2
+      },
+      "shared": {
+        "bonus_cooldown": {"base": 12, "cat": "cdr_bonus"}
+      },
+      "effects": [
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_mana": {"base": 4, "cat": "effect_pct", "cap": 100},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_cloak_of_flames",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "stats": {
+        "armor": 5,
+        "magic_resistance": 12
+      },
+      "disabled": ["damage", "radius", "damage_illusions"],
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_return_pct": {"base": 35, "cat": "client_pct"},
+            "ot_hp_pct": {"base": 9, "cat": "client_pct"},
+            "ot_radius": {"base": 425, "cat": "radius"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_hit": {"base": 145, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_stormcrafter",
+      "intrinsicOwner": "companion",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "storm_regen": 4,
+        "storm_move": 25
+      },
+      "disabled": [
+        "bonus_mana_regen",
+        "passive_movement_bonus",
+        "range",
+        "damage",
+        "slow",
+        "slow_duration",
+        "max_targets"
+      ],
+      "effects": [
+        {
+          "values": {
+            "storm_range": {"base": 700, "cat": "radius"},
+            "storm_damage": {"base": 90, "cat": "client_dmg"},
+            "storm_cost_pct": {"base": 55, "cat": "client_pct"},
+            "storm_slow": {"base": 40, "cat": "debuff_shred", "cap": 85},
+            "storm_duration": {"base": 0.4, "cat": "duration", "cap": 1},
+            "storm_targets": {"base": 2, "cat": "effect_count", "cap": 5}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_cost_pct": {"base": 170, "cat": "client_pct"},
+            "ot_pool_pct": {"base": 20, "cat": "client_pct"},
+            "ot_distance": {"base": 450, "cat": "inverse", "round": "int"},
+            "ot_hit": {"base": 110, "cat": "client_dmg"},
+            "ot_move": {"base": 20, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 2, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_trident",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "stats": {
+        "bonus_strength": 24,
+        "bonus_agility": 24,
+        "bonus_intellect": 24,
+        "status_resistance": 24,
+        "bonus_attack_speed": 24,
+        "movement_speed_percent_bonus": 10,
+        "hp_regen_amp": 30,
+        "mana_regen_multiplier": 30,
+        "spell_amp": 24
+      },
+      "disabled": ["magic_damage_attack"],
+      "effects": [
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_balance_pct": {"base": 12, "cat": "effect_pct"},
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_heal": {"base": 5, "cat": "effect_pct", "cap": 100},
+            "ot_speed": {"base": 55, "cat": "effect"},
+            "ot_amp": {"base": 12, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_fallen_sky",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 4,
+      "engine": {
+        "AbilityCooldown": 18,
+        "AbilityCastRange": 1200
+      },
+      "stats": {
+        "bonus_strength": 15,
+        "bonus_intellect": 15,
+        "bonus_health_regen": 15,
+        "bonus_mana_regen": 10
+      },
+      "effects": [
+        {
+          "values": {
+            "burn_dps_buildings": {"base": 60, "cat": "client_dmg"},
+            "burn_dps_units": {"base": 60, "cat": "client_dmg"},
+            "burn_duration": {"base": 6, "cat": "duration", "cap": 10},
+            "stun_duration": {"base": 1.6, "cat": "duration", "cap": 3},
+            "burn_interval": {"base": 1, "cat": "inverse", "cap": 0.65, "round": "hundredths"},
+            "land_time": {"base": 1, "cat": "inverse"},
+            "impact_radius": {"base": 315, "cat": "radius"},
+            "max_duration": {"base": 2.5, "cat": "duration"},
+            "impact_damage_buildings": {"base": 110, "cat": "client_dmg"},
+            "impact_damage_units": {"base": 150, "cat": "client_dmg"},
+            "blink_damage_cooldown": {"base": 3, "cat": "inverse"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_hp_pct": {"base": 7, "cat": "client_pct"},
+            "ot_delay": {"base": 2, "cat": "inverse"},
+            "ot_radius": {"base": 375, "cat": "radius"},
+            "ot_limit": {"base": 6, "cat": "effect_count", "cap": 8},
+            "ot_hit": {"base": 240, "cat": "client_dmg"},
+            "ot_slow": {"base": 35, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 2, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ballista",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 4,
+      "stats": {
+        "attack_range_bonus": 250
+      },
+      "disabled": ["knockback_distance", "knockback_duration"],
+      "effects": [
+        {
+          "values": {
+            "bonus_damage": {"base": 50, "cat": "client_dmg"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 70, "cat": "client_pct"},
+            "ot_distance": {"base": 450, "cat": "inverse", "round": "int"},
+            "ot_hit": {"base": 115, "cat": "client_dmg"},
+            "ot_radius": {"base": 430, "cat": "radius"},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_ex_machina",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 4,
+      "iconStem": "ex_machina",
+      "statLabels": [["bonus_armor", "+$armor"]],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_b.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IGNORE_CHANNEL",
+        "texture": "item_ex_machina"
+      },
+      "engine": {
+        "AbilityCooldown": 25.0,
+        "AbilityManaCost": 0
+      },
+      "stats": {
+        "bonus_armor": 20
+      },
+      "effects": [
+        {
+          "values": {}
+        },
+        {
+          "values": {
+            "attack_heal_pct": {"base": 15, "cat": "effect_pct", "cap": 25}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_apex",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "stats": {
+        "primary_stat": 40,
+        "primary_stat_universal": 24
+      },
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_peak_pct": {"base": 65, "cat": "client_pct"},
+            "ot_cap": {"base": 180, "cat": "client_dmg"},
+            "ot_factor": {"base": 1, "cat": "client_pct", "round": "tenths"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_mirror_shield",
+      "intrinsicOwner": "companion",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "disabled": ["block_cooldown"],
+      "stats": {
+        "all_stats": 16
+      },
+      "effects": [
+        {
+          "values": {
+            "reflect_chance": {"base": 75, "cat": "proc_chance", "cap": 100},
+            "block_charges": {"base": 8, "cat": "inverse_count", "cap": 5},
+            "cast_charges": {"base": 2, "cat": "effect_count", "cap": 3}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_pool_pct": {"base": 20, "cat": "client_pct"},
+            "ot_ratio": {"base": 60, "cat": "client_pct"},
+            "ot_cap": {"base": 240, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_force_boots",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "engine": {
+        "AbilityCooldown": 8.0,
+        "AbilityManaCost": 75,
+        "AbilityCastRange": 750
+      },
+      "stats": {
+        "bonus_movement_speed": 115,
+        "hp_regen": 30
+      },
+      "effects": [
+        {
+          "values": {
+            "push_length": {"base": 750, "cat": "radius", "cap": 1150},
+            "push_duration": {"base": 0.5, "cat": "inverse"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_delay": {"base": 0.5, "cat": "inverse"},
+            "ot_radius": {"base": 425, "cat": "radius"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_slow": {"base": 40, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 2.5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_seer_stone",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 4,
+      "engine": {
+        "AbilityCooldown": 60,
+        "AbilityCastRange": 0
+      },
+      "stats": {
+        "cast_range_bonus": 350,
+        "vision_bonus": 350,
+        "mana_regen": 10
+      },
+      "effects": [
+        {
+          "values": {
+            "radius": {"base": 800, "cat": "radius"},
+            "duration": {"base": 6, "cat": "duration"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_primary_pct": {"base": 160, "cat": "client_pct"},
+            "ot_hit": {"base": 150, "cat": "client_dmg"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_stygian_desolator",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 4,
+      "stats": {
+        "bonus_damage": 60
+      },
+      "disabled": ["corruption_armor", "corruption_duration"],
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 145, "cat": "client_pct"},
+            "ot_count": {"base": 4, "cat": "inverse_count", "cap": 2},
+            "ot_base": {"base": 140, "cat": "client_dmg"},
+            "ot_missing": {"base": 6, "cat": "client_pct"},
+            "ot_cap": {"base": 320, "cat": "client_dmg"},
+            "ot_gap": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_pirate_hat",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 4,
+      "disabled": ["gold_steal_base", "gold_steal_kill", "gold_steal_range", "gold_loss_reduction"],
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 40, "cat": "effect_pct"},
+            "ot_count": {"base": 4, "cat": "effect_count", "w": 0.1, "cap": 5},
+            "ot_creep": {"base": 50, "fixed": "fixed gold bonus on completing ot_count creep kills"},
+            "ot_leader": {"base": 60, "cap": 100, "cat": "effect_count"},
+            "ot_speed": {"base": 25, "cat": "effect"},
+            "ot_duration": {"base": 8, "cat": "duration"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 6}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_book_of_shadows",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 4,
+      "engine": {
+        "AbilityCooldown": 8.0,
+        "AbilityCastRange": 700
+      },
+      "stats": {
+        "bonus_all_stats": 13,
+        "night_vision": 400
+      },
+      "effects": [
+        {
+          "values": {
+            "duration": {"base": 4, "cat": "duration", "cap": 6}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_pool_pct": {"base": 14, "cat": "client_pct"},
+            "ot_heal": {"base": 22, "cat": "effect_pct", "cap": 100},
+            "ot_hit": {"base": 280, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_giants_ring",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "damageAttrShare": 0.35,
+      "stats": {
+        "bonus_strength": 35,
+        "movement_speed": 50
+      },
+      "effects": [
+        {
+          "values": {
+            "model_scale": {"base": 60, "fixed": "Visual scale"},
+            "pct_str_damage_per_second": {"base": 100, "cat": "client_pct"},
+            "damage_radius": {"base": 100, "cat": "radius"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_stride": {"base": 500, "cat": "inverse", "round": "int"},
+            "ot_radius": {"base": 360, "cat": "radius"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_speed": {"base": 50, "cat": "effect"},
+            "ot_duration": {"base": 1.75, "cat": "duration", "round": "hundredths"},
+            "ot_jump": {"base": 350, "cat": "radius", "cap": 600}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_woodland_striders",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "engine": {
+        "AbilityCooldown": 20.0
+      },
+      "stats": {
+        "bonus_movement_speed": 140,
+        "bonus_hp_regen": 60
+      },
+      "effects": [
+        {
+          "values": {}
+        },
+        {
+          "companion": true,
+          "values": {
+            "active_duration": {"base": 3, "cat": "duration"},
+            "tree_duration": {"base": 15, "cat": "duration"},
+            "ot_step": {"base": 200, "cat": "inverse", "round": "int"},
+            "ot_heal": {"base": 3, "cat": "effect_pct", "cap": 100},
+            "ot_interval": {"base": 1, "cat": "inverse", "cap": 0.25, "round": "hundredths"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_rippers_lash",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 1,
+      "engine": {
+        "AbilityCooldown": 25,
+        "AbilityManaCost": 0,
+        "AbilityCastRange": 850
+      },
+      "effects": [
+        {
+          "values": {
+            "thorn_area": {"base": 200, "cat": "radius"},
+            "bonus_damage_hero": {"base": 16, "cat": "client_dmg"},
+            "bonus_damage_creep": {"base": 4, "cat": "client_dmg", "round": "tenths"},
+            "duration": {"base": 10, "cat": "duration"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_window": {"base": 6, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "effect_count", "cap": 6},
+            "ot_radius": {"base": 360, "cat": "radius"},
+            "ot_hit": {"base": 46, "cat": "client_dmg"},
+            "ot_attack_pct": {"base": 18, "cat": "client_pct"},
+            "ot_limit": {"base": 1, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_grove_bow",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "stats": {
+        "attack_range_bonus": 100,
+        "attack_speed_bonus": 15
+      },
+      "disabled": ["magic_resistance_reduction", "debuff_duration"],
+      "effects": [
+        {
+          "companion": true,
+          "values": {
+            "ot_attack_pct": {"base": 65, "cat": "client_pct"},
+            "ot_hit": {"base": 125, "cat": "client_dmg"},
+            "ot_speed": {"base": 40, "cat": "effect"},
+            "ot_duration": {"base": 2, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_enchanted_quiver",
+      "intrinsicOwner": "companion",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "bonus_attack_range": 75
+      },
+      "disabled": ["active_bonus_attack_range"],
+      "effects": [
+        {
+          "values": {
+            "bonus_damage": {"base": 80, "cat": "client_dmg", "w": 1}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_refund": {"base": 1.5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_psychic_headband",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 14,
+        "AbilityCastRange": 650
+      },
+      "stats": {
+        "cast_range": 100
+      },
+      "disabled": ["intelligence_pct"],
+      "effects": [
+        {
+          "values": {
+            "push_length": {"base": 400, "cat": "radius", "cap": 750},
+            "push_duration": {"base": 0.3, "cat": "inverse"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_delay": {"base": 0.5, "cat": "inverse"},
+            "ot_step": {"base": 100, "cat": "inverse", "round": "int"},
+            "ot_hit": {"base": 32, "cat": "client_dmg"},
+            "ot_limit": {"base": 224, "cat": "client_dmg"},
+            "ot_far": {"base": 480, "cat": "inverse", "cap": 360, "round": "int"},
+            "ot_mana_pct": {"base": 12, "cat": "client_pct"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ogre_seal_totem",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 40,
+        "AbilityManaCost": 25,
+        "AbilityCastPoint": 0.3
+      },
+      "stats": {
+        "bonus_strength": 12
+      },
+      "effects": [
+        {
+          "values": {
+            "movement_turn_rate": {"base": 75, "cat": "effect_pct", "cap": 100},
+            "leap_distance": {"base": 400, "cat": "radius", "cap": 600},
+            "leap_speed": {"base": 800, "cat": "radius", "cap": 1200},
+            "leap_acceleration": {"base": 1250, "cat": "radius", "cap": 1800},
+            "radius": {"base": 275, "cat": "radius"},
+            "flop_damage": {"base": 250, "cat": "client_dmg"},
+            "slow_duration": {"base": 1.5, "cat": "duration", "cap": 3},
+            "slow": {"base": -100, "cat": "debuff_shred", "cap": 100},
+            "max_bounces": {"base": 2, "cat": "effect_count", "cap": 4}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_delay": {"base": 1, "cat": "inverse"},
+            "ot_radius": {"base": 375, "cat": "radius"},
+            "ot_armor": {"base": 50, "cat": "effect"},
+            "ot_missing_pct": {"base": 4, "cat": "effect_pct", "cap": 8},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_duration": {"base": 5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_outworld_staff",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 30,
+        "AbilityManaCost": 65
+      },
+      "effects": [
+        {
+          "values": {
+            "invuln_duration": {"base": 0.7, "cat": "duration", "cap": 1.5},
+            "self_dmg_pct": {"base": 5, "cat": "inverse", "round": "int"}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_window": {"base": 6, "cat": "duration"},
+            "ot_heal": {"base": 9, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_doubloon",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 2,
+      "engine": {
+        "AbilityBehavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE"
+      },
+      "stats": {
+        "bonus_health_regen": 5,
+        "bonus_mana_regen": 2.5
+      },
+      "disabled": ["regen_bonus_pct", "conversion_pct"],
+      "effects": [
+        {
+          "values": {
+            "missing_restore_pct": {"base": 30, "cat": "effect_pct", "cap": 50}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_restore": {"base": 4, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_gale_guard",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 30.0
+      },
+      "disabled": ["slow_resist"],
+      "effects": [
+        {
+          "values": {
+            "barrier_duration": {"base": 10, "cat": "duration"},
+            "barrier_amount": {"base": 225, "cat": "barrier_shield"},
+            "barrier_pct": {"base": 75, "cat": "effect_pct", "cap": 100}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_window": {"base": 6, "cat": "duration"},
+            "ot_move": {"base": 9, "cat": "effect_pct", "cap": 85},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8},
+            "ot_guard_hits": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_return_pct": {"base": 35, "cat": "effect_pct", "cap": 65},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_black_powder_bag",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 6
+      },
+      "stats": {
+        "bonus_armor": 7
+      },
+      "shared": {
+        "radius": {"base": 400, "cat": "radius"}
+      },
+      "effects": [
+        {
+          "values": {
+            "damage": {"base": 140, "cat": "client_dmg"},
+            "blind_duration": {"base": 2, "cat": "duration", "cap": 4},
+            "blind_pct": {"base": 100, "cat": "debuff_shred", "cap": 100}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_attack": {"base": 42, "cat": "effect"},
+            "ot_loss_pct": {"base": 14, "cat": "effect_pct", "cap": 25},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_crippling_crossbow",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "engine": {
+        "AbilityCooldown": 30,
+        "AbilityManaCost": 50,
+        "AbilityCastRange": 700
+      },
+      "effects": [
+        {
+          "values": {
+            "slow_pct": {"base": 65, "cat": "debuff_shred", "cap": 90},
+            "heal_reduce": {"base": 40, "cat": "debuff_shred", "cap": 80},
+            "duration": {"base": 4, "cat": "duration", "cap": 7},
+            "damage": {"base": 25, "cat": "client_dmg"},
+            "projectile_speed": {"base": 1400, "cat": "radius", "cap": 2200}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_refund": {"base": 12, "cat": "duration"},
+            "ot_bolt_pct": {"base": 85, "cat": "client_pct"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_martyrs_plate",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 40
+      },
+      "stats": {
+        "magic_resist": 25,
+        "hp_regen": 7
+      },
+      "effects": [
+        {
+          "values": {
+            "duration": {"base": 10, "cat": "duration"},
+            "damage_redirection": {"base": 25, "cat": "effect_pct", "cap": 60},
+            "aura_radius": {"base": 900, "cat": "radius"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_threshold": {"base": 180, "cat": "inverse", "round": "int"},
+            "ot_regen": {"base": 18, "cat": "effect"},
+            "ot_duration": {"base": 4, "cat": "duration"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_multiplier": {"base": 2, "cat": "effect", "cap": 3, "round": "tenths"},
+            "ot_burst_pct": {"base": 12, "cat": "effect_pct", "cap": 25}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_pyrrhic_cloak",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 40,
+        "AbilityManaCost": 0,
+        "AbilityCastRange": 800
+      },
+      "damageAttrShare": 0.15,
+      "shared": {
+        "damage_time": {"base": 6, "cat": "duration", "cap": 10}
+      },
+      "effects": [
+        {
+          "values": {
+            "damage_pct": {"base": 75, "cat": "client_pct"},
+            "max_distance": {"base": 1200, "cat": "radius"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_heal": {"base": 28, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_heavy_blade",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 24,
+        "AbilityManaCost": 50,
+        "AbilityCastPoint": 0,
+        "AbilityCastRange": 700
+      },
+      "stats": {
+        "attack_speed": 35
+      },
+      "effects": [
+        {
+          "values": {
+            "damage": {"base": 4, "cat": "client_pct", "w": 0.35}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_pool_pct": {"base": 15, "cat": "client_pct"},
+            "radius": {"base": 300, "cat": "radius"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_base": {"base": 70, "cat": "client_dmg"},
+            "ot_step": {"base": 10, "cat": "inverse", "round": "int"},
+            "ot_bonus": {"base": 18, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ceremonial_robe",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "stats": {
+        "bonus_mana": 350
+      },
+      "effects": [
+        {
+          "values": {
+            "aura_radius": {"base": 1200, "cat": "radius"},
+            "status_resistance": {"base": 10, "cat": "debuff_shred", "cap": 45},
+            "magic_resistance": {"base": 10, "cat": "debuff_shred", "cap": 45}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_dist": {"base": 650, "cat": "radius"},
+            "ot_radius": {"base": 420, "cat": "radius"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_hit": {"base": 160, "cat": "client_dmg"},
+            "ot_victim_pct": {"base": 6, "cat": "client_pct"},
+            "ot_mana_pct": {"base": 18, "cat": "client_pct"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_spy_gadget",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 3,
+      "disabled": ["scan_cooldown_reduction", "aura_range", "attack_range", "cast_range"],
+      "effects": [
+        {
+          "values": {
+            "wearer_attack_range": {"base": 75, "cat": "radius", "cap": 200},
+            "wearer_cast_range": {"base": 100, "cat": "radius", "cap": 260}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_dist": {"base": 500, "cat": "inverse", "round": "int"},
+            "ot_range": {"base": 150, "cat": "effect"},
+            "ot_step": {"base": 150, "cat": "inverse", "cap": 100, "round": "int"},
+            "ot_attack_pct": {"base": 18, "cat": "effect_pct", "cap": 40},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 6},
+            "ot_speed": {"base": 55, "cat": "effect"},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_dezun_bloodrite",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "effects": [
+        {
+          "values": {
+            "health_pct": {"base": 25, "cat": "inverse", "round": "int"},
+            "aoe_pct": {"base": 20, "cat": "effect_pct", "cap": 65}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_ratio": {"base": 80, "cat": "client_pct"},
+            "ot_limit": {"base": 240, "cat": "client_dmg"},
+            "ot_blood_pct": {"base": 5, "cat": "client_pct"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ascetic_cap",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 0,
+        "AbilityManaCost": 0
+      },
+      "stats": {
+        "bonus_health": 300,
+        "hp_regen": 8
+      },
+      "disabled": ["status_resistance", "slow_resistance"],
+      "effects": [
+        {
+          "values": {
+            "duration": {"base": 5, "cat": "duration", "cap": 8}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_speed": {"base": 65, "cat": "effect"},
+            "ot_attack": {"base": 30, "cat": "effect"},
+            "ot_guard_pct": {"base": 30, "cat": "effect_pct", "cap": 55},
+            "ot_strike_pct": {"base": 20, "cat": "effect_pct", "cap": 45},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_illusionsts_cape",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 30.0
+      },
+      "stats": {
+        "bonus_agi": 14,
+        "bonus_str": 14
+      },
+      "disabled": [
+        "attack_damage_aura",
+        "outgoing_damage_tooltip",
+        "tooltip_incoming_damage_total_pct"
+      ],
+      "effects": [
+        {
+          "values": {
+            "illusion_duration": {"base": 30, "cat": "duration", "cap": 45},
+            "outgoing_damage": {"base": -50, "cat": "inverse", "round": "int"},
+            "incoming_damage": {"base": 100, "cat": "inverse", "round": "int"}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_move": {"base": 35, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_avianas_feather",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 3,
+      "stats": {
+        "evasion": 25,
+        "move_speed": 30
+      },
+      "effects": [
+        {
+          "values": {
+            "flight_threshold": {"base": 30, "cat": "effect_pct", "cap": 60}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_dist": {"base": 320, "cat": "inverse", "round": "int"},
+            "ot_heal": {"base": 9, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_flayers_bota",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "engine": {
+        "AbilityCooldown": 65
+      },
+      "disabled": ["death_radius", "base_damage", "attack_speed"],
+      "effects": [
+        {
+          "values": {
+            "duration": {"base": 9, "cat": "duration", "cap": 15},
+            "strike_pct": {"base": 15, "cat": "effect_pct", "cap": 60},
+            "strike_flat": {"base": 30, "cat": "effect", "cap": 120}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_hit": {"base": 85, "cat": "client_dmg"},
+            "ot_focus": {"base": 4, "cat": "inverse_count", "cap": 3},
+            "ot_attack_pct": {"base": 22, "cat": "client_pct"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_rattlecage",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "stats": {
+        "bonus_armor": 10
+      },
+      "effects": [
+        {
+          "values": {
+            "radius": {"base": 600, "cat": "radius"},
+            "slow_duration": {"base": 0.2, "cat": "duration", "cap": 0.6},
+            "damage_reset_interval": {"base": 7, "cat": "duration", "cap": 12},
+            "damage_threshold": {"base": 220, "cat": "inverse", "round": "int"},
+            "slow": {"base": 100, "cat": "debuff_shred", "cap": 100},
+            "projectile_speed": {"base": 1000, "cat": "radius", "cap": 1800},
+            "projectile_damage": {"base": 110, "cat": "client_dmg"},
+            "target_count": {"base": 2, "cat": "effect_count", "cap": 5}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_window": {"base": 4, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_heavy_pct": {"base": 18, "cat": "inverse", "cap": 10, "round": "int"},
+            "ot_slow": {"base": 75, "cat": "effect"},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_force_field",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "engine": {
+        "AbilityCooldown": 35
+      },
+      "stats": {
+        "self_armor": 5,
+        "self_mres": 20
+      },
+      "disabled": ["active_reflection_pct", "bonus_aoe_radius", "bonus_aoe_armor", "bonus_aoe_mres"],
+      "effects": [
+        {
+          "values": {
+            "wearer_armor": {"base": 4, "cat": "effect"},
+            "wearer_mres": {"base": 8, "cat": "effect_pct", "cap": 40}
+          }
+        },
+        {
+          "companion": true,
+          "values": {
+            "ot_guard_pct": {"base": 18, "cat": "effect_pct"},
+            "ot_block_pct": {"base": 6, "cat": "effect_pct"},
+            "ot_shield": {"base": 720, "cat": "barrier_shield"},
+            "ot_duration": {"base": 6, "cat": "duration"},
+            "ot_block": {"base": 180, "cat": "flat_block"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_demonicon",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "engine": {
+        "AbilityCooldown": 75,
+        "AbilityManaCost": 0
+      },
+      "stats": {
+        "bonus_strength": 30,
+        "bonus_intellect": 30
+      },
+      "effects": [
+        {
+          "values": {
+            "summon_duration": {"base": 65, "cat": "duration"},
+            "summon_level_pct": {"base": 14, "fixed": "Level curve multiplied by summon_power_pct"},
+            "summon_power_pct": {"base": 100, "cat": "effect"},
+            "summon_search_radius": {"base": 1200, "fixed": "Spawn detection distance"},
+            "summon_search_delay": {"base": 0.06, "fixed": "Spawn detection delay"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_divine_regalia",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "traits": {
+        "breakImmune": true
+      },
+      "effects": [
+        {
+          "values": {
+            "attack_exposure_pct": {"base": 25, "fixed": "Attack vulnerability while equipped"},
+            "outgoing_damage": {"base": 22, "cat": "effect_pct", "cap": 50},
+            "outgoing_damage_invulnerable": {"base": 14, "cat": "effect_pct", "cap": 50}
+          }
+        },
+        {
+          "values": {}
+        }
+      ]
+    },
+    {
+      "itemName": "item_phoenix_ash",
+      "intrinsicOwner": "damageHub",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "engine": {
+        "ItemPermanent": 1,
+        "ItemDisplayCharges": 1,
+        "AbilityCooldown": 0,
+        "ItemInitialCharges": {"from": "round_charges"}
+      },
+      "effects": [
+        {
+          "values": {
+            "health_pct": {"base": 50, "cat": "effect_pct", "cap": 100},
+            "round_charges": {"base": 1, "cat": "effect_count", "cap": 2}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_claszian_timepiece",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "iconStem": "claszian_timepiece",
+      "shared": {
+        "cast_speed_pct": {"base": 25, "cat": "effect_pct", "cap": 55}
+      },
+      "effects": [
+        {
+          "values": {
+            "cooldown_slow_pct": {"base": 10, "cat": "inverse", "round": "int"},
+            "stack_duration": {"base": 8, "cat": "inverse"}
+          }
+        },
+        {
+          "spellTrigger": true,
+          "companion": true,
+          "values": {
+            "ot_wait": {"base": 3, "cat": "inverse"},
+            "ot_amp": {"base": 24, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_guardian_shell",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "iconStem": "guardian_shell",
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_a.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_guardian_shell"
+      },
+      "effects": [
+        {
+          "values": {
+            "slow_resistance": {"base": 100, "fixed": "Immunity ceiling"},
+            "root_immune": {"base": 1, "fixed": "Toggle flag for root immunity (0 disables, 1 enables)"}
+          }
+        },
+        {
+          "values": {
+            "escape_distance": {"base": 400, "cat": "inverse", "cap": 250, "round": "int"},
+            "escape_heal_pct": {"base": 50, "cat": "effect_pct", "cap": 85},
+            "aura_armor": {"base": 5, "cat": "effect"},
+            "aura_health_regen": {"base": 5, "cat": "effect", "round": "tenths"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_spoons_stash",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "iconStem": "foragers_kit",
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_f.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_foragers_kit"
+      },
+      "effects": [
+        {
+          "values": {
+            "supply_window": {"base": 5, "cat": "duration", "cap": 10},
+            "supply_hp_pct": {"base": 10, "cat": "effect_pct", "cap": 25},
+            "supply_mana_pct": {"base": 15, "cat": "effect_pct", "cap": 35}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_reality_hourglass",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "iconStem": "claszian_timepiece",
+      "statLabels": [["bonus_all_stats", "+$all"], ["bonus_armor", "+$armor"]],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_g.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_IGNORE_CHANNEL",
+        "texture": "item_claszian_timepiece"
+      },
+      "engine": {
+        "AbilityCooldown": 30.0,
+        "AbilityManaCost": 75
+      },
+      "stats": {
+        "bonus_all_stats": 16,
+        "bonus_armor": 8
+      },
+      "effects": [
+        {
+          "values": {
+            "escrow_duration": {"base": 4.0, "cat": "duration"},
+            "settle_duration": {"base": 4.0, "cat": "duration"},
+            "settle_pct": {"base": 60, "cat": "inverse", "round": "int"}
+          }
+        },
+        {
+          "values": {
+            "cast_erase_pct": {"base": 10, "cat": "effect_pct", "cap": 17.5, "round": "tenths"},
+            "min_settle_pct": {"base": 20, "cat": "inverse", "round": "int"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_vortex_vestments",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "iconStem": "ceremonial_robe",
+      "statLabels": [["bonus_armor", "+$armor"], ["bonus_spell_resist", "%+$spell_resist"], ["bonus_intellect", "+$int"]],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_g.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_ceremonial_robe"
+      },
+      "stats": {
+        "bonus_armor": 8,
+        "bonus_spell_resist": 18,
+        "bonus_intellect": 22
+      },
+      "effects": [
+        {
+          "values": {
+            "trigger_radius": {"base": 1200, "cat": "radius"},
+            "mana_restore_pct": {"base": 8, "cat": "effect_pct", "cap": 16},
+            "own_cd_shave_sec": {"base": 0.75, "cat": "duration", "cap": 1.25, "round": "hundredths"},
+            "enemy_cd_inflate_base_pct": {"base": 30, "cat": "effect_pct"}
+          }
+        },
+        {
+          "values": {
+            "enemy_cd_inflate_step_pct": {"base": 15, "cat": "effect_pct"},
+            "enemy_cd_inflate_cap_pct": {"base": 90, "cat": "effect_pct", "cap": 135}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_duelist_riposte",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "iconStem": "skypiercer",
+      "statLabels": [["bonus_damage", "+$damage"], ["bonus_attack_speed", "+$attack"], ["bonus_evasion", "%+Evasion"]],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_g.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_skypiercer"
+      },
+      "stats": {
+        "bonus_damage": 42,
+        "bonus_attack_speed": 35,
+        "bonus_evasion": 22
+      },
+      "effects": [
+        {
+          "values": {
+            "riposte_range": {"base": 425, "cat": "radius"},
+            "riposte_dmg_pct": {"base": 145, "cat": "crit_bonus", "cap": 210},
+            "riposte_icd": {"base": 0.35, "fixed": "Internal cooldown on riposte counter-attack"}
+          }
+        },
+        {
+          "values": {
+            "parry_bonus_pct": {"base": 55, "cat": "effect_pct"},
+            "parry_window": {"base": 8.0, "fixed": "Duration window in seconds to consume parry bonus (0 disables)"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_triumvirate_seal",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "iconStem": "searing_signet",
+      "statLabels": [["bonus_all_stats", "+$all"]],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_g.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_searing_signet"
+      },
+      "stats": {
+        "bonus_all_stats": 14
+      },
+      "effects": [
+        {
+          "values": {
+            "stance_duration": {"base": 6.0, "cat": "duration"},
+            "minotaur_ad_pct": {"base": 22, "cat": "effect_pct", "cap": 40},
+            "dark_elf_heal_pct": {"base": 18, "cat": "effect_pct", "cap": 40},
+            "dark_elf_shield_hp_pct": {"base": 12, "cat": "effect_pct", "cap": 40},
+            "dragon_burst_pct": {"base": 24, "cat": "effect_pct", "cap": 40},
+            "debuff_radius": {"base": 900, "cat": "radius"},
+            "debuff_pct": {"base": 10, "cat": "effect_pct", "cap": 40},
+            "debuff_duration": {"base": 5.0, "cat": "duration"},
+            "dark_elf_minimum_shield": {"base": 50, "cat": "barrier_shield"}
+          }
+        },
+        {
+          "values": {
+            "payload_pct_per_swap": {"base": 2.5, "cat": "effect", "cap": 3.75, "w": 0, "round": "hundredths"},
+            "max_swaps": {"base": 12, "cat": "effect_count", "cap": 16, "w": 0}
+          }
+        }
+      ]
+    }
+  ]
+}
