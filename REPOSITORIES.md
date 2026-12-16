@@ -3,7 +3,7 @@
 This project uses a **single GitHub remote** (`origin`) with independent orphan branches:
 
 - **`main`** tracks only the Linux Arcade launcher/toolkit (`src/arcade_linux/`, including `skinchanger` and shared `mapgen/` helpers, `arcade`, workspace toolchain manifests, and shared docs). Root [`.gitignore`](.gitignore) ignores `/addons/`.
-- **`addons/<name>`** (for example, `addons/lotus_ascent`, `addons/model_viewer`, `addons/stamina_lab`, `addons/outworld_tavern`) is an independent **orphan branch** whose **branch root maps directly to `addons/<name>/`** (no nested `addons/<name>/` path prefix inside the branch). Each addon branch tracks **only the source code and authored data** inside that folder.
+- **`addons/<name>`** (for example, `addons/lotus_ascent`, `addons/model_viewer`, `addons/outworld_tavern`) is an independent **orphan branch** whose **branch root maps directly to `addons/<name>/`** (no nested `addons/<name>/` path prefix inside the branch). Each addon branch tracks **only the source code and authored data** inside that folder.
 
 Mount addon branches locally inside `addons/` as linked **`git worktree`** checkouts (sharing one `.git` object store) or as independent `--single-branch` clones. A `main` commit records no addon commit pointers.
 
@@ -39,7 +39,7 @@ git fetch origin addons/lotus_ascent
 git worktree add --track -b addons/lotus_ascent addons/lotus_ascent origin/addons/lotus_ascent
 ```
 
-Repeat for any other addon (`addons/stamina_lab`, `addons/model_viewer`, `addons/outworld_tavern`). Using `worktree.useRelativePaths = true` writes relative links (`gitdir: ../../.git/worktrees/<name>`) so moving the workspace folder never breaks mounted addons.
+Repeat for any other addon (`addons/model_viewer`, `addons/outworld_tavern`). Using `worktree.useRelativePaths = true` writes relative links (`gitdir: ../../.git/worktrees/<name>`) so moving the workspace folder never breaks mounted addons.
 
 If you prefer completely isolated `.git` state per addon (separate stash and GC, at the cost of no cross-addon object deduplication), you can instead run:
 
@@ -67,7 +67,6 @@ Run commands from the toolkit root with `-C` for each addon worktree:
 git worktree list
 git status --short --branch
 git -C addons/lotus_ascent status --short --branch
-git -C addons/stamina_lab status --short --branch
 git -C addons/model_viewer status --short --branch
 git -C addons/outworld_tavern status --short --branch
 ```
@@ -91,4 +90,4 @@ Because every branch shares one GitHub repository and object store, **every `add
 
 ## Standalone addon builds
 
-Shared Source 2 DMX/VMAP, terrain inlay, texture, and HUD typography helpers live in `src/arcade_linux/mapgen/` on `main`, so addons do not import Python modules across sibling `addons/*` directories. Note that regenerating `stamina_lab`'s Stage 3 Lair highland mesh from scratch (`scripts/lair_highlands.py`) still reads generated `ot_biome_9.vmap` and `biome_9/terrain_blend_q*.dmx` from `addons/outworld_tavern/content/`; incremental `--skip-maps` builds need no sibling addon.
+Shared Source 2 DMX/VMAP, terrain inlay, texture, and HUD typography helpers live in `src/arcade_linux/mapgen/` on `main`, so addons do not import Python modules across sibling `addons/*` directories. Lotus Ascent uses the [training map inputs](addons/lotus_ascent/docs/stamina/README.md#build-inputs) for its practice stages. A new Lair mesh needs the editable Tavern biome 9 terrain. Incremental script and HUD builds reuse the existing maps.

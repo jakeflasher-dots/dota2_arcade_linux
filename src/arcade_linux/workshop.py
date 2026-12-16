@@ -2805,154 +2805,88 @@ def _prune_orphan_vscripts_luas(vscripts_out_dir: Path, keep_lua_rels: set[str])
     return pruned
 
 
-_SL_VMAT_TEX_RE = re.compile(r'"Texture[^"]*"\s+"([^"]+)"', re.IGNORECASE)
-_SL_VTEX_SRC_RE = re.compile(r'"m_fileName"\s+"string"\s+"([^"]+)"')
-_SL_VPCF_LOCAL_DEP_RE = re.compile(r"""["'](materials[/\\]+stamina_lab[/\\]+[^"']+\.(?:vtex|vmat))["']""")
-_SL_VSNDEVTS_SOUND_RE = re.compile(r"""["'](sounds/stamina_lab/[A-Za-z0-9_./-]+\.vsnd)["']""")
+_VMAT_TEXTURE = re.compile(r'"Texture[^"]*"\s+"([^"]+)"', re.IGNORECASE)
+_VTEX_SOURCE = re.compile(r'"m_fileName"\s+"string"\s+"([^"]+)"')
+_PARTICLE_MATERIAL = re.compile(r"""["'](materials[/\\]+[^"']+\.(?:vtex|vmat))["']""")
+_BANK_SOUND = re.compile(r"""["'](sounds/[A-Za-z0-9_./-]+\.vsnd)["']""")
 
 
-def _compile_stamina_lab_media(
-    tools_content_addon: Path,
-    tools_game_addon: Path,
-    *,
-    clean: bool,
-    tools_dir: Path | None,
-) -> bool:
-    """Compile Stamina Lab textures/materials -> particles -> sound bank with strict dependency tracking."""
-    compiled_any = False
+def _texture_inputs(content: Path, texture: Path) -> list[Path]:
+    """Track source pixels, including every frame named relative to an animation sheet."""
+    inputs = []
+    for name in _VTEX_SOURCE.findall(texture.read_text(encoding="utf-8", errors="replace")):
+        source = content / name.replace("\\", "/")
+        if not source.is_file():
+            raise FileNotFoundError(f"Missing texture source {source} referenced by {texture}")
+        inputs.append(source)
+        if source.suffix == ".mks":
+            for line in source.read_text(encoding="utf-8").splitlines():
+                fields = line.split()
+                if fields and fields[0] == "frame":
+                    if len(fields) != 3 or not (source.parent / fields[1]).is_file():
+                        raise ValueError(f"{source}: invalid or missing frame in {line!r}")
+                    inputs.append(source.parent / fields[1])
+    return inputs
 
-    # 1. Dependent standalone `.vtex` and `.vmat` resources MUST compile before `.vpcf` roots and `.vmap`.
-    src_materials, out_materials = tools_content_addon / "materials", tools_game_addon / "materials"
-    if src_materials.is_dir():
-        dirty_mat_assets: list[Path] = []
-        seen_mat_assets: set[Path] = set()
 
-        for vt in sorted(src_materials.rglob("*.vtex")):
-            out_vt_c = out_materials / vt.relative_to(src_materials).with_suffix(".vtex_c")
-            deps: list[Path] = []
-            for raw_src in _SL_VTEX_SRC_RE.findall(vt.read_text(encoding="utf-8", errors="replace")):
-                dep_path = tools_content_addon / raw_src.replace("\\\\", "/").replace("\\", "/")
-                if not dep_path.is_file():
-                    raise FileNotFoundError(f"Missing texture source {dep_path} referenced by {vt}")
-                deps.append(dep_path)
-                if dep_path.suffix == ".mks":
-                    # Source 2 packs the animation from paths relative to its sheet.
-                    for line in dep_path.read_text(encoding="utf-8").splitlines():
-                        fields = line.split()
-                        if fields and fields[0] == "frame":
-                            if len(fields) != 3 or not (dep_path.parent / fields[1]).is_file():
-                                raise ValueError(f"{dep_path}: invalid or missing frame in {line!r}")
-                            deps.append(dep_path.parent / fields[1])
-            if _is_source_dirty(vt, out_vt_c, clean=clean) or any(
-                _is_source_dirty(dep, out_vt_c, clean=clean) for dep in deps
-            ):
-                if vt not in seen_mat_assets:
-                    seen_mat_assets.add(vt)
-                    dirty_mat_assets.append(vt)
-
-        for vm in sorted(src_materials.rglob("*.vmat")):
-            out_vm_c = out_materials / vm.relative_to(src_materials).with_suffix(".vmat_c")
-            deps: list[Path] = []
-            for raw_tex in _SL_VMAT_TEX_RE.findall(vm.read_text(encoding="utf-8", errors="replace")):
-                rel_tex = raw_tex.replace("\\\\", "/").replace("\\", "/")
-                cand = tools_content_addon / rel_tex
-                if rel_tex.startswith("materials/stamina_lab/"):
-                    if not cand.is_file():
-                        raise FileNotFoundError(f"Missing texture source {cand} referenced by {vm}")
-                    deps.append(cand)
-                elif cand.is_file():
-                    deps.append(cand)
-            for sib in (vm.with_suffix(".png"), vm.with_suffix(".tga"), vm.with_suffix(".psd"), vm.with_suffix(".txt")):
-                if sib.is_file():
-                    deps.append(sib)
-            if _is_source_dirty(vm, out_vm_c, clean=clean) or any(
-                _is_source_dirty(dep, out_vm_c, clean=clean) for dep in deps
-            ):
-                if vm not in seen_mat_assets:
-                    seen_mat_assets.add(vm)
-                    dirty_mat_assets.append(vm)
-
-        if dirty_mat_assets:
-            print(
-                f"[build:stamina_lab] Compiling {len(dirty_mat_assets)} Material/Texture asset(s) in 1 batch...",
-                flush=True,
-            )
-            ok, out = compile_resources_batch(dirty_mat_assets, tools_dir=tools_dir)
-            if not ok:
-                raise RuntimeError(f"Batched Stamina Lab Material/Texture resourcecompiler failed:\n{out}")
-            compiled_any = True
-
-    # 2. Authored `.vpcf` particle roots (tracking local `materials/stamina_lab/*` dependencies).
-    src_particles, out_particles = tools_content_addon / "particles", tools_game_addon / "particles"
-    if src_particles.is_dir():
-        dirty_vpcf: list[Path] = []
-        for vf in sorted(src_particles.rglob("*.vpcf")):
-            out_vf_c = out_particles / vf.relative_to(src_particles).with_suffix(".vpcf_c")
-            deps: list[Path] = []
-            for raw_dep_rel in _SL_VPCF_LOCAL_DEP_RE.findall(vf.read_text(encoding="utf-8", errors="replace")):
-                dep_rel = raw_dep_rel.replace("\\\\", "/").replace("\\", "/")
-                dep_src = tools_content_addon / dep_rel
-                if not dep_src.is_file():
-                    raise FileNotFoundError(f"Missing local particle texture/material {dep_src} referenced by {vf}")
-                deps.append(dep_src)
-                dep_compiled = tools_game_addon / f"{dep_rel}_c"
-                if dep_compiled.is_file():
-                    deps.append(dep_compiled)
-            if _is_source_dirty(vf, out_vf_c, clean=clean) or any(
-                _is_source_dirty(dep, out_vf_c, clean=clean) for dep in deps
-            ):
-                dirty_vpcf.append(vf)
-        if dirty_vpcf:
-            print(f"[build:stamina_lab] Compiling {len(dirty_vpcf)} Particle `.vpcf` asset(s) in 1 batch...", flush=True)
-            ok, out = compile_resources_batch(dirty_vpcf, tools_dir=tools_dir)
-            if not ok:
-                raise RuntimeError(f"Batched Stamina Lab Particle resourcecompiler failed:\n{out}")
-            compiled_any = True
-
-    # 3. Stamina Lab audio bank (`stamina_lab.vsndevts` + referenced trimmed `.wav`/`.mp3` masters).
-    for sound_root in (tools_content_addon / "sounds", tools_game_addon / "sounds"):
-        if sound_root.is_dir():
-            for bad in sorted(sound_root.rglob("*")):
-                if bad.is_file() and bad.suffix.lower() in (".ogg", ".zip"):
-                    raise RuntimeError(f"Forbidden raw archive/OGG under stamina_lab sounds/: {bad}")
-
-    vsndevts = tools_content_addon / "soundevents" / "stamina_lab.vsndevts"
-    if not vsndevts.is_file():
-        raise FileNotFoundError(f"Missing Stamina Lab sound-event bank: {vsndevts}")
-    referenced_vsnds = sorted(set(_SL_VSNDEVTS_SOUND_RE.findall(vsndevts.read_text(encoding="utf-8", errors="replace"))))
-    if not referenced_vsnds:
-        raise RuntimeError(f"{vsndevts} defines no sounds/stamina_lab/*.vsnd references")
-
-    dirty_sounds: list[Path] = []
-    seen_sounds: set[Path] = set()
-    for vsnd_rel in referenced_vsnds:
-        base_path = (tools_content_addon / vsnd_rel).with_suffix("")
-        wav_path, mp3_path = base_path.with_suffix(".wav"), base_path.with_suffix(".mp3")
-        src_sound = wav_path if wav_path.is_file() else (mp3_path if mp3_path.is_file() else None)
-        if src_sound is None:
-            raise FileNotFoundError(
-                f"Missing sound master for {vsnd_rel!r} referenced by {vsndevts} (checked .wav and .mp3)"
-            )
-        out_vsnd_c = tools_game_addon / f"{vsnd_rel}_c"
-        if _is_source_dirty(src_sound, out_vsnd_c, clean=clean) and src_sound not in seen_sounds:
-            seen_sounds.add(src_sound)
-            dirty_sounds.append(src_sound)
-
-    out_ev_c = tools_game_addon / "soundevents" / "stamina_lab.vsndevts_c"
-    ev_dirty = clean or bool(dirty_sounds) or _is_source_dirty(vsndevts, out_ev_c, clean=clean)
-    audio_batch: list[Path] = [*dirty_sounds, *([vsndevts] if ev_dirty else [])]
-    if audio_batch:
-        print(
-            f"[build:stamina_lab] Compiling {len(audio_batch)} Audio asset(s) "
-            f"({len(dirty_sounds)} sound(s) + {'1' if ev_dirty else '0'} soundevent bank) in 1 batch...",
-            flush=True,
+def _compile_addon_media(content: Path, game: Path, *, clean: bool, tools_dir: Path | None) -> bool:
+    """Compile each addon's local media in dependency order before its maps."""
+    def dirty(source: Path, deps: list[Path], output: Path | None = None) -> bool:
+        target = output or game / (source.relative_to(content).as_posix() + "_c")
+        return _is_source_dirty(source, target, clean=clean) or any(
+            _is_source_dirty(dep, target, clean=clean) for dep in deps
         )
-        ok, out = compile_resources_batch(audio_batch, tools_dir=tools_dir)
-        if not ok:
-            raise RuntimeError(f"Batched Stamina Lab Audio resourcecompiler failed:\n{out}")
-        compiled_any = True
 
-    return compiled_any
+    def batch(kind: str, paths: list[Path]) -> None:
+        if not paths:
+            return
+        print(f"[build:{content.name}] Compiling {len(paths)} {kind} asset(s) in 1 batch...", flush=True)
+        ok, out = compile_resources_batch(paths, tools_dir=tools_dir)
+        if not ok:
+            raise RuntimeError(f"Batched {kind} resourcecompiler failed:\n{out}")
+
+    materials = content / "materials"
+    surfaces = [vt for vt in sorted(materials.rglob("*.vtex")) if dirty(vt, _texture_inputs(content, vt))]
+    for vm in sorted(materials.rglob("*.vmat")):
+        names = _VMAT_TEXTURE.findall(vm.read_text(encoding="utf-8", errors="replace"))
+        candidates = [content / name.replace("\\", "/") for name in names]
+        candidates.extend(vm.with_suffix(ext) for ext in (".png", ".tga", ".psd", ".txt"))
+        # Stock materials and textures resolve from the game. Addon generators
+        # validate the resources that must be present in their own source trees.
+        if dirty(vm, [path for path in candidates if path.is_file()]):
+            surfaces.append(vm)
+    batch("material/texture", surfaces)
+
+    particles = []
+    for particle in sorted((content / "particles").rglob("*.vpcf")):
+        deps = []
+        for raw in _PARTICLE_MATERIAL.findall(particle.read_text(encoding="utf-8", errors="replace")):
+            name = raw.replace("\\", "/")
+            if (content / name).is_file():
+                deps.append(content / name)
+                compiled = game / (name + "_c")
+                if compiled.is_file():
+                    deps.append(compiled)
+        if dirty(particle, deps):
+            particles.append(particle)
+    batch("particle", particles)
+
+    # A sample shared by several sound banks only needs to be compiled once.
+    samples: set[Path] = set()
+    banks = []
+    for bank in sorted((content / "soundevents").rglob("*.vsndevts")):
+        rebuild = dirty(bank, [])
+        for name in set(_BANK_SOUND.findall(bank.read_text(encoding="utf-8", errors="replace"))):
+            sound = content / name
+            wav = sound.with_suffix(".wav")
+            master = wav if wav.is_file() else sound.with_suffix(".mp3")
+            if master.is_file() and dirty(master, [], game / (name + "_c")):
+                samples.add(master)
+                rebuild = True
+        if rebuild:
+            banks.append(bank)
+    batch("audio", [*sorted(samples), *banks])
+    return bool(surfaces or particles or banks)
 
 
 def build_custom_addon(
@@ -2986,11 +2920,8 @@ def build_custom_addon(
         ):
             skip_vscripts = False
         if skip_panorama:
-            pano_sentinel = (
-                addon_dir / "game" / "panorama" / "scripts" / "custom_game" / "hud_stamina_lab.vjs_c"
-                if addon_name == "stamina_lab"
-                else addon_dir / "game" / "panorama" / "scripts" / "custom_game" / "hud_tavern.vjs_c"
-            )
+            hud = "lotus" if addon_name == "lotus_ascent" else "hud_tavern"
+            pano_sentinel = addon_dir / "game/panorama/scripts/custom_game" / f"{hud}.vjs_c"
             if not pano_sentinel.is_file():
                 skip_panorama = False
 
@@ -3001,14 +2932,6 @@ def build_custom_addon(
                 command.append("--skip-maps")
             if subprocess.run(command, cwd=REPO_ROOT).returncode != 0:
                 raise RuntimeError("Lotus Ascent route generation failed.")
-        elif addon_name == "stamina_lab":
-            command = [_resolve_venv_python(), str(addon_dir / "scripts" / "build_lab.py")]
-            if not compile_maps:
-                command.append("--skip-maps")
-            if subprocess.run(command, cwd=REPO_ROOT).returncode != 0:
-                raise RuntimeError("Stamina Lab generation and validation failed.")
-            if compile_maps and not (addon_dir / "content" / "maps" / "stamina_lab.vmap").is_file():
-                raise RuntimeError("Stamina Lab full build produced no generated content/maps/stamina_lab.vmap.")
 
         tavern_kv_gen = addon_dir / "scripts" / "gen_tavern_kv.py"
         if tavern_kv_gen.is_file():
@@ -3182,12 +3105,14 @@ def build_custom_addon(
                     tmp_js = out_js.with_name(f".{entry_ts.stem}.{os.getpid()}.esbuild.tmp")
                     try:
                         eb_cmd = [*esbuild_cmd, str(entry_ts), "--bundle", "--minify-syntax", "--minify-whitespace", "--charset=utf8", "--target=es2020", "--format=iife", f"--outfile={tmp_js}"]
-                        if addon_name in ("outworld_tavern", "stamina_lab"):
+                        if addon_name in ("outworld_tavern", "lotus_ascent"):
                             # Shorten private bindings only. Panorama API names and panel IDs stay intact.
                             # Keep diagnostics readable within the native 16 KiB console line buffer.
                             eb_cmd.extend(["--minify-identifiers", "--line-limit=512"])
                         if subprocess.run(eb_cmd, cwd=REPO_ROOT).returncode != 0:
                             raise RuntimeError(f"esbuild failed on {entry_ts}")
+                        if addon_name == "lotus_ascent" and entry_ts.stem == "lotus" and tmp_js.stat().st_size >= 1_500_000:
+                            raise ValueError("Active Lotus HUD must stay below 1.5 MB")
                         if (
                             out_js.is_file()
                             and out_js.stat().st_size == tmp_js.stat().st_size
@@ -3262,44 +3187,8 @@ def build_custom_addon(
                     raise RuntimeError(f"Batched Panorama resourcecompiler failed:\n{out}")
                 rc_compiled_any = True
 
-        if addon_name == "stamina_lab":
-            if _compile_stamina_lab_media(
-                tools_content_addon, tools_game_addon, clean=clean, tools_dir=tools_dir
-            ):
-                rc_compiled_any = True
-        else:
-            src_particles, out_particles = tools_content_addon / "particles", tools_game_addon / "particles"
-            if src_particles.is_dir():
-                dirty_vpcf = [
-                    vf
-                    for vf in sorted(src_particles.rglob("*.vpcf"))
-                    if _is_source_dirty(vf, out_particles / vf.relative_to(src_particles).with_suffix(".vpcf_c"), clean=clean)
-                ]
-                if dirty_vpcf:
-                    print(f"[build:{addon_name}] Compiling {len(dirty_vpcf)} Particle `.vpcf` asset(s) in 1 batch...", flush=True)
-                    ok, out = compile_resources_batch(dirty_vpcf, tools_dir=tools_dir)
-                    if not ok:
-                        raise RuntimeError(f"Batched Particle resourcecompiler failed:\n{out}")
-                    rc_compiled_any = True
-
-            src_materials, out_materials = tools_content_addon / "materials", tools_game_addon / "materials"
-            if src_materials.is_dir():
-                dirty_vmat = [
-                    vm
-                    for vm in sorted(src_materials.rglob("*.vmat"))
-                    if _is_source_dirty(vm, out_materials / vm.relative_to(src_materials).with_suffix(".vmat_c"), clean=clean)
-                    or any(
-                        _is_source_dirty(img, out_materials / vm.relative_to(src_materials).with_suffix(".vmat_c"), clean=clean)
-                        for img in (vm.with_suffix(".png"), vm.with_suffix(".tga"), vm.with_suffix(".psd"), vm.with_suffix(".txt"))
-                        if img.is_file()
-                    )
-                ]
-                if dirty_vmat:
-                    print(f"[build:{addon_name}] Compiling {len(dirty_vmat)} Material `.vmat` asset(s) in 1 batch...", flush=True)
-                    ok, out = compile_resources_batch(dirty_vmat, tools_dir=tools_dir)
-                    if not ok:
-                        raise RuntimeError(f"Batched Material resourcecompiler failed:\n{out}")
-                    rc_compiled_any = True
+        if _compile_addon_media(tools_content_addon, tools_game_addon, clean=clean, tools_dir=tools_dir):
+            rc_compiled_any = True
 
         src_models, out_models = tools_content_addon / "models", tools_game_addon / "models"
         if src_models.is_dir():

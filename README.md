@@ -12,8 +12,7 @@ This project is managed on a **single GitHub remote** (`origin`) with independen
 | Branch | Mount path | Role | Docs |
 | --- | --- | --- | --- |
 | `main` | `.` (repo root) | Linux Arcade launcher, Workshop Tools bridge, incremental builder, `mapgen` libs & `skinchanger` | [REPOSITORIES.md](REPOSITORIES.md) · [AGENTS.md](AGENTS.md) |
-| `addons/lotus_ascent` | `addons/lotus_ascent/` | Four-act Slay-the-Spire Dota adventure campaign (**Lotus Ascent**) | [README](addons/lotus_ascent/README.md) |
-| `addons/stamina_lab` | `addons/stamina_lab/` | Three-stage combat & encounter prototype (**Arena / Twin-Heart Fortress / Lair**) | [README](addons/stamina_lab/README.md) |
+| `addons/lotus_ascent` | `addons/lotus_ascent/` | Four-act mountain campaign and Arena, Fortress and Lair practice | [README](addons/lotus_ascent/README.md) |
 | `addons/model_viewer` | `addons/model_viewer/` | In-game Source 2 creature & cosmetic model/activity viewer | [README](addons/model_viewer/README.md) |
 | `addons/outworld_tavern` | `addons/outworld_tavern/` | Modular Prep + Single-Arena gameplay testbed (**Outworld Tavern · 幽冥酒馆：虚空试炼**) | [README](addons/outworld_tavern/README.md) · [AGENTS.md](addons/outworld_tavern/AGENTS.md) |
 
@@ -68,7 +67,6 @@ For routine code, data, and UI changes, **compile only** (skips map compilation)
 ./arcade build <addon_name> --skip-maps
 # Examples:
 ./arcade build lotus_ascent --skip-maps
-./arcade build stamina_lab --skip-maps
 ./arcade build outworld_tavern --skip-maps
 ./arcade build model_viewer --skip-maps
 ```
@@ -81,8 +79,7 @@ Keep the TypeScript version in [package.json](package.json) pinned to the exact 
 
 Shared DMX/VMAP, terrain inlay, texture, and HUD typography builders live in `src/arcade_linux/mapgen/` on `main`. Include maps in `./arcade build <addon_name>` whenever map builders or terrain geometry change:
 
-- **Lotus Ascent:** `./arcade build lotus_ascent --vis`, then `./arcade play --addon lotus_ascent --map lotus_caravan --launch-mode direct --runtime proton --renderer dx11 --no-build`. Standalone climbs are `lotus_ascent`, `lotus_infernal`, `lotus_astral`, and `lotus_abyss`.
-- **Stamina Lab:** `./arcade build stamina_lab`, then `./arcade play --addon stamina_lab --map stamina_lab --runtime proton --renderer dx11 --no-build`. (Full rebuild of Stage 3 Lair highlands reads generated `ot_biome_9.vmap` / `biome_9` blends from `addons/outworld_tavern/content/`.)
+- **Lotus Ascent:** `./arcade build lotus_ascent --vis`, then `./arcade play --addon lotus_ascent --map lotus_caravan --launch-mode direct --runtime proton --renderer dx11 --no-build`. Standalone climbs are `lotus_ascent`, `lotus_infernal`, `lotus_astral`, and `lotus_abyss`. All five maps load `lotus_training` on demand. See the [map inputs](addons/lotus_ascent/docs/stamina/README.md#build-inputs) before the first full build.
 - **Outworld Tavern:** After sanctuary geometry changes, run `.venv/bin/python addons/outworld_tavern/scripts/build_dota742_maps.py --host-only && ./arcade build outworld_tavern`. For a full geometry rebuild from `research/unpacked/official_dota2_742_maps/` and `research/unpacked/2760533777_overthrow_3/`, run `build_dota742_maps.py`, `build_overthrow_maps.py`, and `./arcade build outworld_tavern` in sequence.
 - **Model Viewer:** Run `.venv/bin/python addons/model_viewer/scripts/patch_creep_models.py` once to generate `game/models/mv_patched/*.vmdl_c` from `pak01_dir.vpk`, then `./arcade build model_viewer`.
 
@@ -123,7 +120,6 @@ In `auto` and `pair` modes, `skinchanger` launches Dota 2 Hero Demo (or Demo Cou
 | Addon | Where to start |
 | --- | --- |
 | **Toolkit & branches** | [Branch & worktree guide](REPOSITORIES.md) · [Project rules](AGENTS.md) · [CLI](src/arcade_linux/cli.py) |
-| **Lotus Ascent** | [README](addons/lotus_ascent/README.md) · [Four routes](addons/lotus_ascent/docs/four-routes.md) · [Encounters](addons/lotus_ascent/docs/encounters.md) · [Courier plan](addons/lotus_ascent/docs/courier-plan.md) |
-| **Stamina Lab** | [README](addons/stamina_lab/README.md) · [Stages & layout](addons/stamina_lab/docs/stages.md) · [Fortress models](addons/stamina_lab/docs/fortress-models.md) |
+| **Lotus Ascent** | [README](addons/lotus_ascent/README.md) · [Four routes](addons/lotus_ascent/docs/four-routes.md) · [Encounters](addons/lotus_ascent/docs/encounters.md) · [Combat and practice](addons/lotus_ascent/docs/stamina/README.md) |
 | **Model Viewer** | [README](addons/model_viewer/README.md) |
 | **Outworld Tavern** | [README](addons/outworld_tavern/README.md) · [AGENTS.md](addons/outworld_tavern/AGENTS.md) · [Data authoring](addons/outworld_tavern/docs/data-authoring.md) · [Runtime](addons/outworld_tavern/docs/runtime.md) |
