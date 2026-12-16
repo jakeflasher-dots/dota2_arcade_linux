@@ -1,0 +1,210 @@
+# Commander RPG all-base-stats & per-level growth equalization (÷5 combat/attribute scale).
+# Applied O(1) via native C++ SetBase* and SetPrimaryAttribute on spawn and level-up
+# (0 modifiers, 0 per-tick polling). Enemy hero encounters (CM*) keep their KV hero stats.
+#
+# All values are in direct gameplay units (never divided by combat.numericScale).
+# Set enabled = false to disable RPG equalization and keep each hero's native KV stats.
+# Ranges:
+#   - pool1Points, medusaPool1BonusPts, pool2Points: nonnegative integers
+#   - pool1 stats: floor (0-pt base value), step (change per point; negative for BAT),
+#     maxPoints (max spendable points), defaultPoints (Balanced default).
+#     atk adds +step to both DamageMin (floor) and DamageMax (floor + spread).
+#   - pool2 stats: per-level attribute growth in half steps (0.5/lv, bit-exact
+#     in float32 and float64), floor 0.0, cap 2.0/lv (maxPoints = 4).
+#   - primaryAttr in presets: -1 = keep hero native primary, 0 = STR, 1 = AGI, 2 = INT, 3 = ALL.
+
+[shared]
+enabled = true
+pool1Points = 15
+medusaPool1BonusPts = 2
+pool2Points = 6
+zeroStrHeroes = ["npc_dota_hero_medusa"]
+zeroManaHeroes = ["npc_dota_hero_huskar"]
+# Priority orders when refunding locked STR/MP_REGEN points across hero switches or presets.
+zeroStrPool1RefundOrder = ["int", "agi", "mp_regen", "ms", "armor", "atk", "bat", "hp", "hp_regen"]
+zeroStrPool2RefundOrder = ["int_g", "agi_g"]
+zeroManaPool1RefundOrder = ["hp_regen", "hp", "str", "armor", "atk", "ms", "bat", "agi", "int"]
+
+# Pool 1 — Base Attributes & Chassis (15 pts; Medusa 17 pts with Base STR locked to 0)
+[shared.pool1.str]
+floor = 2
+step = 1
+maxPoints = 6
+defaultPoints = 2
+
+[shared.pool1.agi]
+floor = 2
+step = 1
+maxPoints = 6
+defaultPoints = 2
+
+[shared.pool1.int]
+floor = 2
+step = 1
+maxPoints = 6
+defaultPoints = 2
+
+[shared.pool1.atk]
+floor = 3
+spread = 1
+step = 1
+maxPoints = 8
+defaultPoints = 2
+
+[shared.pool1.armor]
+floor = 0
+step = 1
+maxPoints = 6
+defaultPoints = 1
+
+[shared.pool1.ms]
+floor = 280
+step = 5
+maxPoints = 10
+defaultPoints = 4
+
+[shared.pool1.bat]
+floor = 1.80
+step = -0.05
+maxPoints = 6
+defaultPoints = 2
+
+[shared.pool1.hp]
+floor = 40
+step = 10
+maxPoints = 6
+defaultPoints = 0
+
+[shared.pool1.hp_regen]
+floor = 0.0
+step = 0.5
+maxPoints = 4
+defaultPoints = 0
+
+[shared.pool1.mp_regen]
+floor = 0.0
+step = 0.5
+maxPoints = 4
+defaultPoints = 0
+
+# Pool 2 — Per-Level Attribute Growth (6 pts × 0.5/lv = 3.0/lv total; cap 2.0/lv per attr)
+[shared.pool2.str_g]
+floor = 0.0
+step = 0.5
+maxPoints = 4
+defaultPoints = 2
+
+[shared.pool2.agi_g]
+floor = 0.0
+step = 0.5
+maxPoints = 4
+defaultPoints = 2
+
+[shared.pool2.int_g]
+floor = 0.0
+step = 0.5
+maxPoints = 4
+defaultPoints = 2
+
+# Default balanced allocation for zeroStrHeroes (Medusa: Base STR = 0, STR growth = 0, +2 Pool 1 pts refunded)
+[shared.medusaDefault]
+str = 0
+agi = 3
+int = 4
+atk = 2
+armor = 1
+ms = 4
+bat = 2
+hp = 0
+hp_regen = 0
+mp_regen = 1
+str_g = 0
+agi_g = 3
+int_g = 3
+
+# One-click presets (points spent per stat; useDefaults = true synthesizes defaultPoints)
+[[shared.presets]]
+id = "balanced"
+name = "均衡"
+primaryAttr = -1
+useDefaults = true
+useZeroStrDefault = true
+
+[[shared.presets]]
+id = "str_tank"
+name = "力量重装"
+primaryAttr = 0
+str = 5
+agi = 0
+int = 1
+atk = 0
+armor = 3
+ms = 2
+bat = 0
+hp = 3
+hp_regen = 1
+mp_regen = 0
+str_g = 4
+agi_g = 1
+int_g = 1
+
+[[shared.presets]]
+id = "agi_carry"
+name = "敏捷普攻"
+primaryAttr = 1
+str = 0
+agi = 5
+int = 0
+atk = 3
+armor = 1
+ms = 2
+bat = 4
+hp = 0
+hp_regen = 0
+mp_regen = 0
+str_g = 1
+agi_g = 4
+int_g = 1
+
+[[shared.presets]]
+id = "int_caster"
+name = "智力法核"
+primaryAttr = 2
+str = 1
+agi = 0
+int = 6
+atk = 0
+armor = 1
+ms = 4
+bat = 0
+hp = 0
+hp_regen = 0
+mp_regen = 3
+str_g = 1
+agi_g = 1
+int_g = 4
+
+[[shared.presets]]
+id = "univ_growth"
+name = "全才成长"
+primaryAttr = 3
+str = 3
+agi = 3
+int = 3
+atk = 2
+armor = 0
+ms = 2
+bat = 2
+hp = 0
+hp_regen = 0
+mp_regen = 0
+str_g = 2
+agi_g = 2
+int_g = 2
+
+[[shared.presets]]
+id = "reset"
+name = "重设默认"
+primaryAttr = -1
+useDefaults = true
+useZeroStrDefault = true

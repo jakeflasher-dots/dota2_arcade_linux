@@ -1,0 +1,803 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/dotastyles.vcss_c" />
+        <include src="file://{resources}/styles/custom_game/ot_fontsizes_generated.css" />
+        <include src="file://{resources}/styles/custom_game/ot_tokens.css" />
+        <include src="file://{resources}/styles/custom_game/ot_icon_precache.css" />
+        <include src="file://{resources}/styles/custom_game/hud_omg_forge.css" />
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/custom_game/hud_catalogs.js" />
+        <include src="file://{resources}/scripts/custom_game/hud_omg_forge.js" />
+    </scripts>
+
+    <!-- Static pools for round loot, the Score shop, loadout and passive boss relics. -->
+    <Panel class="OtOmgRoot" hittest="false">
+
+        <!-- The interactive drawer ends at y=752. -->
+        <Panel id="OtOmgForgeDrawer" class="OtOmgWarRoom Hidden" hittest="true" acceptsfocus="true">
+            <Panel id="OtOmgWarRoom" class="OtWarRoomShell" hittest="false">
+                <!-- Row A: Top War-Room Navigation & Currency Header (50px, y = 0..50) -->
+                <Panel id="OtWarRoomHeader" class="OtWarRoomHeader" hittest="false">
+                    <Panel class="OtWarBrandBox" hittest="false">
+                        <Label id="OtWarRoomTitle" class="OtForgeTitle TitleFont" text="技能集市 F7" hittest="false" />
+                        <Label id="OtWarRoomPhaseChip" class="OtWarRoomPhaseChip" text="备战阶段" hittest="false" />
+                    </Panel>
+
+                    <Panel class="OtFlexSpacer" hittest="false" />
+
+                    <Panel class="OtWarHeaderRight" hittest="false">
+                        <Label id="OtForgeMetaLbl" class="OtForgeMetaLbl" text="购买规则" hittest="true" />
+                        <Button id="OtForgeCloseBtn" class="CloseButton OtForgeCloseBtn" />
+                    </Panel>
+                </Panel>
+
+                <!-- Row B: Active Tab Workspace -->
+                <Panel class="OtWarRoomWorkspace" hittest="false">
+
+                    <!-- Round loot shares the Commander dock with the Bazaar. -->
+                    <Panel id="OtLootPanel" class="OtLootPanel Hidden" hittest="false">
+                        <Panel class="OtLootTop" hittest="false">
+                            <Label class="OtLootHeading TitleFont" text="本轮任选一项" hittest="false" />
+                            <Label id="OtLootHelp" class="OtLootHelp" text="" hittest="false" />
+                            <Label id="OtLootOdds" class="OtForgeMetaLbl" text="品阶概率" hittest="true" />
+                            <Label id="OtLootBank" class="OtLootBank" hittest="false" />
+                            <Button id="OtLootReroll" class="OtForgedBtn RerollAct"><Label id="OtLootRerollLbl" hittest="false" /></Button>
+                        </Panel>
+                        <Panel id="OtLootCards" class="OtLootCards" hittest="false">
+                            <Button id="OtLootCard0" class="OtLootCard Hidden">
+                                <Panel class="OtLootRim" hittest="false">
+                                    <Label id="OtLootTier0" class="OtLootTier" hittest="false" />
+                                    <Label id="OtLootCategory0" class="OtLootCategory" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootSocket" hittest="false">
+                                    <DOTAAbilityImage id="OtLootAbil0" class="OtLootIcon" abilityname="" hittest="false" />
+                                    <Image id="OtLootIcon0" class="OtLootIcon Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                    <Panel class="OtLootBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtLootName0" class="OtLootName TitleFont" hittest="false" />
+                                <Panel class="OtLootSource" hittest="false">
+                                    <DOTAHeroImage id="OtLootHero0" class="OtLootHero Hidden" heroimagestyle="icon" hittest="false" />
+                                    <Label id="OtLootRole0" class="OtLootRole" hittest="false" />
+                                </Panel>
+                                <Panel class="OtDividerFadeH" hittest="false" />
+                                <Panel class="OtLootProse" hittest="false">
+                                    <Label id="OtLootDesc0" class="OtLootDesc" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootPriceRow" hittest="false">
+                                    <Label id="OtLootSlots0" class="OtLootSlots" hittest="false" />
+                                    <Label id="OtLootPrice0" class="OtLootPrice" hittest="false" />
+                                </Panel>
+                            </Button>
+                            <Button id="OtLootCard1" class="OtLootCard Hidden">
+                                <Panel class="OtLootRim" hittest="false">
+                                    <Label id="OtLootTier1" class="OtLootTier" hittest="false" />
+                                    <Label id="OtLootCategory1" class="OtLootCategory" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootSocket" hittest="false">
+                                    <DOTAAbilityImage id="OtLootAbil1" class="OtLootIcon" abilityname="" hittest="false" />
+                                    <Image id="OtLootIcon1" class="OtLootIcon Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                    <Panel class="OtLootBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtLootName1" class="OtLootName TitleFont" hittest="false" />
+                                <Panel class="OtLootSource" hittest="false">
+                                    <DOTAHeroImage id="OtLootHero1" class="OtLootHero Hidden" heroimagestyle="icon" hittest="false" />
+                                    <Label id="OtLootRole1" class="OtLootRole" hittest="false" />
+                                </Panel>
+                                <Panel class="OtDividerFadeH" hittest="false" />
+                                <Panel class="OtLootProse" hittest="false">
+                                    <Label id="OtLootDesc1" class="OtLootDesc" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootPriceRow" hittest="false">
+                                    <Label id="OtLootSlots1" class="OtLootSlots" hittest="false" />
+                                    <Label id="OtLootPrice1" class="OtLootPrice" hittest="false" />
+                                </Panel>
+                            </Button>
+                            <Button id="OtLootCard2" class="OtLootCard Hidden">
+                                <Panel class="OtLootRim" hittest="false">
+                                    <Label id="OtLootTier2" class="OtLootTier" hittest="false" />
+                                    <Label id="OtLootCategory2" class="OtLootCategory" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootSocket" hittest="false">
+                                    <DOTAAbilityImage id="OtLootAbil2" class="OtLootIcon" abilityname="" hittest="false" />
+                                    <Image id="OtLootIcon2" class="OtLootIcon Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                    <Panel class="OtLootBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtLootName2" class="OtLootName TitleFont" hittest="false" />
+                                <Panel class="OtLootSource" hittest="false">
+                                    <DOTAHeroImage id="OtLootHero2" class="OtLootHero Hidden" heroimagestyle="icon" hittest="false" />
+                                    <Label id="OtLootRole2" class="OtLootRole" hittest="false" />
+                                </Panel>
+                                <Panel class="OtDividerFadeH" hittest="false" />
+                                <Panel class="OtLootProse" hittest="false">
+                                    <Label id="OtLootDesc2" class="OtLootDesc" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootPriceRow" hittest="false">
+                                    <Label id="OtLootSlots2" class="OtLootSlots" hittest="false" />
+                                    <Label id="OtLootPrice2" class="OtLootPrice" hittest="false" />
+                                </Panel>
+                            </Button>
+                            <Button id="OtLootCard3" class="OtLootCard Hidden">
+                                <Panel class="OtLootRim" hittest="false">
+                                    <Label id="OtLootTier3" class="OtLootTier" hittest="false" />
+                                    <Label id="OtLootCategory3" class="OtLootCategory" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootSocket" hittest="false">
+                                    <DOTAAbilityImage id="OtLootAbil3" class="OtLootIcon" abilityname="" hittest="false" />
+                                    <Image id="OtLootIcon3" class="OtLootIcon Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                    <Panel class="OtLootBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtLootName3" class="OtLootName TitleFont" hittest="false" />
+                                <Panel class="OtLootSource" hittest="false">
+                                    <DOTAHeroImage id="OtLootHero3" class="OtLootHero Hidden" heroimagestyle="icon" hittest="false" />
+                                    <Label id="OtLootRole3" class="OtLootRole" hittest="false" />
+                                </Panel>
+                                <Panel class="OtDividerFadeH" hittest="false" />
+                                <Panel class="OtLootProse" hittest="false">
+                                    <Label id="OtLootDesc3" class="OtLootDesc" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootPriceRow" hittest="false">
+                                    <Label id="OtLootSlots3" class="OtLootSlots" hittest="false" />
+                                    <Label id="OtLootPrice3" class="OtLootPrice" hittest="false" />
+                                </Panel>
+                            </Button>
+                            <Button id="OtLootCard4" class="OtLootCard Hidden">
+                                <Panel class="OtLootRim" hittest="false">
+                                    <Label id="OtLootTier4" class="OtLootTier" hittest="false" />
+                                    <Label id="OtLootCategory4" class="OtLootCategory" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootSocket" hittest="false">
+                                    <DOTAAbilityImage id="OtLootAbil4" class="OtLootIcon" abilityname="" hittest="false" />
+                                    <Image id="OtLootIcon4" class="OtLootIcon Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                    <Panel class="OtLootBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtLootName4" class="OtLootName TitleFont" hittest="false" />
+                                <Panel class="OtLootSource" hittest="false">
+                                    <DOTAHeroImage id="OtLootHero4" class="OtLootHero Hidden" heroimagestyle="icon" hittest="false" />
+                                    <Label id="OtLootRole4" class="OtLootRole" hittest="false" />
+                                </Panel>
+                                <Panel class="OtDividerFadeH" hittest="false" />
+                                <Panel class="OtLootProse" hittest="false">
+                                    <Label id="OtLootDesc4" class="OtLootDesc" hittest="false" />
+                                </Panel>
+                                <Panel class="OtLootPriceRow" hittest="false">
+                                    <Label id="OtLootSlots4" class="OtLootSlots" hittest="false" />
+                                    <Label id="OtLootPrice4" class="OtLootPrice" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                    </Panel>
+
+                    <!-- Skill Bazaar offers purchased with Score -->
+                    <Panel id="OtWarRoomTabForge" class="OtWarRoomTabForge" hittest="false">
+                        <Panel id="OtWarRoomTwPanel" class="OtWarRoomTwPanel" hittest="false">
+                            <Panel class="OtTwActBar" hittest="false">
+                                <Image class="OtWarResIcon OtTintSeafoamJade" src="s2r://panorama/images/hud/facets/icons/chrono_cube_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label id="OtTwScoreBalLbl" class="OtTwScoreBalLbl" text="可用积分" hittest="true" />
+                                <Label id="OtTwQuotaHintLbl" class="OtTwQuotaHintLbl" text="每个技能限 1 个改造" hittest="false" />
+                                <Panel id="OtTwLegendPill" class="OtLegendPill OtTwLegendPill" hittest="true">
+                                    <Image class="OtLegendPillIcon" src="s2r://panorama/images/status_icons/information_psd.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Label class="OtLegendPillLbl" text="图例" hittest="false" />
+                                </Panel>
+                                <Button id="OtTwUndoBtn" class="OtForgedBtn OtMarketActBtn UndoAct"><Label id="OtTwUndoLbl" text="撤销购买" hittest="false" /></Button>
+                                <Button id="OtTwRefreshBtn" class="OtForgedBtn OtMarketActBtn RerollAct"><Label id="OtTwRefreshLbl" text="刷新" hittest="false" /></Button>
+                            </Panel>
+
+                            <!-- Nine mutations for the current loadout. -->
+                            <Panel id="OtTwGrid" class="OtTwGrid" hittest="false">
+                                <Panel class="OtTwRow" hittest="false">
+                                    <Button id="OtWarTwCell0" class="OtWarTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA0" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName0" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB0" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost0" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil0" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon0" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub0" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc0" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+
+                                    <Button id="OtWarTwCell1" class="OtWarTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA1" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName1" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB1" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost1" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil1" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon1" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub1" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc1" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+
+                                    <Button id="OtWarTwCell2" class="OtWarTwCell LastTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA2" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName2" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB2" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost2" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil2" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon2" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub2" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc2" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+                                </Panel>
+
+                                <Panel class="OtTwRow" hittest="false">
+                                    <Button id="OtWarTwCell3" class="OtWarTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA3" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName3" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB3" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost3" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil3" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon3" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub3" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc3" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+
+                                    <Button id="OtWarTwCell4" class="OtWarTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA4" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName4" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB4" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost4" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil4" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon4" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub4" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc4" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+
+                                    <Button id="OtWarTwCell5" class="OtWarTwCell LastTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA5" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName5" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB5" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost5" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil5" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon5" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub5" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc5" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+                                </Panel>
+
+                                <Panel class="OtTwRow LastTwRow" hittest="false">
+                                    <Button id="OtWarTwCell6" class="OtWarTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA6" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName6" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB6" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost6" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil6" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon6" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub6" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc6" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+
+                                    <Button id="OtWarTwCell7" class="OtWarTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA7" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName7" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB7" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost7" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil7" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon7" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub7" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc7" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+
+                                    <Button id="OtWarTwCell8" class="OtWarTwCell LastTwCell">
+                                        <Panel class="OtWarTwHeadRow" hittest="false">
+                                            <Label id="OtWarTwTagA8" class="OtWarTwTagA" text="" hittest="false" />
+                                            <Label id="OtWarTwName8" class="OtWarTwName TitleFont" text="" hittest="false" />
+                                            <Label id="OtWarTwTagB8" class="OtWarTwTagB" text="" hittest="false" />
+                                            <Label id="OtWarTwCost8" class="OtWarTwCost MonoNumbersFont" text="" hittest="false" />
+                                        </Panel>
+                                        <Panel class="OtWarTwBodyRow" hittest="false">
+                                            <Panel class="OtWarTwMedallionCol" hittest="false">
+                                                <Panel class="OtWarTwAstrolabe" hittest="false">
+                                                    <DOTAAbilityImage id="OtWarTwAbil8" class="OtWarTwImg" abilityname="" hittest="false" />
+                                                    <Image id="OtWarTwIcon8" class="OtWarTwImg Hidden" src="" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                                                </Panel>
+                                                <Label id="OtWarTwSub8" class="OtWarTwSub" text="" hittest="false" />
+                                            </Panel>
+                                            <Panel class="OtWarTwProseCol" hittest="false">
+                                                <Label id="OtWarTwDesc8" class="OtWarTwDesc" html="true" text="" hittest="false" />
+                                            </Panel>
+                                        </Panel>
+                                    </Button>
+                                </Panel>
+                            </Panel>
+                        </Panel>
+                    </Panel>
+
+                </Panel>
+
+                <!-- Row B2: Frameless Elden-Spine 2x8 Commander Extra-Attribute Status Strip (#OtWarExtraStatsCard) -->
+                <Panel id="OtWarExtraStatsCard" class="OtWarExtraStatsCard" hittest="true">
+                    <Panel id="OtWarExtraLegendHdr" class="OtWarExtraLeft" hittest="true">
+                        <Label id="OtWarExtraStatsTitle" class="OtWarExtraTitle TitleFont" text="主帅额外属性" hittest="false" />
+                        <Label id="OtWarExtraStatsSub" class="OtWarExtraSub" text="悬停数值查看明细" hittest="false" />
+                    </Panel>
+                    <Panel class="OtWarExtraGrid" hittest="false">
+                        <Panel class="OtWarExtraRow" hittest="false">
+                            <Panel id="OtWarExtraCell0" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintCarnelian" src="s2r://panorama/images/hud/facets/icons/strength_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="力量" hittest="false" />
+                                <Label id="OtWarExtraVal0" class="OtWarExtraVal StrVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell1" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintNephrite" src="s2r://panorama/images/hud/facets/icons/agility_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="敏捷" hittest="false" />
+                                <Label id="OtWarExtraVal1" class="OtWarExtraVal AgiVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell2" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintSapphire" src="s2r://panorama/images/hud/facets/icons/intelligence_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="智力" hittest="false" />
+                                <Label id="OtWarExtraVal2" class="OtWarExtraVal IntVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell3" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintHealth" src="s2r://panorama/images/hud/facets/icons/full_heart_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="生命" hittest="false" />
+                                <Label id="OtWarExtraVal3" class="OtWarExtraVal HpVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell4" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintArmor" src="s2r://panorama/images/hud/facets/icons/armor_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="额外护甲" hittest="false" />
+                                <Label id="OtWarExtraVal4" class="OtWarExtraVal ArmorVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell5" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintMagResGray" src="s2r://panorama/images/hud/facets/icons/silencer_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="魔抗" hittest="false" />
+                                <Label id="OtWarExtraVal5" class="OtWarExtraVal MagResVal MonoNumbersFont" text="+0%" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell6" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintStatRes" src="s2r://panorama/images/hud/facets/icons/broken_chain_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="状抗" hittest="false" />
+                                <Label id="OtWarExtraVal6" class="OtWarExtraVal StatResVal MonoNumbersFont" text="+0%" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell7" class="OtWarExtraCell LastCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintEvasion" src="s2r://panorama/images/hud/facets/icons/spectre_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="闪避" hittest="false" />
+                                <Label id="OtWarExtraVal7" class="OtWarExtraVal EvasionVal MonoNumbersFont" text="+0%" hittest="false" />
+                            </Panel>
+                        </Panel>
+                        <Panel class="OtWarExtraRow LastRow" hittest="false">
+                            <Panel id="OtWarExtraCell8" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintCopper" src="s2r://panorama/images/hud/facets/icons/damage_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="攻击" hittest="false" />
+                                <Label id="OtWarExtraVal8" class="OtWarExtraVal DmgVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell9" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintAtkSpd" src="s2r://panorama/images/hud/facets/icons/speed_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="攻速" hittest="false" />
+                                <Label id="OtWarExtraVal9" class="OtWarExtraVal AtkSpdVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell10" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintSpell" src="s2r://panorama/images/hud/facets/icons/nuke_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="技强" hittest="false" />
+                                <Label id="OtWarExtraVal10" class="OtWarExtraVal SpellVal MonoNumbersFont" text="+0%" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell11" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintAmberGold" src="s2r://panorama/images/hud/facets/icons/execute_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="器威" hittest="false" />
+                                <Label id="OtWarExtraVal11" class="OtWarExtraVal PotencyVal MonoNumbersFont" text="+0%" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell12" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintCooldown" src="s2r://panorama/images/hud/facets/icons/cooldown_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="冷却" hittest="false" />
+                                <Label id="OtWarExtraVal12" class="OtWarExtraVal CdrVal MonoNumbersFont" text="+0%" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell13" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintSapphire" src="s2r://panorama/images/hud/facets/icons/area_of_effect_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="范围" hittest="false" />
+                                <Label id="OtWarExtraVal13" class="OtWarExtraVal AoeVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell14" class="OtWarExtraCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintNephrite" src="s2r://panorama/images/hud/facets/icons/healing_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="吸血" hittest="false" />
+                                <Label id="OtWarExtraVal14" class="OtWarExtraVal VampVal MonoNumbersFont" text="+0%" hittest="false" />
+                            </Panel>
+                            <Panel id="OtWarExtraCell15" class="OtWarExtraCell LastCell" hittest="false">
+                                <Image class="OtWarExtraIcon OtTintMove" src="s2r://panorama/images/hud/facets/icons/movement_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                <Label class="OtWarExtraLbl" text="移速" hittest="false" />
+                                <Label id="OtWarExtraVal15" class="OtWarExtraVal MoveVal MonoNumbersFont" text="+0" hittest="false" />
+                            </Panel>
+                        </Panel>
+                    </Panel>
+                </Panel>
+
+                <!-- Row C: PoE2 G-Menu Sunken Stone Socket Trough (8-Slot Commander Loadout + Quick-Armory Dock) -->
+                <Panel id="OtWarRoomBottomDock" class="OtWarRoomBottomDock" hittest="false">
+                    <!-- Left Commander Doctrine Summary -->
+                    <Panel class="OtDockDoctrineCol" hittest="false">
+                        <Panel class="OtDockHeroRow" hittest="false">
+                            <DOTAHeroImage id="OtDockCmdHeroImg" class="OtDockCmdHeroImg OtCircularSocketLeaf" heroname="npc_dota_hero_axe" heroimagestyle="icon" hittest="false" />
+                            <Panel class="OtDockHeroMeta" hittest="false">
+                                <Label id="OtDockCmdTitleLbl" class="OtDockCmdTitleLbl TitleFont" text="主帅" hittest="false" />
+                            </Panel>
+                        </Panel>
+                        <Label id="OtForgeSigHint" class="OtDockHintLbl" text="拖动同类技能换位" hittest="false" />
+                    </Panel>
+
+                    <!-- Center 9-Slot Canonical Commander Loadout Rack (先天, 被动 1, 被动 2 | Q, W, E, D | F 终极, R 终极) -->
+                    <Panel class="OtDockSlotsRow" hittest="false">
+                        <Panel id="OtOmgSlotWrap_INNATE_0" class="OtDockSkillSlot CatInnate" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_INNATE_0" class="OtSlotKey" text="先天" hittest="false" />
+                                <Label id="OtOmgLv_INNATE_0" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_INNATE_0" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_INNATE_0" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_INNATE_0" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_INNATE_0" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_INNATE_0" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_INNATE_0" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_INNATE_0" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_INNATE_0" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Panel id="OtOmgSlotWrap_INNATE_1" class="OtDockSkillSlot CatInnate" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_INNATE_1" class="OtSlotKey" text="被动 1" hittest="false" />
+                                <Label id="OtOmgLv_INNATE_1" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_INNATE_1" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_INNATE_1" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_INNATE_1" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_INNATE_1" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_INNATE_1" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_INNATE_1" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_INNATE_1" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_INNATE_1" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Panel id="OtOmgSlotWrap_INNATE_2" class="OtDockSkillSlot CatInnate" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_INNATE_2" class="OtSlotKey" text="被动 2" hittest="false" />
+                                <Label id="OtOmgLv_INNATE_2" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_INNATE_2" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_INNATE_2" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_INNATE_2" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_INNATE_2" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_INNATE_2" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_INNATE_2" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_INNATE_2" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_INNATE_2" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Panel class="OtDockSlotDivider" hittest="false" />
+                        <Panel id="OtOmgSlotWrap_BASIC_0" class="OtDockSkillSlot" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_BASIC_0" class="OtSlotKey" text="Q" hittest="false" />
+                                <Label id="OtOmgLv_BASIC_0" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_BASIC_0" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_BASIC_0" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_BASIC_0" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_BASIC_0" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_BASIC_0" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_BASIC_0" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_BASIC_0" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_BASIC_0" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Panel id="OtOmgSlotWrap_BASIC_1" class="OtDockSkillSlot" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_BASIC_1" class="OtSlotKey" text="W" hittest="false" />
+                                <Label id="OtOmgLv_BASIC_1" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_BASIC_1" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_BASIC_1" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_BASIC_1" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_BASIC_1" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_BASIC_1" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_BASIC_1" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_BASIC_1" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_BASIC_1" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Panel id="OtOmgSlotWrap_BASIC_2" class="OtDockSkillSlot" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_BASIC_2" class="OtSlotKey" text="E" hittest="false" />
+                                <Label id="OtOmgLv_BASIC_2" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_BASIC_2" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_BASIC_2" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_BASIC_2" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_BASIC_2" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_BASIC_2" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_BASIC_2" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_BASIC_2" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_BASIC_2" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Panel id="OtOmgSlotWrap_BASIC_3" class="OtDockSkillSlot" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_BASIC_3" class="OtSlotKey" text="D" hittest="false" />
+                                <Label id="OtOmgLv_BASIC_3" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_BASIC_3" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_BASIC_3" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_BASIC_3" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_BASIC_3" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_BASIC_3" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_BASIC_3" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_BASIC_3" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_BASIC_3" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Panel class="OtDockSlotDivider" hittest="false" />
+                        <Panel id="OtOmgSlotWrap_ULT_1" class="OtDockSkillSlot CatUlt" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_ULT_1" class="OtSlotKey UltKey" text="F 终极" hittest="false" />
+                                <Label id="OtOmgLv_ULT_1" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_ULT_1" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_ULT_1" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_ULT_1" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_ULT_1" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_ULT_1" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_ULT_1" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_ULT_1" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_ULT_1" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Panel id="OtOmgSlotWrap_ULT_0" class="OtDockSkillSlot CatUlt" hittest="false">
+                            <Panel class="OtDockSlotTop" hittest="false">
+                                <Label id="OtOmgKey_ULT_0" class="OtSlotKey UltKey" text="R 终极" hittest="false" />
+                                <Label id="OtOmgLv_ULT_0" class="OtSlotLv" text="" hittest="false" />
+                                <Button id="OtOmgSigBtn_ULT_0" class="OtDockSigBtn" hittest="true"><Label id="OtOmgSig_ULT_0" class="OtSlotSig" text="招" hittest="false" /></Button>
+                            </Panel>
+                            <Button id="OtOmgSlot_ULT_0" class="OtDockSlotBtn" draggable="true">
+                                <Panel class="OtDockSlotIconWrap" hittest="false">
+                                    <DOTAAbilityImage id="OtOmgAbil_ULT_0" class="OtDockSlotAbilImg" abilityname="" hittest="false" />
+                                    <Image id="OtOmgIcon_ULT_0" class="OtDockSlotIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                                    <Panel class="OtDockSlotBevel" hittest="false" />
+                                </Panel>
+                                <Label id="OtOmgName_ULT_0" class="OtDockSlotName" text="" hittest="false" />
+                                <Panel class="OtDockSlotMetaRow" hittest="false">
+                                    <Label id="OtOmgOrigin_ULT_0" class="OtSlotOriginBadge Hidden" text="" hittest="false" />
+                                    <Label id="OtOmgCeil_ULT_0" class="OtSlotCeil" text="" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                    </Panel>
+
+                    <!-- Right Passive Boss Relics Strip (3 active slots + toggle for static 17-relic picker) -->
+                    <Panel id="OtDockRelicCol" class="OtDockRelicCol" hittest="false">
+                        <Panel class="OtDockRelicHead" hittest="false">
+                            <Label class="OtDockRelicTitle" text="首领遗物" hittest="false" />
+                            <Label id="OtDockRelicCount" class="OtDockRelicCount MonoNumbersFont" text="0/3" hittest="false" />
+                            <Label id="OtDockRelicOwnedLbl" class="OtDockRelicOwnedLbl MonoNumbersFont" text="已拥有 0" hittest="false" />
+                            <Button id="OtDockRelicPickBtn" class="OtDockRelicPickBtn">
+                                <Label id="OtDockRelicPickBtnLbl" text="配置" hittest="false" />
+                            </Button>
+                        </Panel>
+                        <Panel class="OtDockRelicSlotsRow" hittest="false">
+                            <Button id="OtRelicSlot0" class="OtDockRelicSlot">
+                                <Panel class="OtDockRelicIconBox" hittest="false">
+                                    <DOTAItemImage id="OtRelicSlotImg0" class="OtDockRelicImg Hidden" itemname="" hittest="false" />
+                                </Panel>
+                                <Panel class="OtDockRelicSlotText" hittest="false">
+                                    <Label id="OtRelicSlotTag0" class="OtDockRelicSlotTag" text="遗物 1" hittest="false" />
+                                    <Label id="OtRelicSlotName0" class="OtDockRelicSlotName" text="空槽" hittest="false" />
+                                </Panel>
+                            </Button>
+                            <Button id="OtRelicSlot1" class="OtDockRelicSlot">
+                                <Panel class="OtDockRelicIconBox" hittest="false">
+                                    <DOTAItemImage id="OtRelicSlotImg1" class="OtDockRelicImg Hidden" itemname="" hittest="false" />
+                                </Panel>
+                                <Panel class="OtDockRelicSlotText" hittest="false">
+                                    <Label id="OtRelicSlotTag1" class="OtDockRelicSlotTag" text="遗物 2" hittest="false" />
+                                    <Label id="OtRelicSlotName1" class="OtDockRelicSlotName" text="空槽" hittest="false" />
+                                </Panel>
+                            </Button>
+                            <Button id="OtRelicSlot2" class="OtDockRelicSlot LastSlot">
+                                <Panel class="OtDockRelicIconBox" hittest="false">
+                                    <DOTAItemImage id="OtRelicSlotImg2" class="OtDockRelicImg Hidden" itemname="" hittest="false" />
+                                </Panel>
+                                <Panel class="OtDockRelicSlotText" hittest="false">
+                                    <Label id="OtRelicSlotTag2" class="OtDockRelicSlotTag" text="遗物 3" hittest="false" />
+                                    <Label id="OtRelicSlotName2" class="OtDockRelicSlotName" text="空槽" hittest="false" />
+                                </Panel>
+                            </Button>
+                        </Panel>
+                        <Label id="OtDockRelicHint" class="OtDockRelicHint" text="左键选槽装配 · 右键卸下 · 被动独立生效" hittest="false" />
+                    </Panel>
+                </Panel>
+
+                <Panel id="OtLootActions" class="OtLootActions Hidden" hittest="false">
+                    <Button id="OtLootSkip" class="OtForgedBtn"><Label id="OtLootSkipLbl" hittest="false" /></Button>
+                    <Panel class="OtLootPreview" hittest="false">
+                        <Label id="OtLootChange" class="OtLootChange" hittest="false" />
+                        <Label id="OtLootConsequence" class="OtLootConsequence" hittest="false" />
+                    </Panel>
+                    <Button id="OtLootConfirm" class="OtCinnabarSealBtn"><Label id="OtLootConfirmLbl" hittest="false" /></Button>
+                </Panel>
+            </Panel>
+        </Panel>
+
+        <!-- Noninteractive details beside the active card or slot. -->
+        <Panel id="OtOmgHoverCard" class="OtRichHoverCard OtOmgHoverCard Hidden" hittest="false" hittestchildren="false">
+            <Panel id="OtHoverHeader" class="OtHoverHeader" hittest="false">
+                <DOTAAbilityImage id="OtHoverAbilImg" class="OtHoverIcon" abilityname="" hittest="false" />
+                <Image id="OtHoverImg" class="OtHoverIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                <Panel class="OtHoverTitleCol" hittest="false">
+                    <Label id="OtHoverTitle" class="OtHoverTitle TitleFont" text="" hittest="false" />
+                    <Label id="OtHoverSubtitle" class="OtHoverSubtitle" text="" hittest="false" />
+                </Panel>
+            </Panel>
+            <Panel id="OtHoverMutBanner" class="OtHoverMutBanner Hidden" hittest="false">
+                <Label id="OtHoverMutTitle" class="OtHoverMutTitle" text="" hittest="false" />
+                <Label id="OtHoverMutDeltas" class="OtHoverMutDeltas" html="true" text="" hittest="false" />
+            </Panel>
+            <Panel class="OtDivider3PartRow OtHoverTriRule" hittest="false">
+                <Panel class="OtDividerTaperL" hittest="false" />
+                <Panel class="OtDividerCenterGem" hittest="false" />
+                <Panel class="OtDividerTaperR" hittest="false" />
+            </Panel>
+            <Panel class="OtHoverBody" hittest="false">
+                <Label id="OtHoverBaseDesc" class="OtHoverBaseDesc" text="" hittest="false" />
+                <Panel id="OtHoverStatsRow" class="OtHoverStatsRow Hidden" hittest="false">
+                    <Panel id="OtHoverStatCdWrap" class="OtHoverStatChip Hidden" hittest="false">
+                        <Image class="OtHoverStatIcon OtTintCooldown" src="s2r://panorama/images/hud/facets/icons/cooldown_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                        <Label id="OtHoverStatCd" class="OtHoverStatVal MonoNumbersFont" text="" hittest="false" />
+                    </Panel>
+                    <Panel id="OtHoverStatManaWrap" class="OtHoverStatChip Hidden" hittest="false">
+                        <Image class="OtHoverStatIcon OtTintLapis" src="s2r://panorama/images/status_icons/ability_manacost_icon_psd.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                        <Label id="OtHoverStatMana" class="OtHoverStatVal MonoNumbersFont" text="" hittest="false" />
+                    </Panel>
+                    <Panel id="OtHoverStatRangeWrap" class="OtHoverStatChip Hidden" hittest="false">
+                        <Image class="OtHoverStatIcon OtTintRange" src="s2r://panorama/images/status_icons/ability_castrange_icon_psd.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                        <Label id="OtHoverStatRange" class="OtHoverStatVal MonoNumbersFont" text="" hittest="false" />
+                    </Panel>
+                </Panel>
+                <Label id="OtHoverSpecials" class="OtHoverSpecials Hidden" html="true" text="" hittest="false" />
+            </Panel>
+            <Panel class="OtHoverFooter" hittest="false">
+                <Label id="OtHoverQuote" class="OtHoverQuote" text="" hittest="false" />
+                <Label id="OtHoverAltHint" class="OtHoverAltHint" text="按住 Alt 查看原技能" hittest="false" />
+            </Panel>
+        </Panel>
+
+        <!-- Static Pooled Owned Boss Relic Picker Popover (17 preallocated slots, y < 756, 0 $.CreatePanel!) -->
+        <Panel id="OtRelicPickerPop" class="OtRelicPickerPop Hidden" hittest="true">
+            <Panel class="OtRelicPickerHead" hittest="false">
+                <Label id="OtRelicPickerTitle" class="OtRelicPickerTitle" text="装配首领遗物 · 槽位 1" hittest="false" />
+                <Panel class="OtFlexSpacer" hittest="false" />
+                <Button id="OtRelicPickerClearBtn" class="OtDockRelicPickBtn"><Label text="清空槽位" hittest="false" /></Button>
+                <Button id="OtRelicPickerCloseBtn" class="CloseButton OtRelicPickerCloseBtn" />
+            </Panel>
+            <Label id="OtRelicPickerEmpty" class="OtRelicPickerEmpty Hidden" text="尚未获得首领遗物。" hittest="false" />
+            <Panel id="OtRelicPickerGrid" class="OtRelicPickerGrid" hittest="false">
+                <Button id="OtRelicOpt0" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg0" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName0" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState0" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt1" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg1" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName1" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState1" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt2" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg2" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName2" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState2" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt3" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg3" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName3" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState3" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt4" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg4" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName4" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState4" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt5" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg5" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName5" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState5" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt6" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg6" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName6" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState6" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt7" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg7" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName7" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState7" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt8" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg8" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName8" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState8" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt9" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg9" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName9" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState9" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt10" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg10" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName10" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState10" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt11" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg11" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName11" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState11" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt12" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg12" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName12" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState12" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt13" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg13" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName13" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState13" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt14" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg14" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName14" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState14" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt15" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg15" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName15" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState15" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+                <Button id="OtRelicOpt16" class="OtRelicOpt Hidden"><DOTAItemImage id="OtRelicOptImg16" class="OtRelicOptImg" itemname="" hittest="false" /><Panel class="OtRelicOptInfo" hittest="false"><Label id="OtRelicOptName16" class="OtRelicOptName" text="" hittest="false" /><Label id="OtRelicOptState16" class="OtRelicOptState" text="" hittest="false" /></Panel></Button>
+            </Panel>
+        </Panel>
+
+        <!-- Static Pooled Drag Ghost (inline size survives #DragOverlay reparenting) -->
+        <Image id="OtSlotDragGhost" class="OtSlotDragGhost Hidden" style="width: 56px; height: 56px; border: 2px solid #DEC28E;" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+
+    </Panel>
+</root>

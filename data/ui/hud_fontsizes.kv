@@ -1,0 +1,135 @@
+// 幽冥酒馆：虚空试炼 · 界面字号
+// 数值为整数像素，直接填写数字。生成器将每个键写成 fs_<key>，供 Panorama 样式表引用。
+// 字号应与控件高度、行距和文案长度匹配。简体中文正文建议至少 14 像素，标题建议至少 20 像素。
+// 计时器、金币、积分和战报读数使用等宽数字字体。
+//
+// Edit integer pixel values here. Look up fs_<key> in content/panorama/styles/custom_game/
+// for all consumers. Shared keys affect multiple panels. The build emits ot_fontsizes_generated.css.
+// From the repository root run ./arcade build outworld_tavern --skip-maps
+
+"OutworldTavernHudFontSizes"
+{
+
+    // 基础字号 · ot_tokens.css
+    "GlobalTokens"
+    {
+        "global_body"                           "16"    // 全局标准正文基准
+    }
+
+    // 图例按钮和属性说明 · tooltip_stat_legend.xml
+    "StatLegendTooltip"
+    {
+        "legend_pill_btn_label"                 "15"    // 图例按钮
+        "legend_tooltip_title"                  "18"    // 图例浮窗主标题
+        "legend_tooltip_subtitle"               "15"    // 图例浮窗副标题
+        "legend_col_header"                     "16"    // 图例三栏分类标题
+        "legend_stat_item_label"                "15"    // 图例各项属性图标说明文字
+        "legend_footer_caption"                 "15"    // 图例底栏分组前缀
+        "legend_footer_chip_text"               "15"    // 图例底栏伤害与货币词条
+        "legend_footer_dot_sep"                 "15"    // 图例底栏圆点分隔符
+        "legend_footer_pipe_sep"                "15"    // 图例底栏竖线分隔符
+    }
+
+    // 主帅选择及英雄详情 · hud_commander_select.xml
+    "CommanderHeroSelect"
+    {
+        "cselect_brand_title"                   "22"    // 顶栏左上角品牌主标题
+        "cselect_phase_label"                   "20"    // 顶栏中央阶段状态名
+        "cselect_attr_filter_pill"              "15"    // 顶栏右侧主属性与攻距筛选标签
+        "cselect_attr_slab_name"                "18"    // 左侧 2x2 主属性面板标题与底栏已选主帅名
+        "cselect_attr_hero_count"               "15"    // 主帅计数、筛选匹配数与底栏点数读数
+        "cselect_hero_locked_ribbon"            "15"    // 英雄头像底部已选主帅标记
+        "cselect_insp_stat_chip"                "15"    // 英雄详情 · 主属性、攻距与配置角标
+        "cselect_insp_hero_name"                "32"    // 英雄详情 · 主帅名称
+        "cselect_insp_hero_title"               "16"    // 英雄详情 · 主帅称号与定位副标题
+        "cselect_insp_lore_desc"                "15"    // 英雄特性与初始配置说明正文
+        "cselect_insp_skin_badge"               "15"    // 外观套装
+        "cselect_insp_section_header"           "15"    // 英雄详情与底栏分区小标题
+        "cselect_footer_hint"                   "15"    // 右侧检视台底栏操作提示与底栏属性名
+        "cselect_random_btn_label"              "16"    // 右侧检视台底栏「随机出战」按钮文字
+        "cselect_lock_btn_label"                "20"    // 右侧检视台底栏「确认出战 / 改选」主按钮
+    }
+
+    // 顶栏测试条、主帅额外属性与底栏状态图标条 · hud_tavern.xml
+    "TopHudAndSpatialCourt"
+    {
+        "hud_top_small_btn_label"               "15"    // 顶栏操作按钮与紧凑微按钮文字
+        "hud_primary_cta_btn_label"             "15"    // 顶栏测试开战按钮文字
+        "hud_top_telemetry_pill"                "15"    // 顶栏左侧核心数值词条
+        "hud_extra_stats_title"                 "15"    // 额外属性与战报标题
+        "hud_extra_stats_sub"                   "14"    // 额外属性副标题
+        "hud_extra_stats_val"                   "14"    // 额外属性与选中单位数值
+        "hud_extra_stats_btn"                   "14"    // 额外属性浮窗顶栏微按钮
+        "hud_selected_effects_val"              "16"    // 底部中立物品右侧与商店左侧之间状态图标条数值（无中文标题）
+    }
+
+    // 实时战报 · hud_tavern.xml · #OtDpsMeter
+    "SquadArmoryAndChest"
+    {
+        "dps_meter_tab_label"                   "15"    // 右侧实时战报切换页签
+        "dps_meter_legend_key"                  "15"    // 右侧战报伤害类型色标字样
+        "dps_meter_round_label"                 "15"    // 右侧战报当前统计轮次签
+        "dps_meter_unit_name"                   "15"    // 右侧战报主帅名称
+        "dps_meter_value_num"                   "15"    // 右侧战报伤害/秒伤数值
+        "dps_meter_sub_header"                  "14"    // 右侧战报招式明细分区标题与摘要
+        "dps_meter_sub_name"                    "14"    // 右侧战报单条技能/装备明细名称
+        "dps_meter_sub_val"                     "14"    // 右侧战报单条技能/装备命中数与伤害数值
+    }
+
+    // 技能战利品、技能集市 F7 与首领遗物 · hud_omg_forge.xml
+    "OmgSystemAndDescriptions"
+    {
+        "omg_warroom_header_title"              "24"    // 技能集市左上角总标题
+        "omg_warroom_phase_chip"                "15"    // 顶栏轮次与阶段状态签
+        "omg_warroom_rules_pill"                "15"    // 顶栏规则按钮
+        "omg_market_action_btn"                 "16"    // 技能集市刷新与确认按钮
+        "omg_loot_title"                        "22"    // 技能战利品标题与技能名
+        "omg_loot_label"                        "16"    // 品阶、用途与可选槽位
+        "omg_loot_desc"                         "17"    // 卡面技能说明
+        "omg_loot_change"                       "19"    // 替换预览与金币报价
+        "omg_bazaar_score_balance"              "19"    // 可用积分
+        "omg_bazaar_quota_hint"                 "15"    // 技能集市限购与操作说明
+        "omg_bazaar_cell_tag_primary"           "15"    // 技能集市商品格首行类别标签
+        "omg_bazaar_cell_tag_secondary"         "15"    // 技能集市商品格次行槽位/特性标签
+        "omg_bazaar_cell_title"                 "18"    // 技能词条名称
+        "omg_bazaar_cell_desc"                  "15"    // 技能集市商品格效果详情正文
+        "omg_bazaar_cell_footer_sub"            "15"    // 商品状态提示
+        "omg_bazaar_cell_score_cost"            "18"    // 技能集市商品格底栏积分价格
+        "omg_dock_commander_title"              "17"    // 底栏左列主帅与右侧遗物标题
+        "omg_dock_swap_hint"                    "15"    // 技能换位、招牌与遗物操作提示
+        "omg_slot_keybind_badge"                "15"    // 技能槽标签（先天、被动 1–2、Q、W、E、D、F、R）
+        "omg_slot_level_label"                  "15"    // 底栏 9 技能槽当前等级与遗物计数
+        "omg_slot_signature_star"               "16"    // 底栏 9 技能槽右上角招牌开关
+        "omg_slot_skill_name"                   "15"    // 底栏 9 技能槽已装配技能与遗物名称
+        "omg_slot_origin_badge"                 "15"    // 技能集市底栏 9 技能槽改造/来源签
+        "omg_slot_ceiling_label"                "15"    // 技能集市底栏 9 技能槽状态标签
+        "omg_hover_card_title"                  "20"    // 悬停卡主标题
+        "omg_hover_card_subtitle"               "15"    // OMG 悬停详情卡类别与英雄来源副标题
+        "omg_hover_mutation_title"              "16"    // 悬停卡技能词条标题
+        "omg_hover_mutation_desc"               "15"    // OMG 悬停详情卡技能词条详情
+        "omg_hover_base_skill_desc"             "15"    // OMG 悬停详情卡原技能与补充机制描述正文
+        "omg_hover_stat_chip_val"               "15"    // OMG 悬停详情卡冷却/蓝耗/施距数值
+        "omg_hover_special_values_desc"         "15"    // OMG 悬停详情卡技能各级详细数值条目
+        "omg_hover_price_quote"                 "15"    // OMG 悬停详情卡底栏购入/替换报价说明
+        "omg_hover_alt_hint"                    "15"    // OMG 悬停详情卡底栏「按住 Alt 查看原技能」提示
+        "omg_extra_stats_title"                 "15"    // 集市主帅额外属性总览栏标题
+        "omg_extra_stats_sub"                   "14"    // 集市主帅额外属性总览栏副标题
+        "omg_extra_stats_label"                 "14"    // 主帅额外属性名称
+        "omg_extra_stats_val"                   "15"    // 主帅额外属性数值
+    }
+
+    // 锻体 N · #OtBodyForgeModal
+    "BodyForgeModal"
+    {
+        "bf_modal_title"                        "22"    // 锻体弹窗主标题
+        "bf_realm_badge"                        "15"    // 锻体等级和累计次数
+        "bf_heat_tier_label"                    "17"    // 锻体等级 I–VI
+        "bf_heat_odds_text"                     "15"    // 锻体进度与普通/稀有/史诗/传说实时概率行
+        "bf_choice_rarity_tag"                  "14"    // 锻体选项稀有度
+        "bf_choice_title"                       "18"    // 锻体选项或精通名称
+        "bf_choice_affix_line"                  "16"    // 锻体选项说明和待选提示
+        "bf_action_token_label"                 "15"    // 锻体令数量和操作按钮
+        "bf_section_caption"                    "15"    // 属性总览标题和底栏提示
+        "bf_ledger_stat_val"                    "16"    // 属性总览名称和生效数值
+    }
+}

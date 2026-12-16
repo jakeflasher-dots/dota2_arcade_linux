@@ -1,0 +1,214 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Outworld Tavern purchases",
+  "description": "Keep items in purchase order. Prices and enemy availability are keyed by itemName in item_balance_profiles.jsonl.",
+  "type": "object",
+  "required": ["items"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/definitions/item"}}
+  },
+  "definitions": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "key": {"type": "string", "pattern": "^[a-zA-Z_][a-zA-Z0-9_]*$"},
+    "flag": {"type": "integer", "enum": [0, 1]},
+    "item": {
+      "type": "object",
+      "required": ["itemName", "name", "shopTab", "roleTag", "desc", "tooltipDescZh", "effects"],
+      "additionalProperties": false,
+      "properties": {
+        "itemName": {
+          "description": "Stable engine ID used by scripts, prices, loadouts and saves.",
+          "type": "string",
+          "pattern": "^item_[a-z0-9_]+$"
+        },
+        "name": {"$ref": "#/definitions/text"},
+        "nameEn": {"$ref": "#/definitions/text"},
+        "shopTab": {
+          "enum": ["consumables", "attributes", "weapons_armor", "misc", "secretshop", "basics", "support", "magics", "defense", "weapons", "artifacts"]
+        },
+        "roleTag": {"enum": ["PHYSICAL", "MAGICAL", "TANK_AURA", "UNIVERSAL"]},
+        "rarity": {
+          "description": "Required for every entry in historical.json. Omit in shop.json.",
+          "type": "integer", "minimum": 1, "maximum": 4
+        },
+        "iconStem": {"type": "string", "description": "Item image filename without the path or extension."},
+        "nounSuffix": {"type": "boolean", "description": "Also generate the Valve noun form for this title."},
+        "desc": {
+          "type": "string", "pattern": "\\S",
+          "description": "Short Chinese shop summary. Use %key% for a value and %key%%% for a percentage."
+        },
+        "tooltipDescZh": {
+          "type": "string", "pattern": "\\S",
+          "description": "Detailed Chinese hover text. The build appends companion text automatically."
+        },
+        "statTooltipsZh": {
+          "description": "Each pair gives a special key followed by its Chinese stat label or Valve variable.",
+          "type": "array",
+          "items": {
+            "type": "array", "minItems": 2, "maxItems": 2,
+            "items": [{"$ref": "#/definitions/key"}, {"$ref": "#/definitions/text"}]
+          }
+        },
+        "lua": {"$ref": "#/definitions/lua"},
+        "engine": {"$ref": "#/definitions/engine"},
+        "traits": {"$ref": "#/definitions/traits"},
+        "damageAttrShare": {
+          "description": "Fraction of attribute potency applied to this item's damage when the damage handler uses the item-wide share.",
+          "type": "number", "minimum": 0, "maximum": 1
+        },
+        "stats": {
+          "description": "Unconditional equipment stats with no item potency multiplier.",
+          "type": "object",
+          "propertyNames": {"$ref": "#/definitions/key"},
+          "additionalProperties": {"type": "number"}
+        },
+        "shared": {
+          "description": "Values used across effects and passive bonuses that scale with item potency.",
+          "allOf": [{"$ref": "#/definitions/values"}]
+        },
+        "disabled": {
+          "description": "Native specials explicitly overridden to zero. Move a key to its effect before enabling it.",
+          "type": "array", "uniqueItems": true,
+          "items": {"$ref": "#/definitions/key"}
+        },
+        "effects": {
+          "description": "One entry per independent trigger, including all its outcomes. At most one may have companion text.",
+          "type": "array", "minItems": 1, "maxItems": 2, "uniqueItems": true,
+          "items": {"$ref": "#/definitions/effect"},
+          "not": {"minItems": 2, "items": {"required": ["companionText"]}}
+        }
+      },
+      "if": {"required": ["lua"]},
+      "then": {
+        "properties": {
+          "effects": {"items": {"not": {"required": ["companionText"]}}},
+          "engine": {"properties": {"AbilityBehavior": false, "ItemPermanent": false, "ItemDisplayCharges": false}}
+        }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "required": ["name", "values"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "pattern": "\\S", "description": "Distinct Chinese label for this mechanic."},
+        "companionText": {
+          "type": "string", "pattern": "\\S",
+          "description": "Registers the native item's companion modifier and appends its Chinese tooltip. Keep this with the effect's ot_ values."
+        },
+        "spellTrigger": {
+          "type": "boolean",
+          "description": "Show the companion's hero-spell trigger restriction. Item uses and toggles do not count as casts."
+        },
+        "values": {"$ref": "#/definitions/values"}
+      },
+      "dependencies": {"spellTrigger": ["companionText"]}
+    },
+    "values": {
+      "description": "Define each special once. Use an empty object for a mechanic with no numeric fields.",
+      "type": "object",
+      "propertyNames": {"$ref": "#/definitions/key"},
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "title": "Scaled value",
+            "type": "object",
+            "required": ["base", "cat"],
+            "additionalProperties": false,
+            "properties": {
+              "base": {"type": "number", "description": "Signed value before potency in the units expected by this special."},
+              "cat": {"type": "string", "pattern": "\\S", "description": "Category from the global potency settings. Omit individual overrides to inherit its defaults."},
+              "w": {"type": "number", "minimum": 0, "maximum": 1, "description": "Fraction of attribute potency applied to this value."},
+              "cap": {"type": "number", "minimum": 0, "description": "Maximum magnitude for increases or minimum magnitude for inverse scaling."},
+              "mode": {"enum": ["both", "offset", "client_only", "inverse"], "description": "Use client_only when another handler applies the server multiplier."},
+              "offset": {"type": "number", "description": "Reference point for offset mode. Only the difference from this point scales."},
+              "round": {"enum": ["int", "tenths", "hundredths"], "description": "Rounding granularity after applying potency: int (whole), tenths (0.1), or hundredths (0.01)."}
+            }
+          },
+          {
+            "title": "Fixed value",
+            "type": "object",
+            "required": ["base", "fixed"],
+            "additionalProperties": false,
+            "properties": {
+              "base": {"type": "number"},
+              "fixed": {"type": "string", "pattern": "\\S", "description": "Explain why this control must remain independent of potency."}
+            }
+          }
+        ]
+      }
+    },
+    "engineValue": {
+      "description": "Enter a number or link to a special on this item to reuse its base and applicable scaling rules.",
+      "oneOf": [
+        {"type": "number"},
+        {
+          "type": "object", "required": ["from"], "additionalProperties": false,
+          "properties": {"from": {"$ref": "#/definitions/key"}}
+        }
+      ]
+    },
+    "engine": {
+      "description": "Engine cast parameters for native and Lua items. The behavior override and native flags apply only to native items.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "AbilityDuration": {"$ref": "#/definitions/engineValue"},
+        "AbilityCooldown": {"$ref": "#/definitions/engineValue"},
+        "AbilityCastRange": {"$ref": "#/definitions/engineValue"},
+        "AbilityCastPoint": {"$ref": "#/definitions/engineValue"},
+        "AbilityManaCost": {"$ref": "#/definitions/engineValue"},
+        "AbilityHealthCost": {"$ref": "#/definitions/engineValue"},
+        "AbilityCharges": {"$ref": "#/definitions/engineValue"},
+        "AbilityChargeRestoreTime": {"$ref": "#/definitions/engineValue"},
+        "AOERadius": {"$ref": "#/definitions/engineValue"},
+        "ItemInitialCharges": {"$ref": "#/definitions/engineValue"},
+        "AbilityBehavior": {"$ref": "#/definitions/text"},
+        "ItemPermanent": {"$ref": "#/definitions/flag"},
+        "ItemDisplayCharges": {"$ref": "#/definitions/flag"}
+      }
+    },
+    "lua": {
+      "description": "Custom item script and targeting metadata. Omit for a native item.",
+      "type": "object",
+      "required": ["scriptFile", "behavior"],
+      "additionalProperties": false,
+      "properties": {
+        "scriptFile": {"$ref": "#/definitions/text"},
+        "behavior": {"$ref": "#/definitions/text"},
+        "texture": {"$ref": "#/definitions/text"},
+        "targetTeam": {"$ref": "#/definitions/text"},
+        "targetType": {"$ref": "#/definitions/text"},
+        "targetFlags": {"$ref": "#/definitions/text"},
+        "displayCharges": {"$ref": "#/definitions/flag"},
+        "requiresCharges": {"$ref": "#/definitions/flag"},
+        "droppable": {"$ref": "#/definitions/flag"}
+      }
+    },
+    "traits": {
+      "description": "Shared item mechanics. Each field ending in Key names a special defined on this item.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cannotMiss": {"type": "boolean"},
+        "breakImmune": {"type": "boolean"},
+        "permanentLotus": {"type": "boolean"},
+        "hpRegenAmpKey": {"$ref": "#/definitions/key"},
+        "mpRegenAmpKey": {"$ref": "#/definitions/key"},
+        "bonusStrPctKey": {"$ref": "#/definitions/key"},
+        "bonusAgiPctKey": {"$ref": "#/definitions/key"},
+        "consecHitPctKey": {"$ref": "#/definitions/key"},
+        "consecHitMaxKey": {"$ref": "#/definitions/key"},
+        "onHitAttrMagicPctKey": {"$ref": "#/definitions/key"},
+        "pureAtkHitsKey": {"$ref": "#/definitions/key"},
+        "symmetryFrom": {"enum": ["PHYSICAL", "MAGICAL"]},
+        "symmetryPctKey": {"$ref": "#/definitions/key"},
+        "symmetryDurKey": {"$ref": "#/definitions/key"},
+        "attackLifestealKey": {"$ref": "#/definitions/key"},
+        "spellLifestealKey": {"$ref": "#/definitions/key"}
+      }
+    }
+  }
+}

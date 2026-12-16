@@ -1,0 +1,8 @@
+"addon"
+{
+	"Language"		"English"
+	"Tokens"
+	{
+		"addon_game_name"						"Outworld Tavern: Sovereign's Trial"
+	}
+}

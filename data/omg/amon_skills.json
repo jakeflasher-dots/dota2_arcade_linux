@@ -1,0 +1,339 @@
+{
+  "precacheHeroes": [
+    "npc_dota_hero_tidehunter",
+    "npc_dota_hero_ursa",
+    "npc_dota_hero_phantom_assassin",
+    "npc_dota_hero_sven",
+    "npc_dota_hero_slardar",
+    "npc_dota_hero_abyssal_underlord",
+    "npc_dota_hero_viper",
+    "npc_dota_hero_luna",
+    "npc_dota_hero_elder_titan",
+    "npc_dota_hero_jakiro",
+    "npc_dota_hero_disruptor",
+    "npc_dota_hero_spectre",
+    "npc_dota_hero_razor"
+  ],
+  "skills": [
+    {
+      "abilityName": "ursa_fury_swipes",
+      "cnLabel": "怒意狂击",
+      "heroCarrier": "npc_dota_hero_ursa",
+      "isPassive": true,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 2,
+      "bucket": "ANTI_SOLO",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.95,
+        0.15,
+        0.55,
+        0.4,
+        0.5,
+        0.2
+      ]
+    },
+    {
+      "abilityName": "phantom_assassin_coup_de_grace",
+      "cnLabel": "恩赐解脱",
+      "heroCarrier": "npc_dota_hero_phantom_assassin",
+      "isPassive": true,
+      "isUltimate": true,
+      "maxLevel": 3,
+      "tier": 3,
+      "bucket": "ANTI_SOLO",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.82,
+        0.3,
+        0.45,
+        0.65,
+        0.55,
+        0.35
+      ]
+    },
+    {
+      "abilityName": "sven_great_cleave",
+      "cnLabel": "巨力挥舞",
+      "heroCarrier": "npc_dota_hero_sven",
+      "isPassive": true,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 2,
+      "bucket": "ANTI_ARMY",
+      "chassisGate": "MELEE_ONLY",
+      "hardLockout": false,
+      "affinity": [
+        0.05,
+        0.96,
+        0.6,
+        0.45,
+        0.45,
+        0.2
+      ]
+    },
+    {
+      "abilityName": "luna_moon_glaive",
+      "cnLabel": "月刃",
+      "heroCarrier": "npc_dota_hero_luna",
+      "isPassive": true,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 2,
+      "bucket": "ANTI_ARMY",
+      "chassisGate": "RANGED_ONLY",
+      "hardLockout": false,
+      "affinity": [
+        0.08,
+        0.96,
+        0.6,
+        0.5,
+        0.45,
+        0.35
+      ]
+    },
+    {
+      "abilityName": "abyssal_underlord_atrophy_aura",
+      "cnLabel": "衰退光环",
+      "heroCarrier": "npc_dota_hero_abyssal_underlord",
+      "isPassive": true,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 2,
+      "bucket": "UNIVERSAL",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.45,
+        0.88,
+        0.92,
+        0.25,
+        0.4,
+        0.25
+      ]
+    },
+    {
+      "abilityName": "spectre_dispersion",
+      "cnLabel": "折射",
+      "heroCarrier": "npc_dota_hero_spectre",
+      "isPassive": true,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 3,
+      "bucket": "UNIVERSAL",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.68,
+        0.72,
+        0.65,
+        0.65,
+        0.75,
+        0.15
+      ]
+    },
+    {
+      "abilityName": "tidehunter_kraken_shell",
+      "cnLabel": "海妖外壳",
+      "heroCarrier": "npc_dota_hero_tidehunter",
+      "isPassive": true,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 2,
+      "bucket": "ANTI_SOLO",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.88,
+        0.42,
+        0.78,
+        0.62,
+        0.55,
+        0.3
+      ]
+    },
+    {
+      "abilityName": "tidehunter_anchor_smash",
+      "cnLabel": "锚击",
+      "heroCarrier": "npc_dota_hero_tidehunter",
+      "isPassive": false,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 1,
+      "bucket": "UNIVERSAL",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.58,
+        0.65,
+        0.88,
+        0.25,
+        0.4,
+        0.15
+      ]
+    },
+    {
+      "abilityName": "razor_plasma_field",
+      "cnLabel": "等离子场",
+      "heroCarrier": "npc_dota_hero_razor",
+      "isPassive": false,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 2,
+      "bucket": "UNIVERSAL",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.55,
+        0.78,
+        0.45,
+        0.55,
+        0.55,
+        0.65
+      ]
+    },
+    {
+      "abilityName": "phantom_assassin_phantom_strike",
+      "cnLabel": "幻影突袭",
+      "heroCarrier": "npc_dota_hero_phantom_assassin",
+      "isPassive": false,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 2,
+      "bucket": "ANTI_SOLO",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.92,
+        0.25,
+        0.5,
+        0.55,
+        0.55,
+        0.95
+      ]
+    },
+    {
+      "abilityName": "slardar_amplify_damage",
+      "cnLabel": "侵蚀雾霭",
+      "heroCarrier": "npc_dota_hero_slardar",
+      "isPassive": false,
+      "isUltimate": true,
+      "maxLevel": 3,
+      "tier": 3,
+      "bucket": "ANTI_SOLO",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.94,
+        0.32,
+        0.85,
+        0.35,
+        0.5,
+        0.55
+      ]
+    },
+    {
+      "abilityName": "abyssal_underlord_pit_of_malice",
+      "cnLabel": "怨念深渊",
+      "heroCarrier": "npc_dota_hero_abyssal_underlord",
+      "isPassive": false,
+      "isUltimate": false,
+      "maxLevel": 4,
+      "tier": 3,
+      "bucket": "ANTI_SOLO",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.76,
+        0.68,
+        0.45,
+        0.5,
+        0.55,
+        0.88
+      ]
+    },
+    {
+      "abilityName": "viper_viper_strike",
+      "cnLabel": "蝮蛇突袭",
+      "heroCarrier": "npc_dota_hero_viper",
+      "isPassive": false,
+      "isUltimate": true,
+      "maxLevel": 3,
+      "tier": 4,
+      "bucket": "ANTI_SOLO",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.98,
+        0.22,
+        0.75,
+        0.65,
+        0.75,
+        0.7
+      ]
+    },
+    {
+      "abilityName": "jakiro_macropyre",
+      "cnLabel": "烈焰焚身",
+      "heroCarrier": "npc_dota_hero_jakiro",
+      "isPassive": false,
+      "isUltimate": true,
+      "maxLevel": 3,
+      "tier": 3,
+      "bucket": "ANTI_ARMY",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.22,
+        0.94,
+        0.55,
+        0.5,
+        0.45,
+        0.62
+      ]
+    },
+    {
+      "abilityName": "disruptor_static_storm",
+      "cnLabel": "静态风暴",
+      "heroCarrier": "npc_dota_hero_disruptor",
+      "isPassive": false,
+      "isUltimate": true,
+      "maxLevel": 3,
+      "tier": 4,
+      "bucket": "ANTI_ARMY",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.35,
+        0.92,
+        0.3,
+        0.96,
+        0.65,
+        0.55
+      ]
+    },
+    {
+      "abilityName": "elder_titan_earth_splitter",
+      "cnLabel": "裂地沟壑",
+      "heroCarrier": "npc_dota_hero_elder_titan",
+      "isPassive": false,
+      "isUltimate": true,
+      "maxLevel": 3,
+      "tier": 4,
+      "bucket": "ANTI_ARMY",
+      "chassisGate": "ANY",
+      "hardLockout": false,
+      "affinity": [
+        0.48,
+        0.95,
+        0.72,
+        0.62,
+        0.7,
+        0.6
+      ]
+    }
+  ]
+}

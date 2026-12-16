@@ -1,0 +1,124 @@
+# AI tactical rules, combat thresholds, weights and boss target filters.
+# Server-only tuning (`data/ai/tactical_rules.toml`); emitted into `ai_cast_specs_generated.ts`
+# and merged into `BALANCE.director.tactical` by `scripts/tavern/balance_config.py`.
+
+# General tactical AI utility, steering hysteresis and combat-start phase pulse.
+# Ratios lie in [0, 1]; durations are seconds (save_ttd_sec > 0; 0 disables chase hysteresis or phase pulse).
+[tuning]
+chase_hysteresis_sec = 0.8
+min_cast_utility = 0.32
+zone_overlap_ratio = 0.55
+save_ttd_sec = 2.4
+battle_start_phase_pulse_sec = 3.0
+
+# Combat thresholds and reference estimates in original source combat units (divided by
+# `numericScale.combatDivisor` once at generation in `encounter_units.py:normalize_director`).
+# Zero removes the corresponding requirement for actions or classifications.
+# Divisor fields (teamWeightHealth, frontlineHealth, supportWeightHealth, assassinEhp,
+# minimumTargetEhp, netDrainMinimum, reserveHitScale, casterTargetScale, attackWeight,
+# healthWeight, currentHealthWeight, areaHealthWeight) must stay positive.
+[combatThresholds]
+pulseNovaStartMana = 100
+pulseNovaSustainMana = 70
+mageMana = 650
+nukeMana = 45
+spellPowerMinimum = 120
+standardAttack = 45
+dodgeDamage = 220
+illusionHp = 180
+defaultTeamHp = 2200
+defaultTeamEhp = 4000
+meleeHp = 2500
+mantaMana = 300
+reserveMana = 120
+escapeMana = 200
+escapeBurst = 120
+strongAttack = 120
+threatAttack = 85
+focusedAttack = 75
+priorityCasterAttack = 500
+killSecureHp = 60
+refreshDamage = 160
+refreshMana = 600
+standardHealth = 1000
+teamWeightHealth = 2400
+frontlineHealth = 2000
+supportWeightHealth = 9500
+assassinEhp = 3600
+otherAttack = 5
+projectileDamage = 210
+heavyProjectileDamage = 240
+lethalHazardDamage = 320
+hazardDamage = 180
+solarBarrier = 400
+overkillBuffer = 60
+minimumTargetEhp = 60
+heartThreat = 420
+constructThreat = 380
+minimumThreat = 25
+orbManaReserve = 15
+spiritZipFlatMana = 10
+spiritReserveMana = 90
+spiritExtraMana = 45
+spellBaseDamage = 90
+spellDamagePerRank = 75
+survivalManaLimit = 180
+refreshReserve = 180
+reserveHitScale = 3000
+cullingMargin = 50
+whetstoneDamage = 20
+heroCastHealth = 1800
+lifeBreakHealth = 1600
+priorityHealth = 2200
+casterTargetScale = 3800
+attackWeight = 900
+healthWeight = 8000
+currentHealthWeight = 4500
+areaHealthWeight = 3000
+burstWithFollowup = 950
+burstStandalone = 380
+burstReservation = 420
+cheeseRecovery = 100
+duelMinimumAttack = 35
+chaserMinimumAttack = 30
+flightMinimumAttack = 40
+stallHazardDps = 25
+netDrainMinimum = 1
+regenSlack = 5
+retreatPressure = 15
+oracleHealMargin = 320
+tinyTossMinAttack = 90
+ebladeCarryAttack = 140
+overdriveManaReserve = 5
+emergencyDpsMin = 1
+
+# Unitless utility per original source point of damage (scaled by `combatDivisor` once at
+# generation so utility per effective combat point is invariant). Zero disables a term.
+[combatWeights]
+flightDanger = 0.015
+unburnedThreat = 0.004
+
+# Native creep-eat / creep-conversion / creep-charm abilities and items blocked from
+# targeting Bosses, Commanders, Captains, Sovereigns, Enemy Leaders, Persistent units and Ancients.
+# Canonical single source emitted as `BLOCKED_BOSS_TARGET_SPELLS_GEN` and consumed by
+# `inventory_lock.ts` (ExecuteOrderFilter), `unit_ai_hints.ts` (AI target veto), and
+# `unit_roster_bridge.ts` (`UnitFlag2.HAS_BOSS_BLOCKED_SPELL` cache).
+# Custom `ot_*` combat overhauls are intentionally excluded because they are safe against bosses.
+[bossTargetFilter]
+blockedSpells = [
+    # Native creep-eat / instant-kill / conversion abilities
+    "clinkz_death_pact",
+    "enigma_demonic_conversion",
+    "doom_bringer_devour",
+    "night_stalker_hunter_in_the_night",
+    "night_stalker_midnight_feast",
+    # Native creep-charm / domination / control abilities
+    "enchantress_enchant",
+    "life_stealer_control",
+    # Native creep-eat / percentage-cut / domination items
+    "item_hand_of_midas",
+    "item_iron_talon",
+    "item_helm_of_the_dominator",
+    "item_helm_of_the_dominator_2",
+    "item_helm_of_the_overlord",
+]

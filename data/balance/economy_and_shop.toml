@@ -1,0 +1,40 @@
+# Tavern economy, shop refunds and kill bounties
+# [server] stays out of the HUD. [shared] feeds the server and HUD.
+
+[server]
+# All gold amounts are whole vanilla gold (no divisor). Keep native shop costs integral.
+# Opening gold and flat per-round base gold payout.
+startingGold = 600
+roundGoldBase = 900
+
+# Refunds are percentages of the effective purchase price (0..100).
+sameRoundSellRefundPct = 100
+sellRefundPct = 75
+
+# Ability payouts per round and default named enemy payout in original source gold.
+# Zero removes that payout.
+abilityGoldCap = 600
+namedEnemyBounty = 140
+# Ignore a reset to zero during native hero replacement above this loss.
+heroSwapLossThreshold = 10000
+
+# Carry principal only. Investor's Blessing pays a separate dividend in gold,
+# capped after applying Item Potency. Set the nonnegative cap to 0 to disable dividends.
+investorDividendCap = 600
+
+# Automatic Forge grants use tokens (nonnegative whole counts).
+startingForgeTokens = 1
+roundForgeTokensPerRound = 1
+
+# Kill bounties pay directly in whole vanilla gold.
+# Hero and creep random rolls use inclusive whole gold bounds; [0, 0] disables a roll.
+killBountyHeroMin = 2
+killBountyHeroMax = 5
+killBountyEbFixed = 10
+killBountyCreepMin = 1
+killBountyCreepMax = 3
+killBountyCreepCapBase = 24
+
+[shared]
+# Integral native wallet display limit, independent of actual owned gold.
+nativeGoldLimit = 99999

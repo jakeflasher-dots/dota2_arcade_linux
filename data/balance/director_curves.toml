@@ -1,0 +1,139 @@
+# Adaptive encounter difficulty (used only when combat.optionalMechanics.amonDirectorEnabled = true)
+# AI tactical thresholds/weights live in ai/tactical_rules.toml; troop combat/status live in units/unit_mechanics.toml.
+# [server] stays out of the HUD. [shared] feeds the server and HUD.
+
+[server]
+# Indexed by round. Slot 0 repeats R1. Only the valuation and target clear time curves are authored here.
+priorValuationCurve = [
+    600, 600, 600, 1350, 1950, 2300, 2950,
+    4050, 4700, 5900, 6600, 6950, 7900, 9000,
+    9700, 10800, 10800, 12350, 13100, 14550, 16000,
+    16800, 17450, 18650, 19500, 20550, 21400, 22200,
+    23100, 24000, 24900, 25750, 26650, 26650, 27550,
+]
+
+# Target clear time in seconds
+baseClearSecCurve = [
+    18.9, 18.9, 21.1, 23.2, 25.3, 27.4, 24.0,
+    20.0, 21.1, 21.8, 22.5, 23.2, 23.9, 27.4,
+    22.0, 18.1, 19.7, 21.8, 23.8, 25.5, 31.4,
+    24.0, 19.3, 21.4, 23.4, 25.5, 27.5, 35.4,
+    26.0, 20.6, 22.6, 24.7, 26.7, 28.8, 40.9,
+]
+
+# Director defenses depend on enemy rank.
+amonArmorCapByRank = { SOVEREIGN = 32, ELITE = 26, NORMAL = 13 }
+amonMrCapByRank = { SOVEREIGN = 16, ELITE = 18, NORMAL = 10, ARCANE_DAMPEN = 5 }
+amonStatusResByRank = { SOVEREIGN_BASE = 18, SOVEREIGN_MAX = 40, ACT_BOSS_BASE = 12, ELITE_MAX = 35, NORMAL_MAX = 0 }
+
+# Power valuation and adaptive pressure
+leanV = 108
+amonTanhMax.hpPct = 180
+amonTanhMax.hpScale = 145
+amonTanhMax.atkPct = 135
+amonTanhMax.atkScale = 160
+amonTanhMax.asFlat = 175
+amonTanhMax.asScale = 150
+amonTanhMax.spellAmpPct = 115
+amonTanhMax.spellAmpScale = 155
+levelStepValuationCost = 12
+
+itemPotencyValuationWeight = 0.35
+warChestFlexTopCount = 8
+warChestFlexWeight = 0.05
+
+# Fraction of prior wealth at which under-floor scaling begins.
+wealthFloorRatio = 0.76
+wealthUnderFloorSlope = 0.28
+adaptiveExcessPct = 70
+adaptiveExcessCap = 200
+actOpeningExcessPct = 65
+
+# Boss deployment only. Value each effective quantity in units of [normalizer].
+# Weights are equipment combat value per unit. Zero disables one contribution.
+# Base, growth and normalizer are in direct gameplay units matching rpg_attributes.toml
+# and body_forge_specs.jsonl (never divided by numericScale).
+# Duration, evasion and status use percentage points. BAT uses seconds.
+# Range and speed use game units, regen per second, other values flat.
+[server.bossStats]
+capRatio = 0.75 # 0..1, maximum fraction of the gear curve. Zero disables stat scoring.
+# Initial expected extra investment at each boss encounter, in combat value.
+reference = { R6 = 630, R13 = 1620, R20 = 3150, R27 = 5130, R34 = 7380 }
+# Optional base & growth overrides: when omitted, derived automatically from
+# rpg_attributes.toml default points (floor + defaultPoints * step).
+
+[server.bossStats.normalizer]
+str = 1
+agi = 1
+int = 1
+atk = 1
+asFlat = 5
+hp = 25
+mp = 15
+hpRegen = 0.5
+manaRegen = 0.5
+armor = 1
+evasionPct = 2
+msFlat = 5
+buffDurPct = 2
+debuffDurPct = 2
+atkRange = 30
+castRange = 45
+aoeBonus = 15
+batReduction = 0.05
+msMaxBonus = 25
+status = 2
+souvenirs = 1
+whetstone = 1
+
+[server.bossStats.weight]
+str = 45
+agi = 45
+int = 45
+atk = 45
+asFlat = 45
+hp = 45
+mp = 45
+hpRegen = 45
+manaRegen = 45
+armor = 45
+evasionPct = 45
+msFlat = 45
+buffDurPct = 45
+debuffDurPct = 45
+atkRange = 90
+castRange = 90
+aoeBonus = 90
+batReduction = 90
+msMaxBonus = 90
+status = 45
+souvenirs = 4
+whetstone = 5
+
+# Source HP, mana or damage. All fields in [server.encounters] use the combat
+# divisor, including thresholds. Use 1 for the divisor to retain source units.
+# A zero minimum removes that floor. Churn needs a positive denominator.
+[server.encounters]
+profileDamageGate = 50
+initialPhysicalDamage = 340
+initialMagicalDamage = 340
+initialPureDamage = 120
+damagePrior = 100
+churnHpFloor = 500
+peakDamageGate = 10
+initialHpGate = 100
+heroHpMinimum = 150
+heroAttackReference = 35
+heroManaMinimum = 600
+heroNegativeHpLimit = 4000
+equipmentManaMinimum = 650
+fodderHpMinimum = 115
+bruiserHp = 2000
+earlyWaveHp = 1200
+trialManaMinimum = 300
+neutralHpMinimum = 240
+neutralAttackMinimum = 16
+neutralAttackSpread = 4
+mirageManaMinimum = 1200
+eliteManaMinimum = 400
+defenderManaMinimum = 250

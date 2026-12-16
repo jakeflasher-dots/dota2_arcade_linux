@@ -1,0 +1,66 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+    _class = "CParticleSystemDefinition"
+    m_nBehaviorVersion = 12
+    m_nMaxParticles = 2
+    m_bShouldSort = false
+    m_flConstantRadius = 64.0
+    m_ConstantColor = [ 255, 208, 74, 230 ]
+    m_Emitters =
+    [
+        {
+            _class = "C_OP_InstantaneousEmitter"
+            m_nParticlesToEmit = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.0 }
+        }
+    ]
+    m_Initializers =
+    [
+        { _class = "C_INIT_CreateWithinSphereTransform" },
+        {
+            _class = "C_INIT_InitFloat"
+            m_nOutputField = 3
+            m_InputValue =
+            {
+                m_nType = "PF_TYPE_CONTROL_POINT_COMPONENT"
+                m_nMapType = "PF_MAP_TYPE_MULT"
+                m_nControlPoint = 1
+                m_nVectorComponent = 0
+                m_flMultFactor = 1.0
+            }
+        },
+        {
+            _class = "C_INIT_InitVec"
+            m_nOutputField = 6
+            m_InputValue =
+            {
+                m_nType = "PVEC_TYPE_CP_VALUE"
+                m_nControlPoint = 15
+                m_vCPValueScale = [ 0.003921569, 0.003921569, 0.003921569 ]
+            }
+        }
+    ]
+    m_Operators =
+    [
+        { _class = "C_OP_SetToCP" m_vecOffset = [ 0.0, 0.0, 8.0 ] m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_OFF" },
+        { _class = "C_OP_Spin" m_nSpinRateDegrees = 18 },
+        { _class = "C_OP_Decay" m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" }
+    ]
+    m_Renderers =
+    [
+        {
+            _class = "C_OP_RenderSprites"
+            m_nOrientationType = "PARTICLE_ORIENTATION_WORLD_Z_ALIGNED"
+            m_flRadiusScale = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.94 }
+            m_vecTexturesInput = [ { m_hTexture = resource:"materials/particle/auras/aura_endurance.vtex" } ]
+            m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ADD"
+        },
+        {
+            _class = "C_OP_RenderSprites"
+            m_nOrientationType = "PARTICLE_ORIENTATION_WORLD_Z_ALIGNED"
+            m_flRadiusScale = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.08 }
+            m_flOverbrightFactor = 1.35
+            m_vecTexturesInput = [ { m_hTexture = resource:"materials/particle/particle_ring_wave_crisp_highres.vtex" } ]
+            m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ADD"
+        }
+    ]
+}

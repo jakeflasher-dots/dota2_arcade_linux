@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "rootDir": ".",
+    "paths": {
+      "units/*": ["./units/*"]
+    },
+    "outDir": "../../game/scripts/vscripts",
+    "target": "esnext",
+    "lib": ["esnext"],
+    "types": ["@moddota/dota-lua-types/normalized"],
+    "plugins": [{ "transform": "@moddota/dota-lua-types/transformer" }],
+    "moduleResolution": "bundler",
+    "strict": true
+  },
+  "tstl": {
+    "luaTarget": "JIT",
+    "noImplicitGlobalVariables": true,
+    "noResolvePaths": [
+      "lkv_store",
+      "units/data/precache_specs",
+      "units/data/ability_specs",
+      "units/data/roster_specs",
+      "units.data.ability_specs",
+      "units.data.roster_specs"
+    ],
+    "sourceMapTraceback": false
+  },
+  "include": ["**/*.ts", "../shared/**/*.d.ts"]
+}

@@ -1,0 +1,344 @@
+{"rule_type": "hero_sfx_override", "hero_npc": "npc_dota_hero_crystal_maiden", "soundfile": "soundevents/game_sounds_heroes/game_sounds_crystalmaiden.vsndevts"}
+{"rule_type": "hero_sfx_override", "hero_npc": "npc_dota_hero_doom_bringer", "soundfile": "soundevents/game_sounds_heroes/game_sounds_doombringer.vsndevts"}
+{"rule_type": "hero_sfx_override", "hero_npc": "npc_dota_hero_drow_ranger", "soundfile": "soundevents/game_sounds_heroes/game_sounds_drowranger.vsndevts"}
+{"rule_type": "hero_sfx_override", "hero_npc": "npc_dota_hero_night_stalker", "soundfile": "soundevents/game_sounds_heroes/game_sounds_nightstalker.vsndevts"}
+{"rule_type": "hero_sfx_override", "hero_npc": "npc_dota_hero_sand_king", "soundfile": "soundevents/game_sounds_heroes/game_sounds_sandking.vsndevts"}
+{"rule_type": "hero_sfx_override", "hero_npc": "npc_dota_hero_skeleton_king", "soundfile": "soundevents/game_sounds_heroes/game_sounds_skeletonking.vsndevts"}
+{"rule_type": "hero_sfx_override", "hero_npc": "npc_dota_hero_storm_spirit", "soundfile": "soundevents/game_sounds_heroes/game_sounds_stormspirit.vsndevts"}
+{"rule_type": "zero_hitbox_remap", "model": "models/events/crownfall/shmup_shooting/the_plague_burner_mount_shmup.vmdl", "patched_model": "models/ot_hitbox_units/the_plague_burner_mount_shmup.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/heroes/mars/mars_soldier.vmdl", "patched_model": "models/ot_hitbox_units/mars_soldier.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_flagbearer_melee.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_dire_flagbearer_melee.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_dire_melee.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee_flagbearer_mega.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_dire_melee_flagbearer_mega.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee_mega.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_dire_melee_mega.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_ranged.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_dire_ranged.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_ranged_mega.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_dire_ranged_mega.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_siege.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_dire_siege.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_flagbearer_melee.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_radiant_flagbearer_melee.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_flagbearer_melee_mega.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_radiant_flagbearer_melee_mega.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_radiant_melee.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee_mega.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_radiant_melee_mega.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_ranged.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_radiant_ranged.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_ranged_mega.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_radiant_ranged_mega.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_siege.vmdl", "patched_model": "models/ot_hitbox_units/creep_2021_radiant_siege.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_ranged_mega.vmdl", "patched_model": "models/ot_hitbox_units/creep_dc_dire_ranged_mega.vmdl"}
+{"rule_type": "zero_hitbox_remap", "model": "models/items/wraith_king/arcana/wk_arcana_skeleton.vmdl", "patched_model": "models/ot_hitbox_units/wk_arcana_skeleton.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/creeps/roshan_halloween/roshan_halloween.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/heroes/crystal_maiden/crystal_maiden_arcana.vmdl", "kv_anim": {"as": [["fast", 200]], "agg": 1}}
+{"rule_type": "arcana_rig_rule", "model": "models/heroes/juggernaut/juggernaut_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/heroes/phantom_assassin/pa_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/heroes/shadow_fiend/shadow_fiend_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/heroes/terrorblade/terrorblade_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/heroes/zeus/zeus_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/antimage_female/mh_antimage_kirin/antimage_female_kirin.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/drow/drow_arcana/drow_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/earthshaker/earthshaker_arcana/earthshaker_arcana.vmdl", "default_material_group": "01"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/faceless_void/faceless_void_arcana/faceless_void_arcana_base.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/mars/mars_diretide/mars_diretide.vmdl", "kv_anim": {"as": [["fast", 140], ["faster", 180], ["fastest", 230], ["super_fast", 300]], "ar": [["attack_closest_range", 0], ["attack_close_range", 90], ["attack_medium_range", 150], ["attack_long_range", 250]], "agg": 1}}
+{"rule_type": "arcana_rig_rule", "model": "models/items/ogre_magi/ogre_arcana/ogre_magi_arcana.vmdl", "default_material_group": "0"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/pudge/arcana/pudge_arcana_base.vmdl", "default_material_group": "1"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/queenofpain/queenofpain_arcana/queenofpain_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/razor/razor_arcana/razor_arcana.vmdl", "kv_anim": {"ms": [["run_fast", 400]], "as": [["fast", 150], ["faster", 250]], "ar": [["arcana_melee", 0], ["arcana_ranged", 150]], "agg": 1}}
+{"rule_type": "arcana_rig_rule", "model": "models/items/rubick/rubick_arcana/rubick_arcana_base.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/skywrath_mage/skywrath_arcana/skywrath_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/spectre/spectre_arcana/spectre_arcana_base.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/tidehunter/tidehunter_arcana/tidehunter_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/tidehunter/tidehunter_arcana/tidehunter_arcana_style1.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/vengefulspirit/imperia/imperia.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/vengefulspirit/vengeful_spirit_arcana/vengeful_spirit_arcana.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/windrunner/windrunner_arcana/wr_arcana_base.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/windrunner/windrunner_arcana/wr_arcana_zinogre_mail.vmdl"}
+{"rule_type": "arcana_rig_rule", "model": "models/items/wraith_king/arcana/wraith_king_arcana.vmdl"}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_abaddon", "ms": [["walk", 0], ["<none>", 350]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_abyssal_underlord", "ms": [["walk", 0], ["run", 395]], "as": [["fast", 170], ["faster", 275], ["fastest", 350]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_antimage", "as": [["fast", 180], ["faster", 300]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_arc_warden", "ms": [["walk", 0], ["run", 325]], "as": [["fast", 170], ["faster", 275], ["fastest", 350]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_axe", "ms": [["jog", 0], ["run", 340]], "as": [["fast", 170]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_brewmaster", "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_bristleback", "as": [["fast", 180]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_crystal_maiden", "ms": [["walk", 0], ["run", 320], ["run_fast", 345]], "as": [["fast", 200]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_dark_seer", "as": [["fast", 180], ["faster", 300]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_dark_willow", "ms": [["walk", 0], ["run", 340]], "as": [["fast", 200], ["faster", 300]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_dawnbreaker", "ms": [["walk", 0], ["run", 350], ["run_fast", 440]], "as": [["fast", 180]], "ar": [["attack_short_range", 0], ["attack_long_range", 80]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_dragon_knight", "as": [["fast", 140]], "ar": [["attack_closest_range", 0], ["attack_normal_range", 90]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_drow_ranger", "ms": [["sprint", 430]], "as": [["fast", 150], ["faster", 190], ["fastest", 220], ["superfast", 300], ["megafast", 420]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_earth_spirit", "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_ember_spirit", "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_faceless_void", "as": [["fast", 180], ["faster", 250], ["fastest", 350]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_gyrocopter", "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_hoodwink", "as": [["fast", 150]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_huskar", "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_juggernaut", "ms": [["walk", 0], ["run", 345], ["run_fast", 373]], "as": [["fast", 170], ["faster", 275], ["fastest", 350]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_kez", "as": [["fast", 150], ["faster", 200]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_largo", "ms": [["walk", 0], ["run", 350], ["haste", 550]], "ar": [["attack_normal_range", 0], ["attack_long_range", 125]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_life_stealer", "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_lycan", "as": [["fast", 150], ["faster", 250]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_marci", "as": [["fast", 180], ["faster", 250]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_mars", "as": [["fast", 140], ["faster", 180], ["fastest", 230], ["super_fast", 300]], "ar": [["attack_closest_range", 0], ["attack_close_range", 90], ["attack_medium_range", 150], ["attack_long_range", 250]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_medusa", "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_mirana", "ms": [["trot", 0], ["run", 335]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_monkey_king", "ms": [["walk", 0], ["run", 390], ["run_fast", 440]], "as": [["fast", 170], ["faster", 275], ["fastest", 350]], "ar": [["attack_normal_range", 0], ["attack_long_range", 200]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_muerta", "ms": [["run_fast", 400]], "as": [["fast", 170], ["faster", 250], ["fastest", 300]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_nevermore", "ms": [["fast_run", 385]], "as": [["fast", 175], ["faster", 275], ["fastest", 360]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_ogre_magi", "as": [["fast", 150], ["faster", 250]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_oracle", "as": [["fast", 145], ["faster", 195], ["fastest", 350]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_pangolier", "ms": [["walk", 0], ["run", 400]], "as": [["fast", 170], ["faster", 275], ["fastest", 350]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_phantom_assassin", "ms": [["run", 345], ["run_fast", 400]], "as": [["fast", 170], ["faster", 275], ["fastest", 350]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_phantom_lancer", "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_primal_beast", "as": [["fast", 200]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_queenofpain", "as": [["fast", 190], ["faster", 300]], "ar": [["close", 0], ["far", 350]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_razor", "ms": [["run_fast", 400]], "as": [["fast", 150], ["faster", 250]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_ringmaster", "ms": [["walk", 0], ["run", 340]], "as": [["fast", 150]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_rubick", "as": [["fast", 200], ["faster", 350]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_skeleton_king", "ms": [["walk", 0], ["run", 360]], "as": [["fast", 175], ["faster", 250], ["fastest", 350]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_skywrath_mage", "as": [["fast", 200]], "ar": [["attack_normal_range", 0], ["attack_long_range", 300]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_snapfire", "ms": [["walk", 0], ["run", 350], ["run_fast", 440], ["run_haste", 540]], "as": [["fast", 170], ["faster", 320]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_sniper", "as": [["fast", 266], ["faster", 376], ["fastest", 487]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_spectre", "as": [["fast", 130], ["faster", 200]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_tidehunter", "as": [["fast", 150]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_troll_warlord", "ms": [["walk", 0], ["run", 350], ["run_fast", 400]], "as": [["fast", 200], ["faster", 320], ["fastest", 430]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_vengefulspirit", "as": [["fast", 200]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_viper", "ms": [["walk", 0], ["run", 375]], "as": [["fast", 142], ["faster", 275], ["fastest", 350]]}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_void_spirit", "ms": [["jog", 0], ["run", 345], ["run_fast", 400]], "as": [["fast", 150], ["faster", 200]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_windrunner", "as": [["fast", 200]], "agg": 1}
+{"rule_type": "hero_kv_anim", "hero_npc": "npc_dota_hero_winter_wyvern", "as": [["fast", 155], ["faster", 205], ["fastest", 300]]}
+{"rule_type": "special_rig_config", "id": "invoker_kid_orbs", "drivers": {"particles/units/heroes/hero_invoker_kid/invoker_kid_quas_orb.vpcf": {"root_pattach": 5, "cps": [{"cp": 0, "pa": 5, "att": "attach_orb1", "self": 0}, {"cp": 1, "pa": 5, "att": "attach_orb1", "self": 0}]}, "particles/units/heroes/hero_invoker_kid/invoker_kid_wex_orb.vpcf": {"root_pattach": 5, "cps": [{"cp": 0, "pa": 5, "att": "attach_orb2", "self": 0}, {"cp": 1, "pa": 5, "att": "attach_orb2", "self": 0}]}, "particles/units/heroes/hero_invoker_kid/invoker_kid_exort_orb.vpcf": {"root_pattach": 5, "cps": [{"cp": 0, "pa": 5, "att": "attach_orb3", "self": 0}, {"cp": 1, "pa": 5, "att": "attach_orb3", "self": 0}]}, "particles/econ/items/invoker_kid/invoker_dark_artistry/invoker_kid_dark_artistry_quas_orb.vpcf": {"root_pattach": 5, "cps": [{"cp": 0, "pa": 5, "att": "attach_orb1", "self": 0}, {"cp": 1, "pa": 5, "att": "attach_orb1", "self": 0}]}, "particles/econ/items/invoker_kid/invoker_dark_artistry/invoker_kid_dark_artistry_wex_orb.vpcf": {"root_pattach": 5, "cps": [{"cp": 0, "pa": 5, "att": "attach_orb2", "self": 0}, {"cp": 1, "pa": 5, "att": "attach_orb2", "self": 0}]}, "particles/econ/items/invoker_kid/invoker_dark_artistry/invoker_kid_dark_artistry_exort_orb.vpcf": {"root_pattach": 5, "cps": [{"cp": 0, "pa": 5, "att": "attach_orb3", "self": 0}, {"cp": 1, "pa": 5, "att": "attach_orb3", "self": 0}]}}}
+{"rule_type": "special_rig_config", "id": "cosmetic_filter_substrings", "persona_rig_substrings": ["_persona", "pudge_cute", "invoker_kid", "antimage_female", "bristlebot", "axe_carnival", "oracle_carnival", "morphling_automaton", "dark_carnival_legion", "tidehunter_carnival", "dark_carnival_lich", "ls_carnival", "pugna_carnival", "dark_carnival_sven"], "body_safe_rig_vpcf_substrings": ["wk_arc_ambient", "wk_arc_style_ambient", "maiden_arcana_body_ambient", "pa_arcana_elder_ambient", "pa_arcana_elder_eyes", "terrorblade_ambient_body_arcana", "terrorblade_ambient_eyes", "sf_fire_arcana_ambient", "zeus_ambient_arcana_eyes", "juggernaut_arcana_body_ambient", "juggernaut_arcana_v2_body_ambient", "pudge_arcana_red_base_ambient", "pudge_arcana_base_ambient", "rubick_arc_ambient_default", "rubick_arc_ambient_lines", "earthshaker_arcana_arm_ambient", "earthshaker_arcana_head_ambient", "ogre_magi_arcana_ambient", "ogre_magi_arcana_secondstyle_ambient", "qop_arcana_feet_ambient", "windranger_arcana_ambient.vpcf", "windranger_arcana_ambient_v2.vpcf", "spectre_arcana_ambient.vpcf", "spectre_arcana_v2_ambient.vpcf", "drow_arcana_ambient.vpcf", "drow_arcana_ambient_v2.vpcf", "drow_arcana_footsteps", "drow_arcana_v2_footsteps", "faceless_void_arcana_ambient.vpcf", "faceless_void_arcana_ambient_v2.vpcf", "razor_arcana_base_ambient_tornado", "razor_arcana_base_ambient_v2_tornado", "razor_arcana_base_ambient_game.vpcf", "razor_arcana_base_ambient_game_v2.vpcf", "cm_persona_ambient.vpcf", "pudge_cute_ambient_flies", "monkey_king_arcana", "legion_ambient_arcana"], "lc_dualwield_weapon_substrings": ["voth_domosh_sword", "dragons_soul_arcana_weapon", "legion_commander_sword_weapon"]}
+{"rule_type": "mobile_cast_attack", "match": "models/heroes/aghanim", "act": "CAST1", "proj": "particles/creatures/aghanim/aghanim_shard_proj_a.vpcf", "proj_speed": 950, "atk_pt": 0.38, "atk_rate": 1.35, "atk_rng": 650, "ambient_fx": "particles/creatures/aghanim/aghanim_shard_channel_staff_gem_glow.vpcf", "muzzle_att": "attach_staff_fx"}
+{"rule_type": "mobile_cast_attack", "match": "ancestral_spirit.vmdl", "act": "CAST1", "proj": "", "proj_speed": 0, "atk_pt": 0.35, "atk_rate": 1.35, "atk_rng": 150, "ambient_fx": "", "muzzle_att": ""}
+{"rule_type": "wearable_substr_act_mod", "substr": "voth_domosh_sword", "mods": ["dualwield", "arcana"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "dragons_soul_arcana_weapon", "mods": ["dualwield", "arcana"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "legion_commander_sword_weapon", "mods": ["dualwield", "arcana"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "monkey_king_arcana", "mods": ["arcana"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "origins_flamehair", "mods": ["fiery_soul"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "ogre_cosmic_head_arcana_refit", "mods": ["cosmic"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "arms_deso", "mods": ["desolation"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "fireborn_odachi", "mods": ["odachi"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "/odachi/", "mods": ["odachi"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "jugg_ti8_sword", "mods": ["ti8"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "arms_of_the_rogue", "mods": ["sven_shield"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "sven_ti7_immortal_sword", "mods": ["ti7"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "mh_antimage_kirin_weapon", "mods": ["monster_weapon"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "mh_antimage_kirin_offhand", "mods": ["monster_offhand"]}
+{"rule_type": "wearable_substr_act_mod", "substr": "jakiro_ti7_immortal_head", "mods": ["ti7"]}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_air_elevation"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_aura_ally_defense"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_aura_ally_offense"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_aura_enemy_blight"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_cast_atk"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_dragon_breath_passive"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_ethereal_gunslinger_passive"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_flesh_golem_zombie_bite"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_glaive_swap_aura"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_golem_shard_split"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_guardian_bubble_aura"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_hit_damage_funnel"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_kv_air_hover0"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_kv_air_z110"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_kv_air_z130"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_martial_ascension_passive"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_necromancer_harvester"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_overclock_artillery_passive"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_passive_host"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_primal_entangle_claws"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_prowler_stomp_passive"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_spell_safety_funnel"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_stone_gargoyle_passive"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_tiny_tree_grab"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_turret_anim"}
+{"rule_type": "intrinsic_unit_modifier", "modifier": "mod_ot_u_wraith_soul_passive"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/creatures/aghanim/aghanim_stomp.vpcf", "cp_rule": "CP1_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/creatures/aghanim/aghanim_stomp_magical.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/econ/items/puck/puck_fairy_wing/puck_waning_rift_fairy_wing.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/events/crownfall/artillery/artillery_explosion_volume.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/hw_fx/greevil_orange_lava_puddle.vpcf", "cp_rule": "CP2_R_1_1", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/hw_fx/snowball_summon_aoe_snow.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items2_fx/orchid_pop.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items2_fx/shivas_guard_active.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items2_fx/soul_ring.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items2_fx/veil_of_discord.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items3_fx/blink_overwhelming_burst.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items3_fx/lotus_orb_shield.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items4_fx/ascetic_cap.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items4_fx/meteor_hammer_aoe.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items4_fx/thorn_whip.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items5_fx/force_field.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items5_fx/havoc_hammer.vpcf", "cp_rule": "CP1_R_R_R", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items5_fx/jidi_pollen_bag_caster_smoke_floor_ring.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items5_fx/minotaur_horn.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items_fx/battlefury_cleave.vpcf", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items_fx/black_king_bar_avatar.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items_fx/ogre_seal_totem_smash.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/items_fx/revenant_brooch_buff.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/diregull_egg_explosion.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/frogmen_water_bubble.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/miniboss_damage_reflect_preview_end.vpcf", "cp_rule": "CP1_R_R_R", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/neutral_centaur_khan_war_stomp.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/neutral_prowler_shaman_stomp.vpcf", "cp_rule": "CP1_R_R_R", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/ogre_bruiser_smash.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/ogre_magi_frost_armor.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/roshan_slam.vpcf", "cp_rule": "CP1_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/neutral_fx/ursa_thunderclap.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_abaddon/abaddon_aphotic_shield.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_abaddon/abaddon_aphotic_shield_hit.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ancient_apparition/ancient_ice_vortex.vpcf", "cp_rule": "CP5_R_1_1", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_antimage/antimage_manavoid.vpcf", "cp_rule": "CP1_R_1_1", "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_arc_warden/arc_warden_magnetic.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_axe/axe_beserkers_call_owner.vpcf", "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_beastmaster/beastmaster_drums_of_slom_stop.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_bloodseeker/bloodseeker_bloodritual_explode.vpcf", "cp_rule": "CP1_R_R_R", "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_bloodseeker/bloodseeker_bloodritual_ring.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_brewmaster/brewmaster_barrel_of_ale_kick.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_brewmaster/brewmaster_barrel_of_ale_kick_grp.vpcf", "cp_rule": "CP1_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_brewmaster/brewmaster_dispel_magic.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_brewmaster/brewmaster_thunder_clap.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_bristleback/bristleback_quill_spray_conical.vpcf", "cp_rule": "CP1_R_W_W", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_centaur/centaur_warstomp.vpcf", "cp_rule": "CP1_R_R_R", "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_chaos_knight/chaos_knight_calamity_overhead.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_chaos_knight/chaos_knight_calamity_overhead_dice.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_crystalmaiden/maiden_crystal_clone_end.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_crystalmaiden/maiden_crystal_nova_e.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_crystalmaiden/maiden_freezing_field_snow.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_crystalmaiden_persona/cm_persona_nova_wind.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dark_seer/dark_seer_ion_shell.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dark_willow/dark_willow_avatar_aoe_temp.vpcf", "cp_rule": "CP1_R_1_1", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dark_willow/dark_willow_bramble_cast.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dark_willow/dark_willow_wisp_spell.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dawnbreaker/dawnbreaker_celestial_hammer_aoe_impact.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dawnbreaker/dawnbreaker_solar_guardian_aoe_cancel.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dawnbreaker/dawnbreaker_solar_guardian_landing.vpcf", "cp_rule": "CP1_POS_CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dazzle/dazzle_weave.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_death_prophet/death_prophet_silence.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_demonartist/demonartist_darkaspect_pool.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_disruptor/disruptor_glimpse_targetstart.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_doom_bringer/doom_bringer_lvl_pain_explode_range_ring.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_doom_bringer/doom_scorched_earth.vpcf", "cp_rule": "CP1_R_1_1", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_dragon_knight/dragon_knight_shard_fireball.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_drow/drow_silence.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_earthshaker/earthshaker_aftershock.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_earthshaker/earthshaker_echoslam_start.vpcf", "cp_rule": "CP1_ECHOSLAM_INTENSITY"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_elder_titan/elder_titan_echo_stomp_magical.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_elder_titan/elder_titan_echo_stomp_physical.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ember_spirit/ember_spirit_searing_chains_cast.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_enchantress/enchantress_assailing_wisp_impact.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_enigma/enigma_midnight_pulse.vpcf", "cp_rule": "CP1_R_1_1", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_faceless_void/faceless_void_chronosphere.vpcf", "cp_rule": "CP1_R_R_R", "looping": true, "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_faceless_void/faceless_void_time_lock_bash.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_furion/furion_curse_of_forest_cast.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_furion/furion_force_of_nature_cast.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_furion/furion_sprout_damage_aoe.vpcf", "cp_rule": "CP1_R_1_1", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_furion/hero_furion_hedgerow_impact.vpcf", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_gyrocopter/gyro_call_down_explosion_extra_impact_a.vpcf", "cp_rule": "CP5_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_gyrocopter/gyro_call_down_explosion_impact_a.vpcf", "cp_rule": "CP5_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_gyrocopter/gyro_calldown_explosion.vpcf", "cp_rule": "CP5_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_gyrocopter/gyro_calldown_explosion_extra_second.vpcf", "cp_rule": "CP5_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_huskar/huskar_aoe_heal.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_huskar/huskar_inner_fire.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_invoker/invoker_emp_bloom.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_invoker/invoker_invoke.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_invoker/invoker_sun_strike.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_jakiro/jakiro_liquid_fire_explosion.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_juggernaut/juggernaut_blade_fury.vpcf", "cp_rule": "CP5_R_1_1", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_keeper_of_the_light/keeper_of_the_light_blinding_light_aoe.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_kez/bird_samurai_blood_katana_slash.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_kez/kez_hungering_blades.vpcf", "cp_rule": "CP2_R_R_R", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_kez/kez_katana_echo_strike_swoosh.vpcf", "cp_rule": "CP2_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_kunkka/kunkka_spell_tidebringer.vpcf", "cp_rule": "CP1_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_legion_commander/legion_commander_carnival_odds_mist.vpcf", "cp_rule": "CP5_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_legion_commander/legion_commander_courage_hit.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_legion_commander/legion_commander_press_the_attack_aoe.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_leshrac/leshrac_pulse_nova_ambient.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_lich/lich_frost_nova.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_life_stealer/life_stealer_rage.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_lina/lina_spell_light_strike_array.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_lina/lina_spell_light_strike_array_ray_team.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_lone_druid/lone_druid_rabid_buff.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_lone_druid/lone_druid_savage_roar.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_lycan/lycan_shapeshift_cast_moon_b.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_magnataur/magnataur_empower_cleave_effect.vpcf", "cp_rule": "CP1_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_magnataur/magnataur_reverse_polarity.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_marci/marci_attack_normal_punch.vpcf", "cp_rule": "CP5_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_marci/marci_unleash_pulse.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_mars/mars_arena_of_blood.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_mars/mars_shield_bash.vpcf", "cp_rule": "CP1_R_W_W", "directional": true, "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_medusa/medusa_gorgon_grasp_ground.vpcf", "cp_rule": "CP2_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_monkey_king/monkey_king_spring.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_morphling/morphling_adaptive_strike_str.vpcf", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_muerta/muerta_pierce_the_veil_spell_amp_bonus_glow.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_nevermore/nevermore_requiemofsouls.vpcf", "cp_rule": "CP1_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_night_stalker/nightstalker_crippling_fear_aura.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_night_stalker/nightstalker_night_buff.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_nyx_assassin/nyx_assassin_vendetta_swipe.vpcf", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_obsidian_destroyer/obsidian_destroyer_prison_end_dmg.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_obsidian_destroyer/obsidian_destroyer_sanity_eclipse_area.vpcf", "cp_rule": "CP1_CP2_ECLIPSE", "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_obsidian_destroyer/obsidian_destroyer_sanity_eclipse_area_ring.vpcf", "cp_rule": "CP1_R_1_1", "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ogre_magi/ogre_magi_arcana_multicast.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_omniknight/omniknight_guardian_angel_aura.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_omniknight/omniknight_heavenly_grace_buff.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_omniknight/omniknight_purification.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_omniknight/omniknight_purification_b.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_omniknight/omniknight_repel_buff.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_pangolier/pangolier_gyroshell.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_phantom_assassin/phantom_assassin_shard_fan_of_knives_fow.vpcf", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_phoenix/phoenix_fire_spirit_ground.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_phoenix/phoenix_supernova_reborn.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_phoenix/phoenix_supernova_reborn_shockwave.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_primal_beast/primal_beast_onslaught_impact.vpcf", "cp_rule": "CP1_R_R_R", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_puck/puck_waning_rift.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_pudge/pudge_hook_streak.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_pudge/pudge_rot.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_pugna/pugna_netherblast.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_pugna/pugna_netherblast_pre.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_rattletrap/clock_overclock_buff.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_rattletrap/rattletrap_rocket_flare_explosion.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_riki/riki_smokebomb.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ringmaster/ringmaster_crystal_ball_hero_indicator.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ringmaster/ringmaster_crystal_ball_spotlight.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ringmaster/ringmaster_hex_poof_end.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ringmaster/ringmaster_wheel_aoe.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ringmaster/ringmaster_whip_crack_impact.vpcf", "cp_rule": "CP1_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_sandking/sandking_sandstorm.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_sandking/sandking_scorpion_strike_aoe.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_shadow_demon/shadow_demon_disruption.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_shadow_demon/shadow_demon_demonic_purge.vpcf", "tint_cp": 60}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_shredder/shredder_scepter_explode.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_shredder/shredder_whirling_death.vpcf", "cp_rule": "CP2_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_silencer/silencer_curse_aoe.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_skeletonking/wraith_king_ghosts_ambient.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_skeletonking/wraith_king_reincarnate.vpcf", "cp_rule": "CP1_ZERO", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_slardar/slardar_crush.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_slark/slark_dark_pact_pulses.vpcf", "cp_rule": "CP2_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_slark/slark_dark_pact_pulses_edge.vpcf", "cp_rule": "CP2_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_snapfire/hero_snapfire_cookie_landing.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_sniper/sniper_shrapnel.vpcf", "cp_rule": "CP1_R_R_R", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_spectre/spectre_shadowstep_fear.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_sven/sven_spell_great_cleave.vpcf", "cp_rule": "CP1_R_W_W", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_sven/sven_spell_great_cleave_gods_strength.vpcf", "cp_rule": "CP1_R_W_W", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_sven/sven_warcry_buff_shield_hit.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_templar_assassin/templar_assassin_refraction.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_tidehunter/tidehunter_anchor_hero.vpcf", "cp_rule": "CP2_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_tidehunter/tidehunter_spell_ravage.vpcf", "cp_rule": "CP1_TO_5_RAVAGE"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_treant/scepter_overgrowth_aura.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_treant/scepter_overgrowth_cleave.vpcf", "cp_rule": "CP2_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_undying/undying_decay.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_undying/undying_decay_proj.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_undying/undying_fg_aura.vpcf", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_undying/undying_tombstone_spawn.vpcf", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ursa/ursa_earthshock.vpcf", "cp_rule": "CP1_R_W_W", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_ursa/ursa_earthshock_soil1.vpcf", "cp_rule": "CP1_R_W_W"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_venomancer/venomancer_noxious_plague_spread.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_venomancer/venomancer_poison_nova.vpcf", "cp_rule": "CP1_R_1_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_viper/viper_nethertoxin.vpcf", "cp_rule": "CP1_R_1_1", "looping": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_viper/viper_nose_dive_aoe.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_viper/viper_poison_attack_expiration_explosion.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_visage/visage_soul_assumption_beam.vpcf", "cp_rule": "CP2_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_visage/visage_stone_form.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_void_spirit/guandao_strike_projectile_head.vpcf", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_void_spirit/void_spirit_astral_step_destination.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_warlock/warlock_rain_of_chaos.vpcf", "cp_rule": "CP1_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_windrunner/windrunner_gale_force_owner_wind_ribbon.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_windrunner/windrunner_gale_force_owner_wind_straight.vpcf", "cp_rule": "CP1_R_1_1"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/hero_winter_wyvern/wyvern_winters_curse_ground.vpcf", "cp_rule": "CP2_R_R_R"}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/heroes/heroes_underlord/atrophy_aura_cleave.vpcf", "cp_rule": "CP2_R_1_1", "directional": true}
+{"rule_type": "unit_vfx_rule", "vpcf": "particles/units/unit_greevil/greevil_blackhole.vpcf", "looping": true}
+{"rule_type": "shapeshift_rule", "hero_npcs": ["npc_dota_hero_brewmaster", "npc_dota_hero_broodmother", "npc_dota_hero_dragon_knight", "npc_dota_hero_life_stealer", "npc_dota_hero_lone_druid", "npc_dota_hero_lycan", "npc_dota_hero_marci", "npc_dota_hero_morphling", "npc_dota_hero_muerta", "npc_dota_hero_night_stalker", "npc_dota_hero_pangolier", "npc_dota_hero_phoenix", "npc_dota_hero_primal_beast", "npc_dota_hero_rubick", "npc_dota_hero_sven", "npc_dota_hero_terrorblade", "npc_dota_hero_troll_warlord", "npc_dota_hero_undying"], "unit_npcs": ["npc_ot_u_cm003", "npc_ot_u_cm008", "npc_ot_u_cm014", "npc_ot_u_cm016", "npc_ot_u_cm023", "npc_ot_u_cm026", "npc_ot_u_cm032", "npc_ot_u_cm036", "npc_ot_u_cm047", "npc_ot_u_cm048", "npc_ot_u_cm050", "npc_ot_u_cm056", "npc_ot_u_cm066", "npc_ot_u_cm069", "npc_ot_u_cm076", "npc_ot_u_cm099", "npc_ot_u_cm104", "npc_ot_u_cm111", "npc_ot_u_eb001", "npc_ot_u_eb006", "npc_ot_u_eb008", "npc_ot_u_eb012", "npc_ot_u_eb017", "npc_ot_u_eb019"], "hide_modifiers": ["modifier_dragon_knight_dragon_form", "modifier_terrorblade_metamorphosis", "modifier_terrorblade_metamorphosis_transform", "modifier_lycan_shapeshift", "modifier_lycan_shapeshift_transform", "modifier_lone_druid_true_form", "modifier_lone_druid_true_form_transform", "modifier_undying_flesh_golem", "modifier_monkey_king_fur_army_soldier_hidden", "modifier_sheepstick_debuff", "modifier_lion_voodoo", "modifier_morphling_replicate", "modifier_muerta_pierce_the_veil", "modifier_pangolier_gyroshell", "modifier_brewmaster_primal_split", "modifier_phoenix_supernova"], "watch_abilities": ["dragon_knight_elder_dragon_form", "terrorblade_metamorphosis", "terrorblade_terror_wave", "lycan_shapeshift", "lone_druid_true_form", "undying_flesh_golem", "sven_gods_strength", "troll_warlord_berserkers_rage", "rubick_spell_steal", "morphling_replicate", "muerta_pierce_the_veil", "pangolier_gyroshell", "brewmaster_primal_split", "phoenix_supernova"]}

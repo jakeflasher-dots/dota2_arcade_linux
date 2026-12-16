@@ -1,0 +1,15 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/dotastyles.vcss_c" />
+        <include src="file://{resources}/styles/custom_game/ot_fontsizes_generated.css" />
+        <include src="file://{resources}/styles/custom_game/ot_tokens.css" />
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/custom_game/tooltip_ot_title_text.js" />
+    </scripts>
+
+    <Panel class="OtTitleTipRoot" hittest="false">
+        <Label id="OtTitleTipHdr" class="OtTitleTipHdr" html="true" text="" hittest="false" />
+        <Label id="OtTitleTipBody" class="OtTitleTipBody" html="true" text="" hittest="false" />
+    </Panel>
+</root>

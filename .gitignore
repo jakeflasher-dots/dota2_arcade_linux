@@ -1,0 +1,65 @@
+# Python, Virtualenv, Caches & Node Toolchain
+.venv/
+.cache/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Standalone local research archives & raw asset sandboxes (kept on disk, untracked in git)
+research/
+assets/
+assets_in_use/
+
+# Runtime state, logs, temporary VPK builds, and session mailboxes
+*.vpk.building
+*.partial
+*.raw.log
+.ahb-operation.lock
+settings.local.json
+runtime/
+logs/
+save_data/
+/profiling/
+
+# Local tools and game intermediates
+.ruff_cache/
+tmp/
+/content/maps/*_*_*.dmx
+/content/maps/*.kv2.vmap
+/game/**/*.vpk.lock
+/game/**/readonly_tools_asset_info.bin
+/game/tools_asset_info.bin
+/game/tools_thumbnail_cache.sqlite3*
+/game/scripts/ahb_*/
+/game/scripts/aghs_http_bridge.txt
+/game/scripts/lkv/
+**/scripts/lkv/
+
+# Generated & compiled Source 2 addon resources (source-only branch policy)
+/content/maps/
+/content/models/
+/content/particles/dropzone_*.vpcf
+/content/particles/experience_border_*.vpcf
+/content/panorama/scripts/custom_game/*.js
+/content/panorama/styles/custom_game/ot_fontsizes_generated.css
+/content/panorama/styles/custom_game/ot_icon_precache.css
+/content/panorama/images/custom_game/commander_portraits/
+/src/vscripts/data/*_generated.ts
+/src/vscripts/shared/*_generated.ts
+/src/vscripts/units/data/*.d.ts
+/src/panorama/generated/
+/game/maps/
+/game/materials/
+/game/models/
+/game/particles/
+/game/panorama/
+/game/sounds/
+/game/soundevents/
+/game/resource/addon_schinese.txt
+/game/resource/addon_english.txt
+/game/scripts/npc/*.txt
+/game/scripts/npc/units/*.kv
+/game/scripts/shops.txt
+/game/scripts/vscripts/**/*.lua
+!/game/scripts/vscripts/lkv_store.lua

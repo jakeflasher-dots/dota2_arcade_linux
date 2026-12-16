@@ -1,0 +1,486 @@
+{"key": "addon_game_name", "val": "幽冥酒馆：虚空试炼"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_ancient_nullifier_mute", "val": "否决坠饰 · 锁闭"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_ancient_nullifier_mute_Description", "vars_from": "item_ot_tw_ancient_nullifier", "val": "物品被锁闭，移速 -%slow_pct%%。每 %purge_interval% 秒驱散一次增益。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_shotgun_eblade_ethereal", "val": "虚灵之刃 · 虚无"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_shotgun_eblade_ethereal_Description", "vars_from": "item_ot_tw_shotgun_eblade", "val": "免疫物理攻击，移速 -%blast_movement_slow%%，魔抗 -%ethereal_magic_resist%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crit_khanda_slow", "val": "绝刃 · 减速"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crit_khanda_slow_Description", "vars_from": "item_ot_tw_crit_khanda", "val": "移速 -%empower_slow%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_revenants_rapier_active", "val": "英灵胸针 · 魔法攻击"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_revenants_rapier_active_Description", "vars_from": "item_ot_tw_revenants_rapier", "val": "普攻改为魔法伤害，必定命中，可攻击虚无单位。额外魔法伤害为智力的 %bonus_int_magic_pct%% 加攻击力的 %dynamo_damage_pct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_disperser_ally", "val": "散魂剑 · 相位"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_disperser_ally_Description", "vars_from": "item_ot_tw_disperser", "val": "可穿过其他单位。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_disperser_purge", "val": "散魂剑 · 减速"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_disperser_purge_Description", "val": "移速降低，效果逐渐减弱。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_spirit_vessel_heal", "val": "魂之灵瓮 · 治疗"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_spirit_vessel_heal_Description", "val": "持续恢复生命。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_spirit_vessel_damage", "val": "魂之灵瓮 · 灼烧"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_spirit_vessel_damage_Description", "val": "治疗和吸血降低。持续魔法伤害按灼烧生效时的最大生命计算。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_abyssal_pursuit", "val": "深渊之刃 · 深渊追击"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_abyssal_pursuit_Description", "val": "已叠 %dMODIFIER_PROPERTY_TOOLTIP%/%pursuit_max_stacks% 层。施加者直接伤害每叠 1 层刷新时长；满 %pursuit_max_stacks% 层后下次伤害消耗全部层数，按层数追加物理伤害并缩短强击剩余冷却。", "vars_from": "item_ot_tw_abyssal_blade"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_abyssal_stun", "val": "深渊之刃 · 眩晕"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_abyssal_stun_Description", "val": "无视减益免疫，无法行动。"}
+{"key": "DOTA_Tooltip_modifier_ot_swift_blink_strike", "val": "迅疾闪光 · 突袭"}
+{"key": "DOTA_Tooltip_modifier_ot_swift_blink_strike_Description", "vars_from": "item_swift_blink", "val": "下次普攻附加物理伤害，数值为 %blink_strike_damage% 加敏捷的 %bonus_agi_pct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_arcane_blink_buff", "val": "秘奥闪光 · 施法返还"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_arcane_blink_buff_Description", "vars_from": "item_ot_tw_arcane_blink", "val": "施放英雄技能返还 %mana_refund_pct%% 法力消耗，该技能剩余冷却缩短 %cdr_pct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_bkb_avatar", "val": "黑皇杖 · 减益免疫"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_bkb_avatar_Description", "vars_from": "item_ot_tw_black_king_bar", "val": "免疫技能、减益和魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_eternal_shroud_passive", "val": "永世法衣"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_eternal_shroud_passive_Description", "vars_from": "item_ot_tw_eternal_shroud", "val": "每 %dispel_interval% 秒弱驱散一次。每承受 %stack_threshold% 点减免前魔法伤害，按层数恢复生命。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_butterfly_blade_form", "val": "蝴蝶 · 刀刃"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_butterfly_blade_form_Description", "val": "每层使普攻附加一定比例攻击力的物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_aeon_disk_buff", "val": "永恒之盘 · 防护"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_aeon_disk_buff_Description", "val": "同时降低受到和造成的伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_boots_of_bearing_active", "val": "宽容之靴 · 战鼓"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_boots_of_bearing_active_Description", "val": "下次普攻附加物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_pipe_barrier", "val": "洞察烟斗 · 魔法护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_pipe_barrier_Description", "val": "吸收魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crimson_guard_active", "val": "赤红甲 · 物理格挡"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crimson_guard_active_Description", "val": "每次受击格挡固定数值的物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_assault_enemy_debuff", "val": "强袭胸甲 · 减甲"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_assault_enemy_debuff_Description", "val": "护甲降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crellas_aura_debuff", "val": "克莱拉牧杖 · 汲血"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crellas_aura_debuff_Description", "val": "治疗与生命恢复降低，持续流失生命。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crellas_active", "val": "克莱拉牧杖 · 物理免疫"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crellas_active_Description", "val": "免疫物理攻击，汲取周围敌人的生命并使其减速。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crellas_slow", "val": "克莱拉牧杖 · 减速"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crellas_slow_Description", "val": "移动速度降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_bloodthorn_debuff", "val": "血棘 · 沉默"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_bloodthorn_debuff_Description", "val": "无法施法。受到的普攻必定暴击并附加魔法伤害，沉默结束时引爆。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_solar_crest_ally", "val": "炎阳纹章 · 物理护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_solar_crest_ally_Description", "vars_from": "item_ot_tw_solar_crest", "val": "吸收物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_solar_crest_enemy", "val": "炎阳纹章 · 削弱"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_solar_crest_enemy_Description", "vars_from": "item_ot_tw_solar_crest", "val": "护甲 -%enemy_armor_reduction%，攻速 -%enemy_attack_speed_reduction%，移速 -%enemy_move_slow_pct%%，普攻落空率 %enemy_blind_pct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_bloodstone_pact", "val": "血精石 · 技能吸血"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_bloodstone_pact_Description", "vars_from": "item_ot_tw_bloodstone", "val": "技能吸血共 %active_spell_lifesteal%%，含被动加成。另按吸血量的 %active_mana_restore_pct%% 恢复法力。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_bloodstone_aura_debuff", "val": "血精石 · 法术易伤"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_bloodstone_aura_debuff_Description", "vars_from": "item_ot_tw_bloodstone", "val": "承受技能伤害 +%aura_spell_vulnerability%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_satanic_unholy", "val": "撒旦之邪力 · 吸血"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_satanic_unholy_Description", "vars_from": "item_ot_tw_satanic", "val": "普攻吸血额外提高 %unholy_lifesteal_percent%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_radiance_burn", "val": "辉耀 · 灼烧"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_radiance_burn_Description", "vars_from": "item_ot_tw_radiance", "val": "每秒受到 %aura_damage% 点魔法伤害，普攻落空率 %blind_pct%%。距持有者 %close_burn_radius% 码内，额外伤害为灼烧生效时其每秒生命恢复的 %regen_to_dps_pct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_shivas_aura", "val": "希瓦的守护 · 寒气"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_shivas_aura_Description", "vars_from": "item_ot_tw_shivas_guard", "val": "攻速 -%aura_attack_speed%，治疗、恢复与吸血至少降低 %prox_min_heal_reduc_pct%%。%aura_radius% 码内越靠近持有者，减疗越强，移速和伤害越低。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_shivas_blast_slow", "val": "希瓦的守护 · 冰环"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_shivas_blast_slow_Description", "vars_from": "item_ot_tw_shivas_guard", "val": "移速 -%blast_movement_speed%%，受到的技能伤害 +%blast_spell_amp%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sny_undying", "val": "散夜对剑 · 免死"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sny_undying_Description", "val": "免疫减益，生命至少保留 1 点。"}
+{"key": "DOTA_Tooltip_modifier_ot_squad_stats", "val": "锻体加成"}
+{"key": "DOTA_Tooltip_modifier_ot_squad_stats_Description", "val": "锻体、装备和天赋的属性加成。悬停可在右下状态栏查看各项生效数值。"}
+{"key": "DOTA_Tooltip_modifier_ot_creep_combat_tuning", "val": "攻速与攻击距离"}
+{"key": "DOTA_Tooltip_modifier_ot_creep_combat_tuning_Description", "val": "战斗中提高攻速和攻击距离。"}
+{"key": "DOTA_Tooltip_modifier_ot_omg_spell_upgrade", "val": "招牌技能"}
+{"key": "DOTA_Tooltip_modifier_ot_omg_spell_upgrade_Description", "val": "招牌技能的可强化数值提高 %signatureAmpPct%%。", "vars_from": "BALANCE:omg"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_giant_tread", "val": "巨兽践踏"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_giant_tread_Description", "val": "增大体型和最大生命。定期践踏周围敌人，造成魔法伤害并降低攻速。"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_giant_tread_slow", "val": "巨兽践踏 · 减速"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_giant_tread_slow_Description", "val": "践踏使攻击速度降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_armor_verdict_shred", "val": "碎甲重击"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_armor_verdict_shred_Description", "val": "连续受击会进一步降低护甲。"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_fury_body", "val": "怒火战躯"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_fury_body_Description", "val": "提高基础攻击力，缩短基础攻击间隔。定期获得怒火并清除寒霜。"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_interlaced", "val": "攻法交错"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_interlaced_Description", "val": "提高技强、攻速、移速和全伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_heart_passive", "val": "心室震击"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_heart_passive_Description", "vars_from": "item_ot_tw_heart", "val": "按最大生命持续恢复生命，并提高恢复效果。累计恢复生命或法力可触发震击，按出战时的最大生命计算伤害和消耗。"}
+{"key": "DOTA_Tooltip_modifier_ot_astral_projection", "val": "敌势强化"}
+{"key": "DOTA_Tooltip_modifier_ot_astral_projection_Description", "val": "根据出战时的战力调整敌方属性。右下状态栏显示各项修正。"}
+{"key": "DOTA_Tooltip_modifier_ot_focus_mark", "val": "集火印记"}
+{"key": "DOTA_Tooltip_modifier_ot_focus_mark_Description", "val": "主帅造成伤害时施加，持续 %focusMarkDurationSec% 秒。目标承受伤害 +%focusMarkAmpPct%%，友军优先攻击该目标。每 %focusMarkIntervalSec% 秒至多标记 1 个目标，可驱散。", "vars_from": "BALANCE:combat"}
+{"key": "DOTA_Tooltip_modifier_ot_banished", "val": "放逐"}
+{"key": "DOTA_Tooltip_modifier_ot_banished_Description", "val": "已移出战场。"}
+{"key": "DOTA_Tooltip_modifier_ot_mirror_tether", "val": "折光分身"}
+{"key": "DOTA_Tooltip_modifier_ot_mirror_tether_Description", "vars_from": "EDICT:ASTRAL_PRISM", "val": "分身与本体间有灼烧光束。%shatterWindowSec% 秒内击破全部分身，本体眩晕并易伤。"}
+{"key": "DOTA_Tooltip_modifier_ot_iron_bulwark_Description", "vars_from": "EDICT:IRON_BULWARK", "val": "层数为剩余重甲。护甲 +%bonusArmor%；主帅普攻、技能与主动装备（%itemWindowSec% 秒内伤敌）各破 1 层，破满 %plates% 层、普攻 %soloAttacks% 次或护甲低于 %shatterArmorBelow% 破甲。"}
+{"key": "DOTA_Tooltip_modifier_ot_mirror_shield", "val": "折光守护"}
+{"key": "DOTA_Tooltip_modifier_ot_mirror_shield_Description", "vars_from": "EDICT:ASTRAL_PRISM", "val": "击破全部分身可使本体易伤。"}
+{"key": "DOTA_Tooltip_modifier_ot_universal_reapers_scythe", "val": "死神镰刀"}
+{"key": "DOTA_Tooltip_modifier_ot_universal_reapers_scythe_Description", "val": "眩晕结束时按已损生命造成魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_universal_shield_crash_barrier", "val": "甲盾冲击 · 护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_universal_shield_crash_barrier_Description", "val": "抵挡各种类型的伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_universal_resonant_pulse_barrier", "val": "共鸣脉冲 · 物理护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_universal_resonant_pulse_barrier_Description", "val": "吸收物理伤害。"}
+{"key": "npc_ot_omg_phantom_actor", "val": "技能幻影"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_cheese_shield_blessing", "val": "奶酪护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_cheese_shield_blessing_Description", "val": "吸收各种类型的伤害。上限随最大法力提高，脱战后恢复。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_devils_bargain_blessing", "val": "恶魔契约"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_devils_bargain_blessing_Description", "vars_from": "item_ot_tw_devils_bargain_blessing", "val": "出售装备返还 %sell_back_pct%% 金币。战斗中承受的伤害提高。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_investor_blessing", "val": "投资家契约"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_investor_blessing_Description", "val": "每轮计息后，获得基础分红和按当前余额计算的额外金币。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_seed_of_growth_blessing", "val": "成长之种"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_seed_of_growth_blessing_Description", "val": "随等级提高全属性。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sheepstick_hex_break", "val": "邪恶镰刀 · 妖术"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sheepstick_hex_break_Description", "vars_from": "item_sheepstick", "val": "变羊并受破坏，移速固定为 %passive_hex_movespeed%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sheepstick_hex_cd", "val": "邪恶镰刀 · 冷却"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sheepstick_hex_cd_Description", "val": "被动妖术暂不可用。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_mjollnir_burst_slow", "val": "雷神之锤 · 雷爆"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_mjollnir_burst_slow_Description", "val": "移动速度和攻击速度降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crimson_symmetry_barrier", "val": "赤红甲 · 物理护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_crimson_symmetry_barrier_Description", "val": "吸收物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_daedalus_whirlwind", "val": "旋风连射"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_daedalus_whirlwind_Description", "vars_from": "item_ot_tw_greater_crit", "val": "每秒自动射出 %whirlwind_aps% 支箭，每支造成攻击力 %whirlwind_dmg_pct%% 的伤害。击杀延长 %whirlwind_kill_ext% 秒。"}
+{"key": "DOTA_Tooltip_modifier_ot_item_spoons_stash", "val": "斯布恩的秘藏"}
+{"key": "DOTA_Tooltip_modifier_ot_item_spoons_stash_Description", "vars_from": "item_ot_spoons_stash", "val": "%supply_window% 秒内从背包和其他装备槽各使用 1 件不同名主动装备，恢复 %supply_hp_pct%% 已损生命与 %supply_mana_pct%% 已损法力（开关装备不计）。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_time_zone_effect", "val": "时间魔方 · 结界"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_time_zone_effect_Description", "val": "移速、攻速、施法、转身与弹道速度下降。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_combustion_overheat", "val": "爆燃纹章 · 过热"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_combustion_overheat_Description", "val": "累计受伤达阈值时，对周围敌人造成魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_magic_bottle_buff", "val": "奥术魔瓶 · 施法恢复"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_magic_bottle_buff_Description", "vars_from": "item_ot_tw_magic_bottle", "val": "施放英雄技能恢复 %cast_heal_missing_pct%% 已损生命，返还 %cast_mana_refund_pct%% 法力消耗。"}
+{"key": "DOTA_Tooltip_modifier_ot_commander_rebirth", "val": "不朽之守护 · 重生保护"}
+{"key": "DOTA_Tooltip_modifier_ot_commander_rebirth_Description", "val": "免疫伤害和负面效果。"}
+{"key": "DOTA_Tooltip_modifier_ot_helm_wraith", "val": "冥魂续战"}
+{"key": "DOTA_Tooltip_modifier_ot_helm_wraith_Description", "vars_from": "item_helm_of_the_undying", "val": "生命至少保留 1 点，无视碰撞；%kill_radius% 码内每阵亡一名敌方英雄或首领延长 %bonus_kill_duration% 秒，结束时阵亡。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_assault_kill_stacks", "val": "强袭胸甲 · 击杀附伤"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_assault_kill_stacks_Description", "val": "普攻附加物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_desolator_kill_stacks", "val": "黯灭 · 击杀减甲"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_desolator_kill_stacks_Description", "val": "普攻降低目标护甲。每层减 %kill_armor_shred_per_stack% 点，上限 %kill_armor_shred_max% 点。卸下后保留层数，效果暂停。", "vars_from": "item_desolator"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_desolator_corrupt_bonus", "val": "黯灭 · 额外减甲"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_desolator_corrupt_bonus_Description", "val": "额外减甲受器威和击杀层数影响。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_devastator_mres_bonus", "val": "圣斧 · 减魔抗"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_devastator_mres_bonus_Description", "val": "魔抗降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_vladmir_kill_stacks", "val": "弗拉迪米尔 · 击杀蓄能"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_vladmir_kill_stacks_Description", "val": "施法时恢复一部分已损生命。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_ynk_kill_stacks", "val": "慧夜对剑 · 击杀蓄能"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_ynk_kill_stacks_Description", "val": "施法时恢复一部分已损法力。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_kns_kill_stacks", "val": "散慧对剑 · 击杀蓄能"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_kns_kill_stacks_Description", "val": "施法后返还一部分法力消耗。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_caster_rapier_passive", "val": "法术圣剑 · 技强"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_caster_rapier_passive_Description", "val": "提高技强。击杀英雄或首领可为普攻附加魔法伤害。阵亡掉落。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sabatons_passive", "val": "莫尔迪基安的护足 · 燃血"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sabatons_passive_Description", "vars_from": "item_ot_tw_berserkers_sabatons", "val": "生命恢复与治疗增强 +%hp_regen_amp%%，每秒恢复最大生命的 %missing_hp_regen_pct%%。普攻命中时结算燃血，每秒消耗出战时最大生命的 %sac_drain_max_hp_pct%%，被动消耗最多扣至 %sac_hp_floor_pct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sabatons_unholy", "val": "莫尔迪基安的护足 · 狂暴"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_sabatons_unholy_Description", "val": "可穿过单位。命中时附加 %unholy_bonus_damage% 点加本次燃血量 %burn_damage_pct%% 的物理伤害。若造成伤害，恢复 %unholy_heal% 点加燃血量 %burn_heal_pct%% 的生命。", "vars_from": "item_ot_tw_berserkers_sabatons"}
+{"key": "DOTA_Tooltip_ability_ot_omg_slot_placeholder", "val": "空技能槽"}
+{"key": "DOTA_Tooltip_ability_ot_omg_slot_placeholder_Description", "val": "战后可选新技能。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_astral_shield", "val": "护盾反震"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_astral_shield_Description", "val": "吸收伤害。被击破时对周围敌人平分已吸收的魔法伤害；驱散或到期不触发。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o02_savant", "val": "蓄能施法"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o02_savant_Description", "val": "已储存 1 次施法。下次施放立即返还 1 次施法机会，法力照常消耗。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o23_metronome", "val": "连招终结"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o23_metronome_Description", "val": "层数为连招进度。完成两步后施放本技能，从首落点向次落点追施一次。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o24_spellcrit", "val": "溢出储存"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o24_spellcrit_Description", "val": "已储存击杀溢出伤害，下次技能命中强敌时释放。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o17_blood_seal", "val": "扣血施印"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o17_blood_seal_Description", "val": "蓄存魔法伤害。施法或引导时立即引爆并沉默 1 秒。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o20_tachyonic", "val": "延迟爆发"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o20_tachyonic_Description", "val": "暂存持续伤害。第 3 次命中合并结算，到期或被驱散时余量转为纯粹伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o26_soulbind", "val": "出圈缠绕"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o26_soulbind_Description", "val": "离开命中点超 320 码将被缠绕 0.9 秒。可驱散。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o28_rime", "val": "叠霜碎冰 · 叠霜"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o28_rime_Description", "val": "移速降低，叠满 3 层时冻结。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o28_freeze", "val": "叠霜碎冰 · 冻结"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o28_freeze_Description", "val": "无法行动。再次被该技能命中时碎冰，向周围敌人扩散冰霜。"}
+{"key": "DOTA_Tooltip_modifier_ot_moon_shard_blessing", "val": "银月之晶"}
+{"key": "DOTA_Tooltip_modifier_ot_moon_shard_blessing_Description", "val": "提高攻击速度和夜间视野。"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_mana_ward", "val": "法力护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_keystone_mana_ward_Description", "val": "消耗法力分担伤害，敌人阵亡时恢复法力。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_skadi_spell_frost", "val": "斯嘉蒂之眼 · 冰霜"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_skadi_spell_frost_Description", "val": "攻速、移速、治疗与吸血降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_silver_edge_vuln", "val": "白银之锋 · 易伤"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_silver_edge_vuln_Description", "val": "受到的伤害提高。"}
+{"key": "DOTA_Tooltip_modifier_ot_silver_edge_passive_break", "val": "白银之锋 · 破坏"}
+{"key": "DOTA_Tooltip_modifier_ot_silver_edge_passive_break_Description", "val": "被动技能失效，承受伤害增加。"}
+{"key": "DOTA_Tooltip_modifier_ot_skadi_ice_blast", "val": "斯嘉蒂之眼 · 冰爆"}
+{"key": "DOTA_Tooltip_modifier_ot_skadi_ice_blast_Description", "val": "生命恢复、治疗与吸血降低，持续受到魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_mkb_mres_shred", "val": "金箍棒 · 减魔抗"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_mkb_mres_shred_Description", "val": "按比例降低正魔抗。再次触发刷新持续时间。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_gleipnir_link", "val": "缚灵索 · 风暴雷链"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_gleipnir_link_Description", "val": "雷云连接期间可能受到连环闪电。其他连接目标阵亡时，按其最大生命受到魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_pipe_symmetry_barrier", "val": "洞察烟斗 · 魔法护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_pipe_symmetry_barrier_Description", "val": "吸收魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_starforge_burn", "val": "锻星炉 · 灼烧"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_starforge_burn_Description", "val": "移动速度降低，持续受到魔法伤害。仅陨星命中时降低状态抗性。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_mom_as_steal", "val": "疯狂面具 · 狂怒"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_mom_as_steal_Description", "val": "获得从目标身上窃取的攻速。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_mom_as_debuff", "val": "疯狂面具 · 减攻速"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_mom_as_debuff_Description", "val": "攻击速度被窃取。"}
+{"key": "DOTA_Tooltip_modifier_ot_vanguard_fervor", "val": "先攻刃 · 连击增伤"}
+{"key": "DOTA_Tooltip_modifier_ot_vanguard_fervor_Description", "val": "连续攻击同一目标时，普攻附加基于攻击力的物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_commander_aegis", "val": "不朽之守护 · 复活"}
+{"key": "DOTA_Tooltip_modifier_ot_commander_aegis_Description", "vars_from": "BALANCE:aegis", "val": "初始 %startingCharges% 层。阵亡消耗 1 层，强驱散并回满生命和法力。重生保护 %protectionSeconds% 秒，消耗前每层延长 %protectionPerChargePct%%，最多延长 %protectionCapPct%%，受器威影响。通关且本轮未消耗时获得 %cleanRoundCharges% 层。无层数时阵亡则本局结束。"}
+{"key": "DOTA_Tooltip_modifier_ot_harpoon_echo_slow", "val": "鱼叉 · 减速"}
+{"key": "DOTA_Tooltip_modifier_ot_harpoon_echo_slow_Description", "val": "受鱼叉幻影追击，移速大幅降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_bfury_frenzy", "val": "狂战斧 · 剑气"}
+{"key": "DOTA_Tooltip_modifier_ot_bfury_frenzy_Description", "val": "下次普攻附加物理伤害。"}
+{"key": "npc_ot_omg_vfx_carrier", "val": "特效载体"}
+{"key": "DOTA_Tooltip_ability_snapfire_boomstick_Description", "val": "目标越近，伤害越高。%distance_threshold_max% 码内开始增伤，%distance_threshold_min% 码内达上限 %damage_amp_max%%%。"}
+{"key": "DOTA_Tooltip_ability_ancient_apparition_bone_chill_movement_slow_pct", "val": ""}
+{"key": "DOTA_Tooltip_ability_omniknight_degen_aura_max_stacks", "val": ""}
+{"key": "DOTA_Tooltip_ability_riki_innate_backstab_bonus_xp_kill", "val": ""}
+{"key": "DOTA_Tooltip_ability_riki_innate_backstab_bonus_xp_assist", "val": ""}
+{"key": "DOTA_Tooltip_ability_riki_innate_backstab_bonus_xp_assist_other", "val": ""}
+{"key": "DOTA_Tooltip_ability_snapfire_boomstick_damage_amp_min", "val": ""}
+{"key": "DOTA_Tooltip_ability_dazzle_innate_weave_Shard_Description", "val": ""}
+{"key": "DOTA_Tooltip_Ability_venomancer_poison_sting_Shard_description", "val": ""}
+{"key": "DOTA_Tooltip_ability_silencer_brain_drain_shard_Description", "val": ""}
+{"key": "DOTA_Tooltip_modifier_silencer_brain_drain_Description", "val": "对沉默目标增伤，受到该目标的伤害降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o30_guillotine", "val": "击杀传印"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o30_guillotine_Description", "val": "继承了阵亡敌人的印记，优先承受储存的溢出伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o32_carapace", "val": "施法护壳"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o32_carapace_Description", "val": "挡下 1 次达到最大生命 3.5%% 的敌方伤害，施法结束消失。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o07_link", "val": "落点连线"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o07_link_Description", "val": "6 秒内施放另一技能完成连线，伤害沿线敌人。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o31_charge", "val": "驱散回收"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o31_charge_Description", "val": "已存 1 次弱驱散，下次支援技能净化友军，或抵消 1 次扣血施印消耗。"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o33_snare_root", "val": "路线封锁"}
+{"key": "DOTA_Tooltip_modifier_ot_mutator_o33_snare_root_Description", "val": "穿越封锁线被缠绕，无法移动。"}
+{"key": "DOTA_Tooltip_modifier_ot_mirage_reflection_fx", "val": "主帅镜像"}
+{"key": "DOTA_Tooltip_modifier_ot_mirage_reflection_fx_Description", "val": "继承主帅的装备、锻体和技能，携带预告的镜像改造。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_thaumaturgy_weave", "val": "交替施法"}
+{"key": "DOTA_Tooltip_ability_ot_innate_thaumaturgy_weave_Description", "val": "%weave_duration% 秒内接连施放两种不同主动技能，返还后者 %mana_refund_pct%%% 法力消耗，前者冷却缩短 %cd_shave_sec% 秒。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_thaumaturgy_weave_weave_duration", "val": "连施时限："}
+{"key": "DOTA_Tooltip_ability_ot_innate_thaumaturgy_weave_cd_shave_sec", "val": "前一技能冷却缩短："}
+{"key": "DOTA_Tooltip_ability_ot_innate_thaumaturgy_weave_mana_refund_pct", "val": "%法力返还："}
+{"key": "DOTA_Tooltip_ability_ot_innate_murmurwood_echo", "val": "连施刷新"}
+{"key": "DOTA_Tooltip_ability_ot_innate_murmurwood_echo_Description", "val": "每施放 %casts_required% 次主动技能（物品与开关不计），弱驱散自身并刷新剩余冷却最长的基础技能（Q/W/E/D）；若均已就绪，缩短冷却最长的终极技能（R/F）剩余冷却 %ult_cd_shave_pct%%%。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_murmurwood_echo_casts_required", "val": "所需施法次数："}
+{"key": "DOTA_Tooltip_ability_ot_innate_murmurwood_echo_ult_cd_shave_pct", "val": "%终极技能冷却缩短："}
+{"key": "DOTA_Tooltip_ability_ot_innate_soul_eater_rite", "val": "收魂追击"}
+{"key": "DOTA_Tooltip_ability_ot_innate_soul_eater_rite_Description", "val": "敌人阵亡留下 %soul_duration% 秒残魂。攻击命中或击杀敌人时收割 %move_harvest_radius% 码内残魂，施放主动技能时收割 %cast_harvest_radius% 码内残魂，向 %wight_radius% 码内敌人射出至多 4 枚魂箭，每枚造成主属性 %wight_stat_dmg_pct%%% 魔法伤害。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_soul_eater_rite_soul_duration", "val": "残魂时长："}
+{"key": "DOTA_Tooltip_ability_ot_innate_soul_eater_rite_cast_harvest_radius", "val": "施法收割范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_soul_eater_rite_move_harvest_radius", "val": "攻击/击杀收割范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_soul_eater_rite_wight_stat_dmg_pct", "val": "%魂箭伤害系数："}
+{"key": "DOTA_Tooltip_ability_ot_innate_soul_eater_rite_wight_radius", "val": "索敌范围："}
+{"key": "DOTA_Tooltip_modifier_ot_innate_thaumaturgy_primed", "val": "交替施法 · 就绪"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_thaumaturgy_primed_Description", "val": "施放另一主动技能可返还法力消耗，并缩短前一技能冷却。"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_murmurwood_echo", "val": "连施刷新"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_murmurwood_echo_Description", "val": "层数为主动施法次数。满层时弱驱散自身并刷新冷却最长的基础技能（Q/W/E/D），或缩短终极技能（R/F）冷却。"}
+{"key": "DOTA_Tooltip_modifier_ot_oh_doom_lvl_pain_curse", "val": "等级？痛苦 · 火柱诅咒"}
+{"key": "DOTA_Tooltip_modifier_ot_oh_doom_lvl_pain_curse_Description", "val": "受到末日使者诅咒，到期后在原地爆发火柱，按期间承受来自末日使者的伤害对周围敌人造成魔法伤害。"}
+{"key": "DOTA_Tooltip_ability_tusk_bitter_chill_Description", "val": "被动降低 %radius% 码内所有敌人的攻击速度（普通小兵效果减半）。"}
+{"key": "DOTA_Tooltip_modifier_ot_oh_tusk_chill_debuff", "val": "严寒"}
+{"key": "DOTA_Tooltip_modifier_ot_oh_tusk_chill_debuff_Description", "val": "攻击速度降低 %dMODIFIER_PROPERTY_TOOLTIP% 点。"}
+{"key": "DOTA_Tooltip_ability_sniper_keen_scope_bonus_damage_for_range", "val": "每 100 码额外伤害："}
+{"key": "DOTA_Tooltip_ability_ot_innate_overheat_detonation", "val": "过热爆裂"}
+{"key": "DOTA_Tooltip_ability_ot_innate_overheat_detonation_Description", "val": "敌人每累计承受你 %damage_threshold% 点技能伤害，在周围 %aoe_radius% 码引发爆裂，造成 %detonation_damage% 点魔法伤害。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_overheat_detonation_damage_threshold", "val": "触发伤害阈值："}
+{"key": "DOTA_Tooltip_ability_ot_innate_overheat_detonation_aoe_radius", "val": "爆裂范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_overheat_detonation_detonation_damage", "val": "爆裂魔法伤害："}
+{"key": "DOTA_Tooltip_ability_ot_innate_battle_crescendo", "val": "连斩震击"}
+{"key": "DOTA_Tooltip_ability_ot_innate_battle_crescendo_Description", "val": "每第 %hits_required% 次普攻释放 %cleave_radius% 码震击斩，造成攻击力 %attack_dmg_pct%%% 物理伤害并眩晕 %ministun_duration% 秒（冷却 %icd% 秒）。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_battle_crescendo_hits_required", "val": "触发普攻次数："}
+{"key": "DOTA_Tooltip_ability_ot_innate_battle_crescendo_cleave_radius", "val": "震击范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_battle_crescendo_attack_dmg_pct", "val": "%攻击力伤害："}
+{"key": "DOTA_Tooltip_ability_ot_innate_battle_crescendo_ministun_duration", "val": "眩晕时长："}
+{"key": "DOTA_Tooltip_ability_ot_innate_battle_crescendo_icd", "val": "内置冷却："}
+{"key": "DOTA_Tooltip_modifier_ot_innate_battle_crescendo", "val": "连斩震击"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_battle_crescendo_Description", "val": "层数为累计普攻次数。满层后下次普攻释放范围震击斩并眩晕。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation", "val": "承伤震击"}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation_Description", "val": "战斗中每承受 %hp_threshold_pct%%% 最大生命伤害，震击 %shock_radius% 码造成 %max_hp_dmg_pct%%% 最大生命物理伤害，降移速 %slow_move_pct%%%、攻速 %slow_attack%，持续 %slow_duration% 秒（冷却 %icd% 秒）。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation_hp_threshold_pct", "val": "%承伤阈值："}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation_shock_radius", "val": "震击范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation_max_hp_dmg_pct", "val": "%最大生命伤害："}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation_slow_move_pct", "val": "%移速降低："}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation_slow_attack", "val": "攻速降低："}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation_slow_duration", "val": "减速时长："}
+{"key": "DOTA_Tooltip_ability_ot_innate_iron_retaliation_icd", "val": "内置冷却："}
+{"key": "DOTA_Tooltip_modifier_ot_innate_iron_retaliation_slow", "val": "承伤震击 · 减速"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_iron_retaliation_slow_Description", "val": "移动速度与攻击速度降低。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_spellblade_surge", "val": "魔刃溅射"}
+{"key": "DOTA_Tooltip_ability_ot_innate_spellblade_surge_Description", "val": "施放主动技能后 %buff_duration% 秒内，下次普攻溅射 %splash_radius% 码，造成主属性 %stat_dmg_pct%%% 魔法伤害并减甲 %armor_reduction% 点，持续 %debuff_duration% 秒（冷却 %icd% 秒）。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_spellblade_surge_buff_duration", "val": "充能时长："}
+{"key": "DOTA_Tooltip_ability_ot_innate_spellblade_surge_splash_radius", "val": "溅射范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_spellblade_surge_stat_dmg_pct", "val": "%主属性伤害："}
+{"key": "DOTA_Tooltip_ability_ot_innate_spellblade_surge_armor_reduction", "val": "护甲降低："}
+{"key": "DOTA_Tooltip_ability_ot_innate_spellblade_surge_debuff_duration", "val": "减甲时长："}
+{"key": "DOTA_Tooltip_ability_ot_innate_spellblade_surge_icd", "val": "内置冷却："}
+{"key": "DOTA_Tooltip_modifier_ot_innate_spellblade_surge_buff", "val": "魔刃溅射 · 充能"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_spellblade_surge_buff_Description", "val": "下次普攻触发范围魔法溅射并减甲。"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_spellblade_surge_debuff", "val": "魔刃溅射 · 减甲"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_spellblade_surge_debuff_Description", "val": "护甲降低。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_ricochet_barrage", "val": "弹射齐射"}
+{"key": "DOTA_Tooltip_ability_ot_innate_ricochet_barrage_Description", "val": "每第 %hits_required% 次普攻命中时，弹射至 %bounce_radius% 码内至多 %max_targets% 名其他敌人，造成原攻击伤害 %bounce_dmg_pct%%% 物理伤害（不触发攻击特效）。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_ricochet_barrage_hits_required", "val": "触发普攻次数："}
+{"key": "DOTA_Tooltip_ability_ot_innate_ricochet_barrage_bounce_radius", "val": "弹射范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_ricochet_barrage_max_targets", "val": "最大弹射目标："}
+{"key": "DOTA_Tooltip_ability_ot_innate_ricochet_barrage_bounce_dmg_pct", "val": "%弹射伤害："}
+{"key": "DOTA_Tooltip_modifier_ot_innate_ricochet_barrage", "val": "弹射齐射"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_ricochet_barrage_Description", "val": "层数为累计普攻次数。满层后下次普攻向周围敌人弹射。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_pack_resonance", "val": "群攻破甲"}
+{"key": "DOTA_Tooltip_ability_ot_innate_pack_resonance_Description", "val": "主帅、召唤物与幻象合攻同一敌人满 %hits_required% 次时引爆 %burst_radius% 码，造成主属性 %stat_dmg_pct%%% 物理伤害并减甲 %armor_reduction% 点，持续 %debuff_duration% 秒（单目标冷却 %target_icd% 秒）。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_pack_resonance_hits_required", "val": "引爆普攻次数："}
+{"key": "DOTA_Tooltip_ability_ot_innate_pack_resonance_burst_radius", "val": "引爆范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_pack_resonance_stat_dmg_pct", "val": "%主属性伤害："}
+{"key": "DOTA_Tooltip_ability_ot_innate_pack_resonance_armor_reduction", "val": "护甲降低："}
+{"key": "DOTA_Tooltip_ability_ot_innate_pack_resonance_debuff_duration", "val": "减甲时长："}
+{"key": "DOTA_Tooltip_ability_ot_innate_pack_resonance_target_icd", "val": "单目标冷却："}
+{"key": "DOTA_Tooltip_modifier_ot_innate_pack_resonance_debuff", "val": "群攻破甲 · 减甲"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_pack_resonance_debuff_Description", "val": "护甲降低。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_execution_mark", "val": "残血处决"}
+{"key": "DOTA_Tooltip_ability_ot_innate_execution_mark_Description", "val": "攻击生命低于 %hp_threshold_pct%%% 的敌人标记 %mark_duration% 秒，使其受主帅及召唤物伤害 +%bonus_dmg_pct%%%。击杀使冷却中基础技能缩短 %kill_cd_shave% 秒（冷却 %kill_icd% 秒）。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_execution_mark_hp_threshold_pct", "val": "%标记生命阈值："}
+{"key": "DOTA_Tooltip_ability_ot_innate_execution_mark_mark_duration", "val": "标记时长："}
+{"key": "DOTA_Tooltip_ability_ot_innate_execution_mark_bonus_dmg_pct", "val": "%对标记增伤："}
+{"key": "DOTA_Tooltip_ability_ot_innate_execution_mark_kill_cd_shave", "val": "击杀减基础冷却："}
+{"key": "DOTA_Tooltip_ability_ot_innate_execution_mark_kill_icd", "val": "击杀冷却间隔："}
+{"key": "DOTA_Tooltip_modifier_ot_innate_execution_mark_debuff", "val": "残血处决 · 标记"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_execution_mark_debuff_Description", "val": "承受标记施加者及其召唤物的伤害提高。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption", "val": "破阵内爆"}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption_Description", "val": "技能命中叠加破防（每层护甲 -%armor_per_stack%、魔抗 -%mr_per_stack_pct%%%，持续 %stack_duration% 秒，单目标间隔 %stack_icd% 秒）。满 %max_stacks% 层引发 %burst_radius% 码内爆，造成主属性 %stat_dmg_pct%%% 魔法伤害并清层。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption_armor_per_stack", "val": "每层护甲降低："}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption_mr_per_stack_pct", "val": "%每层魔抗降低："}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption_stack_duration", "val": "印记时长："}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption_max_stacks", "val": "引爆层数："}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption_stack_icd", "val": "叠层间隔："}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption_burst_radius", "val": "内爆范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_vanguard_disruption_stat_dmg_pct", "val": "%主属性内爆伤害："}
+{"key": "DOTA_Tooltip_modifier_ot_innate_vanguard_disruption_debuff", "val": "破阵内爆 · 破防"}
+{"key": "DOTA_Tooltip_modifier_ot_innate_vanguard_disruption_debuff_Description", "val": "护甲与魔抗降低，叠满后引发魔法内爆。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_solar_pulse", "val": "圣光脉冲"}
+{"key": "DOTA_Tooltip_ability_ot_innate_solar_pulse_Description", "val": "施放主动技能释放 %pulse_radius% 码圣光脉冲，按施法者自身最大生命的 %max_hp_pct%%% 治疗自身与友军，并对敌人造成等额魔法伤害（冷却 %icd% 秒）。"}
+{"key": "DOTA_Tooltip_ability_ot_innate_solar_pulse_pulse_radius", "val": "脉冲范围："}
+{"key": "DOTA_Tooltip_ability_ot_innate_solar_pulse_max_hp_pct", "val": "%自身最大生命治疗与伤害："}
+{"key": "DOTA_Tooltip_ability_ot_innate_solar_pulse_icd", "val": "内置冷却："}
+{"key": "DOTA_Tooltip_modifier_ot_tw_reality_hourglass_escrow", "val": "时空沙漏 · 暂存"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_reality_hourglass_escrow_Description", "val": "层数为暂存伤害。保护期间每次主动施法可减少结算伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_reality_hourglass_settle", "val": "时空沙漏 · 结算"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_reality_hourglass_settle_Description", "val": "倒计时结束时一次扣除层数所示的生命，至少保留 1 点。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_triumvirate_stance", "val": "三态战印"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_triumvirate_stance_Description", "val": "牛头人造成物理伤害，暗影精灵治疗并提供护盾，巨龙造成魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_triumvirate_shield", "val": "三态战印 · 护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_triumvirate_shield_Description", "val": "暗影精灵的护盾吸收各类伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_triumvirate_drain", "val": "三态战印 · 削弱"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_triumvirate_drain_Description", "val": "随战印姿态降低攻击力或技强，或提高受到的伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_triumvirate_mastery", "val": "三态战印 · 切换"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_triumvirate_mastery_Description", "val": "每层使本轮战印的伤害、治疗和护盾提高 %payload_pct_per_swap%%。", "vars_from": "item_ot_tw_triumvirate_seal"}
+{"key": "DOTA_Tooltip_modifier_ot_edict_shatter_prop", "val": "易碎机关"}
+{"key": "DOTA_Tooltip_modifier_ot_edict_shatter_prop_Description", "val": "主帅用普攻、技能命中指定次数可击碎机关，触发反制。"}
+{"key": "DOTA_Tooltip_modifier_ot_prismatic_shattered", "val": "甲壳碎裂"}
+{"key": "DOTA_Tooltip_modifier_ot_prismatic_shattered_Description", "vars_from": "EDICT:PRISMATIC_CARAPACE", "val": "承受伤害 +%shatterVulnPct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_iron_bulwark_exposed", "val": "重甲破裂"}
+{"key": "DOTA_Tooltip_modifier_ot_iron_bulwark_exposed_Description", "vars_from": "EDICT:IRON_BULWARK", "val": "护甲 -%exposedArmorPenalty%，持续 %exposedDurSec% 秒。"}
+{"key": "DOTA_Tooltip_modifier_ot_void_rupture_blast", "val": "晶核蓄力"}
+{"key": "DOTA_Tooltip_modifier_ot_void_rupture_blast_Description", "vars_from": "EDICT:VOID_RUPTURE", "val": "%delaySec% 秒后引爆，攻击 %corePips% 次可提前引爆。对 %radius% 码内敌我双方造成魔法伤害，敌人另眩晕 %enemyStunSec% 秒。"}
+{"key": "DOTA_Tooltip_modifier_ot_arcane_overload", "val": "法伤抑制 · 过载"}
+{"key": "DOTA_Tooltip_modifier_ot_arcane_overload_Description", "vars_from": "EDICT:ARCANE_DAMPEN", "val": "魔法减伤失效，承受魔法伤害 +%overloadMagicVulnPct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_vampiric_Description", "vars_from": "EDICT:VAMPIRIC", "val": "层数为夺回治疗还需命中的普攻次数。%claimSec% 秒内连击该敌 %claimHits% 次即可夺回（换目标重计，受击不续时，破坏暂停储存）。"}
+{"key": "DOTA_Tooltip_modifier_ot_phase_burnout", "val": "相位过载"}
+{"key": "DOTA_Tooltip_modifier_ot_phase_burnout_Description", "vars_from": "EDICT:PHASE_AEGIS", "val": "破盾后被缠绕，承受伤害 +%burnoutVulnPct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_bullcharge_motion", "val": "蛮冲"}
+{"key": "DOTA_Tooltip_modifier_ot_bullcharge_motion_Description", "vars_from": "EDICT:METEOR_BULLCHARGE", "val": "撞击造成 %baseDamage% 加目标最大生命 %victimMaxHpPct%% 的物理伤害并击退。"}
+{"key": "DOTA_Tooltip_modifier_ot_bullcharge_exposed", "val": "冲锋失衡"}
+{"key": "DOTA_Tooltip_modifier_ot_bullcharge_exposed_Description", "vars_from": "EDICT:METEOR_BULLCHARGE", "val": "扑空或撞墙后眩晕，承受伤害 +%crashVulnPct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_mirror_exposed", "val": "折光破防"}
+{"key": "DOTA_Tooltip_modifier_ot_mirror_exposed_Description", "vars_from": "EDICT:ASTRAL_PRISM", "val": "分身已破，承受伤害 +%exposedVulnPct%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_glacial_skate", "val": "冰面滑行"}
+{"key": "DOTA_Tooltip_modifier_ot_glacial_skate_Description", "vars_from": "EDICT:GLACIAL_DRIFT", "val": "滑速 %minGlideSpeed% 至 %maxGlideSpeed%，侧移加速、反向急停，可攻击施法。正撞墙受物伤并晕；滑速达 %evasionSpeedThresh% 可越冰径并掠敌破防。"}
+{"key": "DOTA_Tooltip_modifier_ot_glacial_shattered", "val": "寒霜碎裂"}
+{"key": "DOTA_Tooltip_modifier_ot_glacial_shattered_Description", "vars_from": "EDICT:GLACIAL_DRIFT", "val": "寒霜减伤 %carrierFrostDrPct%% 暂时失效。"}
+{"key": "DOTA_Tooltip_modifier_ot_glacial_ice_path_frozen", "val": "冰封路径 · 冻结"}
+{"key": "DOTA_Tooltip_modifier_ot_glacial_ice_path_frozen_Description", "vars_from": "EDICT:GLACIAL_DRIFT", "val": "低速触冰，冻结期间无法行动。滑速达到 %evasionSpeedThresh% 可安全越过。"}
+{"key": "DOTA_Tooltip_modifier_ot_blood_debt_debuff", "val": "血债"}
+{"key": "DOTA_Tooltip_modifier_ot_blood_debt_debuff_Description", "vars_from": "EDICT:BLOOD_LEDGER", "val": "分期流失生命。集中攻击持有者或击碎鲜血圣杯，可将未结血债转为等额护盾。"}
+{"key": "DOTA_Tooltip_modifier_ot_blood_debt_barrier", "val": "血债护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_blood_debt_barrier_Description", "vars_from": "EDICT:BLOOD_LEDGER", "val": "未结血债转为全伤害护盾。"}
+{"key": "DOTA_Tooltip_modifier_ot_gravity_drift", "val": "轨道滑步"}
+{"key": "DOTA_Tooltip_modifier_ot_gravity_drift_Description", "vars_from": "EDICT:GRAVITY_SINGULARITY", "val": "沿漩涡切线移动时可穿过单位。"}
+{"key": "DOTA_Tooltip_modifier_ot_gravity_sheared", "val": "漩涡削抗"}
+{"key": "DOTA_Tooltip_modifier_ot_gravity_sheared_Description", "vars_from": "EDICT:GRAVITY_SINGULARITY", "val": "护甲 -%shearArmorPct%%，魔抗 -%shearMrPenalty%%。"}
+{"key": "DOTA_Tooltip_modifier_ot_cryo_chill", "val": "寒霜"}
+{"key": "DOTA_Tooltip_modifier_ot_cryo_chill_Description", "vars_from": "EDICT:CRYO_BRAND", "val": "每层移速 -%msSlowPerStackPct%%，攻速 -%asSlowPerStack%。满 %stacksToFreeze% 层冻结。可驱散。"}
+{"key": "DOTA_Tooltip_modifier_ot_cryo_frozen", "val": "冻结"}
+{"key": "DOTA_Tooltip_modifier_ot_cryo_frozen_Description", "vars_from": "EDICT:CRYO_BRAND", "val": "无法行动。解冻后免疫冻结 %thawImmuneSec% 秒。"}
+{"key": "DOTA_Tooltip_modifier_ot_cryo_thaw_surge", "val": "抗冻"}
+{"key": "DOTA_Tooltip_modifier_ot_cryo_thaw_surge_Description", "vars_from": "EDICT:CRYO_BRAND", "val": "%thawImmuneSec% 秒内免疫冻结。"}
+{"key": "DOTA_Tooltip_modifier_ot_static_backfire_stun", "val": "电容反噬"}
+{"key": "DOTA_Tooltip_modifier_ot_static_backfire_stun_Description", "vars_from": "EDICT:STATIC_CAPACITOR", "val": "蓄力被打断，受到反噬并眩晕。"}
+{"key": "DOTA_Tooltip_mod_ot_u_status_shield", "val": "护盾"}
+{"key": "DOTA_Tooltip_mod_ot_u_status_shield_Description", "vars_from": "UNIT_STATUS", "val": "护盾与易伤等量抵消。剩余护盾吸收伤害，每秒衰减 %shieldDecayPct%%，上限 %shieldCapacity% 点。"}
+{"key": "DOTA_Tooltip_mod_ot_u_status_injury", "val": "易伤"}
+{"key": "DOTA_Tooltip_mod_ot_u_status_injury_Description", "vars_from": "UNIT_STATUS", "val": "易伤与护盾等量抵消。易伤越高，受到的伤害越高，增幅上限为 %injuryMaxAmpPct%%。受伤时易伤减少 %injuryDecayPct%%，再减少 %injuryDecayFlat% 点，间隔 %injuryDecayInterval% 秒。"}
+{"key": "DOTA_Tooltip_mod_ot_u_status_fury", "val": "怒火"}
+{"key": "DOTA_Tooltip_mod_ot_u_status_fury_Description", "vars_from": "UNIT_STATUS", "val": "每层抵消 1 层寒霜。每秒失去 %stackDecayPct%% 层数（向上取整），再减 %stackDecayFlat% 层。"}
+{"key": "DOTA_Tooltip_mod_ot_u_status_ice", "val": "寒霜"}
+{"key": "DOTA_Tooltip_mod_ot_u_status_ice_Description", "vars_from": "UNIT_STATUS", "val": "降低攻速并提高受到的伤害。与怒火逐层抵消，每秒失去 %stackDecayPct%% 层数（向上取整），再减 %stackDecayFlat% 层。"}
+{"key": "DOTA_Tooltip_mod_ot_u_essence_shift_debuff", "val": "能量流失"}
+{"key": "DOTA_Tooltip_mod_ot_u_essence_shift_debuff_Description", "vars_from": "UNIT_STATUS", "val": "每层攻击力 -%essenceAttackLoss%，攻速 -%essenceSpeedLoss%，护甲 -%essenceArmorLoss%。最多 %essenceStackCap% 层。"}
+{"key": "DOTA_Tooltip_mod_ot_u_static_link_debuff", "val": "静电连接 · 削弱"}
+{"key": "DOTA_Tooltip_mod_ot_u_static_link_debuff_Description", "val": "静电连接持续削弱攻击力。"}
+{"key": "DOTA_Tooltip_mod_ot_u_aura_enemy_chill_debuff", "val": "寒焰压制"}
+{"key": "DOTA_Tooltip_mod_ot_u_aura_enemy_chill_debuff_Description", "val": "寒焰光环持续造成魔法伤害，降低移速和攻速。"}
+{"key": "DOTA_Tooltip_modifier_ot_ec_elite_visual", "val": "精英小兵"}
+{"key": "DOTA_Tooltip_modifier_ot_ec_elite_visual_Description", "val": "携带精英被动与词缀，可触发针对英雄的技能效果。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_guard", "val": "装备护盾"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_guard_Description", "val": "吸收各种类型的伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_strike", "val": "追击"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_strike_Description", "val": "下次普攻附加物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_speed", "val": "攻速变化"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_speed_Description", "val": "攻击速度暂时改变。"}
+{"key": "DOTA_Tooltip_modifier_ot_boss_nightmare_silence", "val": "梦魇沙漏 · 沉默"}
+{"key": "DOTA_Tooltip_modifier_ot_boss_nightmare_silence_Description", "val": "无法施放技能。可驱散。"}
+{"key": "DOTA_Tooltip_modifier_ot_riptide_shell_slow", "val": "回潮甲"}
+{"key": "DOTA_Tooltip_modifier_ot_riptide_shell_slow_Description", "val": "移动速度降低。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_move", "val": "移速变化"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_move_Description", "val": "移动速度暂时改变。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_attack", "val": "攻击力变化"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stat_attack_Description", "val": "攻击力暂时改变。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_polarity", "val": "交替格挡"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_polarity_Description", "val": "仅格挡与上次格挡类型不同的物理或魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stygian_desolator", "val": "追斩"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_stygian_desolator_Description", "val": "层数为连续命中次数。换目标或中断攻击时重置。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_travel_boots_2", "val": "长途奔袭"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_travel_boots_2_Description", "val": "下次普攻消耗全部层数，附加物理伤害并提高移速。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_orb_fuse", "val": "毁灭灵球 · 移动引爆"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_orb_fuse_Description", "val": "标记结束时对自身和周围单位造成魔法伤害。远离标记位置会提前引爆并增伤。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_skypiercer", "val": "破绽"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_skypiercer_Description", "val": "层数为缴械期间的命中次数。缴械结束时追加物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_cloak_of_flames", "val": "蓄热"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_cloak_of_flames_Description", "val": "受近距离普攻伤害时蓄热，蓄满后对周围敌人造成魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_wraith_pact", "val": "收魂"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_wraith_pact_Description", "val": "受伤时消耗 1 个灵魂，恢复生命和法力。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_penta_edged_sword", "val": "分刃"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_penta_edged_sword_Description", "val": "层数为普攻命中次数。蓄满后分散攻击，附近敌人越少，主目标受到的伤害越高。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_flayers_bota", "val": "猎杀"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_flayers_bota_Description", "val": "普攻命中敌方英雄或首领时消耗全部层数，附加物理伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_boss_menace_aura", "val": "首领威压"}
+{"key": "DOTA_Tooltip_modifier_ot_boss_menace_aura_Description", "val": "提高减速抗性和状态抗性。"}
+{"key": "DOTA_Tooltip_modifier_ot_boss_assassin_menace_aura", "val": "副首领威压"}
+{"key": "DOTA_Tooltip_modifier_ot_boss_assassin_menace_aura_Description", "val": "提高减速抗性和状态抗性。"}
+{"key": "DOTA_Tooltip_modifier_ot_universal_et_scepter_immunity", "val": "星体游魂 · 减益免疫"}
+{"key": "DOTA_Tooltip_modifier_ot_universal_et_scepter_immunity_Description", "val": "免疫减益，无法驱散。"}
+{"key": "DOTA_Tooltip_modifier_ot_caduceus_empower_slow", "val": "双蛇杖 · 减速"}
+{"key": "DOTA_Tooltip_modifier_ot_caduceus_empower_slow_Description", "val": "移动速度降低。"}
+{"key": "DOTA_Tooltip_ability_item_hood_of_defiance_barrier_block", "val": "魔法护盾："}
+{"key": "DOTA_Tooltip_ability_item_hood_of_defiance_barrier_duration", "val": "护盾持续时间："}
+{"key": "DOTA_Tooltip_ability_ot_ec_familiar_stone_dive", "val": "石像俯冲"}
+{"key": "DOTA_Tooltip_ability_ot_ec_familiar_stone_dive_Description", "val": "战斗中每 %dive_interval% 秒化为石像俯冲，对 %radius% 码内敌人造成 %slam_damage% 点魔法伤害并眩晕 %stun_duration% 秒。自身恢复 %self_heal_pct%%% 最大生命。"}
+{"key": "DOTA_Tooltip_ability_ot_ec_familiar_stone_dive_radius", "val": "范围："}
+{"key": "DOTA_Tooltip_ability_ot_ec_familiar_stone_dive_slam_damage", "val": "魔法伤害："}
+{"key": "DOTA_Tooltip_ability_ot_ec_familiar_stone_dive_stun_duration", "val": "眩晕时间："}
+{"key": "DOTA_Tooltip_ability_ot_ec_familiar_stone_dive_dive_interval", "val": "俯冲间隔："}
+{"key": "DOTA_Tooltip_ability_ot_ec_familiar_stone_dive_self_heal_pct", "val": "%最大生命恢复："}
+{"key": "DOTA_Tooltip_modifier_ot_ec_familiar_stone_dive", "val": "石像俯冲"}
+{"key": "DOTA_Tooltip_modifier_ot_ec_familiar_stone_dive_Description", "val": "定期俯冲，眩晕附近敌人并恢复生命。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_mind_breaker", "val": "沉默计数"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_mind_breaker_Description", "val": "层数为普攻命中未沉默敌人的次数。满层时沉默目标，命中已沉默的敌人可窃取法力。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_princes_knife", "val": "变蛙充能"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_princes_knife_Description", "val": "施放消耗法力的技能积累充能。满层后普攻可将未受妖术影响的敌人变蛙。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_mirror_shield", "val": "神镜盾 · 充能"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_mirror_shield_Description", "val": "普攻命中和施法积累充能。满层后抵挡下一个敌方指向性技能，并有几率反弹。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_maelstrom", "val": "蓄电"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_maelstrom_Description", "val": "连续普攻同一目标积累电荷。施放消耗法力的技能耗尽电荷，对该目标造成魔法伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_orb_of_venom_poison", "val": "淬毒之珠 · 淬毒"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_orb_of_venom_poison_Description", "val": "按层数持续受到魔法伤害，满层受击将引爆并减速，阵亡时向周围传毒。"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_javelin", "val": "贯甲"}
+{"key": "DOTA_Tooltip_modifier_ot_relic_javelin_Description", "val": "层数为累计普攻命中次数。蓄满后附加按目标正护甲计算的纯粹伤害。"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_hand_of_midas_surge", "val": "迈达斯之手 · 点金亢奋"}
+{"key": "DOTA_Tooltip_modifier_ot_tw_hand_of_midas_surge_Description", "vars_from": "item_ot_tw_hand_of_midas", "val": "攻速 +%surge_attack_speed%，护甲 +%surge_armor%，移速 +%surge_move_speed_pct%%。"}
+{"key": "npc_dota_beastmaster_thunderhide", "val": "雷肤兽"}
+{"key": "npc_dota_bex_cosmic_horror_lesser", "val": "寰宇幼魔"}
+{"key": "npc_dota_warlock_golem", "val": "地狱火"}
+{"key": "npc_dota_wraith_king_skeleton_warrior", "val": "骷髅兵"}
+{"key": "npc_dota_creep_goodguys_melee_upgraded", "val": "超级步兵"}
+{"key": "npc_dota_creep_goodguys_melee_upgraded_mega", "val": "巨型步兵"}
+{"key": "npc_dota_creep_goodguys_ranged_upgraded", "val": "超级法师"}
+{"key": "npc_dota_creep_goodguys_ranged_upgraded_mega", "val": "巨型法师"}
+{"key": "npc_dota_neutral_harpy_scout", "val": "鹰身女妖"}
+{"key": "npc_dota_neutral_kobold_taskmaster", "val": "大狗头人"}
+{"key": "npc_dota_neutral_kobold_tunneler", "val": "狗头人兵"}
+{"key": "npc_dota_neutral_satyr_trickster", "val": "放逐萨特"}
+{"key": "npc_dota_neutral_mud_golem_split_doom", "val": "碎土傀儡"}
+{"key": "npc_dota_hero_gyrocopter", "val": "直升机"}
+{"key": "npc_dota_hero_gyrocopter:n", "val": "直升机"}
+{"key": "DOTA_Tooltip_ability_visage_lurker_Description", "val": "只要自身没有受到伤害，技能冷却速度就会加快。<br><br>每 %stack_gain_time% 秒没有受到伤害就会获得一层叠加效果。每层叠加效果提供 %cooldown_speed_per_stack%%% 冷却速度加快，最多为 %max_stacks% 层。叠加效果会在受到任意伤害 %linger_duration% 秒后消失。"}
+{"key": "DOTA_Tooltip_ability_visage_lurker_Note2", "val": "影响自身所有技能的冷却时间，包括正在冷却的技能。"}

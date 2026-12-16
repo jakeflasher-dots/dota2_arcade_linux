@@ -1,0 +1,119 @@
+/* Two columns of quick explanations above the stat key. */
+.OtLegendGuideGrid {
+    width: 100%;
+    margin-bottom: 8px;
+    flow-children: down;
+}
+
+.OtLegendGuideRow {
+    width: 100%;
+    margin-bottom: 5px;
+    flow-children: right;
+}
+
+.OtLegendGuideCard {
+    width: fill-parent-flow(1.0);
+    margin-right: 8px;
+    padding: 6px 10px;
+    flow-children: down;
+    background-color: otSurfaceCardRest;
+    border-bottom: otBorderRuleMuted;
+    border-left: 2px solid otGoldBrass;
+    border-radius: otRadiusSharp;
+}
+
+.OtLegendGuideCard.CardRight {
+    margin-right: 0px;
+}
+
+.OtLegendGuideCard.CardTier {
+    border-left: 2px solid otGoldCoin;
+}
+
+.OtLegendGuideCard.CardCombat {
+    border-left: 2px solid #ECB88A;
+}
+
+.OtLegendGuideCard.CardArmory {
+    border-left: 2px solid #D2B6EC;
+}
+
+.OtLegendGuideCard.CardCombo {
+    border-left: 2px solid otChronoCyan;
+}
+
+.OtLegendGuideHdr {
+    width: 100%;
+    margin-bottom: 2px;
+    font-size: fs_legend_col_header;
+    font-weight: bold;
+    color: otTextPrimary;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtLegendGuideCard.CardTier .OtLegendGuideHdr {
+    color: otGoldCoin;
+}
+
+.OtLegendGuideCard.CardCombat .OtLegendGuideHdr {
+    color: #ECB88A;
+}
+
+.OtLegendGuideCard.CardArmory .OtLegendGuideHdr {
+    color: #D2B6EC;
+}
+
+.OtLegendGuideCard.CardCombo .OtLegendGuideHdr {
+    color: otChronoCyan;
+}
+
+.OtLegendGuideDesc {
+    width: 100%;
+    font-size: fs_legend_stat_item_label;
+    font-weight: normal;
+    line-height: 21px;
+    color: otTextBody;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtLegendTierScaleRow {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 5px 8px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceWell;
+    border-bottom: otBorderRuleMuted;
+    border-radius: otRadiusSharp;
+}
+
+.OtLegendTierScaleCap {
+    margin-right: 8px;
+    font-size: fs_legend_footer_caption;
+    font-weight: semi-bold;
+    color: otTextSecondary;
+    vertical-align: center;
+}
+
+.OtLegendTierSwatches {
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtLegendTierChip {
+    margin-right: 6px;
+    padding: 1px 7px 2px 7px;
+    border-radius: 0px;
+    background-color: otSurfaceCardRest;
+    font-size: fs_legend_footer_chip_text;
+    font-weight: semi-bold;
+    vertical-align: center;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtLegendTierChip.T1 { border-bottom: 3px solid otLipTier1; color: otTier1Color; }
+.OtLegendTierChip.T2 { border-bottom: 3px solid otLipTier2; color: otTier2Color; }
+.OtLegendTierChip.T3 { border-bottom: 3px solid otLipTier3; color: otTier3Color; }
+.OtLegendTierChip.T4 { border-bottom: 3px solid otLipTier4; color: otTier4Color; }
+.OtLegendTierChip.T5 { border-bottom: 3px solid otLipTier5; color: otTier5Color; }
+.OtLegendTierChip.T6 { border-bottom: 3px solid otLipTier6; color: otTier6Color; }

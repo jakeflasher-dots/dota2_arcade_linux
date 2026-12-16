@@ -1,0 +1,1926 @@
+/* Tavern Arena HUD. Interactive controls share a 756px boundary with the native HUD; click-through #OtSelectedEffects is hard-locked bottom-right (AGENTS.md §4). */
+
+@keyframes 'OtModalRise' {
+    0%   { opacity: 0.0; pre-transform-scale2d: 0.98; transform: translateY(5px); }
+    100% { opacity: 1.0; pre-transform-scale2d: 1.0;  transform: translateY(0px); }
+}
+
+.OtRoot {
+    width: 100%;
+    height: 100%;
+    font-family: defaultFont;
+}
+
+.OtVaultTopSpacer {
+    width: fill-parent-flow(1.0);
+}
+
+/* Shared 14px Forged Button Leaf Icon (e.g. `atelier_3a/refresh.png`) */
+.OtBtnIcon14 {
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    vertical-align: center;
+}
+
+/* Small actions use the same surface in the command bar and the drawers. */
+.OtSmallBtn.ButtonBevel {
+    min-width: 0px;
+    min-height: 0px;
+    height: 28px;
+    padding: 0px 8px;
+    margin-right: 4px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineSoft;
+    border-top: 1px solid otLineStrong;
+    border-radius: otRadiusBevel;
+    box-shadow: otShadowButton;
+    transition-property: background-color, border, transform;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtSmallBtn.ButtonBevel:not(.Disabled):hover {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtSmallBtn.ButtonBevel:not(.Disabled):active {
+    background-color: otSurfaceWell;
+    transform: translateY(1px);
+}
+
+.OtSmallBtn.ButtonBevel Label {
+    font-family: defaultFont;
+    font-size: fs_hud_top_small_btn_label;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    letter-spacing: 0px;
+    text-transform: none;
+    white-space: nowrap;
+    horizontal-align: center;
+    vertical-align: center;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtSmallBtn.ButtonBevel.Disabled {
+    background-color: #12100EF0;
+    border: 1px solid #292520;
+    box-shadow: none;
+}
+
+.OtSmallBtn.ButtonBevel.Disabled Label {
+    color: otTextDisabled;
+    text-shadow: none;
+}
+
+.OtSmallBtn.ButtonBevel.Disabled .OtBtnIcon14 {
+    opacity: 0.35;
+    saturation: 0.20;
+}
+
+.OtSmallBtn.ButtonBevel.Active {
+    background-color: otSurfaceCardSelect;
+    border: 1px solid otFocus;
+}
+
+.OtSmallBtn.ButtonBevel.Active Label {
+    color: otJadeBright;
+}
+
+.HeroStatsTopBtn.ButtonBevel Label {
+    color: #D6E4F0;
+}
+
+.HeroStatsTopBtn.ButtonBevel.Active {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#222E38), to(#121920));
+    border-top: 1px solid otChronoCyan;
+    border-left: 1px solid #649894;
+    border-right: 1px solid #223836;
+    border-bottom: 1px solid #121E1D;
+}
+
+.HeroStatsTopBtn.ButtonBevel.Active Label {
+    color: otGoldSpec;
+    font-weight: bold;
+}
+
+.OtForgeTopBtn.ButtonBevel.HasTokens {
+    background-color: #162E25;
+    border-color: otJadePri;
+}
+
+.OtForgeTopBtn.ButtonBevel.HasTokens Label {
+    color: otGoldSpec;
+}
+
+.OtBazaarTopBtn.ButtonBevel {
+    border-top-color: otGoldBrass;
+}
+
+.OtBazaarTopBtn.ButtonBevel Label {
+    color: otGoldPri;
+}
+
+.OtUtilBtn.ButtonBevel {
+    height: 28px;
+    padding: 0px 7px;
+    background-color: #101C24;
+    border: 1px solid otLineSoft;
+    box-shadow: none;
+}
+
+.OtUtilBtn.ButtonBevel Label {
+    font-weight: normal;
+    color: otTextBody;
+}
+
+.OtUtilBtn.ButtonBevel:hover Label {
+    color: otTextPrimary;
+}
+
+.OtSmallBtn.ButtonBevel.OtLegendBtn {
+    flow-children: right;
+    border-top: 1px solid otGoldDeep;
+}
+
+.OtSmallBtn.ButtonBevel.OtLegendBtn Label {
+    color: otGoldBrass;
+    font-weight: semi-bold;
+}
+
+.OtSmallBtn.ButtonBevel.OtLegendBtn:hover {
+    border-top: 1px solid otGoldPri;
+}
+
+.OtSmallBtn.ButtonBevel.OtLegendBtn:hover Label {
+    color: otGoldSpec;
+}
+
+.OtSmallBtn.ButtonBevel.OtLegendBtn:hover .OtLegendPillIcon {
+    wash-color: otGoldSpec;
+}
+
+#OtManualCmBtn.ButtonBevel {
+    min-width: 58px;
+    padding: 0px 7px;
+    margin-right: 0px;
+    border-top: 1px solid #595246;
+}
+
+#OtManualCmBtn.ButtonBevel Label {
+    color: otTextBody;
+}
+
+#OtManualCmBtn.ButtonBevel:hover Label {
+    color: otTextPrimary;
+}
+
+#OtManualCmBtn.ManualOn.ButtonBevel {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#1B3028), to(#101D18));
+    border-top: 1px solid otJadePri;
+    border-left: 1px solid #447A66;
+    border-right: 1px solid #1A332A;
+    border-bottom: 1px solid #10201A;
+}
+
+#OtManualCmBtn.ManualOn.ButtonBevel Label {
+    color: otJadeBright;
+    font-weight: semi-bold;
+}
+
+.OtPrepFightWrap {
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtPrimaryBtn.OtBattleBtn {
+    min-width: 68px;
+    height: 28px;
+    padding: 0px 10px;
+    margin-right: 4px;
+    vertical-align: center;
+    background-color: otActionFill;
+    border: 1px solid otGoldSpec;
+    border-radius: otRadiusBevel;
+    box-shadow: otShadowButton;
+    sound: "ui_rollover_micro";
+}
+
+.OtPrimaryBtn.OtBattleBtn.FightBtnCreep {
+    background-color: #1D352E;
+    border-color: otJadePri;
+}
+
+.OtPrimaryBtn.OtBattleBtn.FightBtnCreep Label {
+    color: otJadeBright;
+}
+
+.OtPrimaryBtn.OtBattleBtn.FightBtnCreep:hover {
+    background-color: #274A40;
+    border-color: otFocus;
+}
+
+.OtPrimaryBtn.OtBattleBtn.FightBtnHero {
+    background-color: #243146;
+    border-color: #70A8DF;
+}
+
+.OtPrimaryBtn.OtBattleBtn.FightBtnHero Label {
+    color: #DCEEFF;
+}
+
+.OtPrimaryBtn.OtBattleBtn.FightBtnHero:hover {
+    background-color: #2F4260;
+    border-color: #A8D4FF;
+}
+
+.OtPrimaryBtn.OtBattleBtn.FightBtnBoss {
+    margin-right: 0px;
+    background-color: otActionFill;
+    border-color: otGoldSpec;
+}
+
+.OtPrimaryBtn.OtBattleBtn.FightBtnBoss:hover {
+    background-color: otGoldSpec;
+    border-color: otGoldCoin;
+}
+
+.OtPrimaryBtn.OtBattleBtn:active {
+    transform: translateY(1px);
+}
+
+.OtPrimaryBtn.OtBattleBtn Label {
+    align: center center;
+    font-family: defaultFont;
+    font-size: fs_hud_primary_cta_btn_label;
+    font-weight: bold;
+    color: otActionInk;
+    white-space: nowrap;
+    text-shadow: none;
+}
+
+/* ---------------- Minimal Top-Center Prep/Arena Testbar (#OtRoundPill, y = 6..46) ---------------- */
+.OtRoundPillBar {
+    horizontal-align: center;
+    vertical-align: top;
+    margin-top: 6px;
+    height: 40px;
+    max-width: 98%;
+    padding: 0px 7px;
+    flow-children: right;
+    overflow: clip;
+    z-index: 10;
+    background-color: otSurfacePanel;
+    border: 1px solid otLineSoft;
+    border-top: 1px solid otLineStrong;
+    border-bottom: 1px solid #060B10;
+    border-radius: otRadiusCard;
+    box-shadow: otShadowCard;
+}
+
+.OtStatusRow {
+    height: 100%;
+    flow-children: right;
+    horizontal-align: center;
+    vertical-align: center;
+}
+
+.OtHeaderLeft,
+.OtHeaderRight {
+    flow-children: right;
+    vertical-align: center;
+    height: 100%;
+}
+
+.OtStatusSep {
+    width: 1px;
+    height: 23px;
+    margin: 0px 7px;
+    vertical-align: center;
+    background-color: otLineStrong;
+}
+
+.OtStatChip {
+    flow-children: right;
+    vertical-align: center;
+    height: 28px;
+    padding: 0px 6px;
+    margin-right: 2px;
+    background-color: #00000000;
+    border-radius: otRadiusBevel;
+    transition-property: background-color;
+    transition-duration: otDurHover;
+}
+
+.OtStatChip:hover {
+    background-color: #DEC28E16;
+}
+
+#OtRoundChip {
+    padding: 0px 8px;
+    background-color: otSurfaceSlab;
+}
+
+#OtRoundLabel {
+    max-width: 240px;
+    text-overflow: ellipsis;
+    font-weight: bold;
+}
+
+.OtStatChip.GoldChip .OtStatPill {
+    color: otGoldCoin;
+}
+
+.OtStatChip.ScoreChip {
+    border: 1px solid #4A7A7655;
+    background-color: #102020AA;
+    padding: 0px 8px;
+    sound: "ui_rollover_micro";
+}
+
+.OtStatChip.ScoreChip:hover {
+    background-color: #183636DD;
+    border: 1px solid otChronoCyan;
+}
+
+.OtStatChip.ScoreChip .OtStatPill {
+    color: otChronoCyan;
+}
+
+.OtStatMiniIcon {
+    width: 16px;
+    height: 16px;
+    vertical-align: center;
+    margin-right: 4px;
+}
+
+.OtStatPill {
+    font-size: fs_hud_top_telemetry_pill;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    vertical-align: center;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+}
+
+#OtScoreLabel {
+    color: otChronoCyan;
+}
+
+/* Bottom-left dock above the native minimap for toggled interactive #OtHeroExtraStatsCard only (x=12..368, bottom y=738 < 756). */
+.OtBottomLeftDock {
+    horizontal-align: left;
+    vertical-align: bottom;
+    margin-left: 12px;
+    margin-bottom: 342px;
+    width: 356px;
+    max-height: 686px;
+    flow-children: down;
+    overflow: noclip;
+    z-index: 38;
+}
+
+.OtRoot.MinimapXLCustom .OtBottomLeftDock {
+    margin-bottom: 360px;
+    max-height: 668px;
+}
+
+.OtRoot.MinimapXXL .OtBottomLeftDock {
+    margin-bottom: 452px;
+    max-height: 576px;
+}
+
+.OtRoot.NarrowHud .OtBottomLeftDock {
+    width: 304px;
+}
+
+/* HARD-LOCKED (AGENTS.md §4): Click-through icon-only status strip flush at the bottom between Neutral/TP slots (left) and Shop/Gold button (right). */
+.OtSelectedEffects {
+    horizontal-align: right;
+    vertical-align: bottom;
+    margin-right: 304px;
+    margin-bottom: 6px;
+    width: fit-children;
+    max-width: 344px;
+    max-height: 156px;
+    padding: 4px 9px;
+    flow-children: down;
+    overflow: clip;
+    background-color: #091017FF;
+    border: 1.5px solid #597584FF;
+    border-top: 1.5px solid #7E9FB2FF;
+    border-radius: otRadiusBevel;
+    box-shadow: otShadowCard;
+    opacity: 1.0;
+    z-index: 12;
+}
+
+.OtRoot.NarrowHud .OtSelectedEffects {
+    margin-right: 294px;
+    max-width: 268px;
+}
+
+.OtRoot.NativeShopOpen .OtSelectedEffects {
+    visibility: collapse;
+}
+
+.OtRoot.HudFlipped .OtSelectedEffects {
+    horizontal-align: left;
+    margin-left: 304px;
+    margin-right: 0px;
+}
+
+.OtRoot.NarrowHud.HudFlipped .OtSelectedEffects {
+    margin-left: 294px;
+    margin-right: 0px;
+}
+
+.OtSeRow {
+    min-height: 22px;
+    height: 22px;
+    margin-bottom: 2px;
+    padding: 0px 3px;
+    flow-children: right;
+    vertical-align: center;
+    border: 1px solid #00000000;
+    border-radius: otRadiusBevel;
+}
+
+.OtSeRow.LastRow {
+    margin-bottom: 0px;
+}
+
+.OtSeRow.Focused {
+    background-color: #1D3140FF;
+    border: 1px solid otGoldBrass;
+}
+
+.OtSeSrc {
+    width: 26px;
+    height: 22px;
+    margin-right: 7px;
+    vertical-align: center;
+}
+
+.OtSeSrcItem {
+    width: 26px;
+    height: 19px;
+    horizontal-align: center;
+    vertical-align: center;
+    border-radius: 1px;
+}
+
+.OtSeSrcAbil {
+    width: 22px;
+    height: 22px;
+    horizontal-align: center;
+    vertical-align: center;
+    border-radius: 2px;
+}
+
+.OtSeSrcIcon {
+    width: 20px;
+    height: 20px;
+    horizontal-align: center;
+    vertical-align: center;
+}
+
+.OtSeChip {
+    height: 22px;
+    margin-right: 9px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtSeChip.LastChip {
+    margin-right: 0px;
+}
+
+.OtSeChipIcon {
+    width: 18px;
+    height: 18px;
+    margin-right: 4px;
+    vertical-align: center;
+}
+
+.OtSeChipVal {
+    vertical-align: center;
+    font-size: fs_hud_selected_effects_val;
+    font-weight: bold;
+    color: #F4F7FAFF;
+    white-space: nowrap;
+    text-shadow: 0px 1px 2px 2.0 #000000FF;
+}
+
+.OtSeChipVal.Neg {
+    color: otStateDanger;
+}
+
+.OtSeChipVal.Warn {
+    color: otStateWarning;
+}
+
+/* Right-side Commander panel */
+#OtRightCol,
+.OtRightCol {
+    horizontal-align: right;
+    vertical-align: top;
+    margin-right: 8px;
+    margin-top: 52px;
+    width: 302px;
+    max-height: 690px;
+    padding: 6px 7px 7px 7px;
+    flow-children: down;
+    background-color: otSurfacePanel;
+    border: 1px solid otLineSoft;
+    border-top: 1px solid otLineStrong;
+    border-radius: otRadiusCard;
+    box-shadow: otShadowCard;
+    opacity: 1.0;
+    transform: translateX(0px);
+    transition-property: transform;
+    transition-duration: otDurModalEnter;
+}
+
+#OtRightCol.CombatPhase,
+.OtRightCol.CombatPhase {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#13232DEB), to(#08121BEA));
+}
+
+#OtRightCol.NativeShopOpen,
+.OtRightCol.NativeShopOpen {
+    visibility: collapse;
+    opacity: 0.0;
+    transform: translateX(316px);
+}
+
+.OtCommanderHead {
+    width: 100%;
+    height: 26px;
+    flow-children: right;
+    vertical-align: center;
+    margin-bottom: 4px;
+    padding-bottom: 3px;
+    border-bottom: otBorderRuleMuted;
+}
+
+.OtCommanderHead .OtColCap {
+    font-family: defaultFont;
+    font-weight: semi-bold;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-shadow: otShadowTextCrisp;
+    width: fill-parent-flow(1.0);
+    margin: 0px 4px 0px 2px;
+    vertical-align: center;
+    text-align: left;
+    font-size: fs_hud_extra_stats_title;
+    color: otGoldBrass;
+}
+
+/* Compact Forged Secondary Micro-Buttons */
+.OtMiniBtn {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#24201B), to(#13110E));
+    border-top: 1px solid #635742;
+    border-left: 1px solid #453C2E;
+    border-right: 1px solid #171410;
+    border-bottom: 1px solid #0B0A08;
+    border-radius: otRadiusBevel;
+    padding: 1px 6px;
+    margin-right: 3px;
+    vertical-align: center;
+    transition-property: background-color, border;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtMiniBtn:hover {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#332C23), to(#1D1914));
+    border-top: 1px solid otGoldBrass;
+}
+
+.OtMiniBtn.Disabled {
+    background-color: #12100E;
+    border: 1px solid #26221C;
+}
+
+.OtMiniBtn.Disabled Label {
+    color: otTextDisabled;
+}
+
+.OtMiniBtn Label {
+    font-size: fs_hud_top_small_btn_label;
+    font-weight: normal;
+    color: otTextPrimary;
+    white-space: nowrap;
+}
+
+.SellMiniBtn {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#3B1816), to(#210D0C));
+    border-top: 1px solid #9E4A42;
+    border-left: 1px solid #6B2E29;
+    border-right: 1px solid #220C0A;
+    border-bottom: 1px solid #170807;
+    margin-right: 0px;
+}
+
+.SellMiniBtn Label {
+    color: #F5C6BE;
+}
+
+.OtSelectedStats {
+    width: 100%;
+    flow-children: down;
+    padding: 3px 4px;
+    margin-top: 3px;
+    border-top: 1px solid otLineSoft;
+    background-color: otSurfaceWell;
+}
+
+.OtSelectedStat {
+    width: 100%;
+    min-height: 19px;
+    font-size: fs_hud_extra_stats_val;
+    color: otTextBody;
+    white-space: normal;
+}
+
+#OtSelectedHealth { color: otJadeBright; }
+#OtSelectedMana { color: #96C6EE; }
+#OtSelectedAttributes { color: otGoldSpec; }
+
+.OtDpsMeter {
+    width: 100%;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: otBorderRuleMuted;
+    flow-children: down;
+}
+
+.OtDpsTabs {
+    width: 100%;
+    height: 26px;
+    flow-children: right;
+    vertical-align: center;
+    margin-bottom: 3px;
+}
+
+.OtDpsTab {
+    height: 22px;
+    padding: 0px 4px;
+    margin-right: 3px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineSoft;
+    border-radius: otRadiusBevel;
+    sound: "ui_rollover_micro";
+}
+
+.OtDpsTab:hover {
+    border: 1px solid otGoldBrass;
+}
+
+.OtDpsTab.Active {
+    background-color: otSurfaceCardSelect;
+    background-image: none;
+    background-size: 100% 100%;
+    border: 1px solid otFocus;
+}
+
+.OtDpsTabIcon {
+    width: 13px;
+    height: 13px;
+    vertical-align: center;
+    margin-right: 3px;
+}
+
+.OtDpsTab.Active .OtDpsTabIcon {
+    wash-color: otJadeBright;
+    brightness: 1;
+}
+
+.OtDpsTab Label {
+    font-size: fs_dps_meter_tab_label;
+    font-weight: normal;
+    color: otTextSecondary;
+    vertical-align: center;
+    white-space: nowrap;
+}
+
+.OtDpsTab.Active Label {
+    font-weight: bold;
+    color: otJadeBright;
+    text-shadow: none;
+}
+
+.OtDpsLegendRow {
+    width: 100%;
+    height: 25px;
+    margin-bottom: 3px;
+    padding: 0px 3px 0px 5px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineSoft;
+    border-radius: otRadiusBevel;
+}
+
+.OtDpsLegendRow:hover {
+    border: 1px solid otGoldDeep;
+}
+
+.OtDpsScrollWrap {
+    width: 100%;
+    max-height: 440px;
+    padding-right: 10px;
+    flow-children: down;
+    overflow: clip scroll;
+}
+
+.OtDpsKeyGroup {
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtDpsKeyChip {
+    flow-children: right;
+    vertical-align: center;
+    margin-right: 8px;
+}
+
+.OtDpsKeyIcon {
+    width: 14px;
+    height: 14px;
+    vertical-align: center;
+    margin-right: 2px;
+}
+
+.OtDpsKeySwatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    vertical-align: center;
+    margin-right: 4px;
+}
+
+.OtDpsKeyLbl {
+    font-size: fs_dps_meter_legend_key;
+    font-weight: semi-bold;
+    color: otTextBody;
+    vertical-align: center;
+    white-space: nowrap;
+}
+
+.OtDpsKeyLbl.KeyPhys { color: #F2AFA3; }
+.OtDpsKeyLbl.KeyMag  { color: #96C6EE; }
+.OtDpsKeyLbl.KeyPure { color: #ECCE86; }
+
+.SwatchTakenDirect  { background-color: #D96B5C; }
+.SwatchTakenReflect { background-color: #DEC28E; }
+.SwatchHealActual   { background-color: #5CA878; }
+.SwatchHealCut      { background-color: #A882CC; }
+
+.OtDpsRound {
+    width: fill-parent-flow(1.0);
+    text-align: right;
+    font-size: fs_dps_meter_round_label;
+    font-weight: normal;
+    color: otTextSecondary;
+    vertical-align: center;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtDpsRow {
+    width: 100%;
+    min-height: 49px;
+    height: fit-children;
+    margin-bottom: 1px;
+    padding: 2px 3px;
+    border-radius: otRadiusBevel;
+    border: 1px solid #00000000;
+    flow-children: right;
+    transition-property: background-color;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtDpsRow:hover {
+    background-color: otSurfaceCardHover;
+}
+
+.OtDpsIcon {
+    width: 20px;
+    height: 20px;
+    vertical-align: center;
+    border: 1.5px solid #4A4132;
+    border-radius: otRadiusBevel;
+}
+
+.OtDpsRow.CmdTier .OtDpsIcon { border: 1.5px solid otGoldCoin; }
+
+.OtDpsMid {
+    width: fill-parent-flow(1.0);
+    height: fit-children;
+    vertical-align: center;
+    margin-left: 5px;
+    flow-children: down;
+}
+
+.OtDpsTopLine {
+    width: 100%;
+    height: 19px;
+    flow-children: right;
+    vertical-align: top;
+}
+
+.OtDpsName {
+    width: fill-parent-flow(1.0);
+    font-size: fs_dps_meter_unit_name;
+    font-weight: normal;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: center;
+}
+
+.OtDpsVal {
+    width: 100%;
+    min-height: 19px;
+    height: fit-children;
+    text-align: right;
+    font-size: fs_dps_meter_value_num;
+    font-weight: semi-bold;
+    color: otTextBody;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtDpsBars {
+    width: 100%;
+    height: 5px;
+    margin-top: 1px;
+    background-color: #263440;
+    border-radius: 1px;
+    overflow: clip;
+}
+
+/* Rows are ranked anew on each update. Interpolating a recycled row would mix two units. */
+.OtBar {
+    width: 100%;
+    height: 100%;
+    ignore-parent-flow: true;
+    transform-origin: 0% 50%;
+    transform: scaleX(0.0);
+}
+
+/* Mineralized Physical / Magical / Pure Damage Split Bars */
+.BarA { background-color: #D96B5C; }
+.BarB { background-color: #5B8EC2; }
+.BarC { background-color: #ECCE86; }
+.TakenMode .BarA { background-color: #D96B5C; }
+.TakenMode .BarB { background-color: #DEC28E; }
+.HealMode .BarA  { background-color: #5CA878; }
+.HealMode .BarB  { background-color: #A882CC; }
+
+.TakenMode .OtDpsSubRow .BarA { background-color: #D96B5C; }
+.TakenMode .OtDpsSubRow .BarB { background-color: #5B8EC2; }
+.TakenMode .OtDpsSubRow .BarC { background-color: #ECCE86; }
+
+/* Per-Ability & Per-Item Breakdown Drawer (`#OtDpsSubWrap`, static 14-row pool inside `.OtDpsScrollWrap`) */
+.OtDpsSubWrap {
+    width: 100%;
+    margin-top: 3px;
+    padding: 3px 3px 2px 3px;
+    flow-children: down;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineSoft;
+    border-top: 1px solid otLineStrong;
+    border-radius: otRadiusBevel;
+}
+
+.OtDpsSubHdr {
+    width: 100%;
+    height: 22px;
+    margin-bottom: 2px;
+    padding: 0px 2px;
+    flow-children: right;
+    vertical-align: center;
+    border-bottom: 1px solid otLineSoft;
+}
+
+.OtDpsSubTitle {
+    width: fill-parent-flow(1.0);
+    font-size: fs_dps_meter_sub_header;
+    font-weight: semi-bold;
+    color: otGoldBrass;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: center;
+}
+
+.OtDpsSubMeta {
+    max-width: 76%;
+    text-overflow: shrink;
+    margin-left: 4px;
+    text-align: right;
+    font-size: fs_dps_meter_sub_header;
+    color: otTextSecondary;
+    white-space: nowrap;
+    vertical-align: center;
+}
+
+.OtDpsSubRow {
+    width: 100%;
+    min-height: 40px;
+    height: fit-children;
+    margin-bottom: 1px;
+    padding: 1px 2px;
+    border-radius: otRadiusBevel;
+    border: 1px solid #00000000;
+    flow-children: right;
+    vertical-align: center;
+    sound: "ui_rollover_micro";
+}
+
+.OtDpsSubRow:hover {
+    background-color: otSurfaceCardHover;
+    border: 1px solid otLineStrong;
+}
+
+.OtDpsSubIconBox {
+    width: 20px;
+    height: 20px;
+    vertical-align: center;
+    border: 1px solid otLineSoft;
+    border-radius: otRadiusBevel;
+    background-color: otSurfaceWell;
+    overflow: clip;
+}
+
+.OtDpsSubRow.ItemKind .OtDpsSubIconBox {
+    border: 1px solid #8C6D3A;
+}
+
+.OtDpsSubRow.SynthKind .OtDpsSubIconBox {
+    border: 1px solid #5A6B78;
+}
+
+.OtDpsSubIcon {
+    width: 100%;
+    height: 100%;
+}
+
+.OtDpsSubMid {
+    width: fill-parent-flow(1.0);
+    height: fit-children;
+    vertical-align: center;
+    margin-left: 5px;
+    flow-children: down;
+}
+
+.OtDpsSubTop {
+    width: 100%;
+    height: 17px;
+    flow-children: right;
+    vertical-align: top;
+}
+
+.OtDpsSubName {
+    width: fill-parent-flow(1.0);
+    font-size: fs_dps_meter_sub_name;
+    font-weight: normal;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    vertical-align: center;
+}
+
+.OtDpsSubRow.ItemKind .OtDpsSubName {
+    color: #F0D9A8;
+}
+
+.OtDpsSubHits {
+    margin-left: 3px;
+    font-size: fs_dps_meter_sub_val;
+    color: otTextSecondary;
+    vertical-align: center;
+    white-space: nowrap;
+}
+
+.OtDpsSubVal {
+    width: 100%;
+    min-height: 17px;
+    height: fit-children;
+    text-align: right;
+    font-size: fs_dps_meter_sub_val;
+    font-weight: semi-bold;
+    color: otTextBody;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtDpsSubBars {
+    width: 100%;
+    height: 5px;
+    margin-top: 1px;
+    background-color: #263440;
+    border-radius: 1px;
+    overflow: clip;
+}
+
+.OtDpsSubEmpty {
+    width: 100%;
+    padding: 4px 2px;
+    text-align: center;
+    font-size: fs_dps_meter_sub_name;
+    color: otTextSecondary;
+}
+
+/* ---------------- `[N]` Body Forge Modal (`#OtBodyForgeModal`, five choices, y=48..752) ---------------- */
+#OtBodyForgeModal,
+.OtBodyForgeModal {
+    horizontal-align: left;
+    vertical-align: top;
+    margin-left: 188px;
+    margin-top: 48px;
+    width: 1240px;
+    max-height: 704px;
+    padding: 8px 12px 7px 12px;
+    flow-children: down;
+    z-index: 65;
+    background-color: otSurfaceWindow;
+    border: 1px solid otLineStrong;
+    border-top: 2px solid otGoldPri;
+    border-radius: otRadiusCard;
+    box-shadow: otShadowModal;
+    overflow: clip;
+    animation-name: OtModalRise;
+    animation-duration: otDurModalEnter;
+    animation-timing-function: ease-out;
+}
+
+.OtRoot.CompactHud #OtBodyForgeModal {
+    width: 67%;
+}
+
+.OtRoot.NarrowHud #OtBodyForgeModal {
+    width: 75%;
+    margin-left: 8px;
+    padding: 8px 8px 7px 8px;
+}
+
+.OtBfHeader {
+    width: 100%;
+    height: 32px;
+    padding: 0px 2px 4px 2px;
+    margin-bottom: 5px;
+    border-bottom: otBorderRuleMuted;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtBfWing {
+    width: 34px;
+    height: 26px;
+    vertical-align: center;
+    margin-right: 6px;
+}
+
+.OtBfWing.CapWingR {
+    margin-right: 0px;
+    margin-left: 4px;
+}
+
+.OtBfAnvilIcon {
+    width: 22px;
+    height: 22px;
+    margin-right: 6px;
+    vertical-align: center;
+    wash-color: #ECB88A;
+}
+
+.OtBfTitle {
+    font-family: titleFont;
+    font-size: fs_bf_modal_title;
+    font-weight: semi-bold;
+    color: otTextDisplayGold;
+    vertical-align: center;
+    margin-right: 8px;
+    white-space: nowrap;
+    text-shadow: otShadowTextHeader;
+}
+
+.OtBfRealmBadge {
+    vertical-align: center;
+    padding: 1px 7px;
+    margin-right: 4px;
+    border-radius: otRadiusBevel;
+    font-family: defaultFont;
+    font-size: fs_bf_realm_badge;
+    font-weight: semi-bold;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+    background-color: #1A1714F2;
+    border: 1px solid #6E6149;
+    color: otTextPrimary;
+}
+
+.OtBfPref {
+    height: 24px;
+    width: 52px;
+    vertical-align: center;
+    margin-right: 5px;
+    border-radius: otRadiusBevel;
+    background-color: #12151AF5;
+    border: 1px solid #554C3D;
+}
+
+.OtBfPref Label {
+    align: center center;
+    font-size: fs_bf_heat_odds_text;
+    color: otTextBody;
+}
+
+.OtBfPref.Active,
+.OtBfPref:hover {
+    background-color: #3D3020;
+    border-color: otGoldPri;
+}
+
+.OtBfPref.Active Label,
+.OtBfPref:hover Label {
+    color: otTextDisplayGold;
+}
+
+.OtBfCloseBtn {
+    width: 26px;
+    height: 24px;
+    padding: 0px;
+    margin-right: 0px;
+}
+
+.OtBfCloseBtn Label {
+    align: center center;
+}
+
+/* Forge progress with four internal unlock thresholds and max tier at the right edge */
+.OtBfHeatBar {
+    width: 100%;
+    padding: 5px 9px 5px 9px;
+    margin-bottom: 5px;
+    flow-children: down;
+    background-color: otSurfaceSlab;
+    border: 1px solid otLineSoft;
+    border-left: 3px solid otGoldCoin;
+    border-radius: otRadiusCard;
+    transition-property: border;
+    transition-duration: otDurHover;
+}
+
+.OtBfHeatBar:hover {
+    border-color: otGoldPri;
+}
+
+.OtBfHeatTopRow {
+    width: 100%;
+    height: 20px;
+    flow-children: right;
+}
+
+.OtBfHeatTierLbl {
+    vertical-align: center;
+    margin-right: 8px;
+    font-family: defaultFont;
+    font-size: fs_bf_heat_tier_label;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    color: otTier1Color;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+}
+.OtBfHeatTierLbl.Heat1 { color: #D5CEC2; }
+.OtBfHeatTierLbl.Heat2 { color: otTier2Color; }
+.OtBfHeatTierLbl.Heat3 { color: otTier3Color; }
+.OtBfHeatTierLbl.Heat4 { color: otTier4Color; }
+.OtBfHeatTierLbl.Heat5 { color: otTier5Color; }
+.OtBfHeatTierLbl.Heat6 { color: otGoldSpec; }
+
+.OtBfHeatMetaLbl {
+    vertical-align: center;
+    font-size: fs_bf_heat_odds_text;
+    font-weight: normal;
+    color: otTextBody;
+    white-space: nowrap;
+}
+
+.OtBfHeatTrack {
+    width: 100%;
+    height: 9px;
+    margin: 4px 0px;
+    background-color: #0A1118;
+    border: 1px solid otLineSoft;
+    border-radius: 2px;
+    flow-children: none;
+    overflow: clip;
+}
+
+.OtBfHeatFill {
+    width: 100%;
+    height: 100%;
+    ignore-parent-flow: true;
+    transform-origin: 0% 50%;
+    transform: scaleX(0.0);
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#BD7A37), color-stop(0.66, #F0BC65), to(#FFE8AD));
+    transition-property: transform;
+    transition-duration: 0.18s;
+    z-index: 1;
+}
+
+.OtBfHeatTick {
+    ignore-parent-flow: true;
+    width: 2px;
+    height: 100%;
+    background-color: #08131B;
+    border-right: 1px solid #EFE6CD90;
+    z-index: 2;
+}
+
+.OtBfHeatOddsLbl {
+    width: 100%;
+    font-size: fs_bf_heat_odds_text;
+    font-weight: normal;
+    color: otTextBody;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+/* Five Forge offers or mastery choices */
+.OtBfDraftWrap {
+    width: 100%;
+    height: 44px;
+    margin-bottom: 5px;
+    flow-children: none;
+}
+
+.OtBfDraftWrap.DraftOpen {
+    height: 122px;
+}
+
+.OtBfDraftWrap.DraftOpen.ExpandedChoices { height: 174px; }
+
+.OtBfChoicesRow {
+    width: 100%;
+    height: 100%;
+    flow-children: right;
+}
+
+.OtBfChoiceCard {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin: 0px 3px;
+    padding: 7px 8px;
+    flow-children: down;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineStrong;
+    border-brush: otBrushRimBrass;
+    border-radius: otRadiusCard;
+    box-shadow: otShadowCard;
+    transform: translateY(0px);
+    transition-property: transform, background-color, border;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+#OtBfChoice0.OtBfChoiceCard { margin-left: 0px; }
+#OtBfChoice4.OtBfChoiceCard { margin-right: 0px; }
+
+.OtBfChoiceCard:hover {
+    transform: translateY(-2px);
+    background-color: otSurfaceCardHover;
+    border-brush: otBrushRimHover;
+}
+
+.OtBfChoiceCard.RarityCommon    { border-brush: otBrushRimIron; }
+.OtBfChoiceCard.RarityRare      { border-brush: otBrushRimCyan; }
+.OtBfChoiceCard.RarityEpic      { border-brush: gradient(linear, 0% 0%, 0% 100%, from(#EADCF8), color-stop(0.5, #A882CC), to(#352248)); background-color: gradient(linear, 0% 0%, 0% 100%, from(#241930), to(#121015)); }
+.OtBfChoiceCard.RarityLegendary { border-brush: otBrushRimGold; background-color: gradient(linear, 0% 0%, 0% 100%, from(#2E2111), to(#14110E)); box-shadow: fill #ECCE864D 0px 4px 16px 0px; }
+
+.OtBfChoiceHead {
+    width: 100%;
+    height: 28px;
+    flow-children: right;
+}
+
+.OtBfChoiceRarity {
+    padding: 1px 5px;
+    border-radius: otRadiusBevel;
+    font-size: fs_bf_choice_rarity_tag;
+    font-weight: semi-bold;
+    white-space: nowrap;
+    vertical-align: center;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineStrong;
+    color: otTextBody;
+}
+
+.OtBfChoiceCard.RarityRare .OtBfChoiceRarity      { background-color: #142428; border-color: #6BA696; color: otChronoCyan; }
+.OtBfChoiceCard.RarityEpic .OtBfChoiceRarity      { background-color: #241733; border-color: #A882CC; color: #EADCF8; }
+.OtBfChoiceCard.RarityLegendary .OtBfChoiceRarity { background-color: #30220C; border-color: otGoldCoin; color: otGoldSpec; }
+
+.OtBfChoiceTitle {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_bf_choice_title;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+}
+
+.OtBfChoiceCard.RarityEpic .OtBfChoiceTitle      { color: #EADCF8; }
+.OtBfChoiceCard.RarityLegendary .OtBfChoiceTitle { color: otGoldSpec; }
+
+.OtBfChoiceBody {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    margin: 4px 0px;
+    padding: 0px 5px;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#07151F), to(#112D38));
+    border-left: 3px solid otLineStrong;
+}
+
+.OtBfChoiceCard.RarityRare .OtBfChoiceBody { border-left: 3px solid otChronoCyan; }
+.OtBfChoiceCard.RarityEpic .OtBfChoiceBody { border-left: 3px solid otChronoViolet; background-color: #1B1229; }
+.OtBfChoiceCard.RarityLegendary .OtBfChoiceBody { border-left: 3px solid otGoldCoin; background-color: #241A0D; }
+
+.OtBfChoiceCard:hover .OtBfChoiceBody {
+    background-color: otSurfaceCardSelect;
+    border-left: 3px solid otFocus;
+}
+
+.OtBfChoiceRow {
+    width: 100%;
+    white-space: nowrap;
+    text-overflow: shrink;
+    vertical-align: center;
+    font-size: fs_bf_modal_title;
+    line-height: 26px;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtBfChoiceCard.TwoEffects .OtBfChoiceBody {
+    flow-children: down;
+    padding-top: 5px;
+}
+
+.OtRoot.CompactHud .OtBfChoiceCard {
+    margin: 0px 2px;
+    padding: 7px 6px;
+}
+
+.OtRoot.CompactHud .OtBfChoiceRow {
+    font-size: fs_bf_choice_title;
+    line-height: 22px;
+}
+
+.OtRoot.NarrowHud .OtBfChoiceRarity {
+    padding: 1px 3px;
+}
+
+.OtRoot.NarrowHud .OtBfChoiceTitle {
+    font-size: fs_bf_choice_affix_line;
+}
+
+.OtBfChoiceCard.TwoEffects .OtBfChoiceRow {
+    vertical-align: top;
+    font-size: fs_bf_choice_title;
+    line-height: 21px;
+}
+
+.OtBfChoiceCard.TwoEffects .RowSecondary {
+    margin-top: 4px;
+    font-size: fs_bf_choice_affix_line;
+    line-height: 19px;
+    color: otGoldPri;
+}
+
+.OtBfChoiceFoot {
+    width: 100%;
+    text-overflow: shrink;
+    font-size: fs_bf_section_caption;
+    color: otTextSecondary;
+}
+
+#OtBfEmptyBox,
+.OtBfEmptyBox {
+    width: 100%;
+    height: 100%;
+    padding: 5px 14px;
+    background-color: #0D0C0AEB;
+    border: 1px solid #383126;
+    border-radius: otRadiusCard;
+    box-shadow: otShadowWellInset;
+}
+
+.OtBfEmptyHint {
+    align: center center;
+    text-align: center;
+    font-size: fs_bf_choice_affix_line;
+    line-height: 17px;
+    color: otTextBody;
+}
+
+/* 1-Click Forged Iron-Copper Talisman Action Bar (`cta_forged_iron_copper.png`) */
+.OtBfActionBar {
+    width: 100%;
+    height: 34px;
+    margin-bottom: 5px;
+    padding: 3px 6px;
+    flow-children: right;
+    background-color: #11100EF2;
+    border: 1px solid otLineSoft;
+    border-radius: otRadiusCard;
+}
+
+.OtBfTokenPill {
+    height: 26px;
+    padding: 0px 8px 0px 5px;
+    margin-right: 6px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: #1A1714;
+    border: 1px solid #595040;
+    border-radius: otRadiusBevel;
+}
+
+.OtBfTokenPill.HasTokens {
+    background-color: #162E25;
+    border-color: otJadePri;
+}
+
+.OtBfTokenIcon {
+    width: 22px;
+    height: 16px;
+    margin-right: 5px;
+    vertical-align: center;
+    border: 1px solid otGoldBrass;
+    border-radius: 2px;
+}
+
+.OtBfTokenPillLbl {
+    vertical-align: center;
+    font-size: fs_bf_action_token_label;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+}
+
+.OtBfTokenPill.HasTokens .OtBfTokenPillLbl {
+    color: otJadeBright;
+}
+
+.OtBfActionBtn.ButtonBevel,
+.OtBfBulkBtn.ButtonBevel,
+.OtBfRerollGoldBtn.ButtonBevel,
+.OtBfBuyScoreBtn.ButtonBevel {
+    height: 26px;
+    padding: 0px 10px;
+    margin-right: 5px;
+    flow-children: right;
+    background-image: otCtaForgedIronCopper;
+    background-size: 100% 100%;
+    border: 1px solid #956436AA;
+}
+
+.OtBfActionBtn.ButtonBevel Label,
+.OtBfBulkBtn.ButtonBevel Label,
+.OtBfRerollGoldBtn.ButtonBevel Label,
+.OtBfBuyScoreBtn.ButtonBevel Label {
+    font-size: fs_bf_action_token_label;
+    white-space: nowrap;
+}
+
+.OtBfBuyScoreBtn.ButtonBevel {
+    border-color: otJadePri;
+}
+
+.OtBfBuyScoreBtn.ButtonBevel Label {
+    color: otJadeBright;
+}
+
+.OtBfRerollGoldBtn.LackGold.ButtonBevel,
+.OtBfRerollGoldBtn.LackGold.ButtonBevel:hover,
+.OtBfBuyScoreBtn.LackScore.ButtonBevel,
+.OtBfBuyScoreBtn.LackScore.ButtonBevel:hover {
+    background-color: otSurfaceWell;
+    background-image: none;
+    border-color: #362E26;
+}
+
+.OtBfRerollGoldBtn.LackGold.ButtonBevel Label,
+.OtBfBuyScoreBtn.LackScore.ButtonBevel Label {
+    color: otStateDanger;
+}
+
+.OtBfFreeRollBtn.ButtonBevel {
+    border-color: otJadeBright;
+}
+
+.OtBfFreeRollBtn.ButtonBevel Label {
+    color: otJadeBright;
+}
+
+.OtBfBulkBtn.Confirming.ButtonBevel {
+    border-color: otGoldSpec;
+}
+
+.OtBfBulkBtn.Confirming.ButtonBevel Label {
+    color: otGoldSpec;
+}
+
+.OtBfBulkCancelBtn.ButtonBevel {
+    margin-right: 0px;
+    padding: 0px 8px;
+    background-image: none;
+}
+
+/* Forge stat ledger and caps */
+.OtBfLedgerWrap {
+    width: 100%;
+    padding: 5px 8px 6px 8px;
+    flow-children: down;
+    background-color: otSurfaceSlab;
+    border: 1px solid otLineSoft;
+    border-radius: otRadiusCard;
+}
+
+.OtBfLedgerHead {
+    width: 100%;
+    height: 24px;
+    margin-bottom: 3px;
+    flow-children: right;
+}
+
+.OtBfSecCap {
+    vertical-align: center;
+    font-size: fs_bf_section_caption;
+    font-weight: semi-bold;
+    color: otGoldBrass;
+    white-space: nowrap;
+}
+
+.OtBfStatsGrid {
+    width: 100%;
+    flow-children: right;
+}
+
+.OtBfStatsCol {
+    width: fill-parent-flow(1.0);
+    padding-right: 7px;
+    border-right: 1px solid #786D5236;
+    flow-children: down;
+}
+
+.OtBfStatsCol.OtBfStatsColMid {
+    padding-left: 7px;
+    padding-right: 7px;
+}
+
+.OtBfStatsCol.OtBfStatsColRight {
+    padding-right: 0px;
+    padding-left: 7px;
+    border-right: 0px solid #00000000;
+}
+
+.OtBfStatCell {
+    width: 100%;
+    height: 24px;
+    margin: 0px 0px 1px 0px;
+    padding: 0px 6px;
+    flow-children: right;
+    background-color: #00000000;
+    border: 0px solid #00000000;
+    border-bottom: 1px solid #EBE1CD10;
+    border-radius: otRadiusSharp;
+    transition-property: border, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtBfStatCellLast,
+.OtBfStatCell.OtBfStatCellLast {
+    margin-bottom: 0px;
+}
+
+/* Preattentive `+0` Leaf Dimming (`0` Container Offscreen RTs!) */
+.OtBfStatCell .OtStatImg16 {
+    width: 16px;
+    height: 16px;
+    opacity: 0.36;
+}
+
+.OtBfStatCell.HasValue {
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#17483C88), to(#0F2A250E));
+    border-left: 2px solid otFocus;
+}
+
+.OtBfStatCell.HasValue .OtStatImg16 {
+    opacity: 1.0;
+}
+
+.OtBfStatCell:hover {
+    background-color: otSurfaceCardHover;
+}
+
+.OtBfStatName {
+    margin-left: 6px;
+    text-overflow: shrink;
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_bf_ledger_stat_val;
+    font-weight: normal;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtBfStatCell.HasValue .OtBfStatName {
+    color: otTextPrimary;
+    font-weight: semi-bold;
+}
+
+.OtBfStatVal {
+    max-width: 70%;
+    text-overflow: shrink;
+    vertical-align: center;
+    text-align: right;
+    font-size: fs_bf_ledger_stat_val;
+    font-weight: semi-bold;
+    color: otTextDisabled;
+    white-space: nowrap;
+}
+
+.OtBfStatCell.HasValue .OtBfStatVal {
+    color: otJadeBright;
+}
+
+/* Forge limits */
+.OtBfCapRefStrip {
+    width: 100%;
+    margin-top: 6px;
+    padding: 5px 9px;
+    flow-children: down;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineSoft;
+    border-left: 2px solid otGoldBrass;
+    border-radius: otRadiusBevel;
+    transition-property: border-color, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtBfCapRefStrip:hover {
+    background-color: #161410F6;
+    border-color: otGoldPri;
+}
+
+.OtBfCapRefRulesLbl {
+    width: 100%;
+    font-size: fs_bf_section_caption;
+    line-height: 21px;
+    color: otTextBody;
+}
+
+.OtBfFootHint {
+    width: 100%;
+    margin-top: 4px;
+    text-align: center;
+    font-size: fs_bf_section_caption;
+    font-weight: normal;
+    color: otTextSecondary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+/* Compact 4x4 extra-stats card docked at bottom-left above the minimap (y <= 738 < 756). */
+.OtHeroExtraStatsCard {
+    width: 100%;
+    padding: 6px 7px 7px 7px;
+    flow-children: down;
+    background-color: otSurfaceTooltip;
+    border: 1.5px solid #ffffff;
+    border-brush: otBrushRimBrass;
+    border-radius: otRadiusSharp;
+    box-shadow: otShadowModal;
+}
+
+.OtHeroExtraStatsCard.CommanderTarget {
+    border-brush: otBrushRimGold;
+}
+
+.OtHeroExtraHead {
+    width: 100%;
+    height: 20px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtHeroExtraTitle {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_hud_extra_stats_title;
+    font-weight: bold;
+    color: otGoldSpec;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtHeroExtraHeadBtn {
+    min-width: 0px;
+    height: 20px;
+    padding: 0px 6px;
+    margin-left: 4px;
+    vertical-align: center;
+    background-color: #1A1714;
+    border: 1px solid #595040;
+    border-radius: otRadiusBevel;
+    sound: "ui_rollover_micro";
+}
+
+.OtHeroExtraHeadBtn:hover {
+    background-color: #29241E;
+    border-color: otGoldPri;
+}
+
+.OtHeroExtraHeadBtn.ForgeBtn {
+    border-color: #8A6238;
+    background-color: #241911;
+}
+
+.OtHeroExtraHeadBtn.ForgeBtn Label {
+    color: otGoldPri;
+}
+
+.OtHeroExtraHeadBtn.ForgeBtn.HasTokens {
+    border-color: otJadePri;
+    background-color: #162E25;
+}
+
+.OtHeroExtraHeadBtn.ForgeBtn.HasTokens Label {
+    color: otGoldSpec;
+}
+
+.OtHeroExtraHeadBtn.ForgeBtn.Active {
+    background-color: otSurfaceCardSelect;
+    border: 1px solid otFocus;
+}
+
+.OtHeroExtraHeadBtn.CloseBtn {
+    padding: 0px 6px;
+}
+
+.OtHeroExtraHeadBtn.CloseBtn:hover {
+    background-color: #381816;
+    border-color: otStateDanger;
+}
+
+.OtHeroExtraHeadBtn Label {
+    vertical-align: center;
+    horizontal-align: center;
+    font-size: fs_hud_extra_stats_btn;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+}
+
+.OtHeroExtraSub {
+    width: 100%;
+    margin-top: 1px;
+    margin-bottom: 4px;
+    font-size: fs_hud_extra_stats_sub;
+    font-weight: normal;
+    color: otTextSecondary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtHeroExtraGrid {
+    width: 100%;
+    flow-children: down;
+}
+
+.OtHeroExtraRow {
+    width: 100%;
+    height: 24px;
+    margin-bottom: 3px;
+    flow-children: right;
+}
+
+.OtHeroExtraRow.LastRow {
+    margin-bottom: 0px;
+}
+
+.OtHeroExtraCell {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-right: 3px;
+    padding: 0px 4px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: #0C0B0AEF;
+    border: 1px solid #2E2820;
+    border-radius: otRadiusBevel;
+}
+
+.OtHeroExtraCell.LastCell {
+    margin-right: 0px;
+}
+
+.OtHeroExtraCell.LongValue {
+    width: fill-parent-flow(1.45);
+}
+
+.OtHeroExtraCell .OtHeroExtraIcon {
+    opacity: 0.42;
+}
+
+.OtHeroExtraCell.Active {
+    background-color: otSurfaceSlab;
+    border: 1px solid otLineSoft;
+}
+
+.OtHeroExtraCell.Active .OtHeroExtraIcon {
+    opacity: 1.0;
+}
+
+.OtHeroExtraIcon {
+    width: 13px;
+    height: 13px;
+    margin-right: 2px;
+    vertical-align: center;
+}
+
+.OtHeroExtraVal {
+    width: fill-parent-flow(1.0);
+    text-align: right;
+    vertical-align: center;
+    font-size: fs_hud_extra_stats_val;
+    font-weight: bold;
+    color: otTextMuted;
+    white-space: nowrap;
+    text-overflow: shrink;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtHeroExtraCell.Active .OtHeroExtraVal.StrVal     { color: otAttrStrHi; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.AgiVal     { color: otAttrAgiHi; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.IntVal     { color: otAttrIntHi; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.HpVal      { color: #8ED2A6; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.ArmorVal   { color: #D6DEE8; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.MagResVal  { color: #96C6EE; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.StatResVal { color: #D2B6EC; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.EvasionVal { color: #A4D8D2; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.DmgVal     { color: #ECB88A; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.AtkSpdVal  { color: #E8C67A; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.SpellVal   { color: #96C6EE; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.PotencyVal { color: #ECCE86; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.CdrVal     { color: #ACCFE4; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.AoeVal     { color: #96C6EE; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.VampVal    { color: #8ED2A6; }
+.OtHeroExtraCell.Active .OtHeroExtraVal.MoveVal    { color: #AAD6B6; }
+
+.OtRoot.CompactHud .OtHeaderRight .OtSmallBtn {
+    padding: 0px 6px;
+}
+
+.OtRoot.CompactHud .OtStatusSep {
+    margin: 0px 4px;
+}
+
+.OtRoot.CompactHud .OtStatChip {
+    padding: 0px 4px;
+}
+
+.OtRoot.NarrowHud #OtRoundLabel {
+    max-width: 152px;
+}
+
+.OtNativeTooltipLine {
+    width: 100%;
+    font-size: fs_global_body;
+    color: #b6c8d8;
+    white-space: normal;
+    margin-bottom: 5px;
+}
+
+.OtNativeTooltipSkill {
+    margin-top: 4px;
+    margin-bottom: 8px;
+    padding: 6px 10px 8px;
+    background-color: gradient(linear, 0% 0%, 100% 100%, from(#281644f0), to(#140d26f5));
+    border: 1px solid #bc7eff9e;
+    border-radius: 4px;
+}

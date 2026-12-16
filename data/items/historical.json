@@ -1,0 +1,2712 @@
+{
+  "$schema": "./item.schema.json",
+  "items": [
+    {
+      "itemName": "item_poor_mans_shield",
+      "name": "穷鬼盾",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 1,
+      "nounSuffix": true,
+      "desc": "敏捷 +%bonus_agility%。%block_chance_hero%%% 几率格挡英雄普攻，连受 %ot_count% 次普攻获护盾。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 普攻格挡</h1>受英雄普攻时 %block_chance_hero%%% 几率（非英雄 %block_chance%%%）格挡物理伤害：近战 %damage_block_melee% 点，远程 %damage_block_ranged% 点。",
+      "stats": {
+        "bonus_agility": 8
+      },
+      "effects": [
+        {
+          "name": "普攻格挡",
+          "values": {
+            "damage_block_melee": {"base": 40, "cat": "flat_block"},
+            "damage_block_ranged": {"base": 25, "cat": "flat_block"},
+            "block_chance": {"base": 50, "cat": "proc_chance"},
+            "block_chance_hero": {"base": 100, "cat": "proc_chance", "cap": 100}
+          }
+        },
+        {
+          "name": "连击护盾",
+          "companionText": "%ot_window% 秒内受 %ot_count% 次普攻伤害后，获得 %ot_armor% 点加末次所受伤害 %ot_impact_pct%%% 的全伤害护盾，持续 %ot_duration% 秒（末次伤害上限为最大生命 %ot_impact_limit%%%）。",
+          "values": {
+            "ot_impact_pct": {"base": 45, "cat": "effect_pct", "cap": 70},
+            "ot_impact_limit": {"base": 12, "cat": "effect_pct", "cap": 18},
+            "ot_window": {"base": 3, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_armor": {"base": 60, "cat": "effect"},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_iron_talon",
+      "name": "寒铁钢爪",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 1,
+      "nounSuffix": true,
+      "desc": "攻速 +%bonus_attack_speed%，护甲 +%bonus_armor%。砍伐移除非英雄 %creep_damage_pct%%% 当前生命。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 砍伐</h1>对非英雄敌方单位使用，移除其当前生命的 %creep_damage_pct%%%。",
+      "engine": {
+        "AbilityCooldown": 20.0,
+        "AbilityManaCost": 0,
+        "AbilityCastPoint": 0.0,
+        "AbilityCastRange": {"from": "quelling_range_tooltip"}
+      },
+      "damageAttrShare": 0.15,
+      "stats": {
+        "bonus_attack_speed": 20,
+        "bonus_armor": 3
+      },
+      "effects": [
+        {
+          "name": "砍伐",
+          "values": {
+            "cast_range_ward": {"base": 450, "cat": "radius"},
+            "creep_damage_pct": {"base": 45, "cat": "client_pct"},
+            "alternative_cooldown": {"base": 4, "cat": "inverse"},
+            "quelling_range_tooltip": {"base": 350, "cat": "radius"}
+          }
+        },
+        {
+          "name": "趁势追击",
+          "companionText": "砍伐后 %ot_window% 秒内击杀目标，或连击同一英雄/首领 %ot_hunt_hits% 次，恢复 %ot_heal% 点加已损生命 %ot_missing_pct%%% 的生命；%ot_duration% 秒内首次普攻附加 %ot_speed% 点加攻击力 %ot_attack_pct%%% 的物理伤害。",
+          "values": {
+            "ot_hunt_hits": {"base": 6, "cat": "inverse_count", "cap": 4},
+            "ot_missing_pct": {"base": 5, "cat": "effect_pct", "cap": 10},
+            "ot_attack_pct": {"base": 65, "cat": "effect_pct"},
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_heal": {"base": 65, "cat": "heal_amount"},
+            "ot_speed": {"base": 40, "cat": "effect"},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ring_of_aquila",
+      "name": "天鹰之戒",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 1,
+      "desc": "攻击 +%bonus_damage%、敏捷 +%bonus_agility%、护甲 +%wearer_armor%。连击 %ot_count% 次恢复法力，溢出转护盾。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 天鹰守护</h1>护甲 +%wearer_armor%，法力恢复 +%wearer_mana_regen%/秒。",
+      "engine": {
+        "AbilityBehavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE"
+      },
+      "stats": {
+        "bonus_damage": 7,
+        "bonus_strength": 3,
+        "bonus_agility": 9,
+        "bonus_intellect": 3
+      },
+      "disabled": ["aura_radius", "aura_mana_regen", "aura_bonus_armor"],
+      "effects": [
+        {
+          "name": "天鹰守护",
+          "values": {
+            "wearer_mana_regen": {"base": 1.75, "cat": "effect", "round": "tenths"},
+            "wearer_armor": {"base": 3, "cat": "effect"}
+          }
+        },
+        {
+          "name": "集中火力",
+          "companionText": "连续普攻同一目标 %ot_count% 次，恢复 %ot_mana% 点加最大法力 %ot_pool_pct%%% 的法力；溢出部分 %ot_overflow_pct%%% 转为全伤害护盾，持续 %ot_duration% 秒。切换目标重置计数。",
+          "values": {
+            "ot_pool_pct": {"base": 4, "cat": "effect_pct", "cap": 8},
+            "ot_overflow_pct": {"base": 100, "fixed": "Converts already scaled excess mana"},
+            "ot_duration": {"base": 4, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_mana": {"base": 18, "cat": "heal_amount"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_arcane_ring",
+      "name": "奥术指环",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 1,
+      "desc": "智力 +%bonus_intelligence%，护甲 +%bonus_armor%。为 %radius% 码友军恢复法力，随后施法返 %ot_refund%%% 法力。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 奥术充能</h1>为 %radius% 码内友军恢复 %mana_restore% 点加施法者最大法力 %mana_restore_pct%%% 的法力。",
+      "engine": {
+        "AbilityCooldown": 60.0
+      },
+      "stats": {
+        "bonus_intelligence": 8,
+        "bonus_armor": 3
+      },
+      "effects": [
+        {
+          "name": "奥术充能",
+          "values": {
+            "mana_restore": {"base": 30, "cat": "heal_amount"},
+            "mana_restore_pct": {"base": 3, "cat": "effect_pct", "cap": 20},
+            "radius": {"base": 1200, "cat": "radius"}
+          }
+        },
+        {
+          "name": "法力返还",
+          "spellTrigger": true,
+          "companionText": "使用后 %ot_window% 秒内，首个消耗法力的技能返还 %ot_refund%%% 法力消耗（上限 %ot_cap% 点加自身最大法力 %ot_pool_pct%%%）。",
+          "values": {
+            "ot_pool_pct": {"base": 8, "cat": "effect_pct", "cap": 15},
+            "ot_window": {"base": 8, "cat": "duration"},
+            "ot_refund": {"base": 55, "cat": "effect_pct", "cap": 100},
+            "ot_cap": {"base": 90, "cat": "heal_amount"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_vambrace",
+      "name": "臂甲",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 1,
+      "nounSuffix": true,
+      "desc": "全属性 +%bonus_primary_stat%。施法获得最大生命 %ot_base%%% 起的全伤害护盾，随最低属性提升。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 均衡属性</h1>力量、敏捷、智力各 +%bonus_primary_stat%。",
+      "stats": {
+        "bonus_primary_stat": 6,
+        "bonus_secondary_stat": 6
+      },
+      "engine": {
+        "AbilityBehavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE"
+      },
+      "disabled": ["bonus_spell_amp", "bonus_magic_resistance", "bonus_attack_speed"],
+      "effects": [
+        {
+          "name": "均衡属性",
+          "values": {}
+        },
+        {
+          "name": "均衡护盾",
+          "spellTrigger": true,
+          "companionText": "施放技能获得最大生命 %ot_base%%% 的全伤害护盾，持续 %ot_duration% 秒；三项属性最低值每满 %ot_step% 点再 +%ot_per%%%（上限 %ot_cap%%%）。",
+          "values": {
+            "ot_base": {"base": 6, "cat": "effect_pct"},
+            "ot_step": {"base": 10, "cat": "inverse", "round": "int"},
+            "ot_per": {"base": 1, "cat": "effect_pct", "cap": 3, "round": "tenths"},
+            "ot_cap": {"base": 18, "cat": "effect_pct", "cap": 45},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_imp_claw",
+      "name": "魔童之爪",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "desc": "攻击力 +%bonus_damage%。普攻必定 %crit_multiplier%%% 暴击，首击高生命目标附加物理伤害。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 致命一击</h1>每次普攻必定暴击，造成 %crit_multiplier%%% 物理伤害。",
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "bonus_damage": 24
+      },
+      "effects": [
+        {
+          "name": "致命一击",
+          "values": {
+            "crit_multiplier": {"base": 130, "cat": "crit_bonus"}
+          }
+        },
+        {
+          "name": "抢攻",
+          "spellTrigger": true,
+          "companionText": "首次或切换目标后首次普攻命中生命高于 %ot_hp%%% 的敌人，附加 %ot_hit% 点加攻击力 %ot_attack_pct%%% 的物理伤害。施放消耗法力的技能后重置。",
+          "values": {
+            "ot_attack_pct": {"base": 95, "cat": "client_pct"},
+            "ot_hp": {"base": 65, "cat": "inverse", "cap": 35, "round": "int"},
+            "ot_hit": {"base": 55, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_essence_ring",
+      "name": "精华指环",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "智力 +%bonus_int%，法力恢复 +%mp_regen%/秒。主动获 %essence_shield% 点护盾，%ot_delay% 秒后延迟治疗。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 生命精华</h1>战斗中使用获得 %essence_shield% 点全伤害护盾，持续 %health_gain_duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 25.0,
+        "AbilityManaCost": 160
+      },
+      "stats": {
+        "bonus_int": 6,
+        "mp_regen": 2.5
+      },
+      "disabled": ["health_gain"],
+      "effects": [
+        {
+          "name": "生命护盾",
+          "values": {
+            "essence_shield": {"base": 240, "cat": "heal_amount"},
+            "health_gain_duration": {"base": 14, "cat": "duration"}
+          }
+        },
+        {
+          "name": "延迟治疗",
+          "companionText": "使用 %ot_delay% 秒后，恢复结算时已损生命的 %ot_heal%%%（上限 %ot_cap% 点加使用时最大法力 %ot_pool_pct%%%）。",
+          "values": {
+            "ot_pool_pct": {"base": 15, "cat": "effect_pct"},
+            "ot_delay": {"base": 2, "cat": "inverse"},
+            "ot_heal": {"base": 18, "cat": "effect_pct", "cap": 100},
+            "ot_cap": {"base": 180, "cat": "heal_amount"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_vampire_fangs",
+      "name": "吸血鬼獠牙",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "desc": "攻击力 +%attack_damage%，普攻吸血 +%attack_lifesteal%%%。攻击生命比例更高敌人附物理伤并治疗。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 吸血</h1>攻击力 +%attack_damage%，普攻吸血 +%attack_lifesteal%%%。",
+      "stats": {
+        "attack_damage": 12
+      },
+      "shared": {
+        "attack_lifesteal": {"base": 16, "cat": "lifesteal_bonus"}
+      },
+      "disabled": ["spell_lifesteal", "vision_loss"],
+      "effects": [
+        {
+          "name": "撕咬",
+          "companionText": "普攻命中生命百分比高于自己的敌人时，附加 %ot_hit% 点加自身已损生命 %ot_missing_pct%%% 的物理伤害，并按此次附加伤害的 %ot_heal%%% 恢复生命。",
+          "values": {
+            "ot_missing_pct": {"base": 6, "cat": "client_pct"},
+            "ot_hit": {"base": 75, "cat": "client_dmg"},
+            "ot_heal": {"base": 90, "cat": "effect_pct", "cap": 125}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_craggy_coat",
+      "name": "崎岖外衣",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "desc": "护甲 +%armor_bonus%，生命 +%bonus_health%。主动获 %coat_shield% 点护盾，近身受击削攻并强化反击。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 崎岖护盾</h1>战斗中获得 %coat_shield% 点全伤害护盾，自身移速 -%move_speed%，持续 %active_duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 12
+      },
+      "stats": {
+        "armor_bonus": 8,
+        "bonus_health": 150
+      },
+      "disabled": ["active_armor"],
+      "effects": [
+        {
+          "name": "崎岖护盾",
+          "values": {
+            "move_speed": {"base": 20, "cat": "inverse", "round": "int"},
+            "coat_shield": {"base": 120, "cat": "effect"},
+            "active_duration": {"base": 6, "cat": "duration"}
+          }
+        },
+        {
+          "name": "夺力",
+          "companionText": "使用后 %ot_window% 秒内受 %ot_radius% 码内敌人普攻时，目标攻击力 -%ot_attack%（持续 %ot_duration% 秒）；期间下一次普攻附加 %ot_attack% 点加自身正护甲 × %ot_armor_factor% 的物理伤害。",
+          "values": {
+            "ot_armor_factor": {"base": 4, "cat": "effect", "round": "tenths"},
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_radius": {"base": 375, "cat": "radius"},
+            "ot_attack": {"base": 22, "cat": "effect"},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_quickening_charm",
+      "name": "加速护符",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 2,
+      "desc": "冷却缩减 +%bonus_cooldown%%%，生命恢复 +%bonus_health_regen%/秒。用装备接技能返 %ot_move%%% 法力并附物理伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 加速</h1>技能和物品冷却缩减 +%bonus_cooldown%%%，生命恢复 +%bonus_health_regen%/秒。",
+      "stats": {
+        "bonus_health_regen": 10
+      },
+      "shared": {
+        "bonus_cooldown": {"base": 10, "cat": "cdr_bonus"}
+      },
+      "effects": [
+        {
+          "name": "连招",
+          "spellTrigger": true,
+          "companionText": "使用主动装备后 %ot_window% 秒内施放技能，返还 %ot_move%%% 法力消耗，且 %ot_duration% 秒内首次普攻附加 %ot_speed% 点加本次法力消耗 %ot_cost_pct%%% 的物理伤害。",
+          "values": {
+            "ot_cost_pct": {"base": 120, "cat": "effect_pct"},
+            "ot_window": {"base": 4, "cat": "duration"},
+            "ot_speed": {"base": 45, "cat": "effect"},
+            "ot_move": {"base": 15, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_orb_of_destruction",
+      "name": "毁灭灵球",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "普攻减速并标记敌人，%ot_delay% 秒后爆魔法伤害；目标远离 %ot_distance% 码提前引爆更痛。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 减速</h1>普攻使目标移速降低（近战 -%slow_melee%%%，远程 -%slow_range%%%），持续 %duration% 秒。",
+      "disabled": ["armor_reduction"],
+      "effects": [
+        {
+          "name": "普攻减速",
+          "values": {
+            "slow_melee": {"base": 8, "cat": "debuff_shred", "cap": 50},
+            "slow_range": {"base": 4, "cat": "debuff_shred", "cap": 50},
+            "duration": {"base": 3, "cat": "duration", "cap": 6}
+          }
+        },
+        {
+          "name": "移动引爆",
+          "companionText": "普攻标记敌人；期间再击立造 %ot_hit% 点魔法伤害（不重置引爆）。%ot_delay% 秒后对目标及 %ot_radius% 码内至多 %ot_limit% 名敌造 %ot_hit% 点魔法伤害；离开标记点 %ot_distance% 码提前引爆，伤害升至 %ot_burst% 点加标记时主属性 %ot_primary_pct%%%。",
+          "values": {
+            "ot_primary_pct": {"base": 135, "cat": "client_pct"},
+            "ot_delay": {"base": 2, "cat": "inverse"},
+            "ot_radius": {"base": 275, "cat": "radius"},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8},
+            "ot_hit": {"base": 55, "cat": "client_dmg"},
+            "ot_distance": {"base": 180, "cat": "inverse", "round": "int"},
+            "ot_burst": {"base": 115, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_titan_sliver",
+      "name": "巨神残铁",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "desc": "基础攻击 +%base_attack_damage%%%，魔抗 +%magic_resistance%%%，状态抗性 +%status_resistance%%%。受魔伤按护甲附伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 坚韧</h1>基础攻击力 +%base_attack_damage%%%，魔抗 +%magic_resistance%%%，状态抗性 +%status_resistance%%%。",
+      "stats": {
+        "base_attack_damage": 22,
+        "status_resistance": 12,
+        "magic_resistance": 16
+      },
+      "effects": [
+        {
+          "name": "重甲撞击",
+          "companionText": "受到魔法伤害后 %ot_window% 秒内，下一次普攻按自身每点护甲附加 %ot_factor% 点物理伤害（上限 %ot_cap% 点加最大生命 %ot_hp_pct%%%）。",
+          "values": {
+            "ot_hp_pct": {"base": 6, "cat": "client_pct"},
+            "ot_window": {"base": 4, "cat": "duration"},
+            "ot_factor": {"base": 4, "cat": "client_pct", "round": "tenths"},
+            "ot_cap": {"base": 160, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_spider_legs",
+      "name": "网虫腿",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "主动无视地形移动 %duration% 秒，离开起点 %ot_distance% 码后首击缠绕 %ot_root% 秒。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 急行</h1>无视地形移动 %duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 15
+      },
+      "disabled": ["turn_rate", "bonus_movement_speed_active"],
+      "effects": [
+        {
+          "name": "跨越地形",
+          "values": {
+            "duration": {"base": 12, "cat": "duration"}
+          }
+        },
+        {
+          "name": "结网",
+          "companionText": "使用后 %ot_window% 秒内，距起点至少 %ot_distance% 码时首次普攻命中，缠绕目标 %ot_root% 秒。",
+          "values": {
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_distance": {"base": 300, "cat": "inverse", "round": "int"},
+            "ot_root": {"base": 1.1, "cat": "duration", "cap": 2.4}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_paladin_sword",
+      "name": "骑士剑",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "desc": "攻击 +%bonus_damage%，普攻吸血 +%bonus_lifesteal%%%，治疗增强 +%bonus_amp%%%。低血回升获护盾并附伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 恢复强化</h1>普攻吸血 +%bonus_lifesteal%%%，技能吸血 +%bonus_spell_lifesteal%%%，治疗与吸血增强 +%bonus_amp%%%。对非英雄吸血 -%creep_lifesteal_reduction_pct%%%。",
+      "stats": {
+        "bonus_damage": 16
+      },
+      "shared": {
+        "bonus_lifesteal": {"base": 16, "cat": "lifesteal_bonus"},
+        "bonus_spell_lifesteal": {"base": 8, "cat": "lifesteal_bonus"},
+        "bonus_amp": {"base": 14, "cat": "effect_pct", "cap": 55},
+        "creep_lifesteal_reduction_pct": {"base": 40, "cat": "inverse", "round": "int"}
+      },
+      "effects": [
+        {
+          "name": "重整旗鼓",
+          "companionText": "生命降至 %ot_low%%% 后再恢复至 %ot_high%%% 时，获得最大生命 %ot_status%%% 的全伤害护盾（持续 %ot_duration% 秒）；期间首次普攻附加 %ot_attack% 点加初始护盾 %ot_shield_share%%% 的物理伤害。",
+          "values": {
+            "ot_shield_share": {"base": 60, "fixed": "Share of a potency-scaled barrier"},
+            "ot_low": {"base": 50, "cat": "effect_pct", "cap": 58},
+            "ot_high": {"base": 70, "cat": "inverse", "cap": 63, "round": "int"},
+            "ot_attack": {"base": 48, "cat": "effect"},
+            "ot_status": {"base": 18, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_nemesis_curse",
+      "name": "天诛之咒",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "攻击力 +%bonus_damage%。普攻使敌英雄易伤 +%debuff_enemy%%%，反击最近攻击者按所受伤 %ot_return%%% 附伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 诅咒</h1>普攻命中敌方英雄使其易伤 +%debuff_enemy%%%，持续 %debuff_enemy_duration% 秒（仅对最近命中英雄生效）。",
+      "stats": {
+        "bonus_damage": 35
+      },
+      "disabled": ["debuff_self"],
+      "effects": [
+        {
+          "name": "普攻易伤",
+          "values": {
+            "debuff_enemy": {"base": 12, "cat": "debuff_shred", "cap": 45},
+            "debuff_enemy_duration": {"base": 5, "cat": "duration", "cap": 8}
+          }
+        },
+        {
+          "name": "报复",
+          "companionText": "%ot_window% 秒内普攻命中最近伤害你的敌人，附加该次所受伤害 %ot_return%%% 的物理伤害（上限 %ot_cap% 点加自身最大生命 %ot_hp_pct%%%）。",
+          "values": {
+            "ot_hp_pct": {"base": 9, "cat": "client_pct"},
+            "ot_window": {"base": 3, "cat": "duration"},
+            "ot_return": {"base": 55, "cat": "client_pct"},
+            "ot_cap": {"base": 180, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_helm_of_the_undying",
+      "name": "不朽尸王的头盔",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "每轮 %round_charges% 次免死化冥魂续战 %duration% 秒，附近击杀敌英雄/首领延长 %bonus_kill_duration% 秒。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 冥魂续战</h1>每轮补至 %round_charges% 层（同名共享）。凤凰余烬与不朽之守护均无效时，致命伤耗 1 层保留 1 生命化冥魂 %duration% 秒；%kill_radius% 码内每有敌方英雄/首领阵亡延长 %bonus_kill_duration% 秒，结束时阵亡。",
+      "engine": {
+        "ItemPermanent": 1,
+        "ItemDisplayCharges": 1,
+        "AbilityCooldown": 0,
+        "ItemInitialCharges": {"from": "round_charges"}
+      },
+      "effects": [
+        {
+          "name": "冥魂续战",
+          "values": {
+            "round_charges": {"base": 1, "fixed": "One shared wraith window per carrier per round"},
+            "duration": {"base": 6, "cat": "duration", "cap": 9},
+            "bonus_kill_duration": {"base": 5, "cat": "duration", "cap": 7},
+            "kill_radius": {"base": 1200, "cat": "radius"}
+          }
+        },
+        {
+          "name": "最后一搏",
+          "companionText": "冥魂状态下普攻命中后，%ot_duration% 秒内下一次普攻附加 %ot_speed% 点加攻击力 %ot_attack_pct%%% 的物理伤害。",
+          "values": {
+            "ot_attack_pct": {"base": 65, "cat": "effect_pct"},
+            "ot_speed": {"base": 150, "cat": "effect"},
+            "ot_duration": {"base": 2, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_mind_breaker",
+      "name": "智灭",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "攻速 +%attack_speed%。每 %ot_hits% 次普攻沉默敌人 %duration% 秒，攻击沉默目标窃法并附魔法伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 蓄势沉默</h1>普攻每命中未沉默敌人 %ot_hits% 次，沉默目标 %duration% 秒（减益免疫目标不计入）。",
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "attack_speed": 30
+      },
+      "disabled": ["magic_damage"],
+      "effects": [
+        {
+          "name": "蓄势沉默",
+          "values": {
+            "duration": {"base": 2, "cat": "duration", "cap": 4}
+          }
+        },
+        {
+          "name": "窃法",
+          "companionText": "普攻命中沉默目标时，窃取最多 %ot_mana% 点加目标最大法力 %ot_pool_pct%%% 的法力，并附加 %ot_hit% 点加实际窃取量 %ot_stolen_pct%%% 的魔法伤害。",
+          "values": {
+            "ot_hits": {"base": 4, "cat": "inverse_count", "cap": 3},
+            "ot_pool_pct": {"base": 4, "cat": "effect_pct", "cap": 8},
+            "ot_stolen_pct": {"base": 120, "fixed": "Converts mana already scaled by potency"},
+            "ot_mana": {"base": 55, "cat": "heal_amount"},
+            "ot_hit": {"base": 45, "cat": "onhit_value"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_necronomicon_3",
+      "name": "三级死灵书",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "力量 +%bonus_strength%，智力 +%bonus_intellect%。召唤死灵双卫 %summon_duration% 秒，属性随主帅等级成长。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 召唤死灵双卫</h1>召唤三级死灵战士和射手，持续 %summon_duration% 秒（具真视、法力损毁、遗言反伤与净化减速）。召唤物生命和攻击力按施法者每级 +%summon_level_pct%%%，再乘 %summon_power_pct%%%。",
+      "statTooltipsZh": [
+        ["bonus_strength", "+$str"],
+        ["bonus_intellect", "+$int"]
+      ],
+      "engine": {
+        "AbilityCooldown": 80,
+        "AbilityManaCost": 150,
+        "AbilityCastPoint": 0.0
+      },
+      "stats": {
+        "bonus_strength": 18,
+        "bonus_intellect": 25
+      },
+      "disabled": ["archer_aura_radius_tooltip", "archer_move_speed"],
+      "effects": [
+        {
+          "name": "召唤死灵双卫",
+          "values": {
+            "summon_duration": {"base": 60, "cat": "duration"},
+            "summon_level_pct": {"base": 14, "fixed": "Level curve multiplied by summon_power_pct"},
+            "summon_power_pct": {"base": 100, "cat": "effect"},
+            "warrior_health_tooltip": {"base": 800, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "warrior_damage_tooltip": {"base": 80, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "warrior_mana_feedback": {"base": 50, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "warrior_mana_break_tooltip": {"base": 50, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "explosion": {"base": 800, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "warrior_truesight": {"base": 1200, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "archer_health_tooltip": {"base": 650, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "archer_damage_tooltip": {"base": 75, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "archer_mana_burn": {"base": 225, "fixed": "Native summon reference, unit stats scale via summon_power_pct"},
+            "summon_search_radius": {"base": 1200, "fixed": "Spawn detection distance"},
+            "summon_search_delay": {"base": 0.06, "fixed": "Spawn detection delay"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_wraith_pact",
+      "name": "怨灵之契",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "desc": "生命 +%bonus_health%，法力 +%bonus_mana%。召唤图腾降敌输出 %damage_penalty_aura%%% 并灼烧，收魂受伤恢复。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 怨灵图腾</h1>召唤图腾持续 %AbilityDuration% 秒，每秒对 %pact_aura_radius% 码内敌人造成 %aura_dps% 点魔法伤害，使其输出 -%damage_penalty_aura%%%。",
+      "engine": {
+        "AbilityCooldown": 60,
+        "AbilityManaCost": 100,
+        "AbilityCastPoint": 0.2,
+        "AbilityCastRange": 350,
+        "AbilityDuration": 25
+      },
+      "stats": {
+        "bonus_health": 250,
+        "bonus_mana": 250
+      },
+      "disabled": [
+        "armor_aura",
+        "mana_regen_aura",
+        "lifesteal_aura",
+        "creep_lifesteal_reduction_pct",
+        "damage_aura",
+        "aura_radius"
+      ],
+      "effects": [
+        {
+          "name": "召唤怨灵图腾",
+          "values": {
+            "pact_aura_radius": {"base": 900, "cat": "radius"},
+            "damage_penalty_aura": {"base": 20, "cat": "debuff_shred", "cap": 55},
+            "aura_dps": {"base": 45, "cat": "client_dmg"}
+          }
+        },
+        {
+          "name": "收魂",
+          "companionText": "召唤后 %ot_window% 秒内，击杀或连击英雄/首领 %ot_leader_hits% 次收集 1 魂（上限 %ot_limit%）。受敌伤害耗 1 魂，恢复 %ot_heal% 生命与 %ot_mana% 法力，各加已损值 %ot_missing_pct%%%。",
+          "values": {
+            "ot_missing_pct": {"base": 6, "cat": "effect_pct", "cap": 10},
+            "ot_leader_hits": {"base": 4, "cat": "inverse_count", "cap": 3},
+            "ot_window": {"base": 12, "cat": "duration"},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8},
+            "ot_heal": {"base": 85, "cat": "heal_amount"},
+            "ot_mana": {"base": 30, "cat": "heal_amount"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_penta_edged_sword",
+      "name": "五锋长剑",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "desc": "攻击力 +%damage%，近战攻击距离 +%melee_attack_range% 码。普攻致残，每 %ot_count% 击分刃造物理伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 致残</h1>普攻有 %maim_chance%%% 几率使敌方英雄移速 -%maim_slow_movement%%%、攻速 -%maim_slow_attack%，持续 %maim_duration% 秒。",
+      "stats": {
+        "damage": 45,
+        "melee_attack_range": 100
+      },
+      "effects": [
+        {
+          "name": "残废",
+          "values": {
+            "maim_chance": {"base": 25, "cat": "proc_chance"},
+            "maim_slow_movement": {"base": 20, "cat": "debuff_shred", "cap": 70},
+            "maim_slow_attack": {"base": 60, "cat": "effect", "cap": 180},
+            "maim_duration": {"base": 3, "cat": "duration", "cap": 6}
+          }
+        },
+        {
+          "name": "分刃",
+          "companionText": "每 %ot_count% 次普攻命中，对目标 %ot_radius% 码内至多 %ot_limit% 名其他敌人各造 %ot_splash% 点物理伤害；每少 1 人对原目标加 %ot_hit% 点物理伤害，所有刀刃均分攻击力 %ot_attack_pct%%% 物理伤害。",
+          "values": {
+            "ot_attack_pct": {"base": 130, "cat": "client_pct"},
+            "ot_count": {"base": 5, "cat": "inverse_count", "cap": 2},
+            "ot_radius": {"base": 425, "cat": "radius"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_splash": {"base": 80, "cat": "client_dmg"},
+            "ot_hit": {"base": 32, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_minotaur_horn",
+      "name": "恶牛角",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "主动弱驱散并获 %duration% 秒减益免疫（魔抗 +%magic_resist%%%），冲撞附近敌人造物理伤并减速。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 天神下凡</h1>弱驱散自身，魔抗 +%magic_resist%%%，免疫减益、反弹与纯粹伤害，持续 %duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 40.0
+      },
+      "effects": [
+        {
+          "name": "减益免疫",
+          "values": {
+            "duration": {"base": 3, "cat": "duration", "cap": 5},
+            "magic_resist": {"base": 60, "cat": "effect_pct", "cap": 90},
+            "model_scale": {"base": 40, "fixed": "Visual scale"}
+          }
+        },
+        {
+          "name": "冲出重围",
+          "companionText": "使用后 %ot_window% 秒内，撞击 %ot_radius% 码内至多 %ot_limit% 名敌人（每人 1 次），造成 %ot_hit% 点加使用时最大生命 %ot_hp_pct%%% 的物理伤害，移速 -%ot_slow%%%，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_hp_pct": {"base": 5, "cat": "client_pct"},
+            "ot_window": {"base": 3, "cat": "duration"},
+            "ot_radius": {"base": 290, "cat": "radius"},
+            "ot_hit": {"base": 185, "cat": "client_dmg"},
+            "ot_slow": {"base": 35, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 1.5, "cat": "duration"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_princes_knife",
+      "name": "亲王短刀",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "desc": "弹道速度 +%projectile_bonus%%%。每 %ot_casts% 次消耗法力施法，下击变蛙 %duration% 秒；再施法引爆魔伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 变蛙</h1>每施放 %ot_casts% 次消耗法力的技能，下一次普攻将未受妖术的敌人变蛙 %duration% 秒（移速 %movespeed%，上限存 1 次；减益免疫不耗充能）。",
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "projectile_bonus": 60
+      },
+      "effects": [
+        {
+          "name": "变蛙",
+          "values": {
+            "duration": {"base": 1.5, "cat": "duration", "cap": 3},
+            "movespeed": {"base": 140, "cat": "inverse", "round": "int"}
+          }
+        },
+        {
+          "name": "蛙之诅咒",
+          "spellTrigger": true,
+          "companionText": "普攻命中妖术目标将其标记 %ot_window% 秒；期间施放技能引爆最近标记，造成 %ot_hit% 点加本次法力消耗 %ot_cost_pct%%% 的魔法伤害。",
+          "values": {
+            "ot_casts": {"base": 2, "cat": "inverse_count", "cap": 2},
+            "ot_cost_pct": {"base": 180, "cat": "client_pct"},
+            "ot_window": {"base": 4, "cat": "duration"},
+            "ot_hit": {"base": 210, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_flicker",
+      "name": "闪灵",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 3,
+      "desc": "移速 +%bonus_movement_speed%。主动原地弱驱散，停留 %ot_wait% 秒获最大生命 %ot_status%%% 的护盾。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 闪灵</h1>弱驱散自身，不改变位置。",
+      "engine": {
+        "AbilityCooldown": 8
+      },
+      "stats": {
+        "bonus_movement_speed": 35
+      },
+      "disabled": ["max_range", "min_range"],
+      "effects": [
+        {
+          "name": "原地驱散",
+          "values": {}
+        },
+        {
+          "name": "站稳脚跟",
+          "companionText": "使用后在原位置 %ot_radius% 码内停留 %ot_wait% 秒，获得最大生命 %ot_status%%% 的全伤害护盾，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_radius": {"base": 175, "cat": "radius"},
+            "ot_wait": {"base": 1.5, "cat": "inverse"},
+            "ot_status": {"base": 35, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ninja_gear",
+      "name": "忍者用具",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "敏捷 +%bonus_agility%，移速 +%passive_movement_bonus%。主动雾隐 %duration% 秒，首击随位移附加物理伤害。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 雾隐</h1>自身进入雾隐 %duration% 秒。攻击或进入敌方英雄 %visibility_radius% 码内时显形。",
+      "engine": {
+        "AbilityCooldown": 60.0,
+        "AbilityManaCost": 100
+      },
+      "stats": {
+        "bonus_agility": 25,
+        "passive_movement_bonus": 25
+      },
+      "disabled": ["secondary_application_radius", "bonus_movement_speed"],
+      "effects": [
+        {
+          "name": "雾隐",
+          "values": {
+            "visibility_radius": {"base": 1025, "cat": "inverse", "round": "int"},
+            "duration": {"base": 15, "cat": "duration"}
+          }
+        },
+        {
+          "name": "突袭",
+          "companionText": "雾隐后 %ot_window% 秒内，首次普攻附加 %ot_hit% 点物理伤害；距起点每满 %ot_step% 码再 +%ot_bonus% 点（上限 +%ot_cap% 点），并按比例附加最高 %ot_attack_pct%%% 攻击力的物理伤害。",
+          "values": {
+            "ot_attack_pct": {"base": 120, "cat": "client_pct"},
+            "ot_window": {"base": 6, "cat": "duration"},
+            "ot_hit": {"base": 60, "cat": "client_dmg"},
+            "ot_step": {"base": 150, "cat": "inverse", "round": "int"},
+            "ot_bonus": {"base": 20, "cat": "client_dmg"},
+            "ot_cap": {"base": 120, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_the_leveller",
+      "name": "平世剑",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "desc": "攻速 +%bonus_attack_speed%，护甲 +%bonus_armor%。攻击高生命敌人按生命差 %ot_gap%%% 附物理伤害。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 平世</h1>攻速 +%bonus_attack_speed%，护甲 +%bonus_armor%。",
+      "stats": {
+        "bonus_attack_speed": 50,
+        "bonus_armor": 6
+      },
+      "effects": [
+        {
+          "name": "平世",
+          "values": {
+            "demolish": {"base": 35, "cat": "effect_pct", "cap": 115}
+          }
+        },
+        {
+          "name": "以小博大",
+          "companionText": "普攻命中最大生命高于自己的敌人时，附加双方最大生命差 %ot_gap%%% 的物理伤害（上限 %ot_cap% 点加自身攻击力 %ot_attack_pct%%%）。",
+          "values": {
+            "ot_attack_pct": {"base": 125, "cat": "client_pct"},
+            "ot_gap": {"base": 3, "cat": "client_pct"},
+            "ot_cap": {"base": 160, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_havoc_hammer",
+      "name": "浩劫巨锤",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "desc": "力量 +%bonus_strength%，攻击力 +%bonus_damage%。主动震击 %range% 码魔法伤害并减速，按敌人数强化普攻。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 震击</h1>对 %range% 码内敌人造成 %nuke_base_dmg% 点加 %nuke_str_dmg% 倍力量的魔法伤害，移速 -%slow%%%，持续 %slow_duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 10.0
+      },
+      "damageAttrShare": 0.4,
+      "stats": {
+        "bonus_damage": 16,
+        "bonus_strength": 14
+      },
+      "effects": [
+        {
+          "name": "范围震击",
+          "values": {
+            "range": {"base": 400, "cat": "radius"},
+            "slow": {"base": 50, "cat": "debuff_shred", "cap": 85},
+            "slow_duration": {"base": 3, "cat": "duration", "cap": 5},
+            "angle": {"base": 360, "fixed": "Full circle"},
+            "knockback_duration": {"base": 0.2, "cat": "duration", "cap": 0.4},
+            "pull_distance": {"base": 100, "cat": "radius", "cap": 220},
+            "nuke_base_dmg": {"base": 175, "cat": "client_dmg"},
+            "nuke_str_dmg": {"base": 1.5, "cat": "client_pct", "round": "tenths"}
+          }
+        },
+        {
+          "name": "以一敌多",
+          "companionText": "使用时，%ot_radius% 码内每名敌人（英雄/首领按 %ot_leader% 人计，上限 %ot_limit% 人）使 %ot_duration% 秒内首次普攻附加 %ot_attack% 点加最大生命 %ot_hp_pct%%% 的物理伤害。",
+          "values": {
+            "ot_hp_pct": {"base": 3, "cat": "effect_pct", "cap": 5},
+            "ot_leader": {"base": 2, "cat": "effect_count", "cap": 3},
+            "ot_radius": {"base": 450, "cat": "radius"},
+            "ot_attack": {"base": 12, "cat": "effect"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_duration": {"base": 5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_witless_shako",
+      "name": "无知小帽",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "desc": "最大生命 +%max_health%，最大法力 -%max_mana%。法力低于 %ot_low%%% 时受物理伤害恢复 %ot_mana%%% 法力。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 强韧</h1>最大生命 +%max_health%，最大法力 -%max_mana%。",
+      "stats": {
+        "max_health": 1350,
+        "max_mana": 400
+      },
+      "effects": [
+        {
+          "name": "回神",
+          "companionText": "法力低于 %ot_low%%% 时，每次受到敌方物理伤害，恢复最大法力 %ot_mana%%%。",
+          "values": {
+            "ot_low": {"base": 30, "cat": "effect_pct", "cap": 65},
+            "ot_mana": {"base": 9, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_panic_button",
+      "name": "神妙明灯",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "生命 +%lamp_health%。生命低于 %lamp_trigger_pct%%% 强驱散恢复 %lamp_heal% 点生命，跌破 %ot_low%%% 降敌攻速。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 回春</h1>开战点亮。受敌方伤害后存活且生命低于 %lamp_trigger_pct%%% 时耗灯，强驱散自身并恢复 %lamp_heal% 点生命；生命自 %lamp_recovery_pct%%% 下方回升至此重亮（回春治疗不计）。",
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "lamp_health": 300
+      },
+      "disabled": ["bonus_health", "heal", "health_threshold"],
+      "effects": [
+        {
+          "name": "回春",
+          "values": {
+            "lamp_heal": {"base": 1500, "cat": "heal_amount"},
+            "lamp_trigger_pct": {"base": 20, "cat": "effect_pct", "cap": 45},
+            "lamp_recovery_pct": {"base": 75, "cat": "inverse", "cap": 70, "round": "int"}
+          }
+        },
+        {
+          "name": "应急照明",
+          "companionText": "因敌方伤害使生命跌破 %ot_low%%% 时，使 %ot_radius% 码内最近 %ot_limit% 名敌人攻速 -%ot_speed%，持续 %ot_duration% 秒（不耗灯）。",
+          "values": {
+            "ot_low": {"base": 45, "cat": "effect_pct", "cap": 65},
+            "ot_radius": {"base": 550, "cat": "radius"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_speed": {"base": 60, "cat": "effect"},
+            "ot_duration": {"base": 2.5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_timeless_relic",
+      "name": "永恒遗物",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "desc": "技强 +%spell_amp%%%，减益时长 +%debuff_amp%%%。普攻受控敌人触发延迟引爆造成魔法伤害。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 永恒</h1>技强 +%spell_amp%%%，施加的减益持续时间 +%debuff_amp%%%。",
+      "stats": {
+        "spell_amp": 15
+      },
+      "shared": {
+        "debuff_amp": {"base": 15, "cat": "effect_pct", "cap": 40}
+      },
+      "effects": [
+        {
+          "name": "延迟引爆",
+          "companionText": "普攻命中眩晕、缠绕或妖术敌人将其标记，%ot_delay% 秒后造成 %ot_hit% 点魔法伤害；期间再击受控敌立造 %ot_hit% 点魔法伤害。引爆时原目标仍受控，再附 %ot_bonus% 点加标记最大法力 %ot_pool_pct%%% 魔法伤害。",
+          "values": {
+            "ot_pool_pct": {"base": 12, "cat": "client_pct"},
+            "ot_delay": {"base": 1.25, "cat": "inverse", "round": "hundredths"},
+            "ot_hit": {"base": 75, "cat": "client_dmg"},
+            "ot_bonus": {"base": 100, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_spell_prism",
+      "name": "法术棱镜",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "desc": "全属性 +%bonus_all_stats%，冷却缩减 +%bonus_cooldown%%%。施法按冷却中主动技数恢复法力。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 棱镜</h1>全属性 +%bonus_all_stats%，法力恢复 +%mana_regen%/秒，技能与物品冷却缩减 +%bonus_cooldown%%%。",
+      "stats": {
+        "bonus_all_stats": 5,
+        "mana_regen": 2
+      },
+      "shared": {
+        "bonus_cooldown": {"base": 12, "cat": "cdr_bonus"}
+      },
+      "effects": [
+        {
+          "name": "折射",
+          "spellTrigger": true,
+          "companionText": "施放技能时，每有 1 个其他已学且可见的主动技能正在冷却，恢复最大法力 %ot_mana%%%（上限计 %ot_limit% 个）。",
+          "values": {
+            "ot_mana": {"base": 4, "cat": "effect_pct", "cap": 100},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_cloak_of_flames",
+      "name": "火焰斗篷",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "desc": "护甲 +%armor%，魔抗 +%magic_resistance%%%。受近身普攻 %ot_count% 次引爆周围魔法伤害。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 火衣</h1>护甲 +%armor%，魔抗 +%magic_resistance%%%。",
+      "stats": {
+        "armor": 5,
+        "magic_resistance": 12
+      },
+      "disabled": ["damage", "radius", "damage_illusions"],
+      "effects": [
+        {
+          "name": "蓄热",
+          "companionText": "受 %ot_radius% 码内敌人普攻获 1 层热量，每满 %ot_count% 层对范围内最近 %ot_limit% 名敌人造成 %ot_hit% 点加蓄热期所受普攻伤害 %ot_return_pct%%% 的魔法伤害（附加部分上限为最大生命 %ot_hp_pct%%%）。",
+          "values": {
+            "ot_return_pct": {"base": 35, "cat": "client_pct"},
+            "ot_hp_pct": {"base": 9, "cat": "client_pct"},
+            "ot_radius": {"base": 425, "cat": "radius"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_hit": {"base": 145, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_stormcrafter",
+      "name": "风暴宝器",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "desc": "法力恢复 +%storm_regen%/秒，移速 +%storm_move%。消耗法力施法电击敌，受远距技能伤反击。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 瓶装闪电</h1>施放消耗法力的技能时，电击 %storm_range% 码内最近 %storm_targets% 名敌人，各造 %storm_damage% 点加本次法力消耗 %storm_cost_pct%%% 的魔法伤害，移速 -%storm_slow%%%，持续 %storm_duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "storm_regen": 4,
+        "storm_move": 25
+      },
+      "disabled": [
+        "bonus_mana_regen",
+        "passive_movement_bonus",
+        "range",
+        "damage",
+        "slow",
+        "slow_duration",
+        "max_targets"
+      ],
+      "effects": [
+        {
+          "name": "瓶装闪电",
+          "values": {
+            "storm_range": {"base": 700, "cat": "radius"},
+            "storm_damage": {"base": 90, "cat": "client_dmg"},
+            "storm_cost_pct": {"base": 55, "cat": "client_pct"},
+            "storm_slow": {"base": 40, "cat": "debuff_shred", "cap": 85},
+            "storm_duration": {"base": 0.4, "cat": "duration", "cap": 1},
+            "storm_targets": {"base": 2, "cat": "effect_count", "cap": 5}
+          }
+        },
+        {
+          "name": "引雷",
+          "spellTrigger": true,
+          "companionText": "受 %ot_distance% 码外敌人主动技能伤害时，雷击施法者造成 %ot_hit% 点加该技能法力消耗 %ot_cost_pct%%% 的魔法伤害（附加部分上限为最大法力 %ot_pool_pct%%%），移速 -%ot_move%%%，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_cost_pct": {"base": 170, "cat": "client_pct"},
+            "ot_pool_pct": {"base": 20, "cat": "client_pct"},
+            "ot_distance": {"base": 450, "cat": "inverse", "round": "int"},
+            "ot_hit": {"base": 110, "cat": "client_dmg"},
+            "ot_move": {"base": 20, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 2, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_trident",
+      "name": "三元重戟",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "desc": "全属性 +%bonus_strength%，技强 +%spell_amp%%%，移速 +%movement_speed_percent_bonus%%%。普攻施法受伤齐发恢复并附伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 三剑合一</h1>全属性 +%bonus_strength%，攻速 +%bonus_attack_speed%，移速 +%movement_speed_percent_bonus%%%，状态抗性 +%status_resistance%%%，技强 +%spell_amp%%%，生命恢复增强 +%hp_regen_amp%%%，法力恢复增强 +%mana_regen_multiplier%%%。",
+      "stats": {
+        "bonus_strength": 24,
+        "bonus_agility": 24,
+        "bonus_intellect": 24,
+        "status_resistance": 24,
+        "bonus_attack_speed": 24,
+        "movement_speed_percent_bonus": 10,
+        "hp_regen_amp": 30,
+        "mana_regen_multiplier": 30,
+        "spell_amp": 24
+      },
+      "disabled": ["magic_damage_attack"],
+      "effects": [
+        {
+          "name": "三项全能",
+          "spellTrigger": true,
+          "companionText": "%ot_window% 秒内完成普攻命中、施法与受敌方伤害（不限顺序），恢复最大生命 %ot_heal%%% 与最大法力 %ot_amp%%%；%ot_duration% 秒内首次普攻附加 %ot_speed% 点加生命与法力上限较低值 %ot_balance_pct%%% 的物理伤害。",
+          "values": {
+            "ot_balance_pct": {"base": 12, "cat": "effect_pct"},
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_heal": {"base": 5, "cat": "effect_pct", "cap": 100},
+            "ot_speed": {"base": 55, "cat": "effect"},
+            "ot_amp": {"base": 12, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_fallen_sky",
+      "name": "天崩",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 4,
+      "nounSuffix": true,
+      "desc": "力量智力 +%bonus_strength%。陨石眩晕 %stun_duration% 秒并灼烧魔法伤害，%ot_delay% 秒后引发余震。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 陨星闪烁</h1>化为陨石，%land_time% 秒后撞击目标区域，眩晕 %impact_radius% 码内敌人 %stun_duration% 秒并造成 %impact_damage_units% 点魔法伤害，随后每 %burn_interval% 秒灼烧 %burn_dps_units% 点魔法伤害（持续 %burn_duration% 秒）。受敌方英雄伤害后 %blink_damage_cooldown% 秒内禁用。",
+      "engine": {
+        "AbilityCooldown": 18,
+        "AbilityCastRange": 1200
+      },
+      "stats": {
+        "bonus_strength": 15,
+        "bonus_intellect": 15,
+        "bonus_health_regen": 15,
+        "bonus_mana_regen": 10
+      },
+      "effects": [
+        {
+          "name": "陨星闪烁",
+          "values": {
+            "burn_dps_buildings": {"base": 60, "cat": "client_dmg"},
+            "burn_dps_units": {"base": 60, "cat": "client_dmg"},
+            "burn_duration": {"base": 6, "cat": "duration", "cap": 10},
+            "stun_duration": {"base": 1.6, "cat": "duration", "cap": 3},
+            "burn_interval": {"base": 1, "cat": "inverse", "cap": 0.65, "round": "hundredths"},
+            "land_time": {"base": 1, "cat": "inverse"},
+            "impact_radius": {"base": 315, "cat": "radius"},
+            "max_duration": {"base": 2.5, "cat": "duration"},
+            "impact_damage_buildings": {"base": 110, "cat": "client_dmg"},
+            "impact_damage_units": {"base": 150, "cat": "client_dmg"},
+            "blink_damage_cooldown": {"base": 3, "cat": "inverse"}
+          }
+        },
+        {
+          "name": "余震",
+          "companionText": "使用 %ot_delay% 秒后在自身位置引发余震，对 %ot_radius% 码内最近 %ot_limit% 名敌人造成 %ot_hit% 点加起跳最大生命 %ot_hp_pct%%% 的魔法伤害，移速 -%ot_slow%%%，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_hp_pct": {"base": 7, "cat": "client_pct"},
+            "ot_delay": {"base": 2, "cat": "inverse"},
+            "ot_radius": {"base": 375, "cat": "radius"},
+            "ot_limit": {"base": 6, "cat": "effect_count", "cap": 8},
+            "ot_hit": {"base": 240, "cat": "client_dmg"},
+            "ot_slow": {"base": 35, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 2, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ballista",
+      "name": "弩炮",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 4,
+      "desc": "攻击距离 +%attack_range_bonus% 码。普攻附 %bonus_damage% 点纯粹伤害，%ot_distance% 码外命中穿透身后敌。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 远射</h1>攻击距离 +%attack_range_bonus% 码。每次普攻附加 %bonus_damage% 点纯粹伤害（不击退）。",
+      "stats": {
+        "attack_range_bonus": 250
+      },
+      "disabled": ["knockback_distance", "knockback_duration"],
+      "effects": [
+        {
+          "name": "远射",
+          "values": {
+            "bonus_damage": {"base": 50, "cat": "client_dmg"}
+          }
+        },
+        {
+          "name": "穿透",
+          "companionText": "普攻命中 %ot_distance% 码外敌人时，附加 %ot_hit% 点加攻击力 %ot_attack_pct%%% 的物理伤害；目标 %ot_radius% 码内最近 %ot_limit% 名其他敌人中位于其身后者同受等量物理伤害。",
+          "values": {
+            "ot_attack_pct": {"base": 70, "cat": "client_pct"},
+            "ot_distance": {"base": 450, "cat": "inverse", "round": "int"},
+            "ot_hit": {"base": 115, "cat": "client_dmg"},
+            "ot_radius": {"base": 430, "cat": "radius"},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_ex_machina",
+      "name": "机械之心",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 4,
+      "iconStem": "ex_machina",
+      "desc": "护甲 +%bonus_armor%。主动刷新装备冷却，并恢复攻击力 %attack_heal_pct%%% 的生命。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 机械重启</h1>重置可刷新的装备冷却，并恢复攻击力 %attack_heal_pct%%% 的生命。刷新类装备不能互刷，不恢复免死次数。",
+      "statTooltipsZh": [
+        ["bonus_armor", "+$armor"]
+      ],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_b.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IGNORE_CHANNEL",
+        "texture": "item_ex_machina"
+      },
+      "engine": {
+        "AbilityCooldown": 25.0,
+        "AbilityManaCost": 0
+      },
+      "stats": {
+        "bonus_armor": 20
+      },
+      "effects": [
+        {
+          "name": "重置装备冷却",
+          "values": {}
+        },
+        {
+          "name": "攻击力转治疗",
+          "values": {
+            "attack_heal_pct": {"base": 15, "cat": "effect_pct", "cap": 25}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_apex",
+      "name": "极",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "desc": "主属性 +%primary_stat%（全才全属性 +%primary_stat_universal%）。已损生命越多，普攻附加物理伤害越高。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 极</h1>主属性 +%primary_stat%；全才英雄改为全属性 +%primary_stat_universal%。",
+      "stats": {
+        "primary_stat": 40,
+        "primary_stat_universal": 24
+      },
+      "effects": [
+        {
+          "name": "极限输出",
+          "companionText": "普攻附加物理伤害，数值为自身最高属性 × 已损生命比例 × %ot_factor%（上限 %ot_cap% 点加最高属性 %ot_peak_pct%%%）。",
+          "values": {
+            "ot_peak_pct": {"base": 65, "cat": "client_pct"},
+            "ot_cap": {"base": 180, "cat": "client_dmg"},
+            "ot_factor": {"base": 1, "cat": "client_pct", "round": "tenths"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_mirror_shield",
+      "name": "神镜盾",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "nounSuffix": true,
+      "desc": "全属性 +%all_stats%。普攻施法满 %block_charges% 层抵挡指向技能（%reflect_chance%%% 反弹），未满层蓄魔反击。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 法术抵挡</h1>开战与阵亡清层。普攻 +1 层、施法 +%cast_charges% 层（上限 %block_charges% 层）；满层耗尽抵挡下次敌方指向技能，%reflect_chance%%% 几率反弹（法术反制留层，回音护壳不重复反弹）。",
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "disabled": ["block_cooldown"],
+      "stats": {
+        "all_stats": 16
+      },
+      "effects": [
+        {
+          "name": "法术抵挡",
+          "values": {
+            "reflect_chance": {"base": 75, "cat": "proc_chance", "cap": 100},
+            "block_charges": {"base": 8, "cat": "inverse_count", "cap": 5},
+            "cast_charges": {"base": 2, "cat": "effect_count", "cap": 3}
+          }
+        },
+        {
+          "name": "镜片反击",
+          "spellTrigger": true,
+          "companionText": "未满层时储存单次所受魔法伤害 %ot_ratio%%%（取最高值，上限 %ot_cap% 点加最大法力 %ot_pool_pct%%%）；下次施法消耗储存值，对原来源造成等量魔法伤害。",
+          "values": {
+            "ot_pool_pct": {"base": 20, "cat": "client_pct"},
+            "ot_ratio": {"base": 60, "cat": "client_pct"},
+            "ot_cap": {"base": 240, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_force_boots",
+      "name": "原力鞋",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "desc": "移速 +%bonus_movement_speed%，生命恢复 +%hp_regen%/秒。主动推进 %push_length% 码，落点周围敌移速 -%ot_slow%%%。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 原力推进</h1>沿朝向推进目标 %push_length% 码，对友军同时弱驱散。<br><h1><font color='#AEE6BE'>被动</font> · 疾行</h1>移速 +%bonus_movement_speed%（突破上限），生命恢复 +%hp_regen%/秒。多双鞋移速不叠加。",
+      "engine": {
+        "AbilityCooldown": 8.0,
+        "AbilityManaCost": 75,
+        "AbilityCastRange": 750
+      },
+      "stats": {
+        "bonus_movement_speed": 115,
+        "hp_regen": 30
+      },
+      "effects": [
+        {
+          "name": "原力推进",
+          "values": {
+            "push_length": {"base": 750, "cat": "radius", "cap": 1150},
+            "push_duration": {"base": 0.5, "cat": "inverse"}
+          }
+        },
+        {
+          "name": "落地气流",
+          "companionText": "使用 %ot_delay% 秒后，使推进目标 %ot_radius% 码内最近 %ot_limit% 名敌人移速 -%ot_slow%%%，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_delay": {"base": 0.5, "cat": "inverse"},
+            "ot_radius": {"base": 425, "cat": "radius"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_slow": {"base": 40, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 2.5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_seer_stone",
+      "name": "先哲之石",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 4,
+      "desc": "施法距离 +%cast_range_bonus% 码，视野 +%vision_bonus% 码。揭示 %radius% 码真视，首击区域敌附魔伤。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 揭示</h1>提供目标点 %radius% 码真视，持续 %duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 60,
+        "AbilityCastRange": 0
+      },
+      "stats": {
+        "cast_range_bonus": 350,
+        "vision_bonus": 350,
+        "mana_regen": 10
+      },
+      "effects": [
+        {
+          "name": "范围真视",
+          "values": {
+            "radius": {"base": 800, "cat": "radius"},
+            "duration": {"base": 6, "cat": "duration"}
+          }
+        },
+        {
+          "name": "显形打击",
+          "companionText": "揭示期间，首次普攻命中区域内每名敌人（至多 %ot_limit% 次），附加 %ot_hit% 点加自身主属性 %ot_primary_pct%%% 的魔法伤害。",
+          "values": {
+            "ot_primary_pct": {"base": 160, "cat": "client_pct"},
+            "ot_hit": {"base": 150, "cat": "client_dmg"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_stygian_desolator",
+      "name": "寂灭",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 4,
+      "nounSuffix": true,
+      "desc": "攻击力 +%bonus_damage%。连击同目标 %ot_count% 次，按目标已损生命 %ot_missing%%% 追加物理伤害。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 寂灭</h1>攻击力 +%bonus_damage%。",
+      "stats": {
+        "bonus_damage": 60
+      },
+      "disabled": ["corruption_armor", "corruption_duration"],
+      "effects": [
+        {
+          "name": "追斩",
+          "companionText": "连续普攻同一敌人 %ot_count% 次，附加 %ot_base% 点加目标已损生命 %ot_missing%%% 的物理伤害（附加部分上限 %ot_cap% 点加攻击力 %ot_attack_pct%%%）。切换目标或超 %ot_gap% 秒未命中重置。",
+          "values": {
+            "ot_attack_pct": {"base": 145, "cat": "client_pct"},
+            "ot_count": {"base": 4, "cat": "inverse_count", "cap": 2},
+            "ot_base": {"base": 140, "cat": "client_dmg"},
+            "ot_missing": {"base": 6, "cat": "client_pct"},
+            "ot_cap": {"base": 320, "cat": "client_dmg"},
+            "ot_gap": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_pirate_hat",
+      "name": "海盗帽",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 4,
+      "nounSuffix": true,
+      "desc": "累计 %ot_count% 次小兵击杀获 %ot_creep% 金币，首杀英雄/首领获 %ot_leader% 金币并强化普攻。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 额外金币</h1>额外金币随击杀金币结算，仅计入击杀金币的敌人触发。",
+      "disabled": ["gold_steal_base", "gold_steal_kill", "gold_steal_range", "gold_loss_reduction"],
+      "effects": [
+        {
+          "name": "额外金币",
+          "companionText": "每战主帅累计 %ot_count% 次小兵击杀获 %ot_creep% 金币，首杀英雄/首领获 %ot_leader% 金币。前 %ot_count% 次小兵击杀与首杀英雄/首领均使 %ot_duration% 秒内下次普攻附加 %ot_speed% 点加攻击力 %ot_attack_pct%%% 的物理伤害（上限 %ot_limit% 层）。",
+          "values": {
+            "ot_attack_pct": {"base": 40, "cat": "effect_pct"},
+            "ot_count": {"base": 4, "cat": "effect_count", "w": 0.1, "cap": 5},
+            "ot_creep": {"base": 50, "fixed": "fixed gold bonus on completing ot_count creep kills"},
+            "ot_leader": {"base": 60, "cap": 100, "cat": "effect_count"},
+            "ot_speed": {"base": 25, "cat": "effect"},
+            "ot_duration": {"base": 8, "cat": "duration"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 6}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_book_of_shadows",
+      "name": "暗影邪典",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 4,
+      "desc": "全属性 +%bonus_all_stats%，夜间视野 +%night_vision% 码。放逐 %duration% 秒，结束治疗友军或造魔法伤害。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 邪影放逐</h1>弱驱散并放逐目标 %duration% 秒（不可被敌选中，沉默、锁闭并缴械，可对敌我或自身使用）。被动：全属性 +%bonus_all_stats%，夜间视野 +%night_vision% 码。",
+      "engine": {
+        "AbilityCooldown": 8.0,
+        "AbilityCastRange": 700
+      },
+      "stats": {
+        "bonus_all_stats": 13,
+        "night_vision": 400
+      },
+      "effects": [
+        {
+          "name": "邪影放逐",
+          "values": {
+            "duration": {"base": 4, "cat": "duration", "cap": 6}
+          }
+        },
+        {
+          "name": "放逐结算",
+          "companionText": "放逐结束时，友军恢复已损生命 %ot_heal%%%，敌人受到 %ot_hit% 点加施放时自身最大法力 %ot_pool_pct%%% 的魔法伤害。",
+          "values": {
+            "ot_pool_pct": {"base": 14, "cat": "client_pct"},
+            "ot_heal": {"base": 22, "cat": "effect_pct", "cap": 100},
+            "ot_hit": {"base": 280, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_giants_ring",
+      "name": "巨人之戒",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "desc": "力量 +%bonus_strength%，移速 +%movement_speed%。无视地形践踏魔法伤害，每移动 %ot_stride% 码降敌攻速。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 巨人之足</h1>体型 +%model_scale%%%，无视地形移动，每秒对脚下 %damage_radius% 码内敌人造成自身力量 %pct_str_damage_per_second%%% 的魔法伤害。",
+      "damageAttrShare": 0.35,
+      "stats": {
+        "bonus_strength": 35,
+        "movement_speed": 50
+      },
+      "effects": [
+        {
+          "name": "巨人之足",
+          "values": {
+            "model_scale": {"base": 60, "fixed": "Visual scale"},
+            "pct_str_damage_per_second": {"base": 100, "cat": "client_pct"},
+            "damage_radius": {"base": 100, "cat": "radius"}
+          }
+        },
+        {
+          "name": "震地",
+          "companionText": "每移动 %ot_stride% 码（单次超 %ot_jump% 码位移不计），使 %ot_radius% 码内最近 %ot_limit% 名敌人攻速 -%ot_speed%，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_stride": {"base": 500, "cat": "inverse", "round": "int"},
+            "ot_radius": {"base": 360, "cat": "radius"},
+            "ot_limit": {"base": 5, "cat": "effect_count", "cap": 8},
+            "ot_speed": {"base": 50, "cat": "effect"},
+            "ot_duration": {"base": 1.75, "cat": "duration", "round": "hundredths"},
+            "ot_jump": {"base": 350, "cat": "radius", "cap": 600}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_woodland_striders",
+      "name": "林地神行靴",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "desc": "移速 +%bonus_movement_speed%（突破上限），生命恢复 +%bonus_hp_regen%/秒。主动生林障并移动恢复生命。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 林地神行</h1>移速 +%bonus_movement_speed%（突破上限），可穿行林障。多双鞋移速不叠加。",
+      "engine": {
+        "AbilityCooldown": 20.0
+      },
+      "stats": {
+        "bonus_movement_speed": 140,
+        "bonus_hp_regen": 60
+      },
+      "effects": [
+        {
+          "name": "林地神行",
+          "values": {}
+        },
+        {
+          "name": "林间恢复",
+          "companionText": "开启后 %active_duration% 秒内在身后生出林障（保留 %tree_duration% 秒）；期间每 %ot_interval% 秒位移满 %ot_step% 码，恢复开启时最大生命 %ot_heal%%%。",
+          "values": {
+            "active_duration": {"base": 3, "cat": "duration"},
+            "tree_duration": {"base": 15, "cat": "duration"},
+            "ot_step": {"base": 200, "cat": "inverse", "round": "int"},
+            "ot_heal": {"base": 3, "cat": "effect_pct", "cap": 100},
+            "ot_interval": {"base": 1, "cat": "inverse", "cap": 0.25, "round": "hundredths"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_rippers_lash",
+      "name": "撕裂之鞭",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 1,
+      "nounSuffix": true,
+      "desc": "荆棘 %duration% 秒使敌受普攻额外承伤，随后 %ot_count% 次普攻鞭打附近或落单目标造物理伤。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 荆棘</h1>标记 %thorn_area% 码内敌人 %duration% 秒，期间受普攻额外承受物理伤害（英雄 %bonus_damage_hero% 点，非英雄 %bonus_damage_creep% 点）。",
+      "engine": {
+        "AbilityCooldown": 25,
+        "AbilityManaCost": 0,
+        "AbilityCastRange": 850
+      },
+      "effects": [
+        {
+          "name": "荆棘增伤",
+          "values": {
+            "thorn_area": {"base": 200, "cat": "radius"},
+            "bonus_damage_hero": {"base": 16, "cat": "client_dmg"},
+            "bonus_damage_creep": {"base": 4, "cat": "client_dmg", "round": "tenths"},
+            "duration": {"base": 10, "cat": "duration"}
+          }
+        },
+        {
+          "name": "甩鞭",
+          "companionText": "使用后 %ot_window% 秒内，前 %ot_count% 次普攻鞭打目标 %ot_radius% 码内最近 %ot_limit% 名其他敌人，造成 %ot_hit% 点加施放攻击力 %ot_attack_pct%%% 的物理伤害。落单改鞭原目标，第 2 次起连鞭每次再 +%ot_attack_pct%%% 攻击力物理伤害。",
+          "values": {
+            "ot_window": {"base": 6, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "effect_count", "cap": 6},
+            "ot_radius": {"base": 360, "cat": "radius"},
+            "ot_hit": {"base": 46, "cat": "client_dmg"},
+            "ot_attack_pct": {"base": 18, "cat": "client_pct"},
+            "ot_limit": {"base": 1, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_grove_bow",
+      "name": "林野长弓",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "desc": "攻击距离 +%attack_range_bonus% 码，攻速 +%attack_speed_bonus%。背击附魔法伤害，正面降敌攻速 %ot_speed%。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 长弓</h1>攻击距离 +%attack_range_bonus% 码，攻速 +%attack_speed_bonus%。",
+      "stats": {
+        "attack_range_bonus": 100,
+        "attack_speed_bonus": 15
+      },
+      "disabled": ["magic_resistance_reduction", "debuff_duration"],
+      "effects": [
+        {
+          "name": "侧翼射击",
+          "companionText": "从目标身后普攻命中附加 %ot_hit% 点加攻击力 %ot_attack_pct%%% 的魔法伤害；从正面命中使目标攻速 -%ot_speed%，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_attack_pct": {"base": 65, "cat": "client_pct"},
+            "ot_hit": {"base": 125, "cat": "client_dmg"},
+            "ot_speed": {"base": 40, "cat": "effect"},
+            "ot_duration": {"base": 2, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_enchanted_quiver",
+      "name": "魔力箭袋",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 2,
+      "desc": "攻击距离 +%bonus_attack_range% 码。普攻必中附 %bonus_damage% 点魔法伤害，施法减物品冷却 %ot_refund% 秒。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 魔力一击</h1>攻击距离 +%bonus_attack_range% 码。普攻必中，对非减益免疫敌人附加 %bonus_damage% 点魔法伤害。",
+      "engine": {
+        "AbilityCooldown": 0
+      },
+      "stats": {
+        "bonus_attack_range": 75
+      },
+      "disabled": ["active_bonus_attack_range"],
+      "effects": [
+        {
+          "name": "魔力一击",
+          "values": {
+            "bonus_damage": {"base": 80, "cat": "client_dmg", "w": 1}
+          }
+        },
+        {
+          "name": "魔力填装",
+          "spellTrigger": true,
+          "companionText": "施放技能使箭袋剩余冷却 -%ot_refund% 秒；若已就绪，改为缩短本轮上次使用主动物品的冷却（不可刷新物品则清空记录）。",
+          "values": {
+            "ot_refund": {"base": 1.5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_psychic_headband",
+      "name": "通灵头带",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "施法距离 +%cast_range% 码。主动推开目标 %push_length% 码，拉开距离越远魔法伤害越高。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 念力击退</h1>将目标向远离自身方向推开 %push_length% 码。",
+      "engine": {
+        "AbilityCooldown": 14,
+        "AbilityCastRange": 650
+      },
+      "stats": {
+        "cast_range": 100
+      },
+      "disabled": ["intelligence_pct"],
+      "effects": [
+        {
+          "name": "念力击退",
+          "values": {
+            "push_length": {"base": 400, "cat": "radius", "cap": 750},
+            "push_duration": {"base": 0.3, "cat": "inverse"}
+          }
+        },
+        {
+          "name": "推离",
+          "companionText": "使用 %ot_delay% 秒后，双方距离每增加 %ot_step% 码造成 %ot_hit% 点魔法伤害（上限 %ot_limit% 点）；拉开至少 %ot_far% 码再造成施放时最大法力 %ot_mana_pct%%% 的魔法伤害。",
+          "values": {
+            "ot_delay": {"base": 0.5, "cat": "inverse"},
+            "ot_step": {"base": 100, "cat": "inverse", "round": "int"},
+            "ot_hit": {"base": 32, "cat": "client_dmg"},
+            "ot_limit": {"base": 224, "cat": "client_dmg"},
+            "ot_far": {"base": 480, "cat": "inverse", "cap": 360, "round": "int"},
+            "ot_mana_pct": {"base": 12, "cat": "client_pct"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ogre_seal_totem",
+      "name": "食人魔海豹图腾",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "力量 +%bonus_strength%。连跃 %max_bounces% 次落地造 %flop_damage% 点魔法伤害并减速，落地按敌人数获护盾。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 连续跃击</h1>向前连跃 %max_bounces% 次（每次 %leap_distance% 码），每次落地对 %radius% 码内敌人造成 %flop_damage% 点魔法伤害，移速 %slow%%%，持续 %slow_duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 40,
+        "AbilityManaCost": 25,
+        "AbilityCastPoint": 0.3
+      },
+      "stats": {
+        "bonus_strength": 12
+      },
+      "effects": [
+        {
+          "name": "连续跃击",
+          "values": {
+            "movement_turn_rate": {"base": 75, "cat": "effect_pct", "cap": 100},
+            "leap_distance": {"base": 400, "cat": "radius", "cap": 600},
+            "leap_speed": {"base": 800, "cat": "radius", "cap": 1200},
+            "leap_acceleration": {"base": 1250, "cat": "radius", "cap": 1800},
+            "radius": {"base": 275, "cat": "radius"},
+            "flop_damage": {"base": 250, "cat": "client_dmg"},
+            "slow_duration": {"base": 1.5, "cat": "duration", "cap": 3},
+            "slow": {"base": -100, "cat": "debuff_shred", "cap": 100},
+            "max_bounces": {"base": 2, "cat": "effect_count", "cap": 4}
+          }
+        },
+        {
+          "name": "落地防守",
+          "companionText": "使用 %ot_delay% 秒后落地时，%ot_radius% 码内每名敌人（上限 %ot_limit% 名）提供 %ot_armor% 点加起跳已损生命 %ot_missing_pct%%% 的全伤害护盾，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_delay": {"base": 1, "cat": "inverse"},
+            "ot_radius": {"base": 375, "cat": "radius"},
+            "ot_armor": {"base": 50, "cat": "effect"},
+            "ot_missing_pct": {"base": 4, "cat": "effect_pct", "cap": 8},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_duration": {"base": 5, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_outworld_staff",
+      "name": "殁境法杖",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "主动放逐自身 %invuln_duration% 秒（回归受 %self_dmg_pct%%% 生命魔法伤），随后施法恢复 %ot_heal%%% 生命。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 自我放逐</h1>放逐自身 %invuln_duration% 秒（无敌且无法行动），回归时受到最大生命 %self_dmg_pct%%% 的非致命魔法伤害。",
+      "engine": {
+        "AbilityCooldown": 30,
+        "AbilityManaCost": 65
+      },
+      "effects": [
+        {
+          "name": "自我放逐",
+          "values": {
+            "invuln_duration": {"base": 0.7, "cat": "duration", "cap": 1.5},
+            "self_dmg_pct": {"base": 5, "cat": "inverse", "round": "int"}
+          }
+        },
+        {
+          "name": "回春",
+          "spellTrigger": true,
+          "companionText": "使用后 %ot_window% 秒内首次施放技能，恢复最大生命 %ot_heal%%%。",
+          "values": {
+            "ot_window": {"base": 6, "cat": "duration"},
+            "ot_heal": {"base": 9, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_doubloon",
+      "name": "双面币",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 2,
+      "desc": "生命恢复 +%bonus_health_regen%/秒，法力恢复 +%bonus_mana_regen%/秒。施法恢复比例较低的生命或法力。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 双面</h1>生命恢复 +%bonus_health_regen%/秒，法力恢复 +%bonus_mana_regen%/秒。",
+      "engine": {
+        "AbilityBehavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE"
+      },
+      "stats": {
+        "bonus_health_regen": 5,
+        "bonus_mana_regen": 2.5
+      },
+      "disabled": ["regen_bonus_pct", "conversion_pct"],
+      "effects": [
+        {
+          "name": "补足缺口",
+          "values": {
+            "missing_restore_pct": {"base": 30, "cat": "effect_pct", "cap": 50}
+          }
+        },
+        {
+          "name": "补足",
+          "spellTrigger": true,
+          "companionText": "施放技能时比较生命与法力剩余比例，恢复较低一项上限 %ot_restore%%% 加已损值 %missing_restore_pct%%%（比例相同恢复法力）。",
+          "values": {
+            "ot_restore": {"base": 4, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_gale_guard",
+      "name": "烈风护体",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "主动获 %barrier_amount% 点全伤害护盾，受普攻减速攻击者，连受 %ot_guard_hits% 击再转护盾。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 烈风护盾</h1>获得 %barrier_amount% 点全伤害护盾（每次抵挡 %barrier_pct%%% 伤害），持续 %barrier_duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 30.0
+      },
+      "disabled": ["slow_resist"],
+      "effects": [
+        {
+          "name": "烈风护盾",
+          "values": {
+            "barrier_duration": {"base": 10, "cat": "duration"},
+            "barrier_amount": {"base": 225, "cat": "barrier_shield"},
+            "barrier_pct": {"base": 75, "cat": "effect_pct", "cap": 100}
+          }
+        },
+        {
+          "name": "借风",
+          "companionText": "使用后 %ot_window% 秒内受普攻时，使攻击者移速 -%ot_move%%%（持续 %ot_duration% 秒，连击上限 %ot_limit% 层）。首次连受 %ot_guard_hits% 次普攻，将这几次所受伤害的 %ot_return_pct%%% 转为全伤害护盾，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_window": {"base": 6, "cat": "duration"},
+            "ot_move": {"base": 9, "cat": "effect_pct", "cap": 85},
+            "ot_limit": {"base": 3, "cat": "effect_count", "cap": 8},
+            "ot_guard_hits": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_return_pct": {"base": 35, "cat": "effect_pct", "cap": 65},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_black_powder_bag",
+      "name": "雷火弹",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 2,
+      "desc": "护甲 +%bonus_armor%。受 %radius% 码内英雄普攻爆炸致盲，受远距普攻降攻击者攻击力。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 一触即发</h1>受 %radius% 码内英雄普攻时爆炸，对 %radius% 码内敌人造成 %damage% 点魔法伤害并致盲 %blind_pct%%%，持续 %blind_duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 6
+      },
+      "stats": {
+        "bonus_armor": 7
+      },
+      "shared": {
+        "radius": {"base": 400, "cat": "radius"}
+      },
+      "effects": [
+        {
+          "name": "近身爆炸",
+          "values": {
+            "damage": {"base": 140, "cat": "client_dmg"},
+            "blind_duration": {"base": 2, "cat": "duration", "cap": 4},
+            "blind_pct": {"base": 100, "cat": "debuff_shred", "cap": 100}
+          }
+        },
+        {
+          "name": "哑火",
+          "companionText": "受 %radius% 码外敌人普攻伤害时，使攻击者攻击力降低 %ot_attack% 点加本次伤害 %ot_loss_pct%%%，持续 %ot_duration% 秒（重复触发刷新，对减益免疫无效）。",
+          "values": {
+            "ot_attack": {"base": 42, "cat": "effect"},
+            "ot_loss_pct": {"base": 14, "cat": "effect_pct", "cap": 25},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_crippling_crossbow",
+      "name": "致残之弩",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 2,
+      "nounSuffix": true,
+      "desc": "弩箭造 %damage% 点魔法伤害，移速 -%slow_pct%%%、减疗 %heal_reduce%%%。连击 %ot_count% 次减冷却并附物理伤。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 致残弩箭</h1>命中造成 %damage% 点魔法伤害，使目标移速 -%slow_pct%%%（逐渐减弱）、减疗 %heal_reduce%%%，持续 %duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 30,
+        "AbilityManaCost": 50,
+        "AbilityCastRange": 700
+      },
+      "effects": [
+        {
+          "name": "减速弩箭",
+          "values": {
+            "slow_pct": {"base": 65, "cat": "debuff_shred", "cap": 90},
+            "heal_reduce": {"base": 40, "cat": "debuff_shred", "cap": 80},
+            "duration": {"base": 4, "cat": "duration", "cap": 7},
+            "damage": {"base": 25, "cat": "client_dmg"},
+            "projectile_speed": {"base": 1400, "cat": "radius", "cap": 2200}
+          }
+        },
+        {
+          "name": "装填",
+          "companionText": "使用后 %ot_window% 秒内普攻命中目标 %ot_count% 次，弩箭剩余冷却 -%ot_refund% 秒；若因此就绪，本次普攻附加攻击力 %ot_bolt_pct%%% 的物理伤害（每次使用限 1 次）。",
+          "values": {
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_refund": {"base": 12, "cat": "duration"},
+            "ot_bolt_pct": {"base": 85, "cat": "client_pct"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_martyrs_plate",
+      "name": "烈士鳞甲",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "desc": "魔抗 +%magic_resist%%%，生命恢复 +%hp_regen%/秒。主动替友分摊 %damage_redirection%%% 魔法伤，承魔伤治疗。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 殉道</h1>替 %aura_radius% 码内友方英雄分摊 %damage_redirection%%% 魔法伤害，持续 %duration% 秒。",
+      "engine": {
+        "AbilityCooldown": 40
+      },
+      "stats": {
+        "magic_resist": 25,
+        "hp_regen": 7
+      },
+      "effects": [
+        {
+          "name": "分摊魔法伤害",
+          "values": {
+            "duration": {"base": 10, "cat": "duration"},
+            "damage_redirection": {"base": 25, "cat": "effect_pct", "cap": 60},
+            "aura_radius": {"base": 900, "cat": "radius"}
+          }
+        },
+        {
+          "name": "受伤治疗",
+          "companionText": "每累计承受 %ot_threshold% 点魔法伤害叠 1 层（上限 %ot_limit% 层，%ot_duration% 秒无触发清空；主动期间按 %ot_multiplier% 倍计）。每次叠层恢复每层 %ot_regen% 点生命，单次叠多层再恢复该次所受伤害 %ot_burst_pct%%% 的生命。",
+          "values": {
+            "ot_threshold": {"base": 180, "cat": "inverse", "round": "int"},
+            "ot_regen": {"base": 18, "cat": "effect"},
+            "ot_duration": {"base": 4, "cat": "duration"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_multiplier": {"base": 2, "cat": "effect", "cap": 3, "round": "tenths"},
+            "ot_burst_pct": {"base": 12, "cat": "effect_pct", "cap": 25}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_pyrrhic_cloak",
+      "name": "皮洛士斗篷",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "标记敌人 %damage_time% 秒反弹 %damage_pct%%% 物理伤害，期间击杀恢复 %ot_heal%%% 已损生命。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 报应</h1>标记目标 %damage_time% 秒；其在 %max_distance% 码内时，将自身所受伤害的 %damage_pct%%% 以物理伤害反弹给它。",
+      "engine": {
+        "AbilityCooldown": 40,
+        "AbilityManaCost": 0,
+        "AbilityCastRange": 800
+      },
+      "damageAttrShare": 0.15,
+      "shared": {
+        "damage_time": {"base": 6, "cat": "duration", "cap": 10}
+      },
+      "effects": [
+        {
+          "name": "定向伤害反弹",
+          "values": {
+            "damage_pct": {"base": 75, "cat": "client_pct"},
+            "max_distance": {"base": 1200, "cat": "radius"}
+          }
+        },
+        {
+          "name": "复仇",
+          "companionText": "使用后 %damage_time% 秒内，你或召唤物击杀标记目标时，恢复自身已损生命 %ot_heal%%%。",
+          "values": {
+            "ot_heal": {"base": 28, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_heavy_blade",
+      "name": "行巫之祸",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "desc": "攻速 +%attack_speed%。普攻附目标最大法力 %damage%%% 魔伤，主动驱散并按已损法力造魔伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 征服</h1>普攻附加目标最大法力 %damage%%% 的魔法伤害。",
+      "engine": {
+        "AbilityCooldown": 24,
+        "AbilityManaCost": 50,
+        "AbilityCastPoint": 0,
+        "AbilityCastRange": 700
+      },
+      "stats": {
+        "attack_speed": 35
+      },
+      "effects": [
+        {
+          "name": "征服",
+          "values": {
+            "damage": {"base": 4, "cat": "client_pct", "w": 0.35}
+          }
+        },
+        {
+          "name": "法力清算",
+          "companionText": "主动弱驱散 %radius% 码内敌我，对最近 %ot_limit% 名敌人造成 %ot_base% 点魔法伤害；目标每损失 %ot_step%%% 法力再 +%ot_bonus% 点，另加已损法力 %ot_pool_pct%%% 的魔法伤害。",
+          "values": {
+            "ot_pool_pct": {"base": 15, "cat": "client_pct"},
+            "radius": {"base": 300, "cat": "radius"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_base": {"base": 70, "cat": "client_dmg"},
+            "ot_step": {"base": 10, "cat": "inverse", "round": "int"},
+            "ot_bonus": {"base": 18, "cat": "client_dmg"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ceremonial_robe",
+      "name": "祭礼长袍",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "法力 +%bonus_mana%。光环削减敌人魔抗与状态抗性各 %magic_resistance%%%，近处击杀引燃祭火造魔伤。",
+      "tooltipDescZh": "<h1><font color='#FFD573'>光环</font> · 祭礼</h1>%aura_radius% 码内敌人状态抗性 -%status_resistance%%%，魔抗 -%magic_resistance%%%。",
+      "stats": {
+        "bonus_mana": 350
+      },
+      "effects": [
+        {
+          "name": "削抗光环",
+          "values": {
+            "aura_radius": {"base": 1200, "cat": "radius"},
+            "status_resistance": {"base": 10, "cat": "debuff_shred", "cap": 45},
+            "magic_resistance": {"base": 10, "cat": "debuff_shred", "cap": 45}
+          }
+        },
+        {
+          "name": "祭火",
+          "companionText": "击杀 %ot_dist% 码内敌人时，对其 %ot_radius% 码内至多 %ot_limit% 名敌人造成 %ot_hit% 点加阵亡者最大生命 %ot_victim_pct%%% 的魔法伤害（附加部分上限为自身最大法力 %ot_mana_pct%%%，不连锁）。",
+          "values": {
+            "ot_dist": {"base": 650, "cat": "radius"},
+            "ot_radius": {"base": 420, "cat": "radius"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8},
+            "ot_hit": {"base": 160, "cat": "client_dmg"},
+            "ot_victim_pct": {"base": 6, "cat": "client_pct"},
+            "ot_mana_pct": {"base": 18, "cat": "client_pct"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_spy_gadget",
+      "name": "望远镜",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 3,
+      "desc": "施法距离 +%wearer_cast_range% 码，远程攻击距离 +%wearer_attack_range% 码。%ot_dist% 码外指向施法附物理伤。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 远望</h1>施法距离 +%wearer_cast_range% 码；远程英雄攻击距离 +%wearer_attack_range% 码。",
+      "disabled": ["scan_cooldown_reduction", "aura_range", "attack_range", "cast_range"],
+      "effects": [
+        {
+          "name": "远望",
+          "values": {
+            "wearer_attack_range": {"base": 75, "cat": "radius", "cap": 200},
+            "wearer_cast_range": {"base": 100, "cat": "radius", "cap": 260}
+          }
+        },
+        {
+          "name": "瞄准",
+          "spellTrigger": true,
+          "companionText": "对至少 %ot_dist% 码外敌人施放指向技能时，造成 %ot_range% 点物理伤害并使其攻速 -%ot_speed%（持续 %ot_duration% 秒）；每超出 %ot_step% 码再附加攻击力 %ot_attack_pct%%% 的物理伤害（上限 %ot_limit% 次）。",
+          "values": {
+            "ot_dist": {"base": 500, "cat": "inverse", "round": "int"},
+            "ot_range": {"base": 150, "cat": "effect"},
+            "ot_step": {"base": 150, "cat": "inverse", "cap": 100, "round": "int"},
+            "ot_attack_pct": {"base": 18, "cat": "effect_pct", "cap": 40},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 6},
+            "ot_speed": {"base": 55, "cat": "effect"},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_dezun_bloodrite",
+      "name": "德尊血式",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "技能作用范围 +%aoe_pct%%%，施法另耗 %health_pct%%% 法力消耗的生命，并使下击附魔法伤害。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 血咒</h1>技能作用范围 +%aoe_pct%%%。施放技能额外消耗等同法力消耗 %health_pct%%% 的生命。",
+      "effects": [
+        {
+          "name": "生命施法",
+          "values": {
+            "health_pct": {"base": 25, "cat": "inverse", "round": "int"},
+            "aoe_pct": {"base": 20, "cat": "effect_pct", "cap": 65}
+          }
+        },
+        {
+          "name": "血刃",
+          "spellTrigger": true,
+          "companionText": "施放消耗法力的技能后 %ot_window% 秒内，下一次普攻附加法力消耗 %ot_ratio%%%（上限 %ot_limit% 点）加施法时已损生命 %ot_blood_pct%%%（上限亦为法力消耗 %ot_ratio%%%）的魔法伤害。仅记最近一次施法。",
+          "values": {
+            "ot_window": {"base": 5, "cat": "duration"},
+            "ot_ratio": {"base": 80, "cat": "client_pct"},
+            "ot_limit": {"base": 240, "cat": "client_dmg"},
+            "ot_blood_pct": {"base": 5, "cat": "client_pct"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ascetic_cap",
+      "name": "简朴短帽",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "desc": "生命 +%bonus_health%，生命恢复 +%hp_regen%/秒。脱离眩晕或沉默获护盾，并强化下击物理伤害。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 苦修</h1>最大生命 +%bonus_health%，生命恢复 +%hp_regen%/秒。",
+      "engine": {
+        "AbilityCooldown": 0,
+        "AbilityManaCost": 0
+      },
+      "stats": {
+        "bonus_health": 300,
+        "hp_regen": 8
+      },
+      "disabled": ["status_resistance", "slow_resistance"],
+      "effects": [
+        {
+          "name": "脱困",
+          "values": {
+            "duration": {"base": 5, "cat": "duration", "cap": 8}
+          }
+        },
+        {
+          "name": "反攻",
+          "companionText": "眩晕或沉默结束时获得 %ot_speed% 点全伤害护盾（持续 %ot_duration% 秒），期间下击附加 %ot_attack% 点物理伤害；受控期敌伤 %ot_guard_pct%%% 转入护盾、%ot_strike_pct%%% 计入反击（重复触发刷新）。",
+          "values": {
+            "ot_speed": {"base": 65, "cat": "effect"},
+            "ot_attack": {"base": 30, "cat": "effect"},
+            "ot_guard_pct": {"base": 30, "cat": "effect_pct", "cap": 55},
+            "ot_strike_pct": {"base": 20, "cat": "effect_pct", "cap": 45},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_illusionsts_cape",
+      "name": "幻术师披风",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "desc": "力量敏捷 +%bonus_str%。制造 %illusion_duration% 秒幻象，本体躲弹道并获最大生命 %ot_move%%% 的护盾。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 制造幻象</h1>制造持续 %illusion_duration% 秒的幻象（普攻伤害 %outgoing_damage%%%，承受伤害 +%incoming_damage%%%）。",
+      "engine": {
+        "AbilityCooldown": 30.0
+      },
+      "stats": {
+        "bonus_agi": 14,
+        "bonus_str": 14
+      },
+      "disabled": [
+        "attack_damage_aura",
+        "outgoing_damage_tooltip",
+        "tooltip_incoming_damage_total_pct"
+      ],
+      "effects": [
+        {
+          "name": "制造幻象",
+          "values": {
+            "illusion_duration": {"base": 30, "cat": "duration", "cap": 45},
+            "outgoing_damage": {"base": -50, "cat": "inverse", "round": "int"},
+            "incoming_damage": {"base": 100, "cat": "inverse", "round": "int"}
+          }
+        },
+        {
+          "name": "脱身",
+          "companionText": "制造幻象时本体躲避可躲弹道，并获得最大生命 %ot_move%%% 的全伤害护盾，持续 %ot_duration% 秒。",
+          "values": {
+            "ot_move": {"base": 35, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 3, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_avianas_feather",
+      "name": "艾维娜之羽",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 3,
+      "desc": "闪避 +%evasion%%%，移速 +%move_speed%。生命低于 %flight_threshold%%% 飞行移动，飞离 %ot_dist% 码恢复生命。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 轻如鸿毛</h1>生命低于 %flight_threshold%%% 时获得飞行移动，无视地形。",
+      "stats": {
+        "evasion": 25,
+        "move_speed": 30
+      },
+      "effects": [
+        {
+          "name": "轻如鸿毛",
+          "values": {
+            "flight_threshold": {"base": 30, "cat": "effect_pct", "cap": 60}
+          }
+        },
+        {
+          "name": "滑翔",
+          "companionText": "低生命飞行期间，距起飞点至少 %ot_dist% 码时恢复最大生命 %ot_heal%%%（每次起飞限 1 次）。",
+          "values": {
+            "ot_dist": {"base": 320, "cat": "inverse", "round": "int"},
+            "ot_heal": {"base": 9, "cat": "effect_pct", "cap": 100}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_flayers_bota",
+      "name": "剥皮血囊",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "主动 %duration% 秒内首击附物理伤；期间击杀小兵或连击首领叠层，命中英雄/首领爆物理伤。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 嗜血渴望</h1>开启 %duration% 秒内，首次普攻附加 %strike_flat% 点加攻击力 %strike_pct%%% 的物理伤害。",
+      "engine": {
+        "AbilityCooldown": 65
+      },
+      "disabled": ["death_radius", "base_damage", "attack_speed"],
+      "effects": [
+        {
+          "name": "嗜血渴望",
+          "values": {
+            "duration": {"base": 9, "cat": "duration", "cap": 15},
+            "strike_pct": {"base": 15, "cat": "effect_pct", "cap": 60},
+            "strike_flat": {"base": 30, "cat": "effect", "cap": 120}
+          }
+        },
+        {
+          "name": "猎杀",
+          "companionText": "主动期间击杀普通单位或连击同一英雄/首领 %ot_focus% 次叠 1 层（上限 %ot_limit% 层）。普攻英雄/首领时消耗已有层数，每层附加 %ot_hit% 点加攻击力 %ot_attack_pct%%% 的物理伤害（本次所叠留至下次）。",
+          "values": {
+            "ot_hit": {"base": 85, "cat": "client_dmg"},
+            "ot_focus": {"base": 4, "cat": "inverse_count", "cap": 3},
+            "ot_attack_pct": {"base": 22, "cat": "client_pct"},
+            "ot_limit": {"base": 4, "cat": "effect_count", "cap": 8}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_rattlecage",
+      "name": "回响之笼",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "nounSuffix": true,
+      "desc": "护甲 +%bonus_armor%。每承伤 %damage_threshold% 点发 %projectile_damage% 点物理飞弹，遭围攻或重创降敌攻速。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 回响</h1>每累计承受 %damage_threshold% 点伤害，向 %radius% 码内随机 %target_count% 名敌人（优先英雄）射飞弹，各造 %projectile_damage% 点物理伤害，移速与攻速 -%slow%%%，持续 %slow_duration% 秒。",
+      "stats": {
+        "bonus_armor": 10
+      },
+      "effects": [
+        {
+          "name": "回响",
+          "values": {
+            "radius": {"base": 600, "cat": "radius"},
+            "slow_duration": {"base": 0.2, "cat": "duration", "cap": 0.6},
+            "damage_reset_interval": {"base": 7, "cat": "duration", "cap": 12},
+            "damage_threshold": {"base": 220, "cat": "inverse", "round": "int"},
+            "slow": {"base": 100, "cat": "debuff_shred", "cap": 100},
+            "projectile_speed": {"base": 1000, "cat": "radius", "cap": 1800},
+            "projectile_damage": {"base": 110, "cat": "client_dmg"},
+            "target_count": {"base": 2, "cat": "effect_count", "cap": 5}
+          }
+        },
+        {
+          "name": "震慑",
+          "companionText": "%ot_window% 秒内受 %ot_count% 名不同敌人伤害，或受同一英雄/首领多次伤害达首次受击最大生命 %ot_heavy_pct%%% 时，使对应攻击者攻速 -%ot_slow%（持续 %ot_duration% 秒）并清空两项计数。",
+          "values": {
+            "ot_window": {"base": 4, "cat": "duration"},
+            "ot_count": {"base": 3, "cat": "inverse_count", "cap": 2},
+            "ot_heavy_pct": {"base": 18, "cat": "inverse", "cap": 10, "round": "int"},
+            "ot_slow": {"base": 75, "cat": "effect"},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_force_field",
+      "name": "秘术师铠甲",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "desc": "护甲 +%self_armor% + %wearer_armor%，魔抗 +%self_mres%%% + %wearer_mres%%%。主动护盾交替格挡物理与魔法伤害。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 双重防护</h1>基础护甲 +%self_armor%、魔抗 +%self_mres%%%，额外提供护甲 +%wearer_armor%、魔抗 +%wearer_mres%%%。",
+      "engine": {
+        "AbilityCooldown": 35
+      },
+      "stats": {
+        "self_armor": 5,
+        "self_mres": 20
+      },
+      "disabled": ["active_reflection_pct", "bonus_aoe_radius", "bonus_aoe_armor", "bonus_aoe_mres"],
+      "effects": [
+        {
+          "name": "双重防护",
+          "values": {
+            "wearer_armor": {"base": 4, "cat": "effect"},
+            "wearer_mres": {"base": 8, "cat": "effect_pct", "cap": 40}
+          }
+        },
+        {
+          "name": "交替格挡",
+          "companionText": "主动获得 %ot_shield% 点加最大法力 %ot_guard_pct%%% 的护盾，持续 %ot_duration% 秒；首次可格挡物理或魔法伤害，此后仅格挡与上次不同类型，单次上限 %ot_block% 点加施放最大法力 %ot_block_pct%%%。",
+          "values": {
+            "ot_guard_pct": {"base": 18, "cat": "effect_pct"},
+            "ot_block_pct": {"base": 6, "cat": "effect_pct"},
+            "ot_shield": {"base": 720, "cat": "barrier_shield"},
+            "ot_duration": {"base": 6, "cat": "duration"},
+            "ot_block": {"base": 180, "cat": "flat_block"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_demonicon",
+      "name": "冥灵书",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "nounSuffix": true,
+      "desc": "力量智力 +%bonus_strength%。召唤 4 名大恶魔持续 %summon_duration% 秒，属性随主帅等级成长。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 召唤大恶魔</h1>召唤大恶魔战士与射手共 4 名，持续 %summon_duration% 秒。召唤物生命和攻击力按施法者每级 +%summon_level_pct%%%，再乘 %summon_power_pct%%%。",
+      "engine": {
+        "AbilityCooldown": 75,
+        "AbilityManaCost": 0
+      },
+      "stats": {
+        "bonus_strength": 30,
+        "bonus_intellect": 30
+      },
+      "effects": [
+        {
+          "name": "召唤大恶魔",
+          "values": {
+            "summon_duration": {"base": 65, "cat": "duration"},
+            "summon_level_pct": {"base": 14, "fixed": "Level curve multiplied by summon_power_pct"},
+            "summon_power_pct": {"base": 100, "cat": "effect"},
+            "summon_search_radius": {"base": 1200, "fixed": "Spawn detection distance"},
+            "summon_search_delay": {"base": 0.06, "fixed": "Spawn detection delay"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_divine_regalia",
+      "name": "天赐华冠",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "nounSuffix": true,
+      "desc": "免疫破坏，全伤害 +%outgoing_damage%%%，但所受普攻伤害 +%attack_exposure_pct%%%。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 天赐</h1>全伤害 +%outgoing_damage%%%（无敌时 +%outgoing_damage_invulnerable%%%），所受普攻伤害 +%attack_exposure_pct%%%。<br><h1><font color='#AEE6BE'>被动</font> · 免疫破坏</h1>自身被动技能不会被破坏。",
+      "traits": {
+        "breakImmune": true
+      },
+      "effects": [
+        {
+          "name": "伤害增幅",
+          "values": {
+            "attack_exposure_pct": {"base": 25, "fixed": "Attack vulnerability while equipped"},
+            "outgoing_damage": {"base": 22, "cat": "effect_pct", "cap": 50},
+            "outgoing_damage_invulnerable": {"base": 14, "cat": "effect_pct", "cap": 50}
+          }
+        },
+        {
+          "name": "免疫破坏",
+          "values": {}
+        }
+      ]
+    },
+    {
+      "itemName": "item_phoenix_ash",
+      "name": "凤凰余烬",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "nounSuffix": true,
+      "desc": "每轮 %round_charges% 次免死，弱驱散并恢复至 %health_pct%%% 生命，重置非终极技能冷却。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 免死重生</h1>每轮补至 %round_charges% 层（同名共享，刷新装备不补充）。受致命伤耗 1 层，弱驱散自身，恢复至最大生命 %health_pct%%% 并重置所有非终极技能冷却，可连续触发。",
+      "engine": {
+        "ItemPermanent": 1,
+        "ItemDisplayCharges": 1,
+        "AbilityCooldown": 0,
+        "ItemInitialCharges": {"from": "round_charges"}
+      },
+      "effects": [
+        {
+          "name": "免死重生",
+          "values": {
+            "health_pct": {"base": 50, "cat": "effect_pct", "cap": 100},
+            "round_charges": {"base": 1, "cat": "effect_count", "cap": 2}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_claszian_timepiece",
+      "name": "超维视界怀表",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "iconStem": "claszian_timepiece",
+      "desc": "施法速度 +%cast_speed_pct%%%。有前摇施法降冷却速度，停手施法 %ot_wait% 秒获护盾。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 施法提速</h1>施法速度 +%cast_speed_pct%%%。每次施放有前摇的技能，叠加 1 层减益（持续 %stack_duration% 秒），使冷却恢复速度 -%cooldown_slow_pct%%%。",
+      "shared": {
+        "cast_speed_pct": {"base": 25, "cat": "effect_pct", "cap": 55}
+      },
+      "effects": [
+        {
+          "name": "施法提速",
+          "values": {
+            "cooldown_slow_pct": {"base": 10, "cat": "inverse", "round": "int"},
+            "stack_duration": {"base": 8, "cat": "inverse"}
+          }
+        },
+        {
+          "name": "蓄势",
+          "spellTrigger": true,
+          "companionText": "施放技能后连续 %ot_wait% 秒不再施法，获得最大法力 %ot_amp%%% 的全伤害护盾，持续 %ot_duration% 秒（重复触发刷新）。",
+          "values": {
+            "ot_wait": {"base": 3, "cat": "inverse"},
+            "ot_amp": {"base": 24, "cat": "effect_pct", "cap": 85},
+            "ot_duration": {"base": 4, "cat": "duration"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_guardian_shell",
+      "nameEn": "Guardian Shell",
+      "name": "守护贝壳",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 3,
+      "iconStem": "guardian_shell",
+      "desc": "护甲 +%aura_armor%，生命恢复 +%aura_health_regen%/秒，免疫减速与缠绕。受伤拉开 %escape_distance% 码后普攻恢复生命。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 自由移动</h1>减速抗性 +%slow_resistance%%%，免疫缠绕。<br><h1><font color='#AEE6BE'>被动</font> · 守护</h1>护甲 +%aura_armor%，生命恢复 +%aura_health_regen%/秒。战斗首次受敌伤标记位置，距此至少 %escape_distance% 码后普攻命中，恢复期间最大单次受伤 %escape_heal_pct%%% 的生命并清标（反弹与生命移除不计）。",
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_a.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_guardian_shell"
+      },
+      "effects": [
+        {
+          "name": "免疫减速与缠绕",
+          "values": {
+            "slow_resistance": {"base": 100, "fixed": "Immunity ceiling"},
+            "root_immune": {"base": 1, "fixed": "Toggle flag for root immunity (0 disables, 1 enables)"}
+          }
+        },
+        {
+          "name": "守护",
+          "values": {
+            "escape_distance": {"base": 400, "cat": "inverse", "cap": 250, "round": "int"},
+            "escape_heal_pct": {"base": 50, "cat": "effect_pct", "cap": 85},
+            "aura_armor": {"base": 5, "cat": "effect"},
+            "aura_health_regen": {"base": 5, "cat": "effect", "round": "tenths"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_spoons_stash",
+      "nameEn": "Spoon's Stash",
+      "name": "斯布恩的秘藏",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "iconStem": "foragers_kit",
+      "desc": "%supply_window% 秒内背包与装备栏/特备槽各用 1 件不同主动物品，恢复 %supply_hp_pct%%% 生命与 %supply_mana_pct%%% 法力。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 交替补给</h1>每名英雄限 1 件。战斗中 %supply_window% 秒内使用 2 件不同名主动物品（1 件来自背包，1 件来自装备栏或特备槽，顺序不限），恢复已损生命 %supply_hp_pct%%% 与已损法力 %supply_mana_pct%%%。开关物品不计，触发、阵亡或本轮结束重置。",
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_f.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_foragers_kit"
+      },
+      "effects": [
+        {
+          "name": "交替补给",
+          "values": {
+            "supply_window": {"base": 5, "cat": "duration", "cap": 10},
+            "supply_hp_pct": {"base": 10, "cat": "effect_pct", "cap": 25},
+            "supply_mana_pct": {"base": 15, "cat": "effect_pct", "cap": 35}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_reality_hourglass",
+      "nameEn": "Reality Hourglass",
+      "name": "时空沙漏",
+      "shopTab": "attributes",
+      "roleTag": "TANK_AURA",
+      "rarity": 4,
+      "iconStem": "claszian_timepiece",
+      "desc": "全属性 +%bonus_all_stats%，护甲 +%bonus_armor%。主动暂缓 %escrow_duration% 秒伤害，期间施法减免结算。",
+      "tooltipDescZh": "<h1><font color='#7CEBFF'>主动</font> · 延迟结算</h1>%escrow_duration% 秒内暂存减免后的全部伤害，不立即损失生命；结束 %settle_duration% 秒后一次性扣除暂存伤害 %settle_pct%%% 的生命（至少留 1 生命）。保护期每施放 1 次主动技能，结算比例 -%cast_erase_pct%%%（最低 %min_settle_pct%%%）。",
+      "statTooltipsZh": [
+        ["bonus_all_stats", "+$all"],
+        ["bonus_armor", "+$armor"]
+      ],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_g.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_NO_TARGET | DOTA_ABILITY_BEHAVIOR_IMMEDIATE | DOTA_ABILITY_BEHAVIOR_IGNORE_CHANNEL",
+        "texture": "item_claszian_timepiece"
+      },
+      "engine": {
+        "AbilityCooldown": 30.0,
+        "AbilityManaCost": 75
+      },
+      "stats": {
+        "bonus_all_stats": 16,
+        "bonus_armor": 8
+      },
+      "effects": [
+        {
+          "name": "延迟结算",
+          "values": {
+            "escrow_duration": {"base": 4.0, "cat": "duration"},
+            "settle_duration": {"base": 4.0, "cat": "duration"},
+            "settle_pct": {"base": 60, "cat": "inverse", "round": "int"}
+          }
+        },
+        {
+          "name": "施法减伤",
+          "values": {
+            "cast_erase_pct": {"base": 10, "cat": "effect_pct", "cap": 17.5, "round": "tenths"},
+            "min_settle_pct": {"base": 20, "cat": "inverse", "round": "int"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_vortex_vestments",
+      "nameEn": "Vortex Vestments",
+      "name": "漩涡魔袍",
+      "shopTab": "misc",
+      "roleTag": "MAGICAL",
+      "rarity": 3,
+      "iconStem": "ceremonial_robe",
+      "desc": "护甲 +%bonus_armor%，魔抗 +%bonus_spell_resist%%%，智力 +%bonus_intellect%。%trigger_radius% 码敌施法恢复法力并反制冷却。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 施法反制</h1>%trigger_radius% 码内敌方英雄或首领施放主动技能时，立即恢复自身最大法力 %mana_restore_pct%%%，自身技能剩余冷却 -%own_cd_shave_sec% 秒；敌方该技能剩余冷却 +%enemy_cd_inflate_base_pct%%%，本轮每次重复施放再 +%enemy_cd_inflate_step_pct%%%（上限 +%enemy_cd_inflate_cap_pct%%%）。",
+      "statTooltipsZh": [
+        ["bonus_armor", "+$armor"],
+        ["bonus_spell_resist", "%+$spell_resist"],
+        ["bonus_intellect", "+$int"]
+      ],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_g.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_ceremonial_robe"
+      },
+      "stats": {
+        "bonus_armor": 8,
+        "bonus_spell_resist": 18,
+        "bonus_intellect": 22
+      },
+      "effects": [
+        {
+          "name": "施法反制",
+          "values": {
+            "trigger_radius": {"base": 1200, "cat": "radius"},
+            "mana_restore_pct": {"base": 8, "cat": "effect_pct", "cap": 16},
+            "own_cd_shave_sec": {"base": 0.75, "cat": "duration", "cap": 1.25, "round": "hundredths"},
+            "enemy_cd_inflate_base_pct": {"base": 30, "cat": "effect_pct"}
+          }
+        },
+        {
+          "name": "重复施法惩罚",
+          "values": {
+            "enemy_cd_inflate_step_pct": {"base": 15, "cat": "effect_pct"},
+            "enemy_cd_inflate_cap_pct": {"base": 90, "cat": "effect_pct", "cap": 135}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_duelist_riposte",
+      "nameEn": "Duelist's Riposte",
+      "name": "先制决斗剑",
+      "shopTab": "weapons_armor",
+      "roleTag": "PHYSICAL",
+      "rarity": 3,
+      "iconStem": "skypiercer",
+      "desc": "攻击 +%bonus_damage%，攻速 +%bonus_attack_speed%，闪避 +%bonus_evasion%%%。%riposte_range% 码敌起手先制反击 %riposte_dmg_pct%%%。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 先制反击</h1>%riposte_range% 码内敌人起手普攻你时，立即抢先反击造成 %riposte_dmg_pct%%% 普攻物理伤害（必中且触发攻击特效，冷却 %riposte_icd% 秒）。<br><h1><font color='#AEE6BE'>被动</font> · 破招</h1>反击击杀、眩晕或缴械攻击者则打断其普攻，%parry_window% 秒内下次反击物理伤害额外 +%parry_bonus_pct%%%。",
+      "statTooltipsZh": [
+        ["bonus_damage", "+$damage"],
+        ["bonus_attack_speed", "+$attack"],
+        ["bonus_evasion", "%+闪避"]
+      ],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_g.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_skypiercer"
+      },
+      "stats": {
+        "bonus_damage": 42,
+        "bonus_attack_speed": 35,
+        "bonus_evasion": 22
+      },
+      "effects": [
+        {
+          "name": "先制反击",
+          "values": {
+            "riposte_range": {"base": 425, "cat": "radius"},
+            "riposte_dmg_pct": {"base": 145, "cat": "crit_bonus", "cap": 210},
+            "riposte_icd": {"base": 0.35, "fixed": "Internal cooldown on riposte counter-attack"}
+          }
+        },
+        {
+          "name": "打断强化",
+          "values": {
+            "parry_bonus_pct": {"base": 55, "cat": "effect_pct"},
+            "parry_window": {"base": 8.0, "fixed": "Duration window in seconds to consume parry bonus (0 disables)"}
+          }
+        }
+      ]
+    },
+    {
+      "itemName": "item_ot_tw_triumvirate_seal",
+      "nameEn": "Triumvirate Seal",
+      "name": "三态战印",
+      "shopTab": "secretshop",
+      "roleTag": "UNIVERSAL",
+      "rarity": 4,
+      "iconStem": "searing_signet",
+      "desc": "全属性 +%bonus_all_stats%。交替施放不同类技能切姿态，每次切换强化战印 +%payload_pct_per_swap%%%。",
+      "tooltipDescZh": "<h1><font color='#AEE6BE'>被动</font> · 三态切换</h1>交替施放不同类英雄技能切姿态，对 %debuff_radius% 码最近敌（优先首领）施 %debuff_pct%%% 减益（%debuff_duration% 秒）：<br>物理/位移切牛头人，造攻击力 %minotaur_ad_pct%%% 物理伤并降攻；魔/纯技切巨龙，造攻击力 %dragon_burst_pct%%% 魔法伤并降技强；辅助技切暗影精灵，恢复 %dark_elf_heal_pct%%% 已损生命、获最大生命 %dark_elf_shield_hp_pct%%% 护盾（至少 %dark_elf_minimum_shield%，%stance_duration% 秒）并易伤。<br>每次切换全效果 +%payload_pct_per_swap%%%（上限 %max_swaps% 层）。",
+      "statTooltipsZh": [
+        ["bonus_all_stats", "+$all"]
+      ],
+      "lua": {
+        "scriptFile": "items/ot_timewarped_items_g.lua",
+        "behavior": "DOTA_ABILITY_BEHAVIOR_PASSIVE",
+        "texture": "item_searing_signet"
+      },
+      "stats": {
+        "bonus_all_stats": 14
+      },
+      "effects": [
+        {
+          "name": "三态切换",
+          "values": {
+            "stance_duration": {"base": 6.0, "cat": "duration"},
+            "minotaur_ad_pct": {"base": 22, "cat": "effect_pct", "cap": 40},
+            "dark_elf_heal_pct": {"base": 18, "cat": "effect_pct", "cap": 40},
+            "dark_elf_shield_hp_pct": {"base": 12, "cat": "effect_pct", "cap": 40},
+            "dragon_burst_pct": {"base": 24, "cat": "effect_pct", "cap": 40},
+            "debuff_radius": {"base": 900, "cat": "radius"},
+            "debuff_pct": {"base": 10, "cat": "effect_pct", "cap": 40},
+            "debuff_duration": {"base": 5.0, "cat": "duration"},
+            "dark_elf_minimum_shield": {"base": 50, "cat": "barrier_shield"}
+          }
+        },
+        {
+          "name": "战印强化",
+          "values": {
+            "payload_pct_per_swap": {"base": 2.5, "cat": "effect", "cap": 3.75, "w": 0, "round": "hundredths"},
+            "max_swaps": {"base": 12, "cat": "effect_count", "cap": 16, "w": 0}
+          }
+        }
+      ]
+    }
+  ]
+}

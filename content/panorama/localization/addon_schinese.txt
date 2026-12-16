@@ -1,0 +1,8 @@
+"addon"
+{
+	"Language"		"Schinese"
+	"Tokens"
+	{
+		"addon_game_name"						"幽冥酒馆：虚空试炼"
+	}
+}

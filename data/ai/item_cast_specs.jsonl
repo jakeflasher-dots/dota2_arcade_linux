@@ -1,0 +1,73 @@
+{"id": "item_ot_tw_black_king_bar", "isItem": true, "tier": 1, "weight": 2.9, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.72, "minEnemiesNear": 1, "aoeRadius": 1300, "dontCancelChannel": true}
+{"id": "item_panic_button", "isItem": true, "tier": 1, "weight": 2.9, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.5}
+{"id": "item_minotaur_horn", "isItem": true, "tier": 1, "weight": 2.88, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.72, "minEnemiesNear": 1, "aoeRadius": 1300}
+{"id": "item_ot_tw_satanic", "isItem": true, "tier": 1, "weight": 2.88, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.65, "minEnemiesNear": 1, "aoeRadius": 550, "inAttackRange": true, "dontCancelChannel": true}
+{"id": "item_essence_ring", "isItem": true, "tier": 1, "weight": 2.82, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.68}
+{"id": "item_ot_tw_bloodstone", "isItem": true, "tier": 1, "weight": 2.82, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.65, "minEnemiesNear": 1, "aoeRadius": 650, "dontCancelChannel": true}
+{"id": "item_flicker", "isItem": true, "tier": 1, "weight": 2.79, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.55, "minEnemiesNear": 1, "aoeRadius": 1300}
+{"id": "item_craggy_coat", "isItem": true, "tier": 1, "weight": 2.78, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.72, "minEnemiesNear": 1, "aoeRadius": 380}
+{"id": "item_ot_tw_manta", "isItem": true, "tier": 1, "weight": 2.77, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.55, "minEnemiesNear": 1, "aoeRadius": 1300}
+{"id": "item_outworld_staff", "isItem": true, "tier": 1, "weight": 2.75, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.42}
+{"id": "item_book_of_shadows", "isItem": true, "tier": 2, "weight": 2.71, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.25, "allyHpBelow": 0.25, "dualTeam": true}
+{"id": "item_ot_tw_guardian_greaves", "isItem": true, "tier": 2, "weight": 2.705, "behavior": "NO_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.75, "allyHpBelow": 0.65, "aoeRadius": 1200, "dontCancelChannel": true}
+{"id": "item_holy_locket", "isItem": true, "tier": 2, "weight": 2.66, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.6, "allyHpBelow": 0.6}
+{"id": "item_glimmer_cape", "isItem": true, "tier": 2, "weight": 2.64, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.6, "allyHpBelow": 0.6, "dontCancelChannel": true}
+{"id": "item_wind_waker", "isItem": true, "tier": 2, "weight": 2.63, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.35, "allyHpBelow": 0.35, "dualTeam": true}
+{"id": "item_force_boots", "isItem": true, "tier": 2, "weight": 2.61, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.55, "allyHpBelow": 0.52, "fleeing": true, "dualTeam": true}
+{"id": "item_hurricane_pike", "isItem": true, "tier": 2, "weight": 2.58, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.55, "allyHpBelow": 0.5, "fleeing": true}
+{"id": "item_caduceus", "isItem": true, "tier": 2, "weight": 2.57, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.6, "allyHpBelow": 0.55, "fleeing": true}
+{"id": "item_ot_tw_solar_crest", "isItem": true, "tier": 2, "weight": 2.57, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "dualTeam": true, "selfHpBelow": 0.8, "allyHpBelow": 0.8, "dontCancelChannel": true}
+{"id": "item_ot_tw_sphere", "isItem": true, "tier": 2, "weight": 2.54, "behavior": "UNIT_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.8, "allyHpBelow": 0.8}
+{"id": "item_martyrs_plate", "isItem": true, "tier": 2, "weight": 2.53, "behavior": "NO_TARGET", "targetTeam": "FRIENDLY", "minSelfHpPct": 0.5, "allyHpBelow": 0.8, "minEnemiesNear": 1, "aoeRadius": 900, "dontCancelChannel": true}
+{"id": "item_force_field", "isItem": true, "tier": 2, "weight": 2.51, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.75}
+{"id": "item_gale_guard", "isItem": true, "tier": 2, "weight": 2.5, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.7, "minEnemiesNear": 1, "aoeRadius": 1300}
+{"id": "item_blade_mail", "isItem": true, "tier": 2, "weight": 2.35, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.85}
+{"id": "item_sheepstick", "isItem": true, "tier": 3, "weight": 2.44, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false, "stopChannel": true, "isDisable": true, "disableDur": 2.8}
+{"id": "item_ot_tw_abyssal_blade", "isItem": true, "tier": 3, "weight": 2.43, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": true, "stopChannel": true, "isDisable": true, "disableDur": 1.8}
+{"id": "item_fallen_sky", "isItem": true, "tier": 3, "weight": 2.4, "behavior": "POINT", "targetTeam": "ENEMY", "minSelfHpPct": 0.55, "minEnemiesNear": 1, "aoeRadius": 315, "meleeOrTankOnly": true, "piercesBkb": false, "stopChannel": true, "isDisable": true, "disableDur": 1.6}
+{"id": "item_ot_tw_ancient_nullifier", "isItem": true, "tier": 3, "weight": 2.38, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": true, "isDisable": false, "disableDur": 0}
+{"id": "item_ot_tw_bloodthorn", "isItem": true, "tier": 3, "weight": 2.37, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false, "stopChannel": true, "isDisable": true, "disableDur": 5.0}
+{"id": "item_skypiercer", "isItem": true, "tier": 3, "weight": 2.33, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false, "isDisable": true, "disableDur": 3.0}
+{"id": "item_cyclone", "isItem": true, "tier": 3, "weight": 2.3, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false, "stopChannel": true, "isDisable": true, "disableDur": 2.5}
+{"id": "item_rod_of_atos", "isItem": true, "tier": 3, "weight": 2.26, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false, "isDisable": true, "disableDur": 2.2}
+{"id": "item_princes_knife", "isItem": true, "tier": 3, "weight": 2.23, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false, "stopChannel": true, "isDisable": true, "disableDur": 1.5}
+{"id": "item_ot_tw_starforge", "isItem": true, "tier": 3, "weight": 2.21, "behavior": "POINT", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 400, "piercesBkb": false, "stopChannel": true, "reqDisabled": false, "isDisable": true, "disableDur": 0.75}
+{"id": "item_havoc_hammer", "isItem": true, "tier": 3, "weight": 2.18, "behavior": "NO_TARGET", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 380, "piercesBkb": false}
+{"id": "item_heavy_blade", "isItem": true, "tier": 3, "weight": 2.17, "behavior": "POINT", "targetTeam": "ENEMY", "dualTeam": true, "minEnemiesNear": 1, "aoeRadius": 300, "piercesBkb": false}
+{"id": "item_psychic_headband", "isItem": true, "tier": 3, "weight": 2.16, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false, "dualTeam": true}
+{"id": "item_ogre_seal_totem", "isItem": true, "tier": 3, "weight": 2.15, "behavior": "NO_TARGET", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 500, "piercesBkb": false, "stopChannel": true, "isDisable": true, "disableDur": 1.0}
+{"id": "item_ot_tw_pipe", "isItem": true, "tier": 4, "weight": 1.925, "behavior": "NO_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.88, "allyHpBelow": 0.88, "minEnemiesNear": 1, "aoeRadius": 1200, "dontCancelChannel": true}
+{"id": "item_ot_tw_crimson_guard", "isItem": true, "tier": 4, "weight": 1.915, "behavior": "NO_TARGET", "targetTeam": "FRIENDLY", "selfHpBelow": 0.88, "allyHpBelow": 0.88, "minEnemiesNear": 1, "aoeRadius": 1200, "dontCancelChannel": true}
+{"id": "item_ot_tw_shivas_guard", "isItem": true, "tier": 4, "weight": 1.91, "behavior": "NO_TARGET", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 900, "piercesBkb": false, "dontCancelChannel": true}
+{"id": "item_ot_tw_dark_terror", "isItem": true, "tier": 4, "weight": 1.905, "behavior": "POINT", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 425, "piercesBkb": true, "dontCancelChannel": true}
+{"id": "item_ot_tw_greater_crit", "isItem": true, "tier": 4, "weight": 1.902, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 725, "dontCancelChannel": true}
+{"id": "item_wraith_pact", "isItem": true, "tier": 4, "weight": 1.87, "behavior": "POINT", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 900}
+{"id": "item_ot_tw_boots_of_bearing", "isItem": true, "tier": 4, "weight": 1.865, "behavior": "NO_TARGET", "targetTeam": "FRIENDLY", "minEnemiesNear": 1, "aoeRadius": 1200, "dontCancelChannel": true}
+{"id": "item_overwhelming_blink", "isItem": true, "tier": 4, "weight": 1.84, "behavior": "POINT", "targetTeam": "ENEMY", "minSelfHpPct": 0.55, "minEnemiesNear": 1, "aoeRadius": 800, "meleeOrTankOnly": true, "piercesBkb": false}
+{"id": "item_ot_tw_crellas_crozier", "isItem": true, "tier": 4, "weight": 1.835, "behavior": "NO_TARGET", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 900, "dontCancelChannel": true}
+{"id": "item_swift_blink", "isItem": true, "tier": 4, "weight": 1.82, "behavior": "POINT", "targetTeam": "ENEMY", "minSelfHpPct": 0.55, "minEnemiesNear": 1, "meleeOrTankOnly": true}
+{"id": "item_ot_tw_arcane_blink", "isItem": true, "tier": 4, "weight": 1.81, "behavior": "POINT", "targetTeam": "ENEMY", "minSelfHpPct": 0.45, "minEnemiesNear": 1}
+{"id": "item_ot_tw_berserkers_sabatons", "isItem": true, "tier": 4, "weight": 1.78, "behavior": "TOGGLE", "targetTeam": "SELF", "minSelfHpPct": 0.35, "minEnemiesNear": 1, "aoeRadius": 550, "dontCancelChannel": true}
+{"id": "item_necronomicon_3", "isItem": true, "tier": 4, "weight": 1.76, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 900}
+{"id": "item_demonicon", "isItem": true, "tier": 4, "weight": 1.73, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 900}
+{"id": "item_illusionsts_cape", "isItem": true, "tier": 4, "weight": 1.72, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 850}
+{"id": "item_flayers_bota", "isItem": true, "tier": 4, "weight": 1.71, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 600, "inAttackRange": true, "dontCancelChannel": true}
+{"id": "item_arcane_ring", "isItem": true, "tier": 4, "weight": 1.69, "behavior": "NO_TARGET", "targetTeam": "FRIENDLY", "minEnemiesNear": 1, "aoeRadius": 1200}
+{"id": "item_spider_legs", "isItem": true, "tier": 4, "weight": 1.67, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 950}
+{"id": "item_woodland_striders", "isItem": true, "tier": 4, "weight": 1.66, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 850}
+{"id": "item_ninja_gear", "isItem": true, "tier": 4, "weight": 1.65, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 1600}
+{"id": "item_seer_stone", "isItem": true, "tier": 4, "weight": 1.64, "behavior": "POINT", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 800}
+{"id": "item_rippers_lash", "isItem": true, "tier": 4, "weight": 1.63, "behavior": "POINT", "targetTeam": "ENEMY", "minEnemiesNear": 1, "aoeRadius": 300, "piercesBkb": false}
+{"id": "item_ot_tw_shotgun_eblade", "isItem": true, "tier": 5, "weight": 1.5, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false}
+{"id": "item_ot_tw_hand_of_midas", "isItem": true, "tier": 5, "weight": 1.48, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLinken": true, "checkLotus": true, "piercesBkb": true}
+{"id": "item_ot_tw_dagon_5", "isItem": true, "tier": 5, "weight": 1.45, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false}
+{"id": "item_ot_tw_disperser", "isItem": true, "tier": 5, "weight": 1.37, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "dualTeam": true, "aoeRadius": 350, "checkLotus": true, "checkLinken": true, "piercesBkb": false}
+{"id": "item_harpoon", "isItem": true, "tier": 5, "weight": 1.33, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "meleeOrTankOnly": true, "checkLotus": true, "checkLinken": true, "piercesBkb": false}
+{"id": "item_ot_tw_spirit_vessel", "isItem": true, "tier": 3, "weight": 2.18, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "piercesBkb": false, "dualTeam": true}
+{"id": "item_iron_talon", "isItem": true, "tier": 5, "weight": 1.28, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "nonHeroCreepOnly": true, "piercesBkb": false}
+{"id": "item_silver_edge", "isItem": true, "tier": 5, "weight": 1.24, "behavior": "NO_TARGET", "targetTeam": "SELF", "minEnemiesNear": 1, "aoeRadius": 900, "dontCancelChannel": true}
+{"id": "item_crippling_crossbow", "isItem": true, "tier": 5, "weight": 1.19, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false}
+{"id": "item_pyrrhic_cloak", "isItem": true, "tier": 5, "weight": 1.15, "behavior": "UNIT_TARGET", "targetTeam": "ENEMY", "checkLotus": true, "checkLinken": true, "piercesBkb": false, "selfHpBelow": 0.85}
+{"id": "item_ot_tw_refresher", "isItem": true, "tier": 6, "weight": 0.99, "behavior": "NO_TARGET", "targetTeam": "SELF", "cooldownSumGte": 18, "minCombatSec": 4.0, "noReadySpells": true, "dontCancelChannel": true}
+{"id": "item_ot_tw_ex_machina", "isItem": true, "tier": 6, "weight": 0.94, "behavior": "NO_TARGET", "targetTeam": "SELF", "cooldownSumGte": 18, "minCombatSec": 4.0}
+{"id": "item_ot_tw_reality_hourglass", "isItem": true, "tier": 1, "weight": 2.86, "behavior": "NO_TARGET", "targetTeam": "SELF", "selfHpBelow": 0.45, "minEnemiesNear": 1, "aoeRadius": 1300, "dontCancelChannel": true}

@@ -1,0 +1,11 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "es2020",
+    "lib": ["es2020"],
+    "types": ["@moddota/panorama-types"],
+    "moduleResolution": "bundler",
+    "strict": true
+  },
+  "include": ["**/*.ts", "../shared/**/*.d.ts"]
+}

@@ -1,0 +1,239 @@
+# Special keys after merging authored effects, before engine links. Unlisted
+# keys stop compilation. Use a per-item exception for reused names with
+# different dimensions. Scalars include time, geometry and dimensionless
+# ratios. Only counts and gold fields yield whole integer values (no gold divisor).
+# Per-key and category caps and signed offsets use the same source units as
+# their field. Set cap to 0 to disable the cap. A link reuses its source
+# value and policy, including any explicit zero. Native fields inherited
+# from retail use data/balance/ability_units.toml.
+[fields]
+combat = [
+    "bonus_damage_per_kill", "bonus_damage_per_assist", "max_damage", "base_proc_dmg",
+    "health_gain", "magic_damage", "damage_illusions", "base_damage",
+    "passive_reflection_constant", "poison_base_damage", "quelling_bonus", "quelling_bonus_ranged",
+    "upgraded_damage_bonus", "heal",
+    "active_hit_damage", "active_hp_steal_dps", "ally_barrier", "archer_damage_tooltip",
+    "archer_health_tooltip", "archer_mana_burn", "attack_damage", "aura_damage", "aura_dps",
+    "aura_health_regen", "aura_health_regen_bonus", "aura_hp_drain_dps", "aura_mana_regen",
+    "aura_mana_regen_bonus", "barrier_amount", "barrier_block", "barrier_per_armor", "bash_damage",
+    "blast_damage", "blast_damage_base", "blink_strike_damage", "block_damage_active",
+    "block_damage_melee", "block_damage_ranged", "bonus_chance_damage", "bonus_damage", "bonus_damage_creep",
+    "bonus_damage_hero", "bonus_heal", "bonus_health", "bonus_health_regen", "bonus_hp", "bonus_hp_regen",
+    "bonus_mana", "bonus_mana_regen", "bonus_spell_damage", "boss_base_damage", "boss_max_hp_cap", "burn_dps_buildings", "burn_dps_units",
+    "burst_damage", "chain_damage", "coat_shield", "damage", "damage_absorb", "damage_base",
+    "damage_block_melee", "damage_block_ranged", "damage_per_armor", "damage_per_proc",
+    "damage_threshold", "dark_elf_minimum_shield", "dark_energy_base_dmg", "dark_energy_hit_damage",
+    "empower_base_damage", "essence_shield", "explosion", "feedback_mana_burn", "flop_damage",
+    "heal_amount", "health_restore_per_charge", "hp_regen", "hp_regen_flat", "ice_blast_dps",
+    "ice_blast_impact_dmg", "impact_damage_buildings", "impact_damage_units", "lamp_heal", "lamp_health",
+    "low_health_regen", "mana_amount", "mana_regen", "mana_regen_aura", "mana_restore",
+    "mana_restore_per_charge", "max_health", "max_mana", "mp_regen", "mp_regen_flat", "nuke_base_dmg",
+    "ot_armor_factor", "ot_attack", "ot_base", "ot_block", "ot_bonus", "ot_burst", "ot_cap", "ot_cost",
+    "ot_factor", "ot_hit", "ot_range", "ot_regen", "ot_shield", "ot_splash", "ot_threshold",
+    "overwhelm_damage", "pierce_damage", "proc_magic_damage", "projectile_damage", "replenish_health",
+    "replenish_mana", "shield_base", "shield_regen", "shock_enemy_hp_basis", "shock_enemy_hp_per_level",
+    "soul_damage_amount", "soul_heal_amount", "stack_threshold", "static_damage", "storm_damage",
+    "storm_regen", "strike_flat", "tooltip_drop_damage", "unholy_bonus_damage", "unholy_heal",
+    "unholy_health_drain_per_second", "warrior_damage_tooltip", "warrior_health_tooltip",
+    "warrior_mana_break_tooltip", "warrior_mana_feedback", "wearer_mana_regen", "windwalk_bonus_damage",
+]
+attribute = [
+    "agility", "strength", "bonus_agi_active",
+    "all_stats", "attr_growth_per_level", "bonus_agi", "bonus_agility", "bonus_all_stats", "bonus_int",
+    "bonus_intellect", "bonus_intelligence", "bonus_primary_stat", "bonus_secondary_stat", "bonus_str",
+    "bonus_strength", "primary_stat", "primary_stat_universal",
+]
+attribute_to_combat = [
+    "attr_magic_dmg_pct", "blast_stat_multiplier", "bonus_agi_pct", "bonus_int_magic_pct",
+    "bonus_int_pct", "bonus_str_pct", "damage_pct_instant", "damage_pct_over_time",
+    "dark_energy_all_stat_pct", "int_damage_multiplier", "nuke_str_dmg", "ot_peak_pct", "ot_primary_pct",
+    "pct_str_damage_per_second",
+]
+combat_to_attribute = [
+    "creature_attack_as_int_pct",
+]
+gold = [
+    "ot_creep", "round_gold_base", "round_gold_cap", "transmute_gold",
+]
+count = [
+    "base_images_count", "bash_recovery_hits", "blade_form_max_stacks", "block_charges", "burst_attacks", "cast_charges",
+    "chain_strikes", "cloud_max_targets", "echo_max_strikes", "fervor_max_stacks", "heat_threshold",
+    "images_count", "max_attacks", "max_bounces", "max_charges", "max_stacks", "max_swaps", "ot_casts",
+    "ot_charge", "ot_count", "ot_focus", "ot_guard_hits", "ot_hits", "ot_hunt_hits", "ot_leader",
+    "ot_leader_hits", "ot_limit", "pierce_mres_max_stacks", "pure_attack_hits", "pursuit_max_stacks", "round_charge_floor",
+    "round_charges", "static_strikes", "storm_targets", "target_count", "verdict_limit",
+    "verdict_spell_charges", "whirlwind_shot_threshold",
+]
+scalar = [
+    "activation_max_hp_pct", "active_armor", "active_bonus_attack_range", "active_buff_duration",
+    "active_duration", "active_mana_restore_pct", "active_movement_speed", "active_mres_reduction",
+    "active_radius", "active_reflection_pct", "active_spell_lifesteal", "ai_pull_min_distance",
+    "ally_cdr_accel_pct", "ally_effect_duration", "ally_heal_amp", "ally_max_hp_heal_pct",
+    "ally_missing_mana_pct", "ally_proc_cooldown", "alternative_cooldown", "angle", "aoe_pct",
+    "archer_aura_radius_tooltip", "archer_move_speed", "armor", "armor_aura", "armor_bonus",
+    "armor_reduction", "as_absorb_duration", "as_absorb_max", "as_absorb_per_hit", "attack_cost_pct",
+    "attack_cur_hp_dmg_pct", "attack_damage_aura", "attack_exposure_pct", "attack_heal_pct",
+    "attack_lifesteal", "attack_range", "attack_range_bonus", "attack_slow", "attack_speed",
+    "attack_speed_bonus", "aura_armor", "aura_attack_speed", "aura_bonus_armor", "aura_bonus_threshold",
+    "aura_heal_reduction", "aura_linger", "aura_magic_resist", "aura_movement_speed",
+    "aura_negative_armor", "aura_positive_armor", "aura_radius", "aura_range", "aura_spell_vulnerability",
+    "avatar_magic_resist", "backstab_duration", "barrier_duration", "barrier_pct", "barrier_radius",
+    "base_attack_damage", "base_attack_range", "base_attack_range_melee", "base_count",
+    "base_magic_resist", "base_regen_pct", "bash_chance_melee", "bash_chance_ranged",
+    "bash_duration", "bash_followup_attack_pct", "bat_reduction", "blade_form_chance",
+    "blade_form_duration", "blade_form_hit_pct", "blast_amp_duration", "blast_movement_slow",
+    "blast_movement_speed", "blast_radius", "blast_slow_duration", "blast_speed", "blast_spell_amp",
+    "blind_duration", "blind_pct", "blink_damage_cooldown", "blink_margin", "blink_offset", "blink_range",
+    "blink_range_clamp", "block_chance", "block_chance_hero", "block_cooldown",
+    "bonus_amp", "bonus_aoe", "bonus_aoe_armor", "bonus_aoe_mres", "bonus_aoe_radius", "bonus_armor",
+    "bonus_attack_range", "bonus_attack_speed", "bonus_chance", "bonus_cooldown",
+    "bonus_evasion", "bonus_kill_duration", "bonus_lifesteal",
+    "bonus_magic_resistance", "bonus_magical_armor", "bonus_movement", "bonus_movement_speed",
+    "bonus_movement_speed_active", "bonus_movement_speed_melee", "bonus_movement_speed_ranged",
+    "bonus_night_vision", "bonus_potency", "bonus_spell_amp", "bonus_spell_lifesteal",
+    "bonus_spell_resist", "boss_max_hp_pct", "break_vuln_pct", "buff_cooldown_acceleration_pct", "buff_duration",
+    "building_effectiveness_pct", "burn_damage_pct", "burn_duration", "burn_heal_pct", "burn_interval",
+    "burn_limit_pct", "burn_slow", "burn_status_resist_reduction", "burst_as_slow", "burst_ms_slow",
+    "burst_radius", "burst_slow_duration", "cast_erase_pct", "cast_heal_missing_pct",
+    "cast_mana_refund_pct", "cast_range", "cast_range_bonus", "cast_range_enemy", "cast_range_ward",
+    "cast_speed_pct", "cdr_pct", "chain_chance", "chain_cooldown", "chain_delay", "chain_radius",
+    "charge_gain_timer", "charge_pct", "charge_radius", "charge_restore_time", "cleave_damage_percent",
+    "cleave_damage_percent_creep", "cleave_distance", "cleave_ending_width", "cleave_starting_width",
+    "close_burn_radius", "close_radius", "cloud_interval", "cloud_radius", "cold_attack_slow_melee",
+    "cold_attack_slow_ranged", "cold_duration", "cold_slow_melee", "cold_slow_ranged", "consumed_bonus",
+    "consumed_bonus_night_vision", "conversion_pct", "cooldown_sec", "cooldown_slow_pct",
+    "corruption_armor", "corruption_duration", "cost_pct", "count", "counter_chance", "counter_dmg_pct",
+    "counter_dmg_reduc_pct", "creep_damage_pct", "creep_lifesteal_reduction_pct", "crit_chance",
+    "crit_multiplier", "cyclone_duration", "dagon_heal_pct", "damage_aura",
+    "damage_pct", "damage_penalty_aura", "damage_per_burn", "damage_radius", "damage_redirection",
+    "damage_reset_interval", "damage_suppression_pct", "damage_time", "dark_elf_heal_pct",
+    "dark_elf_shield_hp_pct", "dark_energy_as_duration", "dark_energy_cd", "dark_energy_length",
+    "dark_energy_width", "death_radius", "debuff_amp", "debuff_duration", "debuff_duration_amp_pct",
+    "debuff_enemy", "debuff_enemy_duration", "debuff_main_dmg_pct", "debuff_pct", "debuff_radius",
+    "debuff_self", "demolish", "disarm_duration", "dispel_interval", "dizzy_distance_pct",
+    "dizzy_duration", "dragon_burst_pct", "droppable_on_death", "duration", "dynamo_damage_pct",
+    "echo_chain_interval", "echo_cooldown", "echo_mana_cost_pct", "echo_mana_floor_pct",
+    "echo_retarget_radius", "effect_radius", "empower_ally_cd", "empower_attack_pct", "empower_cooldown",
+    "empower_enemy_cd", "empower_slow", "empower_slow_duration", "empty_attack_pct",
+    "enemy_armor_reduction", "enemy_attack_speed", "enemy_attack_speed_reduction", "enemy_blind_pct",
+    "enemy_cast_range", "enemy_cast_speed_pct", "enemy_cd_inflate_base_pct", "enemy_cd_inflate_cap_pct",
+    "enemy_cd_inflate_step_pct", "enemy_effect_duration", "enemy_hp_drain", "enemy_length",
+    "enemy_max_hp_dmg_pct", "enemy_move_slow_pct", "enemy_move_speed_pct", "enemy_proc_cooldown",
+    "enemy_proj_speed_pct", "enemy_slow_floor_pct", "enemy_slow_pct", "enemy_turn_rate_pct",
+    "equipment_threshold", "escape_distance", "escape_heal_pct", "escrow_duration",
+    "ethereal_magic_resist", "evasion", "extra_attack_chance", "extra_attack_dmg_pct", "extra_min_range",
+    "fervor_dmg_pct", "fervor_duration", "flight_threshold", "full_images_hp_pct", "ghost_duration",
+    "gold_loss_reduction", "gold_steal_base", "gold_steal_kill", "gold_steal_range", "guard_duration",
+    "haste", "haste_duration", "heal_amp_pct", "heal_increase_passive", "heal_reduce",
+    "health_gain_duration", "health_pct", "health_threshold", "health_threshold_pct",
+    "hero_kill_max_extra_amp", "hero_kill_spell_amp", "hit_limit_pct", "hp_regen_amp", "hp_regen_max_pct",
+    "ice_blast_cd", "ice_blast_duration", "ice_blast_heal_reduction", "ice_blast_interval",
+    "ice_blast_radius", "idle_delay", "illusion_duration", "illusion_mana_burn_pct",
+    "illusion_multiplier_pct", "image_spacing", "impact_damage_units_pct_health", "impact_radius",
+    "incoming_damage", "incoming_damage_extra_pct", "incoming_damage_penalty_pct",
+    "incoming_heal_increase_active", "initial_fade_delay", "intelligence_pct", "invuln_duration",
+    "kill_armor_max", "kill_armor_per_stack", "kill_armor_shred_max", "kill_armor_shred_per_stack",
+    "kill_mana_regen_amp_cap_pct", "kill_mana_regen_amp_pct", "kill_max_hp_cap_pct", "kill_max_hp_pct",
+    "kill_max_mp_cap_pct", "kill_max_mp_pct", "kill_radius", "knockback_distance", "knockback_duration",
+    "lamp_recovery_pct", "lamp_trigger_pct", "land_time", "leap_acceleration", "leap_distance",
+    "leap_speed", "lifesteal_aura", "lifesteal_percent", "link_death_max_hp_dmg_pct", "link_duration",
+    "low_health_armor", "magic_damage_attack", "magic_resist", "magic_resistance",
+    "magic_resistance_reduction", "magic_to_phys_barrier_pct", "maim_chance", "maim_duration",
+    "maim_slow_attack", "maim_slow_movement", "mana_cost_max_pct", "mana_refund_pct",
+    "mana_regen_multiplier", "mana_restore_pct", "manacost_reduction", "max_distance",
+    "max_duration", "max_health_pct_heal", "max_hp_pct", "max_movement_speed",
+    "max_range", "max_targets", "maximum_distance", "melee_attack_range", "min_distance", "min_range",
+    "min_settle_pct", "minotaur_ad_pct", "missing_health_to_mana_pct",
+    "missing_hp_regen_pct", "missing_mana_to_health_pct", "missing_pct", "missing_restore_pct",
+    "model_scale", "move_speed", "move_speed_pct", "movement_slow", "movement_speed",
+    "movement_speed_percent_bonus", "movement_speed_percent_bonus_melee", "movement_turn_rate",
+    "movespeed", "movespeed_steal_pct", "mp_regen_amp", "mp_regen_max_pct", "mute_duration",
+    "night_vision", "ot_amp", "ot_armor", "ot_attack_pct", "ot_balance_pct", "ot_block_pct",
+    "ot_blood_pct", "ot_bolt_pct", "ot_burst_pct", "ot_contagion_spread_pct", "ot_cost_pct", "ot_delay", "ot_dist", "ot_distance",
+    "ot_duration", "ot_far", "ot_gap", "ot_guard_pct", "ot_heal", "ot_heavy_pct", "ot_high", "ot_hp",
+    "ot_hp_pct", "ot_impact_limit", "ot_impact_pct", "ot_interval", "ot_jump", "ot_loss_pct", "ot_low",
+    "ot_mana", "ot_mana_pct", "ot_missing", "ot_missing_pct", "ot_move", "ot_multiplier",
+    "ot_overdose_consume_pct", "ot_overflow_pct", "ot_per", "ot_pool_pct", "ot_radius", "ot_ratio", "ot_refund", "ot_restore",
+    "ot_return", "ot_return_pct", "ot_root", "ot_shield_share", "ot_slow", "ot_speed", "ot_status",
+    "ot_step", "ot_stolen_pct", "ot_stride", "ot_strike_pct", "ot_victim_pct", "ot_wait", "ot_window",
+    "outgoing_damage", "outgoing_damage_invulnerable", "outgoing_damage_pct", "outgoing_damage_tooltip",
+    "own_cd_shave_sec", "pact_aura_radius", "pair_window", "parry_bonus_pct", "parry_window", "passive_break_chance",
+    "passive_break_duration", "passive_cooldown", "passive_debuff_duration", "passive_hex_cooldown",
+    "passive_hex_duration", "passive_hex_movespeed", "passive_movement_bonus",
+    "passive_reflection_pct", "passive_spell_reflection_pct",
+    "payload_pct_per_swap", "periodic_mres_reduction", "phys_to_magic_barrier_pct", "pierce_chance",
+    "pierce_mres_duration", "pierce_mres_reduction", "poison_damage_per_second",
+    "poison_duration", "pool_pct", "proc_chance", "proc_dmg_pct", "proc_dmg_pct_primary_tooltip",
+    "projectile_bonus", "projectile_speed", "prox_full_reduction_radius", "prox_max_dmg_reduc_pct",
+    "prox_max_heal_reduc_pct", "prox_max_slow_flat", "prox_max_slow_pct", "prox_min_heal_reduc_pct",
+    "pull_distance", "pull_distance_pct", "pull_duration", "purge_interval", "pursuit_attack_pct",
+    "pursuit_icd", "pursuit_recovery_cap_pct", "pursuit_recovery_pct", "pursuit_window", "push_duration", "push_length", "push_time",
+    "quelling_range_tooltip", "radius", "range",
+    "range_duration", "reduction_duration", "reflect_chance", "regen_bonus_pct", "regen_to_dps_pct",
+    "replenish_radius", "restoration_reduction", "restoration_reduction_enemy",
+    "restore_missing_mana_pct", "riposte_dmg_pct", "riposte_icd", "riposte_range", "root_immune", "round_gold_pct",
+    "sac_drain_max_hp_pct", "sac_hp_floor_pct", "scan_cooldown_reduction", "secondary_application_radius",
+    "secondary_fade_delay", "secondary_target_angle", "secondary_target_range_bonus", "self_armor",
+    "self_dmg_pct", "self_mres", "sell_back_pct", "settle_duration", "settle_pct", "sheep_duration",
+    "sheep_movement_speed", "shield_max_mana_pct", "shield_regen_max_mana_pct", "shock_cooldown",
+    "shock_dmg_mult_pct", "shock_enemy_level_cap", "shock_hp_cost_pct", "shock_hp_restore_req_pct",
+    "shock_interval_sec", "shock_mp_restore_req_pct", "shock_overflow_cap_pct", "shock_radius",
+    "silence_damage_percent", "silence_duration", "slow", "slow_duration", "slow_melee", "slow_pct",
+    "slow_range", "slow_resist", "slow_resistance", "solo_pool_pct", "spell_amp", "spell_lifesteal",
+    "spell_lifesteal_aura", "spell_lifesteal_pct", "stack_duration", "stack_magic_resist",
+    "stance_duration", "static_chance", "static_cooldown", "static_duration", "static_primary_radius",
+    "static_radius", "static_seconary_radius", "status_resistance", "storm_cost_pct", "storm_duration",
+    "storm_move", "storm_range", "storm_slow", "stride", "stride_attack_pct",
+    "stride_distance", "strike_pct", "stun_duration", "stunned_outgoing_amp_pct", "summon_duration",
+    "summon_instant_kill", "summon_level_pct", "summon_power_pct", "summon_search_delay",
+    "summon_search_radius", "supply_hp_pct", "supply_mana_pct", "supply_window",
+    "surge_armor", "surge_attack_speed", "surge_duration", "surge_move_speed_pct",
+    "symmetry_barrier_duration", "target_crit_multiplier", "target_switch_loss_pct", "thorn_area",
+    "tick_interval", "toggle_cooldown", "tooltip_incoming_damage_total_pct", "tornado_speed", "tp_channel_time",
+    "tp_cooldown", "tree_duration", "trigger_cooldown", "trigger_icd", "trigger_radius",
+    "truesight_radius", "turn_rate", "undying_cooldown", "undying_duration", "undying_hp_pct",
+    "unholy_duration", "unholy_lifesteal_percent", "unsilenceable", "upgrade_absorb_duration",
+    "upgrade_radius", "upgraded_cleave_bonus", "use_cooldown",
+    "verdict_caster_cap_pct", "verdict_enemy_attack_pct", "visibility_radius", "vision_bonus",
+    "vision_loss", "vision_radius", "warrior_truesight", "weak_illusion_damage_pct", "wearer_armor",
+    "wearer_attack_range", "wearer_cast_range", "wearer_mres", "whirlwind_aps", "whirlwind_dmg_pct",
+    "whirlwind_duration", "whirlwind_kill_ext", "whirlwind_radius", "windwalk_duration",
+    "windwalk_fade_time", "windwalk_movement_speed",
+]
+
+[exceptions]
+item_vambrace = { ot_base = "scalar", ot_cap = "scalar", ot_step = "attribute" }
+item_apex = { ot_factor = "attribute_to_combat" }
+item_holy_locket = { ot_limit = "combat" }
+item_psychic_headband = { ot_limit = "combat" }
+item_dezun_bloodrite = { ot_limit = "combat" }
+item_pirate_hat = { ot_leader = "gold", ot_speed = "combat" }
+item_heavy_blade = { damage = "scalar" }
+item_ring_of_aquila = { ot_mana = "combat" }
+item_mind_breaker = { ot_mana = "combat" }
+item_wraith_pact = { ot_mana = "combat", ot_heal = "combat" }
+item_iron_talon = { ot_heal = "combat", ot_speed = "combat" }
+# Historical aliases whose names predate their current effects.
+item_poor_mans_shield = { ot_armor = "combat" }
+item_ogre_seal_totem = { ot_armor = "combat" }
+item_quickening_charm = { ot_speed = "combat" }
+item_helm_of_the_undying = { ot_speed = "combat" }
+item_trident = { ot_speed = "combat" }
+item_ascetic_cap = { ot_speed = "combat" }
+item_ot_tw_assault = { kill_armor_per_stack = "combat", kill_armor_max = "combat" }
+
+# Apply the same unit to an original boss relic field, its enemy override
+# and any cap or offset. Percent of armor deals damage per unchanged point.
+[relics]
+combat = ["armorFactor", "armorPureDmgPct", "damage", "killManaRestoreMin", "mana", "shieldFlat"]
+attribute_to_combat = ["strDmgPct"]
+count = ["armorShredMaxStacks", "charges", "furyGainPerPulse", "hits", "maxRunes"]
+scalar = [
+    "allDodgeCapPct", "allDodgeFromSpellPct", "arcaneAsBonus", "armorShredDurationSec", "armorShredPerStack",
+    "asSlow", "asSlowDurationSec", "attackMagicDmgPct", "attackPct", "baseDrPct", "bothAllDmgPct", "bothMsPct",
+    "bouncePct", "cdrPerRunePct", "costPct", "cycleDrPct", "delay", "duration", "enrageBaseAtkPct", "enrageBatAdjust",
+    "evasionBonusPct", "evasionCapPct", "extraPct", "firstPulseDelaySec", "healPct", "killManaRestorePct",
+    "manaAbsorbPct", "manaPct", "martialSpellAmpPct", "maxHpDmgPct", "maxHpPct", "modelScalePct", "procIcdSec", "pulseIntervalSec",
+    "pulseRadius", "radius", "shieldMaxHpPct", "slowPct", "soloPct", "spellAmpPerRunePct",
+    "spellDodgeCapPct", "spellDodgeSharePct", "threshold",
+]

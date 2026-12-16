@@ -1,0 +1,553 @@
+/* Shared Panorama surfaces and reading order. Include dotastyles and the generated
+ * font sizes first. Use ivory for content, jade for focus, gold for spending and
+ * confirmation, and coral for danger. Reserve titleFont for display sizes.
+ */
+
+@define otSurfaceWindow:        gradient( radial, 32% 0%, 0% 0%, 95% 110%, from( #1B3541 ), color-stop( 0.53, #101E29 ), to( #080F17 ) );
+@define otSurfacePanel:         gradient( linear, 0% 0%, 0% 100%, from( #182B36FC ), color-stop( 0.55, #101B25FE ), to( #0B131C ) );
+@define otSurfaceSlab:          gradient( linear, 0% 0%, 0% 100%, from( #182733FC ), to( #101A24FE ) );
+@define otSurfaceHeaderBand:    gradient( linear, 0% 0%, 100% 0%, from( #617D8726 ), color-stop( 0.5, #527C873B ), to( #536E7F10 ) );
+@define otSurfaceCardRest:      gradient( linear, 0% 0%, 0% 100%, from( #1A2B38 ), to( #111D28 ) );
+@define otSurfaceCardHover:     gradient( linear, 0% 0%, 0% 100%, from( #294553 ), to( #1A303F ) );
+@define otSurfaceCardSelect:    gradient( linear, 0% 0%, 0% 100%, from( #184840 ), to( #102C31 ) );
+@define otSurfaceTooltip:       gradient( linear, 0% 0%, 0% 100%, from( #1A2B37 ), color-stop( 0.32, #101D28 ), to( #0B141F ) );
+@define otSurfaceWell:          gradient( linear, 0% 0%, 0% 100%, from( #070F17 ), to( #0E1A24 ) );
+@define otWellFlat:             #080F16FF;
+@define otLineSoft:             #354551;
+@define otLineStrong:           #597584;
+@define otFocus:                #78E7CF;
+@define otActionFill:           gradient( linear, 0% 0%, 0% 100%, from( #FFEBC0 ), color-stop( 0.42, #F5D088 ), to( #DBA65B ) );
+@define otActionInk:            #201809;
+
+/* Shared textures */
+@define otTexSoftEdgeMask:      url("s2r://panorama/images/masks/softedge_box_png.vtex");
+@define otTexCircleMask:        url("s2r://panorama/images/events/crownfall/tokens/token_mask_png.vtex");
+@define otTexPaperGrain:        url("s2r://panorama/images/textures/papergrain_psd.vtex");
+
+/* 3A Atelier Kit (`content/panorama/images/custom_game/atelier_3a/*.png`) */
+@define otDividerTaperLeft:     url("file://{images}/custom_game/atelier_3a/divider_taper_left.png");
+@define otDividerCenterGem:     url("file://{images}/custom_game/atelier_3a/divider_center_gem.png");
+@define otDividerTaperRight:    url("file://{images}/custom_game/atelier_3a/divider_taper_right.png");
+
+@define otSocketStonePit:       url("file://{images}/custom_game/atelier_3a/socket_stone_pit.png");
+@define otSocketBrassBevel:     url("file://{images}/custom_game/atelier_3a/socket_brass_bevel.png");
+
+@define otCtaForgedIronCopper:  url("file://{images}/custom_game/atelier_3a/cta_forged_iron_copper.png");
+
+/* ==========================================================================================
+ * 3. TARNISHED BRASS BORDERS, `0.48/0.52` METALLIC BRUSHES, `opacity-brush` & SINGLE SHADOWS
+ * ========================================================================================== */
+
+@define otBorderOuterHard:      2px solid #040507; /* 2px dark contact moat protecting painterly icons */
+@define otBorderRuleMuted:      1px solid #A1C2D335; /* Black Myth 9% warm charcoal-ivory hairline */
+
+/* Valve `border-brush` Metallic Horizon Splits (pair with `border: 1.5px solid #ffffff;`) */
+@define otBrushRimHover:        gradient( linear, 0% 0%, 0% 100%, from( #F4E4C4AA ), to( #95643638 ) );
+@define otBrushRimGold:         gradient( linear, 0% 0%, 0% 100%, from( #FFF4DF ), color-stop( 0.48, #E6C47E ), color-stop( 0.52, #9E7339 ), to( #5C4422 ) );
+@define otBrushRimBrass:        gradient( linear, 0% 0%, 0% 100%, from( #E8D5B0 ), color-stop( 0.48, #A88754 ), color-stop( 0.52, #6E5432 ), to( #3D2F1C ) );
+@define otBrushRimIron:         gradient( linear, 0% 0%, 0% 100%, from( #9EA2A8 ), color-stop( 0.48, #5D6066 ), color-stop( 0.52, #323438 ), to( #1B1C1F ) );
+@define otBrushRimCyan:         gradient( linear, 0% 0%, 0% 100%, from( #DCF4F0 ), color-stop( 0.48, #88C8C0 ), color-stop( 0.52, #467874 ), to( #243E3C ) );
+
+/* Strictly Single-Layer `box-shadow` Definitions */
+@define otShadowModal:          fill #01060CBB 0px 8px 26px -2px;
+@define otShadowCard:           fill #01060C80 0px 3px 9px -2px;
+@define otShadowButton:         fill #0000007A 0px 2px 8px 0px;
+@define otShadowWellInset:      inset #000000DD 0px 2px 10px 0px;
+
+/* Text colors stay distinct on the lightest hover and selected surfaces. */
+@define otGoldCoin:             #FFDA8A;
+@define otGoldSpec:             #FFF2D7;
+@define otGoldPri:              #F9D694;
+@define otGoldBrass:            #E6C793;
+@define otGoldDeep:             #90764B;
+@define otJadePri:              #81E1C0;
+@define otJadeBright:           #B5F5DB;
+@define otCinnabarSealRim:      #C8644E;
+
+@define otTextDisplayGold:      gradient( linear, 0% 0%, 0% 100%, from( #FFF6E0 ), color-stop( 0.5, #FFE3AF ), to( #E9BC76 ) );
+@define otTextPrimary:          #F6F4ED;
+@define otTextBody:             #D8E3EA;
+@define otTextSecondary:        #B4C7D3;
+@define otTextMuted:            #98AEBE;
+@define otTextDisabled:         #869AA9;
+@define otShadowTextHeader:     0px 2px 6px 1.5 #000000BD;
+@define otShadowTextCrisp:      0px 1px 2px 1.5 #000000BA;
+@define otShadowTextStatNum:    0px 1px 3px 2.0 #02060BE6;
+
+@define otInspectCyan:          #8FE5E4;
+@define otChronoCyan:           #8FE5E4;
+@define otChronoViolet:         #D6B9FF;
+@define otStatePositive:        #8DE7B5;
+@define otStateWarning:         #FFCF7D;
+@define otStateDanger:          #FF978A;
+
+/* Dota 4-Attribute Mineral Accents (Ruby Carnelian / Nephrite / Pale Sapphire / Antique Brass) */
+@define otAttrStr:              #C96557;
+@define otAttrStrHi:            #F2AFA3;
+@define otAttrAgi:              #5CA878;
+@define otAttrAgiHi:            #8ED2A6;
+@define otAttrInt:              #5B8EC2;
+@define otAttrIntHi:            #96C6EE;
+@define otAttrAll:              #C4A268;
+@define otAttrAllHi:            #DEC28E;
+
+@define otGoldHighlight:        #ECCE86;
+
+/* ==========================================================================================
+ * 5. 6-TIER MINERAL LADDER (`I 阶` -> `VI 阶`): Lips, Labels & Top-28% BG3/D4 Velvet Washes
+ *    6-digit `#RRGGBB` tokens support compile-time `Token&HH` (`otWashTier4&CC -> otWashTier4&00`)!
+ * ========================================================================================== */
+@define otTier1Color:           #BDD0DC;
+@define otTier2Color:           #8DDDB9;
+@define otTier3Color:           #97CAFF;
+@define otTier4Color:           #D5B3FF;
+@define otTier5Color:           #FFC376;
+@define otTier6Color:           #FFEBB9;
+
+/* Black Myth 3px Bottom-Lip Mineral Bars */
+@define otLipTier1:             #6E6D72;
+@define otLipTier2:             #5B948A;
+@define otLipTier3:             #5C86B4;
+@define otLipTier4:             #7A5FA8;
+@define otLipTier5:             #D8A24A;
+@define otLipTier6:             #E58A6A;
+
+/* BG3 / Wukong / D4 Top-Down Rarity Velvet/Brocade Header Wash Roots (use `Token&D8` -> `Token&00`) */
+@define otWashTier1:            #242322;  /* Common/T1 near-collapsed warm iron mist */
+@define otWashTier2:            #233E38;  /* Uncommon/T2 misty celadon-pine brocade */
+@define otWashTier3:            #1E3652;  /* Rare/T3 deep petrol-lapis velvet */
+@define otWashTier4:            #461D40;  /* Very Rare/T4 burgundy-mulberry velvet */
+@define otWashTier5:            #6B2B1E;  /* Legendary/T5 cinnabar-ember Sanctuary brocade */
+@define otWashTier6:            #325650;  /* Sovereign/T6 celestial jade-electrum Sanctuary beam */
+
+/* ==========================================================================================
+ * 6. RADII & MOTION
+ * ========================================================================================== */
+
+@define otRadiusSharp:          0px;
+@define otRadiusBevel:          2px;
+@define otRadiusCard:           2px;
+
+@define otDurHover:             0.11s;
+@define otDurModalEnter:        0.14s;
+
+/* ==========================================================================================
+ * 7. SHARED CROSS-HUD 3A ATELIER PRIMITIVES (Frameless Spines, 3-Part Rules & Opaque Hover Cards)
+ * ========================================================================================== */
+.Hidden { visibility: collapse; }
+.FlipX  { transform: scaleX(-1); }
+.FlipY  { transform: scaleY(-1); }
+.TitleFont { font-family: titleFont; }
+.MonoNumbersFont { font-family: monospaceNumbersFont; }
+
+/* Whisper-faint 1px Black Myth / Elden Ring tapered horizontal charcoal-brass hairline */
+.OtDividerFadeH {
+    width: 100%;
+    height: 1px;
+    background-color: gradient( linear, 0% 0%, 100% 0%, from( #EBE1CD00 ), color-stop( 0.2, #EBE1CD17 ), color-stop( 0.5, #DEC28E29 ), color-stop( 0.8, #EBE1CD17 ), to( #EBE1CD00 ) );
+}
+
+/* Non-Stretched 3-Part PoE2/BG3 Filigree Divider (`[Left Taper] + [28x16 1:1 Center Gem] + [Right Taper]`) */
+.OtDivider3PartRow {
+    width: 100%;
+    height: 12px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtDividerTaperL {
+    width: fill-parent-flow(1.0);
+    height: 8px;
+    vertical-align: center;
+    background-image: otDividerTaperLeft;
+    background-size: 100% 100%;
+}
+
+.OtDividerCenterGem {
+    width: 18px;
+    height: 10px;
+    margin: 0px 4px;
+    vertical-align: center;
+    background-image: otDividerCenterGem;
+    background-size: 100% 100%;
+}
+
+.OtDividerTaperR {
+    width: fill-parent-flow(1.0);
+    height: 8px;
+    vertical-align: center;
+    background-image: otDividerTaperRight;
+    background-size: 100% 100%;
+}
+
+/* Zero-Bleed Circular Socket Leaf Mask (`r=33px` inside `80x80` `socket_circular_astrolabe_76.png`) */
+.OtCircularSocketLeaf {
+    opacity-mask: otTexCircleMask;
+}
+
+/* `.vcss_c`-Safe `Slot 16` Imperial Octagon Inner Item Mask (`68%` box + `16%` inset + circular `token_mask_png`
+ * tucked underneath `z-index: 3` `socket_imperial_s16.png` — `0` unsupported `clip-path: polygon()`!) */
+.OtSlot16ImperialItemLeaf {
+    width: 68%;
+    height: 68%;
+    horizontal-align: center;
+    vertical-align: center;
+    opacity-mask: otTexCircleMask;
+    z-index: 1;
+}
+
+/* 98.5% Opaque BG3 Antique-Brass Double-Rule Rich Hover Card */
+.OtRichHoverCard {
+    ignore-parent-flow: true;
+    flow-children: down;
+    background-color: otSurfaceTooltip;
+    background-image: otTexPaperGrain;
+    background-size: 256px 256px;
+    background-img-opacity: 0.05;
+    border: 1px solid otLineStrong;
+    border-top: 2px solid otFocus;
+    border-radius: otRadiusSharp;
+    box-shadow: otShadowModal;
+    z-index: 45;
+}
+
+/* Dark-tavern slim vertical scrollbar scoped to custom HUD panels (retail selector: .ScrollThumb) */
+.OtRoot VerticalScrollBar {
+    width: 5px;
+    margin: 2px 1px;
+    background-color: #070F1788;
+    border-radius: 2px;
+}
+
+.OtRoot VerticalScrollBar .ScrollThumb {
+    width: 5px;
+    min-height: 24px;
+    background-color: #597584AA;
+    border: 0px solid #00000000;
+    border-radius: 2px;
+}
+
+.OtRoot VerticalScrollBar .ScrollThumb:hover,
+.OtRoot VerticalScrollBar:hover .ScrollThumb {
+    background-color: #E6C793CC;
+}
+
+.OtRoot VerticalScrollBar:active .ScrollThumb {
+    background-color: #FFF2D7DD;
+    brightness: 1.0;
+    border: 0px solid #00000000;
+}
+
+/* ==========================================================================================
+ * 8. HARMONIZED 40 MINERAL & METAL `OT_STAT_ICONS` TINT CLASSES
+ *    Oklch C in [0.016, 0.105], APCA |Lc| in [67.4, 87.3] on `#0E0D0C`, `0` Fluorescent Neon!
+ *
+ *    Stage 2 `ui_helpers.ts` Upgraded `72x72` `pak01_dir` `s2r://` + Custom `cast_point` Paths:
+ *      - str:          hud/facets/icons/strength_png.vtex          (OtTintCarnelian,    #F2AFA3)
+ *      - agi:          hud/facets/icons/agility_png.vtex           (OtTintNephrite,     #8ED2A6)
+ *      - int:          hud/facets/icons/intelligence_png.vtex      (OtTintSapphire,     #96C6EE)
+ *      - all:          hud/facets/icons/unique_png.vtex            (OtTintAntiqueBrass, #DEC28E)
+ *      - crit:         hud/facets/icons/phantom_ass_dagger_png.vtex(OtTintCarnelian,    #F2AFA3)
+ *      - hp_regen:     hud/facets/icons/healing_png.vtex           (OtTintNephrite,     #8ED2A6)
+ *      - mana_regen:   hud/facets/icons/rune_png.vtex              (OtTintLapis,        #9ECAEF)
+ *      - magic_resist: hud/facets/icons/silencer_png.vtex          (OtTintSapphire,     #96C6EE)
+ *      - evasion:      hud/facets/icons/spectre_png.vtex           (OtTintSeafoamJade,  #A4D8D2)
+ *      - melee:        hud/facets/icons/fist_png.vtex              (OtTintAntiqueBrass, #DEC28E)
+ *      - ranged:       hud/facets/icons/multi_arrow_png.vtex       (OtTintCeladon,      #AAD6B6)
+ *      - forge_token:  hud/facets/icons/dawnbreaker_hammer_png.vtex(OtTintCopper,       #E8C67A) [NEW #37]
+ *      - xp:           hud/facets/icons/xp_png.vtex                (OtTintBurnishedGold,#ECCE86) [NEW #38]
+ *      - refresh:      custom_game/atelier_3a/refresh_png.vtex     (OtTintAntiqueBrass, #DEC28E) [NEW #39]
+ *      - cast_point:   file://{images}/custom_game/atelier_3a/cast_point.png
+ *                      (or s2r://panorama/images/hud/facets/icons/slow_png.vtex)
+ *                      shortZh: "前摇", fullZh: "施法前摇"         (OtTintAmberGold,    #E8C67A) [NEW #40]
+ * ========================================================================================== */
+.OtInlineStat {
+    width: 15px;
+    height: 15px;
+    margin-right: 3px;
+    margin-bottom: 0px;
+    vertical-align: top;
+    transform: translateY(2px);
+}
+
+.OtStatImg16 {
+    width: 16px;
+    height: 16px;
+    vertical-align: center;
+}
+
+/* Canonical 3A Mineral & Metal Leaf Tint Classes */
+.OtTintCarnelian     { wash-color: #F2AFA3; brightness: 1.0; }  /* Ruby Carnelian (赤玛瑙: str, crit, armor_break) */
+.OtTintCopper        { wash-color: #ECB88A; brightness: 1.0; }  /* Warm Hammered Copper (锻打赤铜: damage, cleave, forge_token) */
+.OtTintAmberGold     { wash-color: #E8C67A; brightness: 1.0; }  /* Electrum Amber (琥珀流金: attack_speed, cast_point) */
+.OtTintBurnishedGold { wash-color: #ECCE86; brightness: 1.0; }  /* Burnished Gold (古法鎏金: xp) */
+.OtTintAntiqueBrass  { wash-color: #DEC28E; brightness: 1.0; }  /* Antique Brass (旧藏黄铜: all, summon, melee, legend_info, refresh) */
+.OtTintNephrite      { wash-color: #8ED2A6; brightness: 1.0; }  /* Celadon Nephrite (和田青玉: agi, health, hp_regen) */
+.OtTintCeladon       { wash-color: #AAD6B6; brightness: 1.0; }  /* Pale Song Celadon (汝窑粉青: attack_range, cast_range, buff_duration, movespeed, ranged) */
+.OtTintSeafoamJade   { wash-color: #A4D8D2; brightness: 1.0; }  /* Moonstone Jade (月白冰翠: evasion, score) */
+.OtTintAegisIce      { wash-color: #ACCFE4; brightness: 1.0; }  /* Frosted Quartz (寒晶白银: cooldown, barrier) */
+.OtTintSapphire      { wash-color: #96C6EE; brightness: 1.0; }  /* Pale Starlight Sapphire (星光蓝宝: int, spell_amp, aoe, magic_resist) */
+.OtTintLapis         { wash-color: #9ECAEF; brightness: 1.0; }  /* Lapis Lazuli (天青琉璃: mana, mana_regen) */
+.OtTintAmethyst      { wash-color: #D2B6EC; brightness: 1.0; }  /* Smoked Amethyst (烟紫晶髓: status_resist, debuff_duration) */
+.OtTintMoonSilver    { wash-color: #D6DEE8; brightness: 1.0; }  /* Moon-Silver Steel (秘银寒钢: armor) */
+.OtTintNativeGold    { wash-color: #FFE8B8; brightness: 1.08; } /* Sovereign Gold Coin (`gold_small_psd`) */
+.OtTintDmgPhys       { wash-color: #FFE4DC; brightness: 1.92; } /* Lifted Carnelian Physical (`Lc 40 -> 67.4`) */
+.OtTintDmgMag        { wash-color: #D4E8FF; brightness: 1.56; } /* Lifted Sapphire Magical (`Lc 48 -> 75.1`) */
+.OtTintDmgPure       { wash-color: #FFF0CA; brightness: 1.38; } /* Lifted Electrum Pure (`Lc 52 -> 79.9`) */
+
+/* Shared `.OtTint*` Mineral Palette Wash Classes */
+.OtTintNative        { wash-color: #F6EFE0; brightness: 1.0; }
+.OtTintDamage        { wash-color: #ECB88A; brightness: 1.0; }
+.OtTintAtkSpd        { wash-color: #E8C67A; brightness: 1.0; }
+.OtTintRange         { wash-color: #AAD6B6; brightness: 1.0; }
+.OtTintSpell         { wash-color: #96C6EE; brightness: 1.0; }
+.OtTintCrit          { wash-color: #F2AFA3; brightness: 1.0; }
+.OtTintArmor         { wash-color: #D6DEE8; brightness: 1.0; }
+.OtTintMagResGray    { wash-color: #96C6EE; brightness: 1.0; }
+.OtTintStatRes       { wash-color: #D2B6EC; brightness: 1.0; }
+.OtTintEvasion       { wash-color: #A4D8D2; brightness: 1.0; }
+.OtTintHealth        { wash-color: #8ED2A6; brightness: 1.0; }
+.OtTintBarrier       { wash-color: #ACCFE4; brightness: 1.0; }
+.OtTintMove          { wash-color: #AAD6B6; brightness: 1.0; }
+.OtTintCooldown      { wash-color: #ACCFE4; brightness: 1.0; }
+.OtTintBrass         { wash-color: #DEC28E; brightness: 1.0; }
+.OtTintBuffDur       { wash-color: #AAD6B6; brightness: 1.0; }
+.OtTintDebuffDur     { wash-color: #D2B6EC; brightness: 1.0; }
+
+/* ==========================================================================================
+ * 9. FRAMELESS TOOLTIPS, CHOICE STAT INLAYS & [ⓘ 图例] LEGEND (`tooltip_stat_legend.xml`)
+ * ========================================================================================== */
+.OtTitleTipRoot {
+    max-width: 468px;
+    padding: 12px 16px 14px 16px;
+    flow-children: down;
+    background-color: otSurfaceTooltip;
+    border: 1px solid otLineStrong;
+    border-top: 2px solid otFocus;
+    border-radius: otRadiusSharp;
+    box-shadow: otShadowModal;
+}
+
+.OtTitleTipHdr {
+    margin-bottom: 6px;
+    font-size: fs_legend_tooltip_title;
+    font-weight: bold;
+    color: otTextPrimary;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtTitleTipBody {
+    font-size: fs_legend_stat_item_label;
+    font-weight: normal;
+    line-height: 22px;
+    color: otTextBody;
+    text-shadow: otShadowTextCrisp;
+}
+
+/* Frameless Top-Bar [ⓘ 图例] Trigger (Zero SaaS Box!) */
+.OtLegendPill {
+    height: 26px;
+    padding: 0px 8px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: #00000000;
+    border: 0px solid #00000000;
+    transition-property: background-color;
+    transition-duration: otDurHover;
+}
+
+.OtLegendPill:hover {
+    background-color: #DEC28E1A;
+}
+
+.OtLegendPillIcon {
+    width: 15px;
+    height: 15px;
+    margin-right: 4px;
+    vertical-align: center;
+    wash-color: otGoldBrass;
+}
+
+.OtLegendPill:hover .OtLegendPillIcon {
+    wash-color: otGoldSpec;
+}
+
+.OtLegendPillLbl {
+    vertical-align: center;
+    font-size: fs_legend_pill_btn_label;
+    font-weight: semi-bold;
+    color: otTextSecondary;
+    text-overflow: shrink;
+}
+
+.OtLegendPill:hover .OtLegendPillLbl {
+    color: otTextPrimary;
+}
+
+/* Static Master Legend Tooltip (`tooltip_stat_legend.xml`) */
+.OtLegendTooltipRoot {
+    width: 700px;
+    padding: 12px 16px 10px 16px;
+    flow-children: down;
+    background-color: otSurfaceTooltip;
+    background-image: otTexPaperGrain;
+    background-size: 256px 256px;
+    background-img-opacity: 0.05;
+    border: 1px solid otLineStrong;
+    border-top: 2px solid otFocus;
+    border-radius: otRadiusSharp;
+    box-shadow: otShadowModal;
+}
+
+.OtLegendTitleRow {
+    width: 100%;
+    padding: 4px 8px 6px 8px;
+    margin-bottom: 8px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceHeaderBand;
+    border-bottom: 1px solid #786D5266;
+}
+
+.OtLegendTitleIcon {
+    width: 16px;
+    height: 16px;
+    margin-right: 6px;
+    vertical-align: center;
+    wash-color: otGoldPri;
+}
+
+.OtLegendTitleLbl {
+    font-family: defaultFont;
+    font-size: fs_legend_tooltip_title;
+    font-weight: bold;
+    color: otTextPrimary;
+    vertical-align: center;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtLegendTitleSub {
+    margin-left: 10px;
+    font-size: fs_legend_tooltip_subtitle;
+    color: otTextSecondary;
+    vertical-align: center;
+}
+
+.OtLegendCols {
+    width: 100%;
+    flow-children: right;
+}
+
+.OtLegendCol {
+    width: fill-parent-flow(1.0);
+    padding-right: 10px;
+    flow-children: down;
+}
+
+.OtLegendColLast {
+    padding-right: 0px;
+}
+
+.OtLegendColHdr {
+    width: 100%;
+    margin-bottom: 5px;
+    padding-bottom: 3px;
+    font-size: fs_legend_col_header;
+    font-weight: bold;
+    color: otGoldBrass;
+    border-bottom: otBorderRuleMuted;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtLegendItem {
+    width: 100%;
+    height: 22px;
+    margin-bottom: 2px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtLegendItemLbl {
+    margin-left: 6px;
+    font-size: fs_legend_stat_item_label;
+    color: otTextBody;
+    vertical-align: center;
+    text-shadow: otShadowTextCrisp;
+    text-overflow: shrink;
+}
+
+.OtLegendFooterStrip {
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: otBorderRuleMuted;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtLegendFootCap {
+    margin-right: 5px;
+    font-size: fs_legend_footer_caption;
+    font-weight: semi-bold;
+    color: otTextSecondary;
+    vertical-align: center;
+}
+
+.OtLegendFootChip {
+    margin-right: 4px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtLegendFootTxt {
+    margin-left: 3px;
+    font-size: fs_legend_footer_chip_text;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    vertical-align: center;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtLegendFootPhys  { color: #F2AFA3; }
+.OtLegendFootMag   { color: #96C6EE; }
+.OtLegendFootPure  { color: #ECCE86; }
+.OtLegendFootGold  { color: #ECCE86; }
+.OtLegendFootScore { color: #A4D8D2; }
+
+.OtLegendFootDot {
+    margin: 0px 4px;
+    font-size: fs_legend_footer_dot_sep;
+    color: otTextMuted;
+    vertical-align: center;
+}
+
+.OtLegendFootPipe {
+    margin: 0px 10px;
+    font-size: fs_legend_footer_pipe_sep;
+    color: #786D5288;
+    vertical-align: center;
+}
+
+/* ==========================================================================================
+ * 10. 3A ATELIER KIT COMPILE-TEXTURE PRECACHE RULES (19/19 `file://{images}/custom_game/atelier_3a/*.png`)
+ *     Ensures `resourcecompiler.exe` compiles every `.vtex_c` regardless of codegen order.
+ * ========================================================================================== */
+.OtAtelierPrecache_013 { background-image: url("file://{images}/custom_game/atelier_3a/cast_point.png"); }
+.OtAtelierPrecache_014 { background-image: url("file://{images}/custom_game/atelier_3a/cta_forged_iron_copper.png"); }
+.OtAtelierPrecache_015 { background-image: url("file://{images}/custom_game/atelier_3a/divider_center_gem.png"); }
+.OtAtelierPrecache_016 { background-image: url("file://{images}/custom_game/atelier_3a/divider_taper_left.png"); }
+.OtAtelierPrecache_017 { background-image: url("file://{images}/custom_game/atelier_3a/divider_taper_right.png"); }
+.OtAtelierPrecache_021 { background-image: url("file://{images}/custom_game/atelier_3a/elden_corner_knot.png"); }
+.OtAtelierPrecache_028 { background-image: url("file://{images}/custom_game/atelier_3a/poe_wing_left_bronze.png"); }
+.OtAtelierPrecache_029 { background-image: url("file://{images}/custom_game/atelier_3a/poe_wing_left_crimson.png"); }
+.OtAtelierPrecache_030 { background-image: url("file://{images}/custom_game/atelier_3a/poe_wing_left_gold.png"); }
+.OtAtelierPrecache_031 { background-image: url("file://{images}/custom_game/atelier_3a/poe_wing_right_bronze.png"); }
+.OtAtelierPrecache_032 { background-image: url("file://{images}/custom_game/atelier_3a/poe_wing_right_crimson.png"); }
+.OtAtelierPrecache_033 { background-image: url("file://{images}/custom_game/atelier_3a/poe_wing_right_gold.png"); }
+.OtAtelierPrecache_034 { background-image: url("file://{images}/custom_game/atelier_3a/refresh.png"); }
+.OtAtelierPrecache_036 { background-image: url("file://{images}/custom_game/atelier_3a/seal_cinnabar_battle.png"); }
+.OtAtelierPrecache_037 { background-image: url("file://{images}/custom_game/atelier_3a/socket_astrolabe_s15.png"); }
+.OtAtelierPrecache_038 { background-image: url("file://{images}/custom_game/atelier_3a/socket_brass_bevel.png"); }
+.OtAtelierPrecache_039 { background-image: url("file://{images}/custom_game/atelier_3a/socket_circular_astrolabe_76.png"); }
+.OtAtelierPrecache_040 { background-image: url("file://{images}/custom_game/atelier_3a/socket_imperial_s16.png"); }
+.OtAtelierPrecache_042 { background-image: url("file://{images}/custom_game/atelier_3a/socket_stone_pit.png"); }

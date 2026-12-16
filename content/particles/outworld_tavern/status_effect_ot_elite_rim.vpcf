@@ -1,0 +1,34 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+    _class = "CParticleSystemDefinition"
+    m_nBehaviorVersion = 12
+    m_nInitialParticles = 1
+    m_nMaxParticles = 1
+    m_flConstantRadius = 0.0
+    m_ConstantColor = [ 0, 0, 0, 255 ]
+    m_Initializers =
+    [
+        {
+            _class = "C_INIT_StatusEffect"
+            m_flColorWarpIntensity = 0.0
+            m_flDetail2BlendFactor = 0.0
+            m_flAmbientScale = 1.0
+            m_flMetalnessBlendToFull = 0.0
+            m_flDiffuseWarpBlendToFull = 0.0
+            m_flSpecularBlendToFull = 0.0
+            m_flSpecularExponentBlendToFull = 0.0
+            m_flReflectionsTintByBaseBlendToNone = 0.0
+            m_flSelfIllumBlendToFull = 0.0
+            m_rimLightColor = [ 255, 208, 74, 255 ]
+            m_flRimLightScale = 5.0
+        }
+    ]
+    m_Operators =
+    [
+        { _class = "C_OP_Decay" m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" }
+    ]
+    m_Renderers =
+    [
+        { _class = "C_OP_RenderStatusEffect" }
+    ]
+}

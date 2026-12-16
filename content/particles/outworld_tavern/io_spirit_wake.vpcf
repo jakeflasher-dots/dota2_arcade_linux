@@ -1,0 +1,38 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+    _class = "CParticleSystemDefinition"
+    m_nBehaviorVersion = 12
+    m_nMaxParticles = 20
+    m_bShouldSort = false
+    m_flConstantRadius = 23.0
+    m_flConstantLifespan = 0.18
+    m_ConstantColor = [ 105, 212, 255, 182 ]
+    m_Emitters =
+    [
+        {
+            _class = "C_OP_ContinuousEmitter"
+            m_flEmitRate = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 84.0 }
+        }
+    ]
+    m_Initializers =
+    [
+        { _class = "C_INIT_CreateWithinSphereTransform" }
+    ]
+    m_Operators =
+    [
+        { _class = "C_OP_InterpolateRadius" m_flStartScale = 1.0 m_flEndScale = 0.08 m_flBias = 0.5 },
+        { _class = "C_OP_FadeOutSimple" m_flFadeOutTime = 0.85 },
+        { _class = "C_OP_Decay" }
+    ]
+    m_Renderers =
+    [
+        {
+            _class = "C_OP_RenderRopes"
+            m_nMinTesselation = 2
+            m_nMaxTesselation = 4
+            m_flTextureVWorldSize = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 192.0 }
+            m_vecTexturesInput = [ { m_hTexture = resource:"materials/particle/beam_energy_01.vtex" } ]
+            m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ADD"
+        }
+    ]
+}

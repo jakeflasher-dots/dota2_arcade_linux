@@ -1,0 +1,1425 @@
+/* Combat status shares a 64px band with no moving targets during a cast. */
+.OtOmgRoot {
+    width: 100%;
+    height: 100%;
+    font-family: defaultFont;
+}
+
+.OtFlexSpacer {
+    width: fill-parent-flow(1.0);
+}
+
+/* Bazaar controls */
+.OtForgedBtn,
+.OtCinnabarSealBtn {
+    height: 34px;
+    padding: 0px 15px;
+    vertical-align: center;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineStrong;
+    transition-property: border-color, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtForgedBtn Label,
+.OtCinnabarSealBtn Label {
+    align: center center;
+    font-size: fs_omg_market_action_btn;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+}
+
+.OtForgedBtn:enabled:hover {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtForgedBtn:enabled:active {
+    background-color: otSurfaceCardSelect;
+}
+
+.OtForgedBtn:disabled {
+    background-color: otSurfaceWell;
+    border-color: otLineSoft;
+}
+
+.OtForgedBtn:disabled Label { color: otTextMuted; }
+.OtForgedBtn.RerollAct:enabled { border-color: otJadePri; }
+.OtForgedBtn.RerollAct:enabled Label { color: otJadeBright; }
+
+.OtCinnabarSealBtn {
+    background-color: otActionFill;
+    border-color: otGoldCoin;
+}
+
+.OtCinnabarSealBtn Label {
+    font-weight: bold;
+    color: otActionInk;
+}
+
+.OtCinnabarSealBtn:hover { border-color: otGoldSpec; }
+.OtCinnabarSealBtn:active { background-color: otGoldPri; }
+
+/* Leave the native lower HUD accessible. The 752px includes the loadout. */
+.OtOmgWarRoom {
+    width: 100%;
+    max-width: 1920px;
+    height: 752px;
+    horizontal-align: center;
+    vertical-align: top;
+    background-color: otSurfaceWindow;
+    box-shadow: otShadowModal;
+    z-index: 40;
+}
+
+.OtWarRoomShell {
+    width: 100%;
+    height: 100%;
+    flow-children: down;
+}
+
+.OtWarRoomHeader {
+    width: 100%;
+    height: 50px;
+    padding: 0px 18px;
+    flow-children: right;
+    background-color: otSurfacePanel;
+    border-bottom: 1px solid otLineSoft;
+}
+
+.OtWarBrandBox,
+.OtWarHeaderRight {
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtForgeTitle {
+    margin-right: 16px;
+    vertical-align: center;
+    font-size: fs_omg_warroom_header_title;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: otGoldCoin;
+}
+
+.OtWarRoomPhaseChip {
+    padding: 1px 14px;
+    vertical-align: center;
+    border-left: 1px solid otLineStrong;
+    font-size: fs_omg_warroom_phase_chip;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtWarResIcon {
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+    vertical-align: center;
+}
+
+.OtForgeMetaLbl {
+    margin-right: 12px;
+    padding: 3px 8px;
+    vertical-align: center;
+    border-bottom: 1px solid otLineStrong;
+    font-size: fs_omg_warroom_rules_pill;
+    color: otTextSecondary;
+}
+
+.OtForgeMetaLbl:hover {
+    border-bottom-color: otFocus;
+    color: otJadeBright;
+}
+
+.OtForgeCloseBtn { vertical-align: center; }
+
+/* A single row links the purchase balance to score actions. */
+.OtWarRoomWorkspace {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    padding: 0px 16px 6px 16px;
+}
+
+.OtWarRoomTabForge,
+.OtWarRoomTwPanel {
+    width: 100%;
+    height: 100%;
+    flow-children: down;
+}
+
+.OtTwActBar {
+    width: 100%;
+    height: 42px;
+    flow-children: right;
+}
+
+.OtTwScoreBalLbl {
+    width: 340px;
+    vertical-align: center;
+    font-size: fs_omg_bazaar_score_balance;
+    font-weight: bold;
+    color: otJadeBright;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtTwScoreBalLbl.Insufficient { color: otStateDanger; }
+
+.OtTwQuotaHintLbl {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_omg_bazaar_quota_hint;
+    color: otTextBody;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtMarketActBtn { margin-left: 8px; }
+
+.OtTwLegendPill {
+    margin-left: 8px;
+}
+
+.OtTwGrid {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    flow-children: down;
+}
+
+.OtTwRow {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    margin-bottom: 6px;
+    flow-children: right;
+}
+
+.OtTwRow.LastTwRow { margin-bottom: 0px; }
+
+.OtWarTwCell {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-right: 8px;
+    flow-children: down;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineSoft;
+    border-left: 3px solid otLineStrong;
+    transition-property: border-color, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtWarTwCell.LastTwCell { margin-right: 0px; }
+.OtWarTwCell.MirageChoice { border-left-color: otGoldCoin; }
+
+.OtWarTwCell.MirageChoice .OtWarTwHeadRow {
+    background-color: gradient( linear, 0% 0%, 100% 0%, from( #CCA45228 ), to( #CCA45200 ) );
+}
+
+.OtWarTwCell:hover:enabled {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtWarTwCell:active:enabled { background-color: otSurfaceCardSelect; }
+
+.OtWarTwCell.Sold,
+.OtWarTwCell.EmptyCell {
+    background-color: otSurfaceWell;
+    border-color: otLineSoft;
+}
+
+.OtWarTwCell.Sold .OtWarTwImg,
+.OtWarTwCell.Sold .OtWarTwDesc {
+    opacity: 0.62;
+}
+
+.OtWarTwCell.EmptyCell .OtWarTwAstrolabe,
+.OtWarTwCell.EmptyCell .OtWarTwTagA,
+.OtWarTwCell.EmptyCell .OtWarTwTagB {
+    visibility: collapse;
+}
+
+.OtWarTwHeadRow {
+    width: 100%;
+    height: 32px;
+    padding: 0px 10px;
+    flow-children: right;
+    border-bottom: 1px solid #97B8C626;
+}
+
+.OtWarTwName {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_omg_bazaar_cell_title;
+    font-weight: bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtWarTwCell.Sold .OtWarTwName,
+.OtWarTwCell.EmptyCell .OtWarTwName { color: otTextSecondary; }
+
+.OtWarTwTagA {
+    min-width: 32px;
+    margin-right: 9px;
+    padding: 0px 5px;
+    text-align: center;
+    vertical-align: center;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineStrong;
+    font-size: fs_omg_bazaar_cell_tag_primary;
+    font-weight: bold;
+    color: otTextBody;
+    white-space: nowrap;
+}
+
+.OtWarTwCell:enabled:hover .OtWarTwTagA {
+    background-color: #173C39;
+    border-color: otFocus;
+    color: otJadeBright;
+}
+
+.OtWarTwTagB {
+    margin-left: 5px;
+    vertical-align: center;
+    font-size: fs_omg_bazaar_cell_tag_secondary;
+    font-weight: semi-bold;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtWarTwCell.MirageChoice .OtWarTwTagB { color: otGoldCoin; }
+
+.OtWarTwCost {
+    min-width: 70px;
+    text-align: right;
+    margin-left: 8px;
+    vertical-align: center;
+    font-size: fs_omg_bazaar_cell_score_cost;
+    font-weight: bold;
+    color: otGoldCoin;
+    white-space: nowrap;
+}
+
+.OtWarTwCell.Sold .OtWarTwCost { color: otJadePri; }
+
+.OtWarTwBodyRow {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    padding: 2px 10px;
+    flow-children: right;
+}
+
+.OtWarTwMedallionCol {
+    width: 64px;
+    margin-right: 9px;
+    flow-children: down;
+    vertical-align: center;
+}
+
+.OtWarTwAstrolabe {
+    width: 44px;
+    height: 44px;
+    horizontal-align: center;
+    border: 1px solid otLineStrong;
+    background-color: otSurfaceWell;
+}
+
+.OtWarTwImg {
+    width: 100%;
+    height: 100%;
+}
+
+.OtWarTwSub {
+    width: 100%;
+    text-align: center;
+    font-size: fs_omg_bazaar_cell_footer_sub;
+    font-weight: semi-bold;
+    color: otTextSecondary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtWarTwCell:enabled:hover .OtWarTwSub { color: otJadeBright; }
+.OtWarTwCost.Poor,
+.OtWarTwCell .OtWarTwSub.Poor,
+.OtWarTwCell:enabled:hover .OtWarTwSub.Poor { color: otStateDanger; }
+
+.OtWarTwProseCol {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+}
+
+.OtWarTwDesc {
+    width: 100%;
+    max-height: 100%;
+    vertical-align: center;
+    font-size: fs_omg_bazaar_cell_desc;
+    line-height: 20px;
+    color: otTextBody;
+    text-overflow: shrink;
+}
+
+/* Draft and Bazaar share one 752px shell. The existing dock becomes the target picker. */
+.OtLootPanel {
+    width: 100%;
+    height: 100%;
+    flow-children: down;
+    horizontal-align: center;
+}
+
+.OtLootTop,
+.OtLootActions {
+    width: 100%;
+    height: 66px;
+    padding: 0px 20px;
+    flow-children: right;
+}
+
+.OtLootActions {
+    background-color: otSurfacePanel;
+    border-bottom: 1px solid otLineStrong;
+}
+
+.OtLootHeading,
+.OtLootName {
+    font-size: fs_omg_loot_title;
+    color: otTextPrimary;
+    font-weight: bold;
+    vertical-align: center;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtLootHelp,
+.OtLootBank,
+.OtLootConsequence,
+.OtLootTier,
+.OtLootCategory,
+.OtLootRole,
+.OtLootSlots {
+    font-size: fs_omg_loot_label;
+    vertical-align: center;
+    color: otTextSecondary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtLootHelp {
+    width: fill-parent-flow(1.0);
+    margin: 0px 20px;
+    white-space: normal;
+    max-height: 60px;
+}
+
+.OtLootBank {
+    margin-right: 14px;
+    color: otJadeBright;
+}
+
+.OtLootCards {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    horizontal-align: center;
+    margin-bottom: 10px;
+    flow-children: right;
+}
+
+.OtLootCards.Count1 { max-width: 420px; }
+.OtLootCards.Count2 { max-width: 840px; }
+.OtLootCards.Count3 { max-width: 1260px; }
+.OtLootCards.Count4 { max-width: 1680px; }
+
+.OtLootCard {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin: 0px 8px;
+    flow-children: down;
+    border: 1px solid otLineStrong;
+    border-top: 3px solid otTier1Color;
+    background-color: otSurfaceCardRest;
+    box-shadow: otShadowCard;
+    transition-property: background-color, border-color;
+    transition-duration: otDurHover;
+}
+
+.OtLootCard.Tier2 { border-top-color: otTier2Color; }
+.OtLootCard.Tier3 { border-top-color: otTier3Color; }
+.OtLootCard.Tier4 { border-top-color: otTier4Color; }
+.OtLootCard.Tier5 { border-top-color: otTier5Color; }
+.OtLootCard.Tier6 { border-top-color: otTier6Color; }
+.OtLootCard.Tier2 .OtLootTier { color: otTier2Color; }
+.OtLootCard.Tier3 .OtLootTier { color: otTier3Color; }
+.OtLootCard.Tier4 .OtLootTier { color: otTier4Color; }
+.OtLootCard.Tier5 .OtLootTier { color: otTier5Color; }
+.OtLootCard.Tier6 .OtLootTier { color: otTier6Color; }
+
+.OtLootCard:hover { background-color: otSurfaceCardHover; }
+.OtLootCard.Chosen {
+    background-color: otSurfaceCardSelect;
+    border-color: otFocus;
+}
+.OtLootCard.Chosen .OtLootName { color: otJadeBright; }
+.OtLootCard.Chosen .OtLootPriceRow { background-color: #24574F; }
+
+.OtLootRim,
+.OtLootPriceRow {
+    width: 100%;
+    height: 42px;
+    padding: 0px 15px;
+    flow-children: right;
+    background-color: otSurfaceWell;
+}
+
+.OtLootTier,
+.OtLootSlots {
+    width: fill-parent-flow(1.0);
+    margin-right: 8px;
+    font-weight: semi-bold;
+    color: otTier1Color;
+}
+
+.OtLootCategory { color: otTextBody; }
+.OtLootSocket {
+    width: 96px;
+    height: 96px;
+    margin-top: 16px;
+    horizontal-align: center;
+}
+
+.OtLootIcon {
+    width: 84px;
+    height: 84px;
+    align: center center;
+}
+
+.OtLootBevel {
+    width: 100%;
+    height: 100%;
+    background-image: otSocketBrassBevel;
+    background-size: 100% 100%;
+}
+
+.OtLootCard .OtLootName {
+    horizontal-align: center;
+    max-width: 92%;
+    text-align: center;
+    margin: 6px 0px 0px 0px;
+}
+.OtLootSource {
+    flow-children: right;
+    horizontal-align: center;
+    margin: 4px 0px 12px 0px;
+}
+
+.OtLootHero {
+    width: 24px;
+    height: 24px;
+    margin-right: 6px;
+    vertical-align: center;
+}
+
+.OtLootRole { color: otJadePri; }
+
+.OtLootProse {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    padding: 6px 18px;
+}
+
+.OtLootDesc {
+    width: 100%;
+    max-height: 100%;
+    vertical-align: center;
+    font-size: fs_omg_loot_desc;
+    line-height: 24px;
+    color: otTextBody;
+    text-overflow: shrink;
+}
+
+.OtLootPrice,
+.OtLootChange {
+    vertical-align: center;
+    font-size: fs_omg_loot_change;
+    font-weight: bold;
+    color: otGoldCoin;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtLootPrice.Free { color: otJadeBright; }
+.OtLootPrice.Poor,
+.OtLootConsequence.Warning { color: otStateDanger; }
+
+.OtLootPreview {
+    width: fill-parent-flow(1.0);
+    margin: 0px 18px;
+    vertical-align: center;
+    flow-children: down;
+}
+
+.OtLootChange,
+.OtLootConsequence {
+    width: 100%;
+    text-align: center;
+}
+
+.OtLootChange { color: otTextPrimary; }
+.OtLootConsequence { margin-top: 3px; }
+#OtLootConfirm { min-width: 190px; height: 40px; }
+#OtLootConfirm:disabled { background-color: otSurfaceWell; border-color: otLineSoft; }
+#OtLootConfirm:disabled Label { color: otTextMuted; }
+#OtLootSkip { min-width: 190px; height: 40px; }
+
+/* Source-by-source attribute summary */
+.OtWarExtraStatsCard {
+    width: 100%;
+    height: 52px;
+    padding: 2px 16px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceSlab;
+    border-top: 1px solid otLineSoft;
+    border-bottom: 1px solid otLineSoft;
+}
+
+.OtWarExtraLeft {
+    width: 184px;
+    margin-right: 16px;
+    padding: 2px 6px 2px 10px;
+    flow-children: down;
+    vertical-align: center;
+    border-left: 2px solid otLineStrong;
+    border-radius: 2px;
+    transition-property: background-color, border-color;
+    transition-duration: otDurHover;
+}
+
+.OtWarExtraLeft:hover {
+    background-color: #DEC28E1A;
+    border-left: 2px solid otGoldCoin;
+}
+
+.OtWarExtraTitle {
+    font-size: fs_omg_extra_stats_title;
+    font-weight: bold;
+    color: otGoldPri;
+    white-space: nowrap;
+}
+
+.OtWarExtraSub {
+    width: 100%;
+    text-overflow: shrink;
+    font-size: fs_omg_extra_stats_sub;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtWarExtraGrid {
+    width: fill-parent-flow(1.0);
+    flow-children: down;
+    vertical-align: center;
+}
+
+.OtWarExtraRow {
+    width: 100%;
+    height: 22px;
+    margin-bottom: 2px;
+    flow-children: right;
+}
+
+.OtWarExtraRow.LastRow {
+    margin-bottom: 0px;
+}
+
+.OtWarExtraCell {
+    width: fill-parent-flow(1.0);
+    margin-right: 0px;
+    padding: 0px 6px;
+    flow-children: right;
+    vertical-align: center;
+    border-right: 1px solid otLineSoft;
+    border-bottom: 1px solid #97B8C615;
+}
+
+/* Let a long fractional value borrow width from shorter cells in its row. */
+.OtWarExtraCell.LongValue { width: fill-parent-flow(1.65); }
+.OtWarExtraCell.LongValue .OtWarExtraLbl { visibility: collapse; }
+
+.OtWarExtraCell.LastCell {
+    margin-right: 0px;
+    border-right: 0px solid #00000000;
+}
+
+.OtWarExtraCell .OtWarExtraIcon {
+    opacity: 0.45;
+}
+
+.OtWarExtraCell.Active .OtWarExtraIcon {
+    opacity: 1.0;
+}
+
+.OtWarExtraIcon {
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    vertical-align: center;
+}
+
+.OtWarExtraLbl {
+    margin-right: 4px;
+    vertical-align: center;
+    font-size: fs_omg_extra_stats_label;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtWarExtraVal {
+    width: fill-parent-flow(1.0);
+    text-align: right;
+    vertical-align: center;
+    font-size: fs_omg_extra_stats_val;
+    font-weight: bold;
+    color: otTextMuted;
+    white-space: nowrap;
+    text-overflow: shrink;
+    text-shadow: otShadowTextStatNum;
+}
+
+.OtWarExtraCell.Active .OtWarExtraVal.StrVal     { color: otAttrStrHi; }
+.OtWarExtraCell.Active .OtWarExtraVal.AgiVal     { color: otAttrAgiHi; }
+.OtWarExtraCell.Active .OtWarExtraVal.IntVal     { color: otAttrIntHi; }
+.OtWarExtraCell.Active .OtWarExtraVal.HpVal      { color: #8ED2A6; }
+.OtWarExtraCell.Active .OtWarExtraVal.ArmorVal   { color: #D6DEE8; }
+.OtWarExtraCell.Active .OtWarExtraVal.MagResVal  { color: #96C6EE; }
+.OtWarExtraCell.Active .OtWarExtraVal.StatResVal { color: #D2B6EC; }
+.OtWarExtraCell.Active .OtWarExtraVal.EvasionVal { color: #A4D8D2; }
+.OtWarExtraCell.Active .OtWarExtraVal.DmgVal     { color: #ECB88A; }
+.OtWarExtraCell.Active .OtWarExtraVal.AtkSpdVal  { color: #E8C67A; }
+.OtWarExtraCell.Active .OtWarExtraVal.SpellVal   { color: #96C6EE; }
+.OtWarExtraCell.Active .OtWarExtraVal.PotencyVal { color: #ECCE86; }
+.OtWarExtraCell.Active .OtWarExtraVal.CdrVal     { color: #ACCFE4; }
+.OtWarExtraCell.Active .OtWarExtraVal.AoeVal     { color: #96C6EE; }
+.OtWarExtraCell.Active .OtWarExtraVal.VampVal    { color: #8ED2A6; }
+.OtWarExtraCell.Active .OtWarExtraVal.MoveVal    { color: #AAD6B6; }
+
+/* Loadout and armory */
+.OtWarRoomBottomDock {
+    width: 100%;
+    height: 128px;
+    padding: 4px 16px;
+    flow-children: right;
+    background-color: otSurfacePanel;
+    border-bottom: 1px solid otLineStrong;
+}
+
+.OtDockDoctrineCol {
+    width: 186px;
+    height: 100%;
+    padding: 7px 8px 0px 0px;
+    margin-right: 8px;
+    flow-children: down;
+    border-right: 1px solid otLineSoft;
+}
+
+.OtDockHeroRow {
+    width: 100%;
+    margin-bottom: 5px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtDockCmdHeroImg {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+    vertical-align: center;
+    border: 1.5px solid #DEC28EAA;
+    border-radius: 50%;
+}
+
+.OtDockHeroMeta {
+    width: fill-parent-flow(1.0);
+    flow-children: down;
+    vertical-align: center;
+}
+
+.OtDockCmdTitleLbl {
+    font-size: fs_omg_dock_commander_title;
+    font-weight: bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtDockHintLbl {
+    width: 100%;
+    font-size: fs_omg_dock_swap_hint;
+    color: otTextSecondary;
+}
+
+/* Center 9-Slot Skill Socket Trough */
+.OtDockSlotsRow {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    flow-children: right;
+    horizontal-align: center;
+    vertical-align: center;
+}
+
+.OtDockSlotDivider {
+    width: 1px;
+    height: 92px;
+    margin: 0px 3px;
+    vertical-align: center;
+    background-color: otLineStrong;
+}
+
+.OtDockSkillSlot {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin: 0px 1px;
+    padding: 1px 2px;
+    flow-children: down;
+    border: 1px solid #00000000;
+    transition-property: background-color, border-color;
+    transition-duration: otDurHover;
+}
+
+.OtDockSkillSlot.Selected,
+.OtDockSkillSlot:hover {
+    background-color: otSurfaceCardHover;
+    border-color: otLineStrong;
+}
+
+.OtDockSkillSlot.CompatTarget,
+.OtDockSkillSlot.ReorderArmed,
+.OtDockSkillSlot.DragHover {
+    background-color: otSurfaceCardSelect;
+    border-color: otFocus;
+}
+
+.OtDockSkillSlot.ReorderCandidate {
+    border-bottom-color: otJadePri;
+}
+
+.OtDockSlotTop {
+    width: 100%;
+    height: 22px;
+    margin-bottom: 2px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtSlotKey {
+    padding: 0px 3px;
+    vertical-align: center;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineStrong;
+    font-size: fs_omg_slot_keybind_badge;
+    font-weight: bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+}
+
+.OtSlotKey.UltKey {
+    border-color: #DEC28E99;
+    color: #F4DE9B;
+}
+
+.OtDockSkillSlot.CatInnate .OtSlotKey {
+    border-color: #6BA69688;
+    color: #A4D8D2;
+}
+
+.OtDockSkillSlot.EmptyDockSocket .OtSlotKey,
+.OtDockSkillSlot.NormalLockedSlot .OtSlotKey,
+.OtDockSkillSlot.EmptyBirthSlot .OtSlotKey {
+    border-color: otLineSoft;
+    color: otTextMuted;
+}
+
+.OtDockSkillSlot.CompatTarget .OtSlotKey,
+.OtDockSkillSlot.ReorderArmed .OtSlotKey,
+.OtDockSkillSlot.DragHover .OtSlotKey {
+    background-color: #173C39;
+    border-color: otFocus;
+    color: otJadeBright;
+}
+
+.OtSlotLv {
+    width: fill-parent-flow(1.0);
+    margin-left: 3px;
+    vertical-align: center;
+    text-overflow: shrink;
+    font-size: fs_omg_slot_level_label;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtDockSigBtn {
+    width: 22px;
+    height: 22px;
+    vertical-align: center;
+}
+
+.OtSlotSig {
+    align: center center;
+    font-size: fs_omg_slot_signature_star;
+    color: otTextMuted;
+}
+
+.OtDockSigBtn:hover .OtSlotSig,
+.OtDockSigBtn.IsSignature .OtSlotSig {
+    color: otGoldCoin;
+}
+
+.OtDockSlotBtn {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    flow-children: down;
+    horizontal-align: center;
+}
+
+.OtDockSlotIconWrap {
+    width: 48px;
+    height: 48px;
+    horizontal-align: center;
+}
+
+.OtDockSlotAbilImg,
+.OtDockSlotIcon {
+    width: 42px;
+    height: 42px;
+    align: center center;
+    z-index: 1;
+}
+
+.OtDockSlotBevel {
+    width: 48px;
+    height: 48px;
+    align: center center;
+    ignore-parent-flow: true;
+    background-image: url("file://{images}/custom_game/atelier_3a/socket_brass_bevel.png");
+    background-size: 100% 100%;
+    z-index: 2;
+}
+
+/* Empty [被动 2 / 被动 3] & Locked Slots Recess Into Sunken PoE2 Stone Pits (`#080807`) */
+.OtDockSkillSlot.EmptyDockSocket .OtDockSlotBevel,
+.OtDockSkillSlot.NormalLockedSlot .OtDockSlotBevel,
+.OtDockSkillSlot.EmptyBirthSlot .OtDockSlotBevel {
+    background-image: url("file://{images}/custom_game/atelier_3a/socket_stone_pit.png");
+    z-index: 2;
+}
+
+.OtDockSkillSlot.EmptyDockSocket .OtDockSlotAbilImg,
+.OtDockSkillSlot.EmptyDockSocket .OtDockSlotIcon {
+    opacity: 0.38;
+}
+
+.OtDockSkillSlot.CompatTarget .OtDockSlotIconWrap,
+.OtDockSkillSlot.ReorderArmed .OtDockSlotIconWrap {
+    box-shadow: fill #78E7CF44 0px 0px 7px 0px;
+}
+
+.OtDockSlotName {
+    width: 100%;
+    margin-top: 2px;
+    text-align: center;
+    font-size: fs_omg_slot_skill_name;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtDockSkillSlot.EmptyDockSocket .OtDockSlotName {
+    color: otTextMuted;
+}
+
+.OtDockSlotMetaRow {
+    width: 100%;
+    margin-top: 1px;
+    flow-children: right;
+    horizontal-align: center;
+}
+
+.OtSlotOriginBadge {
+    margin-right: 3px;
+    padding: 0px 2px;
+    font-size: fs_omg_slot_origin_badge;
+    color: otChronoCyan;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtSlotOriginBadge.OriginMut {
+    color: #F6DC8C;
+}
+
+.OtSlotCeil {
+    font-size: fs_omg_slot_ceiling_label;
+    font-weight: semi-bold;
+    color: otGoldBrass;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+/* Keep all skills visible for comparison, including the fixed innate. */
+.Drafting .OtDockRelicCol { visibility: collapse; }
+.Drafting .OtDockSkillSlot.Eligible { background-color: otSurfaceCardHover; border-color: otJadePri; }
+.Drafting .OtDockSkillSlot.Eligible.EmptyTarget { border-color: otGoldCoin; }
+.Drafting .OtDockSkillSlot.Eligible .OtSlotKey { color: otJadeBright; border-color: otJadePri; }
+.Drafting .OtDockSkillSlot.Eligible.EmptyTarget .OtSlotKey { color: otGoldCoin; border-color: otGoldCoin; }
+.Drafting .OtDockSkillSlot.Eligible:hover,
+.Drafting .OtDockSkillSlot.Eligible.Destination { background-color: otSurfaceCardSelect; border-color: otGoldCoin; }
+.Drafting .OtDockSkillSlot.Eligible.Destination .OtSlotKey { background-color: otActionFill; color: otActionInk; }
+
+/* Right Passive Boss Relics Strip (3 active slots + static 17-relic picker) */
+.OtDockRelicCol {
+    width: 454px;
+    height: 100%;
+    padding: 5px 0px 0px 10px;
+    margin-left: 8px;
+    flow-children: down;
+    border-left: 1px solid otLineSoft;
+}
+
+.OtDockRelicHead {
+    width: 100%;
+    height: 24px;
+    margin-bottom: 5px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtDockRelicTitle {
+    vertical-align: center;
+    margin-right: 8px;
+    font-size: fs_omg_dock_commander_title;
+    font-weight: bold;
+    color: otGoldPri;
+    white-space: nowrap;
+}
+
+.OtDockRelicCount {
+    vertical-align: center;
+    margin-right: 10px;
+    padding: 0px 6px;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineStrong;
+    font-size: fs_omg_slot_level_label;
+    font-weight: bold;
+    color: otJadeBright;
+    white-space: nowrap;
+}
+
+.OtDockRelicOwnedLbl {
+    width: fill-parent-flow(1.0);
+    text-align: right;
+    vertical-align: center;
+    margin-right: 8px;
+    font-size: fs_omg_slot_level_label;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtDockRelicPickBtn {
+    height: 24px;
+    padding: 0px 10px;
+    vertical-align: center;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineStrong;
+    transition-property: border-color, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtDockRelicPickBtn Label {
+    align: center center;
+    font-size: fs_omg_slot_skill_name;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+}
+
+.OtDockRelicPickBtn:hover {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtDockRelicSlotsRow {
+    width: 100%;
+    height: 58px;
+    margin-bottom: 4px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtDockRelicSlot {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-right: 6px;
+    padding: 4px 6px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineSoft;
+    transition-property: border-color, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtDockRelicSlot.LastSlot {
+    margin-right: 0px;
+}
+
+.OtDockRelicSlot.Occupied {
+    background-color: otSurfaceCardRest;
+    border-color: otLineStrong;
+}
+
+.OtDockRelicSlot:hover {
+    background-color: otSurfaceCardHover;
+    border-color: otGoldPri;
+}
+
+.OtDockRelicSlot.Selected {
+    background-color: otSurfaceCardSelect;
+    border-color: otFocus;
+}
+
+.OtDockRelicIconBox {
+    width: 38px;
+    height: 38px;
+    margin-right: 6px;
+    vertical-align: center;
+    background-color: #070706;
+    background-image: url("file://{images}/custom_game/atelier_3a/socket_stone_pit.png");
+    background-size: 100% 100%;
+    border: 1px solid otLineSoft;
+}
+
+.OtDockRelicSlot.Occupied .OtDockRelicIconBox {
+    border-color: otGoldBrass;
+}
+
+.OtDockRelicImg {
+    width: 32px;
+    height: 32px;
+    align: center center;
+}
+
+.OtDockRelicSlotText {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    flow-children: down;
+}
+
+.OtDockRelicSlotTag {
+    font-size: fs_omg_slot_origin_badge;
+    color: otTextMuted;
+    white-space: nowrap;
+}
+
+.OtDockRelicSlot.Occupied .OtDockRelicSlotTag {
+    color: otGoldBrass;
+}
+
+.OtDockRelicSlotName {
+    width: 100%;
+    margin-top: 1px;
+    font-size: fs_omg_slot_skill_name;
+    font-weight: semi-bold;
+    color: otTextMuted;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtDockRelicSlot.Occupied .OtDockRelicSlotName {
+    color: otTextPrimary;
+}
+
+.OtDockRelicHint {
+    width: 100%;
+    font-size: fs_omg_dock_swap_hint;
+    color: otTextSecondary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+/* Static Pooled Owned Boss Relic Picker Popover (y < 756) */
+.OtRelicPickerPop {
+    horizontal-align: right;
+    vertical-align: top;
+    margin-top: 210px;
+    margin-right: 18px;
+    width: 660px;
+    max-height: 410px;
+    padding: 10px 12px 12px 12px;
+    flow-children: down;
+    background-color: otSurfacePanel;
+    border: 1px solid otGoldBrass;
+    box-shadow: otShadowModal;
+    z-index: 50;
+}
+
+.OtRelicPickerHead {
+    width: 100%;
+    height: 30px;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    flow-children: right;
+    vertical-align: center;
+    border-bottom: 1px solid otLineSoft;
+}
+
+.OtRelicPickerTitle {
+    vertical-align: center;
+    font-size: fs_omg_dock_commander_title;
+    font-weight: bold;
+    color: otGoldCoin;
+    white-space: nowrap;
+}
+
+.OtRelicPickerCloseBtn {
+    margin-left: 8px;
+    vertical-align: center;
+}
+
+.OtRelicPickerEmpty {
+    width: 100%;
+    padding: 20px 0px;
+    text-align: center;
+    font-size: fs_omg_bazaar_quota_hint;
+    color: otTextSecondary;
+}
+
+.OtRelicPickerGrid {
+    width: 100%;
+    flow-children: right-wrap;
+}
+
+.OtRelicOpt {
+    width: 152px;
+    height: 48px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+    padding: 4px 6px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineSoft;
+    transition-property: border-color, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtRelicOpt:enabled:hover {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtRelicOpt.EquippedHere {
+    background-color: otSurfaceCardSelect;
+    border-color: otGoldCoin;
+}
+
+.OtRelicOpt.EquippedOther {
+    border-color: otJadePri;
+}
+
+.OtRelicOptImg {
+    width: 36px;
+    height: 36px;
+    margin-right: 7px;
+    vertical-align: center;
+    border: 1px solid otLineStrong;
+}
+
+.OtRelicOptInfo {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    flow-children: down;
+}
+
+.OtRelicOptName {
+    width: 100%;
+    font-size: fs_omg_slot_skill_name;
+    font-weight: bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRelicOptState {
+    width: 100%;
+    margin-top: 1px;
+    font-size: fs_omg_slot_origin_badge;
+    color: otTextSecondary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRelicOpt.EquippedHere .OtRelicOptState {
+    color: otGoldCoin;
+}
+
+.OtRelicOpt.EquippedOther .OtRelicOptState {
+    color: otJadeBright;
+}
+
+/* ==========================================================================================
+ * 7. BG3 98.5%-OPAQUE RICH MUTATION HOVER CARD (`#OtOmgHoverCard`)
+ * ========================================================================================== */
+.OtOmgHoverCard {
+    width: 420px;
+    vertical-align: center;
+    margin-bottom: 320px;
+    padding: 0px;
+    z-index: 60;
+}
+
+.OtHoverHeader {
+    width: 100%;
+    padding: 12px 14px 8px 14px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceSlab;
+}
+
+.OtOmgHoverCard.IsMutated .OtHoverHeader {
+    background-color: gradient( linear, 0% 0%, 0% 100%, from( #5A3E1899 ), to( #12100E00 ) );
+}
+
+.OtHoverIcon {
+    width: 48px;
+    height: 48px;
+    margin-right: 12px;
+    vertical-align: center;
+    border: 1px solid otLineStrong;
+}
+
+.OtHoverTitleCol {
+    width: fill-parent-flow(1.0);
+    flow-children: down;
+    vertical-align: center;
+}
+
+.OtHoverTitle {
+    font-size: fs_omg_hover_card_title;
+    font-weight: bold;
+    color: otTextPrimary;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtOmgHoverCard.IsMutated .OtHoverTitle {
+    color: #F4DE9B;
+}
+
+.OtHoverSubtitle {
+    margin-top: 2px;
+    font-size: fs_omg_hover_card_subtitle;
+    color: otTextSecondary;
+}
+
+.OtHoverMutBanner {
+    width: 100%;
+    margin: 0px 14px 4px 14px;
+    padding: 6px 10px;
+    flow-children: down;
+    background-color: otSurfaceWell;
+    border-left: 2px solid otFocus;
+}
+
+.OtHoverMutTitle {
+    margin-bottom: 3px;
+    font-size: fs_omg_hover_mutation_title;
+    font-weight: bold;
+    color: #E8C67A;
+}
+
+.OtHoverMutDeltas {
+    font-size: fs_omg_hover_mutation_desc;
+    line-height: 20px;
+    color: otTextBody;
+}
+
+.OtHoverTriRule {
+    padding: 0px 14px;
+    margin: 2px 0px;
+}
+
+.OtHoverBody {
+    width: 100%;
+    padding: 6px 14px 10px 14px;
+    flow-children: down;
+}
+
+.OtHoverBaseDesc {
+    margin-bottom: 6px;
+    font-size: fs_omg_hover_base_skill_desc;
+    line-height: 20px;
+    color: otTextBody;
+}
+
+.OtHoverStatsRow {
+    width: 100%;
+    margin-bottom: 6px;
+    flow-children: right-wrap;
+}
+
+.OtHoverStatChip {
+    margin-right: 12px;
+    margin-bottom: 2px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtHoverStatIcon {
+    width: 14px;
+    height: 14px;
+    margin-right: 4px;
+    vertical-align: center;
+}
+
+.OtHoverStatVal {
+    max-width: 340px;
+    text-overflow: shrink;
+    vertical-align: center;
+    font-size: fs_omg_hover_stat_chip_val;
+    font-weight: bold;
+    color: otTextPrimary;
+}
+
+.OtHoverSpecials {
+    font-size: fs_omg_hover_special_values_desc;
+    line-height: 19px;
+    color: otTextSecondary;
+}
+
+.OtHoverFooter {
+    width: 100%;
+    padding: 7px 14px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: otSurfaceWell;
+    border-top: 1px solid otLineSoft;
+}
+
+.OtHoverQuote {
+    width: fill-parent-flow(1.0);
+    margin-right: 8px;
+    vertical-align: center;
+    font-size: fs_omg_hover_price_quote;
+    line-height: 18px;
+    color: otTextPrimary;
+}
+
+.OtHoverAltHint {
+    vertical-align: center;
+    font-size: fs_omg_hover_alt_hint;
+    font-weight: semi-bold;
+    color: otGoldBrass;
+    white-space: nowrap;
+}

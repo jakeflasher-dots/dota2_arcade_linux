@@ -1,0 +1,1588 @@
+/* Pregame Commander Selection (`hud_commander_select.css`).
+ * Main interactive grid & showcase end at y=746 in the 1080-unit canvas.
+ * The lower RPG plan band always describes the pinned commander, including during hover. */
+
+.KnotFlipXY {
+    transform: scaleX(-1) scaleY(-1);
+}
+
+.OtCsRoot {
+    width: 100%;
+    height: 100%;
+    font-family: defaultFont;
+}
+
+.OtCsShell {
+    width: 100%;
+    height: 100%;
+    padding: 0px 14px;
+    flow-children: down;
+    background-color: otSurfaceWindow;
+    z-index: 90;
+}
+
+.OtCsVignette {
+    width: 100%;
+    height: 100%;
+    ignore-parent-flow: true;
+    background-color: gradient( radial, 25% 80%, 0% 0%, 85% 85%, from( #32635325 ), to( #02080F48 ) );
+}
+
+/* ==========================================================================================
+ * 1. TOP COMMAND BAR (`#OtCsTopBar`: Brand + Roster Badge | Phase Seal | Search & Filters)
+ * ========================================================================================== */
+.OtCsTopBar {
+    width: 100%;
+    height: 62px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding: 0px 16px;
+    flow-children: right;
+    background-color: otSurfacePanel;
+    border: 1px solid otLineSoft;
+    border-top: 1px solid otLineStrong;
+    box-shadow: otShadowCard;
+}
+
+.OtCsTopLeft {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-right: 12px;
+    flow-children: right;
+    vertical-align: center;
+    overflow: clip;
+}
+
+.OtCsBrandCrest {
+    width: 28px;
+    height: 28px;
+    vertical-align: center;
+    margin-right: 8px;
+}
+
+.OtCsBrandTitle {
+    vertical-align: center;
+    margin-right: 12px;
+    font-family: titleFont;
+    font-size: fs_cselect_brand_title;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: otTextDisplayGold;
+    white-space: nowrap;
+    text-shadow: otShadowTextHeader;
+}
+
+.OtCsRosterBadge {
+    height: 30px;
+    vertical-align: center;
+    padding: 0px 10px;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineSoft;
+    border-left: 2px solid otGoldBrass;
+    box-shadow: otShadowWellInset;
+    transition-property: border-color, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtCsRosterBadge:hover {
+    background-color: otSurfaceCardHover;
+    border-color: otLineStrong;
+    border-left-color: otGoldPri;
+}
+
+.OtCsRosterBadgeLbl {
+    vertical-align: center;
+    font-size: fs_cselect_attr_hero_count;
+    font-weight: semi-bold;
+    color: otGoldPri;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+}
+
+/* Centered PoE2 3-Slice Gold-Wing Pregame Phase Seal */
+.OtCsCenterWingWrap {
+    height: 44px;
+    vertical-align: center;
+    flow-children: right;
+}
+
+.OtCsWingL,
+.OtCsWingR {
+    width: 47px;
+    height: 44px;
+    vertical-align: center;
+    z-index: 3;
+}
+
+.OtCsCenterDial {
+    width: 156px;
+    height: 30px;
+    vertical-align: center;
+    margin: 0px -2px;
+    padding: 0px 14px;
+    flow-children: right;
+    background-color: gradient( linear, 0% 0%, 0% 100%, from( #251F14 ), to( #16130E ) );
+    border-top: 1px solid #C1A7459E;
+    border-bottom: 1px solid #967A3A85;
+    box-shadow: inset #000000AD 0px 1px 8px 0px;
+    z-index: 2;
+}
+
+.OtCsShell.StrategyPhase .OtCsCenterDial {
+    border-top-color: otGoldHighlight;
+    background-color: gradient( linear, 0% 0%, 0% 100%, from( #302412 ), to( #14100B ) );
+}
+
+.OtCsPhaseBadge {
+    width: fill-parent-flow(1.0);
+    align: center center;
+}
+
+.OtCsPhaseLbl {
+    align: center center;
+    letter-spacing: 2px;
+    font-size: fs_cselect_phase_label;
+    font-weight: bold;
+    color: #F4E6BE;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtCsShell.StrategyPhase .OtCsPhaseLbl {
+    color: otGoldHighlight;
+}
+
+.OtCsTopRight {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-left: 12px;
+    flow-children: right;
+    vertical-align: center;
+}
+
+.OtCsSearch {
+    flow-children: right;
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    margin-right: 10px;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineStrong;
+}
+
+.OtCsQuery {
+    width: fill-parent-flow(1.0);
+    height: 36px;
+    padding: 6px 9px;
+    font-size: fs_global_body;
+    color: otTextPrimary;
+    background-color: #00000000;
+    border: 0px solid #00000000;
+}
+
+.OtCsQuery:hover,
+.OtCsQuery:focus {
+    background-color: otSurfaceCardHover;
+}
+
+.OtCsQuery #PlaceholderText {
+    color: otTextMuted;
+    font-size: fs_global_body;
+}
+
+.OtCsMatches {
+    vertical-align: center;
+    font-family: monospaceNumbersFont;
+    font-size: fs_cselect_attr_hero_count;
+    margin: 0px 8px;
+    color: otJadePri;
+    white-space: nowrap;
+}
+
+.OtCsMatches.Empty {
+    color: otStateWarning;
+}
+
+.OtCsClear {
+    height: 100%;
+    padding: 0px 8px;
+    background-color: otSurfaceCardRest;
+}
+
+.OtCsClear:hover {
+    background-color: otSurfaceCardHover;
+}
+
+.OtCsClear Label {
+    vertical-align: center;
+    font-size: fs_global_body;
+    color: otTextPrimary;
+}
+
+.OtCsFilters {
+    horizontal-align: right;
+    flow-children: right;
+    vertical-align: center;
+}
+
+#OtCsLegendPill {
+    margin-right: 4px;
+}
+
+.OtCsFilterPill {
+    height: 34px;
+    vertical-align: center;
+    margin-left: 3px;
+    padding: 0px 8px;
+    flow-children: right;
+    background-color: otSurfaceCardRest;
+    border-bottom: 1px solid otLineSoft;
+    transition-property: background-color, border, transform;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtCsFilterPill.AttrSTR { border-bottom-color: otAttrStr; }
+.OtCsFilterPill.AttrAGI { border-bottom-color: otAttrAgi; }
+.OtCsFilterPill.AttrINT { border-bottom-color: otAttrInt; }
+.OtCsFilterPill.AttrALL { border-bottom-color: otAttrAll; }
+
+.OtCsRangePill {
+    border-bottom-color: #786D52;
+}
+
+.OtCsFilterSep {
+    width: 1px;
+    height: 20px;
+    vertical-align: center;
+    margin: 0px 3px 0px 6px;
+    background-color: #A1C2D335;
+}
+
+.OtCsFilterPill:hover {
+    background-color: otSurfaceCardHover;
+}
+
+.OtCsFilterPill:hover .OtCsFilterIcon {
+    brightness: 1.2;
+}
+
+.OtCsFilterPill:hover Label {
+    color: otTextPrimary;
+}
+
+.OtCsFilterPill:active {
+    transform: translateY(1px);
+}
+
+.OtCsFilterPill.Active {
+    background-color: otSurfaceCardSelect;
+    border-bottom: 2px solid otFocus;
+}
+
+.OtCsFilterIcon {
+    width: 15px;
+    height: 15px;
+    vertical-align: center;
+    margin-right: 4px;
+}
+
+.OtCsFilterPill Label {
+    vertical-align: center;
+    font-size: fs_cselect_attr_filter_pill;
+    font-weight: semi-bold;
+    color: otTextBody;
+    white-space: nowrap;
+}
+
+.OtCsFilterPill.Active Label {
+    color: otJadeBright;
+    font-weight: bold;
+    text-shadow: none;
+}
+
+/* ==========================================================================================
+ * 2. MAIN BODY: 2x2 FOUR-ATTRIBUTE OBSIDIAN SLABS + 54x72 ZERO-CROP PORTRAIT TILES
+ * ========================================================================================== */
+.OtCsBody {
+    width: 100%;
+    height: 668px;
+    flow-children: right;
+}
+
+.OtCsGridWrap {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-right: 10px;
+    flow-children: down;
+}
+
+.OtCsAttrRow {
+    width: 100%;
+    height: 330px;
+    margin-bottom: 8px;
+    flow-children: right;
+}
+
+#OtCsAttrRow1 {
+    margin-bottom: 0px;
+}
+
+.OtAttrSlab {
+    width: fill-parent-flow(1.0);
+    height: 330px;
+    margin-right: 8px;
+    flow-children: down;
+    background-color: otSurfaceSlab;
+    background-image: otTexPaperGrain;
+    background-size: 256px 256px;
+    background-img-opacity: 0.03;
+    border: 1px solid otLineSoft;
+    box-shadow: otShadowCard;
+    transition-property: border-color;
+    transition-duration: otDurHover;
+}
+
+.OtAttrSlabRight {
+    margin-right: 0px;
+}
+
+.OtAttrSlab.AttrFilteredActive {
+    border-color: otLineStrong;
+}
+
+.OtAttrSlab.AttrFilteredOut {
+    border-color: #202C35;
+}
+
+/* Four-Attribute Mineral Accents (Ruby Carnelian / Nephrite / Sapphire / Antique Brass) */
+.OtAttrTopRule {
+    width: 100%;
+    height: 2px;
+    transition-property: height, opacity;
+    transition-duration: 0.18s;
+}
+
+.AttrSTR .OtAttrTopRule { background-color: otAttrStr; }
+.AttrAGI .OtAttrTopRule { background-color: otAttrAgi; }
+.AttrINT .OtAttrTopRule { background-color: otAttrInt; }
+.AttrALL .OtAttrTopRule { background-color: otAttrAll; }
+
+.OtAttrSlab.AttrFilteredActive .OtAttrTopRule { height: 3px; }
+.OtAttrSlab.AttrFilteredOut .OtAttrTopRule { opacity: 0.28; }
+
+.OtAttrHead {
+    width: 100%;
+    height: 36px;
+    flow-children: right;
+    border-bottom: 1px solid #96805638;
+    sound: "ui_rollover_micro";
+}
+
+.OtAttrHeadWash {
+    ignore-parent-flow: true;
+    width: 100%;
+    height: 100%;
+    opacity: 0.78;
+    transition-property: opacity;
+    transition-duration: 0.18s;
+}
+
+.AttrSTR .OtAttrHeadWash { background-color: gradient( linear, 0% 0%, 100% 0%, from( #411B18D8 ), to( #0B0F15F0 ) ); }
+.AttrAGI .OtAttrHeadWash { background-color: gradient( linear, 0% 0%, 100% 0%, from( #163827D8 ), to( #0B0F15F0 ) ); }
+.AttrINT .OtAttrHeadWash { background-color: gradient( linear, 0% 0%, 100% 0%, from( #162B45D8 ), to( #0B0F15F0 ) ); }
+.AttrALL .OtAttrHeadWash { background-color: gradient( linear, 0% 0%, 100% 0%, from( #3A2E19D8 ), to( #0B0F15F0 ) ); }
+
+.OtAttrHead:hover .OtAttrHeadWash,
+.OtAttrSlab.AttrFilteredActive .OtAttrHeadWash {
+    opacity: 1.0;
+}
+
+.OtAttrSlab.AttrFilteredOut .OtAttrHeadWash {
+    opacity: 0.30;
+}
+
+.OtAttrIcon {
+    width: 22px;
+    height: 22px;
+    vertical-align: center;
+    margin-left: 10px;
+    margin-right: 7px;
+    transition-property: saturation, brightness, opacity;
+    transition-duration: 0.18s;
+}
+
+.OtAttrSlab.AttrFilteredOut .OtAttrIcon {
+    saturation: 0.25;
+    opacity: 0.55;
+}
+
+.OtAttrName {
+    vertical-align: center;
+    margin-right: 10px;
+    font-family: defaultFont;
+    font-size: fs_cselect_attr_slab_name;
+    font-weight: bold;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+}
+
+.AttrSTR .OtAttrName, .AttrSTR .OtAttrTintText { color: otAttrStrHi; }
+.AttrAGI .OtAttrName, .AttrAGI .OtAttrTintText { color: otAttrAgiHi; }
+.AttrINT .OtAttrName, .AttrINT .OtAttrTintText { color: otAttrIntHi; }
+.AttrALL .OtAttrName, .AttrALL .OtAttrTintText { color: otAttrAllHi; }
+
+.OtAttrSlab.AttrFilteredOut .OtAttrName {
+    color: otTextMuted;
+}
+
+.OtAttrSub {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_hud_extra_stats_sub;
+    color: otTextMuted;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtAttrCount {
+    vertical-align: center;
+    margin-right: 10px;
+    padding: 1px 7px;
+    background-color: otWellFlat;
+    border: 1px solid otLineSoft;
+    font-family: monospaceNumbersFont;
+    font-size: fs_cselect_attr_hero_count;
+    font-weight: semi-bold;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtAttrSlab.AttrFilteredActive .OtAttrCount {
+    color: otTextPrimary;
+    border-color: otLineStrong;
+}
+
+/* 12 cols x 3 rows of 54x72 portraits at 16:9 (leave slack for fractional scaling). */
+.OtAttrHeroGrid {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    padding: 14px 4px 0px 9px;
+    flow-children: right-wrap;
+}
+
+.OtHeroTile {
+    width: 54px;
+    height: 72px;
+    margin: 2px 1px 2px 2px;
+    background-color: otWellFlat;
+    border: 1px solid otLineSoft;
+    overflow: clip;
+    transition-property: pre-transform-scale2d, border;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtHeroPortrait {
+    width: 100%;
+    height: 100%;
+    align: center center;
+    saturation: 0.94;
+    brightness: 1.0;
+    transition-property: saturation, brightness, opacity;
+    transition-duration: otDurHover;
+}
+
+.OtHeroBottomShade {
+    width: 100%;
+    height: 18px;
+    vertical-align: bottom;
+    ignore-parent-flow: true;
+    background-color: gradient( linear, 0% 0%, 0% 100%, from( #00000000 ), to( #080706DD ) );
+}
+
+.OtHeroAttrBar {
+    width: 100%;
+    height: 2px;
+    vertical-align: bottom;
+    ignore-parent-flow: true;
+}
+
+.OtHeroAttrBar.AttrSTR { background-color: otAttrStr; }
+.OtHeroAttrBar.AttrAGI { background-color: otAttrAgi; }
+.OtHeroAttrBar.AttrINT { background-color: otAttrInt; }
+.OtHeroAttrBar.AttrALL { background-color: otAttrAll; }
+
+.OtHeroLockCorner {
+    width: 100%;
+    height: 18px;
+    vertical-align: bottom;
+    ignore-parent-flow: true;
+    background-color: #2B1F0AF5;
+    border-top: 1px solid otGoldHighlight;
+    font-size: fs_cselect_hero_locked_ribbon;
+    font-weight: semi-bold;
+    color: otGoldHighlight;
+    text-align: center;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtHeroTile.DimmedAttr .OtHeroPortrait {
+    saturation: 0.0;
+    brightness: 0.50;
+    opacity: 0.46;
+}
+
+.OtHeroTile:hover {
+    pre-transform-scale2d: 1.04;
+    border: 1px solid otGoldPri;
+    z-index: 6;
+}
+
+.OtHeroTile:hover .OtHeroPortrait {
+    saturation: 1.0;
+    brightness: 1.22;
+    opacity: 1.0;
+}
+
+/* Pinned Preview (Moonstone Jade) */
+.OtHeroTile.PreviewSelected:not(.LockedHero) {
+    border: 2px solid otInspectCyan;
+    box-shadow: fill #A4D8D266 0px 0px 12px 0px;
+    z-index: 4;
+}
+
+.OtHeroTile.PreviewSelected:not(.LockedHero) .OtHeroPortrait {
+    saturation: 1.0;
+    brightness: 1.14;
+    opacity: 1.0;
+}
+
+/* Locked Commander (Sovereign Gold) */
+.OtHeroTile.LockedHero {
+    border: 2px solid otGoldHighlight;
+    box-shadow: fill #ECCE8688 0px 0px 14px 0px;
+    z-index: 5;
+}
+
+.OtHeroTile.LockedHero .OtHeroPortrait {
+    saturation: 1.0;
+    brightness: 1.18;
+    opacity: 1.0;
+}
+
+/* ==========================================================================================
+ * 3. RIGHT COMMANDER SHOWCASE (`#OtCsInspector`: 464x668px, Elden Knots + 3-Part Dividers)
+ * ========================================================================================== */
+.OtCsInspector {
+    width: 464px;
+    min-width: 452px;
+    height: 668px;
+    padding: 12px 14px;
+    flow-children: down;
+    background-color: otSurfaceSlab;
+    background-image: otTexPaperGrain;
+    background-size: 256px 256px;
+    background-img-opacity: 0.04;
+    border: 1px solid otLineStrong;
+    box-shadow: otShadowModal;
+}
+
+.OtCsInspKnot {
+    width: 14px;
+    height: 14px;
+    ignore-parent-flow: true;
+    z-index: 6;
+}
+
+.OtCsInspKnot.KnotTL { horizontal-align: left;  vertical-align: top;    margin-left: -3px;  margin-top: -3px; }
+.OtCsInspKnot.KnotTR { horizontal-align: right; vertical-align: top;    margin-right: -3px; margin-top: -3px; }
+.OtCsInspKnot.KnotBL { horizontal-align: left;  vertical-align: bottom; margin-left: -3px;  margin-bottom: -3px; }
+.OtCsInspKnot.KnotBR { horizontal-align: right; vertical-align: bottom; margin-right: -3px; margin-bottom: -3px; }
+
+.OtInspDivider {
+    margin: 5px 0px;
+}
+
+.OtInspModeRow {
+    width: 100%;
+    height: 30px;
+    flow-children: right;
+}
+
+.OtInspMode {
+    color: otJadePri;
+    font-weight: bold;
+    font-size: fs_cselect_insp_section_header;
+}
+
+.OtCsInspector.Browsing .OtInspMode {
+    color: otGoldPri;
+}
+
+.OtInspModeHint {
+    width: fill-parent-flow(1.0);
+    font-size: fs_cselect_footer_hint;
+    color: otTextSecondary;
+    text-align: right;
+}
+
+/* Band 1: Single-Decoder Heroic Movie Stage (Exact 180x240px = 0.750:1 -> 0px Portrait Crop!) */
+.OtInspHeroStage {
+    width: 100%;
+    height: 242px;
+    flow-children: right;
+    overflow: clip;
+}
+
+.OtInspStageGlow {
+    width: 224px;
+    height: 242px;
+    ignore-parent-flow: true;
+    background-color: gradient( radial, 36% 48%, 0% 0%, 68% 68%, from( #C4A2682E ), to( #00000000 ) );
+}
+
+.AttrSTR .OtInspStageGlow { background-color: gradient( radial, 36% 48%, 0% 0%, 68% 68%, from( #C9655734 ), to( #00000000 ) ); }
+.AttrAGI .OtInspStageGlow { background-color: gradient( radial, 36% 48%, 0% 0%, 68% 68%, from( #5CA87834 ), to( #00000000 ) ); }
+.AttrINT .OtInspStageGlow { background-color: gradient( radial, 36% 48%, 0% 0%, 68% 68%, from( #5B8EC234 ), to( #00000000 ) ); }
+.AttrALL .OtInspStageGlow { background-color: gradient( radial, 36% 48%, 0% 0%, 68% 68%, from( #C4A26834 ), to( #00000000 ) ); }
+
+.OtInspWatermark {
+    width: 96px;
+    height: 96px;
+    ignore-parent-flow: true;
+    horizontal-align: right;
+    vertical-align: top;
+    margin-top: 6px;
+    margin-right: 4px;
+    opacity: 0.08;
+}
+
+.OtInspMediaFrame {
+    width: 180px;
+    height: 240px;
+    vertical-align: center;
+    background-color: otWellFlat;
+    border: 1.5px solid #ffffff;
+    border-brush: otBrushRimGold;
+    box-shadow: otShadowCard;
+    overflow: clip;
+}
+
+.OtInspHeroPortrait {
+    width: 100%;
+    height: 100%;
+    align: center center;
+}
+
+.OtInspHeroMovie {
+    width: 180px;
+    height: 240px;
+    align: center center;
+    opacity-mask: otTexSoftEdgeMask;
+}
+
+.OtInspStageRight {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-left: 12px;
+    flow-children: down;
+}
+
+.OtInspTagRow {
+    width: 100%;
+    flow-children: right;
+    margin-bottom: 3px;
+}
+
+.OtInspStatChip {
+    vertical-align: center;
+    margin-right: 6px;
+    padding: 2px 7px 2px 5px;
+    flow-children: right;
+    background-color: #161412E0;
+    border: 1px solid #786D5266;
+}
+
+#OtInspRangeChip {
+    margin-right: 0px;
+}
+
+.OtInspChipIcon {
+    width: 15px;
+    height: 15px;
+    vertical-align: center;
+    margin-right: 4px;
+}
+
+.OtInspAttrTag,
+.OtInspRangeTag {
+    vertical-align: center;
+    font-size: fs_cselect_insp_stat_chip;
+    font-weight: semi-bold;
+    color: otTextBody;
+    white-space: nowrap;
+}
+
+.OtInspStatChip.AttrSTR { border-color: #C9655788; }
+.OtInspStatChip.AttrAGI { border-color: #5CA87888; }
+.OtInspStatChip.AttrINT { border-color: #5B8EC288; }
+.OtInspStatChip.AttrALL { border-color: #C4A26888; }
+
+.OtInspStatChip.AttrSTR .OtInspAttrTag { color: otAttrStrHi; }
+.OtInspStatChip.AttrAGI .OtInspAttrTag { color: otAttrAgiHi; }
+.OtInspStatChip.AttrINT .OtInspAttrTag { color: otAttrIntHi; }
+.OtInspStatChip.AttrALL .OtInspAttrTag { color: otAttrAllHi; }
+
+.OtInspHeroName {
+    font-family: titleFont;
+    font-size: fs_cselect_insp_hero_name;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: otTextDisplayGold;
+    white-space: nowrap;
+    text-shadow: otShadowTextHeader;
+}
+
+.OtInspHeroTitle {
+    margin-top: 1px;
+    font-size: fs_cselect_insp_hero_title;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.OtInspSpecBox {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    margin-top: 6px;
+    padding: 6px 8px;
+    background-color: otSurfaceWell;
+    border-left: 2px solid otFocus;
+    box-shadow: none;
+}
+
+.OtInspSpecLbl {
+    width: 100%;
+    font-size: fs_cselect_insp_lore_desc;
+    font-weight: normal;
+    line-height: 21px;
+    color: otTextBody;
+}
+
+.OtInspSkinBadge {
+    width: 100%;
+    margin-top: 6px;
+    padding: 4px 8px;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineSoft;
+    border-left: 2px solid otLineStrong;
+    transition-property: background-color, border;
+    transition-duration: otDurHover;
+}
+
+.OtInspSkinBadge:hover {
+    background-color: otSurfaceCardHover;
+    border-color: #968056AA;
+    border-left-color: otGoldPri;
+}
+
+.OtInspSkinBadge:hover .OtInspSkinLbl {
+    color: otGoldSpec;
+}
+
+.OtInspSkinLbl {
+    width: 100%;
+    font-size: fs_cselect_insp_skin_badge;
+    font-weight: semi-bold;
+    color: otGoldPri;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+}
+
+/* Band 2: Birth 6-Skill Beveled Brass Sockets */
+.OtInspAbilSection {
+    width: 100%;
+    flow-children: down;
+}
+
+.OtInspSecHead {
+    width: 100%;
+    margin-bottom: 6px;
+    flow-children: right;
+}
+
+.OtInspSecCap {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_cselect_insp_section_header;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+}
+
+.OtInspSecMeta {
+    vertical-align: center;
+    font-size: fs_hud_extra_stats_sub;
+    color: otTextMuted;
+    white-space: nowrap;
+}
+
+.OtInspAbilRow {
+    width: 100%;
+    flow-children: right;
+}
+
+.OtInspAbilCell {
+    width: 60px;
+    height: 60px;
+    margin-right: 8px;
+    background-color: otWellFlat;
+    transition-property: pre-transform-scale2d;
+    transition-duration: otDurHover;
+}
+
+#OtInspAbilWrap5 {
+    margin-right: 0px;
+}
+
+.OtInspAbilCell:hover {
+    pre-transform-scale2d: 1.06;
+}
+
+.OtInspAbilCell:hover .OtInspAbilImg {
+    brightness: 1.22;
+}
+
+.OtInspAbilImg {
+    width: 50px;
+    height: 50px;
+    align: center center;
+    z-index: 1;
+}
+
+.OtInspAbilFb {
+    padding: 5px;
+}
+
+.OtInspAbilBevel {
+    width: 60px;
+    height: 60px;
+    align: center center;
+    ignore-parent-flow: true;
+    background-image: url("file://{images}/custom_game/atelier_3a/socket_brass_bevel.png");
+    background-size: 100% 100%;
+    z-index: 2;
+}
+
+/* Band 3: Inline Birth-Kit & Specialty Detail */
+.OtInspKitDetail {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    padding: 5px 8px;
+    flow-children: down;
+    background-color: #09131CA8;
+    border: 1px solid #2A3C4880;
+}
+
+.OtInspKitHead {
+    width: 100%;
+    margin-bottom: 6px;
+    flow-children: right;
+}
+
+.OtInspKitHeading {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_cselect_insp_section_header;
+    font-weight: bold;
+    color: otGoldPri;
+    white-space: nowrap;
+}
+
+.OtInspKitMetaTag {
+    vertical-align: center;
+    padding: 1px 6px;
+    background-color: otWellFlat;
+    border: 1px solid otLineSoft;
+    font-size: fs_hud_extra_stats_sub;
+    font-weight: semi-bold;
+    color: otTextSecondary;
+    white-space: nowrap;
+}
+
+.OtInspKitRow {
+    width: 100%;
+    margin-bottom: 5px;
+    flow-children: right;
+}
+
+.OtInspKitChip {
+    width: 44px;
+    height: 22px;
+    margin-right: 8px;
+    vertical-align: top;
+    margin-top: 1px;
+    padding-top: 1px;
+    text-align: center;
+    font-size: fs_cselect_insp_stat_chip;
+    font-weight: semi-bold;
+    white-space: nowrap;
+    border: 1px solid otLineSoft;
+}
+
+.OtInspKitChipInnate {
+    background-color: #163632E8;
+    border-color: #4D988A;
+    color: otJadeBright;
+}
+
+.OtInspKitChipGrant {
+    background-color: #2B2214E8;
+    border-color: #9A7D4A;
+    color: otGoldCoin;
+}
+
+.OtInspKitChipActive {
+    background-color: #152536E8;
+    border-color: #4E789E;
+    color: otTextPrimary;
+}
+
+.OtInspKitVal {
+    width: fill-parent-flow(1.0);
+    vertical-align: center;
+    font-size: fs_cselect_insp_lore_desc;
+    font-weight: normal;
+    line-height: 21px;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.OtInspKitValWrap {
+    white-space: normal;
+    text-overflow: shrink;
+    color: otTextBody;
+}
+
+.OtInspKitFallback {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    font-size: fs_cselect_insp_lore_desc;
+    color: otTextBody;
+    line-height: 21px;
+    text-overflow: shrink;
+}
+
+/* Action Buttons Footer */
+.OtCsActionBar {
+    width: 100%;
+    margin-top: 6px;
+    flow-children: down;
+}
+
+.OtActionDivider {
+    margin-bottom: 8px;
+}
+
+.OtCsHintLbl {
+    width: 100%;
+    margin-bottom: 8px;
+    font-size: fs_cselect_footer_hint;
+    font-weight: normal;
+    color: otTextSecondary;
+    text-align: center;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtCsBtnRow {
+    width: 100%;
+    height: 50px;
+    flow-children: right;
+}
+
+.OtCsBtn {
+    height: 48px;
+    vertical-align: center;
+    padding: 0px 14px;
+    box-shadow: otShadowButton;
+    transition-property: border, transform;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtCsBtn:active:not(.Disabled) {
+    transform: translateY(1px);
+}
+
+.OtCsBtn Label {
+    align: center center;
+    font-size: fs_cselect_random_btn_label;
+    font-weight: bold;
+    white-space: nowrap;
+    text-shadow: otShadowTextCrisp;
+}
+
+.OtCsBtn.Disabled {
+    background-color: otSurfaceWell;
+    border: 1px solid otLineSoft;
+    box-shadow: none;
+}
+
+.OtCsBtn.Disabled Label {
+    color: otTextDisabled;
+}
+
+.OtCsRandomBtn {
+    width: 112px;
+    margin-right: 10px;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineStrong;
+}
+
+.OtCsRandomBtn:hover:not(.Disabled) {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtCsRandomBtn Label {
+    color: otTextPrimary;
+}
+
+.OtCsLockBtn {
+    width: fill-parent-flow(1.0);
+    background-color: otActionFill;
+    border: 1px solid #FFF0BB;
+}
+
+.OtCsLockBtn:hover:not(.Disabled) {
+    background-color: #FFE3A0;
+    border-color: #FFF4CF;
+    transform: translateY(-1px);
+}
+
+.OtCsLockBtn Label {
+    font-family: defaultFont;
+    font-size: fs_cselect_lock_btn_label;
+    text-overflow: shrink;
+    letter-spacing: 1px;
+    color: otActionInk;
+    text-shadow: none;
+}
+
+.OtCsLockBtn.RepickReady {
+    border-color: otGoldCoin;
+}
+
+/* ==========================================================================================
+ * 4. BOTTOM RPG PLAN BAR (`#OtCsPlan`: 2-Pool Base-Stat & Growth Distributor)
+ * ========================================================================================== */
+.OtCsPlan {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    margin: 10px 0px 14px 0px;
+    padding: 12px 18px;
+    flow-children: right;
+    background-color: gradient( linear, 0% 0%, 100% 0%, from( #152E39 ), color-stop( 0.45, #0E1B25 ), to( #132832 ) );
+    border-top: 1px solid otLineStrong;
+    border-bottom: 1px solid otLineSoft;
+    box-shadow: otShadowCard;
+}
+
+.OtCsPlan.RpgLocked {
+    border-top-color: otGoldBrass;
+}
+
+/* Left Column: Pinned Commander + Primary Attribute Toggle + Hero Notice + Pinned Spec */
+.OtRpgLeftCol {
+    width: 284px;
+    height: 100%;
+    padding-right: 16px;
+    flow-children: down;
+    border-right: otBorderRuleMuted;
+}
+
+.OtRpgHeroRow {
+    width: 100%;
+    height: 60px;
+    flow-children: right;
+    vertical-align: top;
+}
+
+.OtCsPinnedHero {
+    width: 96px;
+    height: 54px;
+    vertical-align: center;
+    margin-right: 10px;
+    border: 1px solid otLineStrong;
+    box-shadow: otShadowCard;
+}
+
+.OtRpgHeroText {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    flow-children: down;
+    vertical-align: center;
+}
+
+.OtCsPlanCaption {
+    font-size: fs_hud_extra_stats_sub;
+    font-weight: semi-bold;
+    color: otJadePri;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtCsPlanName {
+    width: 100%;
+    margin: 1px 0px;
+    font-family: titleFont;
+    font-size: fs_cselect_attr_slab_name;
+    font-weight: bold;
+    white-space: nowrap;
+    text-overflow: shrink;
+    color: otTextPrimary;
+}
+
+.OtCsPlanDetail {
+    width: 100%;
+    font-size: fs_hud_extra_stats_sub;
+    color: otTextSecondary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgDiv {
+    margin: 7px 0px;
+}
+
+.OtRpgPrimWrap {
+    width: 100%;
+    flow-children: down;
+}
+
+.OtRpgSecRow {
+    width: 100%;
+    height: 20px;
+    flow-children: right;
+}
+
+.OtRpgSubCap {
+    font-size: fs_cselect_insp_section_header;
+    font-weight: bold;
+    color: otGoldPri;
+    vertical-align: center;
+}
+
+.OtRpgSubNote {
+    width: fill-parent-flow(1.0);
+    text-align: right;
+    font-size: fs_hud_extra_stats_sub;
+    color: otTextMuted;
+    vertical-align: center;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgPrimBtns {
+    width: 100%;
+    height: 34px;
+    margin-top: 5px;
+    flow-children: right;
+}
+
+.OtRpgPrimBtn {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-right: 5px;
+    padding: 0px 4px;
+    flow-children: right;
+    horizontal-align: center;
+    vertical-align: center;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineSoft;
+    transition-property: background-color, border-color;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtRpgPrimBtnLast {
+    margin-right: 0px;
+}
+
+.OtRpgPrimBtn:hover:not(.Disabled) {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtRpgPrimBtn.Active {
+    background-color: #1A3A3A;
+    border-color: otFocus;
+}
+
+.OtRpgPrimBtn.AttrSTR.Active { border-color: otAttrStrHi; background-color: #361C1B; }
+.OtRpgPrimBtn.AttrAGI.Active { border-color: otAttrAgiHi; background-color: #193426; }
+.OtRpgPrimBtn.AttrINT.Active { border-color: otAttrIntHi; background-color: #1A2E44; }
+.OtRpgPrimBtn.AttrALL.Active { border-color: otAttrAllHi; background-color: #352B1B; }
+
+.OtRpgPrimBtn.Disabled {
+    opacity: 0.55;
+}
+
+.OtRpgPrimIcon {
+    width: 15px;
+    height: 15px;
+    margin-left: 4px;
+    margin-right: 3px;
+    vertical-align: center;
+}
+
+.OtRpgPrimBtn Label {
+    font-size: fs_hud_extra_stats_val;
+    font-weight: semi-bold;
+    color: otTextBody;
+    vertical-align: center;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgPrimBtn.Active Label {
+    color: otTextPrimary;
+    font-weight: bold;
+}
+
+.OtRpgHeroNotice {
+    width: 100%;
+    margin-top: 7px;
+    padding: 4px 8px;
+    background-color: #332414E0;
+    border: 1px solid otGoldBrass;
+}
+
+.OtRpgHeroNotice.WarnZeroMana {
+    background-color: #341A1AE0;
+    border-color: otAttrStr;
+}
+
+.OtRpgHeroNoticeLbl {
+    width: 100%;
+    font-size: fs_hud_extra_stats_sub;
+    font-weight: semi-bold;
+    color: otGoldSpec;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgPinnedSpec {
+    width: 100%;
+    margin-top: 8px;
+    padding: 5px 8px;
+    background-color: otSurfaceWell;
+    border-left: 2px solid otLineStrong;
+}
+
+.OtRpgPinnedSpecLbl {
+    width: 100%;
+    font-size: fs_hud_extra_stats_sub;
+    line-height: 19px;
+    color: otTextSecondary;
+    text-overflow: shrink;
+}
+
+/* Center Column: Pool 1 — Base Attributes & Chassis */
+.OtRpgMidCol {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    padding: 0px 18px;
+    flow-children: down;
+}
+
+.OtRpgColHead {
+    width: 100%;
+    height: 26px;
+    margin-bottom: 8px;
+    flow-children: right;
+    border-bottom: otBorderRuleMuted;
+}
+
+.OtRpgColTitle {
+    font-size: fs_cselect_insp_section_header;
+    font-weight: bold;
+    color: otGoldPri;
+    vertical-align: center;
+    white-space: nowrap;
+}
+
+.OtRpgPoolRem {
+    width: fill-parent-flow(1.0);
+    text-align: right;
+    font-size: fs_cselect_attr_hero_count;
+    font-weight: bold;
+    color: otJadePri;
+    vertical-align: center;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgPoolRem.HasRem {
+    color: otGoldCoin;
+}
+
+.OtRpgGrid2Col {
+    width: 100%;
+    height: fill-parent-flow(1.0);
+    flow-children: right;
+}
+
+.OtRpgSubCol {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    flow-children: down;
+}
+
+.OtRpgSubColLeft {
+    margin-right: 12px;
+}
+
+.OtRpgRow {
+    width: 100%;
+    height: 37px;
+    margin-bottom: 5px;
+    padding: 0px 8px;
+    flow-children: right;
+    vertical-align: center;
+    background-color: #0B1620CC;
+    border: 1px solid otLineSoft;
+    transition-property: border-color, background-color;
+    transition-duration: otDurHover;
+}
+
+.OtRpgRowLast {
+    margin-bottom: 0px;
+}
+
+.OtRpgRow:hover {
+    border-color: otLineStrong;
+    background-color: #122331D8;
+}
+
+.OtRpgRow.Invested {
+    border-color: #466977;
+}
+
+.OtRpgRow.ZeroLocked {
+    background-color: #161414B8;
+    border-color: #483834;
+    opacity: 0.72;
+}
+
+.OtRpgStatName {
+    width: 72px;
+    margin-left: 7px;
+    margin-right: 4px;
+    vertical-align: center;
+    font-size: fs_cselect_footer_hint;
+    font-weight: semi-bold;
+    color: otTextBody;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgStepBtn {
+    width: 28px;
+    height: 25px;
+    vertical-align: center;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineStrong;
+    transition-property: background-color, border-color;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtRpgStepBtn:hover:not(.Disabled) {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtRpgStepBtn:active:not(.Disabled) {
+    brightness: 1.3;
+}
+
+.OtRpgStepBtn.Disabled {
+    background-color: otWellFlat;
+    border-color: #26333D;
+    opacity: 0.36;
+}
+
+.OtRpgStepBtn Label {
+    align: center center;
+    font-size: fs_global_body;
+    font-weight: bold;
+    color: otTextPrimary;
+}
+
+.OtRpgStatVal {
+    width: fill-parent-flow(1.0);
+    margin: 0px 4px;
+    vertical-align: center;
+    text-align: center;
+    font-size: fs_cselect_attr_hero_count;
+    font-weight: bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgRow.Invested .OtRpgStatVal {
+    color: otJadeBright;
+}
+
+.OtRpgRow.AtCap .OtRpgStatVal {
+    color: otGoldCoin;
+}
+
+.OtRpgRow.ZeroLocked .OtRpgStatVal {
+    color: otTextMuted;
+}
+
+/* Right Column: Pool 2 Growth Steppers + Live Preview + One-Click Presets */
+.OtRpgRightCol {
+    width: 416px;
+    height: 100%;
+    padding-left: 16px;
+    flow-children: down;
+    border-left: otBorderRuleMuted;
+}
+
+.OtRpgGrowthList {
+    width: 100%;
+    flow-children: down;
+}
+
+.OtRpgGrowthRow {
+    height: 32px;
+    margin-bottom: 5px;
+}
+
+.OtRpgPreviewBox {
+    width: 100%;
+    margin: 7px 0px 7px 0px;
+    padding: 6px 10px;
+    flow-children: down;
+    background-color: otSurfaceWell;
+    border: 1px solid otLineSoft;
+    box-shadow: otShadowWellInset;
+}
+
+.OtRpgPreviewBox:hover {
+    border-color: otLineStrong;
+}
+
+.OtRpgPrevLine {
+    width: 100%;
+    font-size: fs_hud_extra_stats_val;
+    font-weight: semi-bold;
+    color: otTextPrimary;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgPrevSub {
+    margin-top: 2px;
+    color: otJadePri;
+}
+
+.OtRpgPresetWrap {
+    width: 100%;
+    flow-children: down;
+}
+
+.OtRpgPresetRow {
+    width: 100%;
+    height: 26px;
+    margin-bottom: 4px;
+    flow-children: right;
+}
+
+.OtRpgPresetRowLast {
+    margin-bottom: 0px;
+}
+
+.OtRpgPresetBtn {
+    width: fill-parent-flow(1.0);
+    height: 100%;
+    margin-right: 5px;
+    padding: 0px 4px;
+    background-color: otSurfaceCardRest;
+    border: 1px solid otLineSoft;
+    transition-property: background-color, border-color;
+    transition-duration: otDurHover;
+    sound: "ui_rollover_micro";
+}
+
+.OtRpgPresetBtnLast {
+    margin-right: 0px;
+}
+
+.OtRpgPresetBtn:hover:not(.Disabled) {
+    background-color: otSurfaceCardHover;
+    border-color: otFocus;
+}
+
+.OtRpgPresetBtn.Active {
+    background-color: #2A2518;
+    border-color: otGoldPri;
+}
+
+.OtRpgPresetBtn.Disabled {
+    opacity: 0.42;
+}
+
+.OtRpgPresetBtn Label {
+    align: center center;
+    font-size: fs_hud_extra_stats_sub;
+    font-weight: semi-bold;
+    color: otTextBody;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+
+.OtRpgPresetBtn.Active Label {
+    color: otGoldSpec;
+}
+
+/* ==========================================================================================
+ * 5. RESPONSIVE ASPECT BUCKETS (Wide 16:9/21:9, Medium 16:10, Narrow 4:3)
+ * ========================================================================================== */
+.Wide .OtRpgLeftCol { width: 312px; }
+.Wide .OtRpgRightCol { width: 452px; }
+
+.Medium .OtCsFilterPill { padding: 0px 6px; margin-left: 2px; }
+.Medium .OtAttrHeroGrid { padding: 6px 6px 0px 12px; }
+.Medium .OtHeroTile { width: 48px; height: 64px; margin: 2px; }
+
+.Narrow .OtCsCenterWingWrap,
+.Narrow .OtCsBrandTitle { visibility: collapse; }
+.Narrow .OtCsTopLeft { width: fit-children; margin-right: 10px; }
+.Narrow .OtCsTopRight { width: fill-parent-flow(1.0); margin-left: 0px; }
+.Narrow .OtCsFilterPill { padding: 0px 6px; margin-left: 2px; }
+.Narrow .OtCsInspector { width: 452px; }
+.Narrow .OtAttrHeroGrid { padding: 8px 4px 0px 8px; }
+.Narrow .OtHeroTile { width: 44px; height: 58px; margin: 2px; }
+.Narrow .OtAttrSub { visibility: collapse; }
+.Narrow .OtAttrCount { margin-right: 6px; padding: 1px 5px; }
+.Narrow .OtAttrIcon { margin-left: 6px; margin-right: 5px; }
+.Narrow .OtCsPlan { padding: 10px 12px; }
+.Narrow .OtRpgLeftCol { width: 244px; padding-right: 10px; }
+.Narrow .OtCsPinnedHero { width: 72px; height: 42px; margin-right: 8px; }
+.Narrow .OtRpgMidCol { padding: 0px 10px; }
+.Narrow .OtRpgSubColLeft { margin-right: 8px; }
+.Narrow .OtRpgRow { padding: 0px 5px; }
+.Narrow .OtRpgStatName { width: 60px; margin-left: 4px; }
+.Narrow .OtRpgStepBtn { width: 24px; height: 24px; }
+.Narrow .OtRpgRightCol { width: 364px; padding-left: 10px; }
+.Narrow .OtRpgPrimIcon { width: 13px; height: 13px; margin-left: 2px; margin-right: 2px; }

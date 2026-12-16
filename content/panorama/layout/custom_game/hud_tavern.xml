@@ -1,0 +1,407 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/dotastyles.vcss_c" />
+        <include src="file://{resources}/styles/custom_game/ot_fontsizes_generated.css" />
+        <include src="file://{resources}/styles/custom_game/ot_tokens.css" />
+        <include src="file://{resources}/styles/custom_game/ot_icon_precache.css" />
+        <include src="file://{resources}/styles/custom_game/hud_tavern.css" />
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/custom_game/hud_catalogs.js" />
+        <include src="file://{resources}/scripts/custom_game/hud_tavern.js" />
+    </scripts>
+    <!-- Tavern Arena HUD: static DOM pool (no id on root Panel, scaleX() bars, interactive controls y < 756; click-through #OtSelectedEffects hard-locked bottom-right) -->
+    <Panel class="OtRoot" hittest="false">
+        <!-- Temporarily mounted next to the native labels. Dota keeps its own dialog bindings. -->
+        <Panel id="OtTooltipPool" visible="false" hittest="false" hittestchildren="false">
+            <Image id="OtTooltipRelicImage" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+            <Label id="OtTooltipSkill" class="OtNativeTooltipLine OtNativeTooltipSkill" html="true" hittest="false" />
+            <Label id="OtTooltipStats" class="OtNativeTooltipLine" html="true" hittest="false" />
+            <Label id="OtTooltipExtra" class="OtNativeTooltipLine" html="true" hittest="false" />
+            <Panel id="OtTooltipItemSection" hittest="false" hittestchildren="false">
+                <Label id="OtTooltipCosts" class="OtNativeTooltipLine" html="true" hittest="false" />
+                <Label id="OtTooltipBody" class="OtNativeTooltipLine" html="true" hittest="false" />
+            </Panel>
+            <Panel id="OtTooltipCostWidth" hittest="false" hittestchildren="false" />
+            <Label id="OtTooltipAbilityBody" class="OtNativeTooltipLine" html="true" hittest="false" />
+            <Label id="OtTooltipAbilityScepter" class="OtNativeTooltipLine" html="true" hittest="false" />
+            <Label id="OtTooltipAbilityShard" class="OtNativeTooltipLine" html="true" hittest="false" />
+            <Label id="OtTooltipRefund" class="OtNativeTooltipLine" html="true" hittest="false" />
+        </Panel>
+
+        <!-- Minimal Top-Center Prep/Arena Testbar (#OtRoundPill, y = 6..46 < 756) -->
+        <Panel id="OtRoundPill" class="OtRoundPillBar" hittest="false">
+            <Panel class="OtStatusRow" hittest="false">
+                <Panel class="OtHeaderLeft" hittest="false">
+                    <Panel id="OtRoundChip" class="OtStatChip" hittest="true">
+                        <Label id="OtRoundLabel" class="OtStatPill MonoNumbersFont" text="第 1 轮 · 备战" hittest="false" />
+                    </Panel>
+                    <Panel id="OtGoldPill" class="OtStatChip GoldChip" hittest="true">
+                        <Image class="OtStatMiniIcon" src="s2r://panorama/images/hud/reborn/gold_small_psd.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                        <Label id="OtGoldLabel" class="OtStatPill MonoNumbersFont" text="0" hittest="false" />
+                    </Panel>
+                    <Panel id="OtScorePill" class="OtStatChip ScoreChip Clickable" hittest="true">
+                        <Image class="OtStatMiniIcon" src="s2r://panorama/images/events/crownfall/tokens/stargazer_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                        <Label id="OtScoreLabel" class="OtStatPill MonoNumbersFont" text="0" hittest="false" />
+                    </Panel>
+                </Panel>
+
+                <Panel class="OtStatusSep" hittest="false" />
+
+                <Panel class="OtHeaderRight" hittest="false">
+                    <Button id="OtHeroStatsToggleBtn" class="OtSmallBtn ButtonBevel HeroStatsTopBtn">
+                        <Label id="OtHeroStatsToggleLbl" text="属性" hittest="false" />
+                    </Button>
+                    <Button id="OtOpenForgeBtn" class="OtSmallBtn ButtonBevel OtForgeTopBtn">
+                        <Label id="OtOpenForgeLbl" text="锻体 N" hittest="false" />
+                    </Button>
+                    <Button id="OtOpenBazaarBtn" class="OtSmallBtn ButtonBevel OtBazaarTopBtn">
+                        <Label text="集市 F7" hittest="false" />
+                    </Button>
+                    <Button id="OtStatLegendBtn" class="OtSmallBtn ButtonBevel OtUtilBtn OtLegendBtn">
+                        <Image class="OtLegendPillIcon" src="s2r://panorama/images/status_icons/information_psd.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                        <Label text="图例" hittest="false" />
+                    </Button>
+                    <Button id="OtManualCmBtn" class="OtSmallBtn ButtonBevel OtUtilBtn ManualCmBtn">
+                        <Label id="OtManualCmLbl" text="自动战斗" hittest="false" />
+                    </Button>
+                    <Panel id="OtPrepFightWrap" class="OtPrepFightWrap" hittest="false">
+                        <Panel class="OtStatusSep" hittest="false" />
+                        <Button id="OtFightCreepBtn" class="OtPrimaryBtn OtBattleBtn FightBtnCreep">
+                            <Label text="小怪战" hittest="false" />
+                        </Button>
+                        <Button id="OtFightHeroBtn" class="OtPrimaryBtn OtBattleBtn FightBtnHero">
+                            <Label text="英雄战" hittest="false" />
+                        </Button>
+                        <Button id="OtFightBossBtn" class="OtPrimaryBtn OtBattleBtn FightBtnBoss">
+                            <Label text="首领战" hittest="false" />
+                        </Button>
+                    </Panel>
+                </Panel>
+            </Panel>
+        </Panel>
+
+        <!-- Bottom-left dock above the native minimap for toggled interactive #OtHeroExtraStatsCard only (x=12..368, y<=738 < 756). NEVER place #OtSelectedEffects here (AGENTS.md §4). -->
+        <Panel id="OtBottomLeftDock" class="OtBottomLeftDock" hittest="false">
+            <!-- Compact 4x4 Commander extra stats card tucked directly above the minimap. -->
+            <Panel id="OtHeroExtraStatsCard" class="OtHeroExtraStatsCard Hidden" hittest="true">
+                <Panel class="OtHeroExtraHead" hittest="false">
+                    <Label id="OtHeroExtraTitle" class="OtHeroExtraTitle" text="主帅额外属性" hittest="false" />
+                    <Button id="OtHeroExtraForgeBtn" class="OtHeroExtraHeadBtn ForgeBtn"><Label id="OtHeroExtraForgeLbl" text="锻体 N" hittest="false" /></Button>
+                    <Button id="OtHeroExtraCloseBtn" class="OtHeroExtraHeadBtn CloseBtn"><Label text="×" hittest="false" /></Button>
+                </Panel>
+                <Label id="OtHeroExtraSub" class="OtHeroExtraSub" text="悬停查看明细" hittest="true" />
+                <Panel id="OtHeroExtraGrid" class="OtHeroExtraGrid" hittest="true">
+                    <Panel class="OtHeroExtraRow" hittest="false">
+                        <Panel id="OtHeroExtraCell0" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintCarnelian" src="s2r://panorama/images/hud/facets/icons/strength_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal0" class="OtHeroExtraVal StrVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell1" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintNephrite" src="s2r://panorama/images/hud/facets/icons/agility_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal1" class="OtHeroExtraVal AgiVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell2" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintSapphire" src="s2r://panorama/images/hud/facets/icons/intelligence_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal2" class="OtHeroExtraVal IntVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell3" class="OtHeroExtraCell LastCell" hittest="false"><Image class="OtHeroExtraIcon OtTintNephrite" src="s2r://panorama/images/hud/facets/icons/full_heart_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal3" class="OtHeroExtraVal HpVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                    </Panel>
+                    <Panel class="OtHeroExtraRow" hittest="false">
+                        <Panel id="OtHeroExtraCell4" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintMoonSilver" src="s2r://panorama/images/hud/facets/icons/armor_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal4" class="OtHeroExtraVal ArmorVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell5" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintSapphire" src="s2r://panorama/images/hud/facets/icons/silencer_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal5" class="OtHeroExtraVal MagResVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell6" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintAmethyst" src="s2r://panorama/images/hud/facets/icons/broken_chain_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal6" class="OtHeroExtraVal StatResVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell7" class="OtHeroExtraCell LastCell" hittest="false"><Image class="OtHeroExtraIcon OtTintSeafoamJade" src="s2r://panorama/images/hud/facets/icons/spectre_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal7" class="OtHeroExtraVal EvasionVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                    </Panel>
+                    <Panel class="OtHeroExtraRow" hittest="false">
+                        <Panel id="OtHeroExtraCell8" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintCopper" src="s2r://panorama/images/hud/facets/icons/damage_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal8" class="OtHeroExtraVal DmgVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell9" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintAmberGold" src="s2r://panorama/images/hud/facets/icons/speed_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal9" class="OtHeroExtraVal AtkSpdVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell10" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintSapphire" src="s2r://panorama/images/hud/facets/icons/nuke_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal10" class="OtHeroExtraVal SpellVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell11" class="OtHeroExtraCell LastCell" hittest="false"><Image class="OtHeroExtraIcon OtTintAmberGold" src="s2r://panorama/images/hud/facets/icons/execute_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal11" class="OtHeroExtraVal PotencyVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                    </Panel>
+                    <Panel class="OtHeroExtraRow LastRow" hittest="false">
+                        <Panel id="OtHeroExtraCell12" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintAegisIce" src="s2r://panorama/images/hud/facets/icons/cooldown_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal12" class="OtHeroExtraVal CdrVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell13" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintSapphire" src="s2r://panorama/images/hud/facets/icons/area_of_effect_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal13" class="OtHeroExtraVal AoeVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell14" class="OtHeroExtraCell" hittest="false"><Image class="OtHeroExtraIcon OtTintNephrite" src="s2r://panorama/images/hud/facets/icons/healing_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal14" class="OtHeroExtraVal VampVal MonoNumbersFont" text="0/0%" hittest="false" /></Panel>
+                        <Panel id="OtHeroExtraCell15" class="OtHeroExtraCell LastCell" hittest="false"><Image class="OtHeroExtraIcon OtTintCeladon" src="s2r://panorama/images/hud/facets/icons/movement_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtHeroExtraVal15" class="OtHeroExtraVal MoveVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                    </Panel>
+                </Panel>
+            </Panel>
+        </Panel>
+
+        <!-- HARD-LOCKED (AGENTS.md §4): Click-through icon-only status readout flush at the bottom between Neutral/TP slots (left) and Shop/Gold button (right). Static 6x3 pool, 0 Chinese header. -->
+        <Panel id="OtSelectedEffects" class="OtSelectedEffects Hidden" hittest="false" hittestchildren="false" acceptsfocus="false">
+            <Panel id="OtSeRow0" class="OtSeRow Hidden" hittest="false">
+                <Panel id="OtSeSrc0" class="OtSeSrc" hittest="false"><DOTAItemImage id="OtSeItem0" class="OtSeSrcItem Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtSeAbil0" class="OtSeSrcAbil Hidden" abilityname="" hittest="false" /><Image id="OtSeIcon0" class="OtSeSrcIcon Hidden" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel>
+                <Panel id="OtSeChip_0_0" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_0_0" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_0_0" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_0_1" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_0_1" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_0_1" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_0_2" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_0_2" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_0_2" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+            </Panel>
+            <Panel id="OtSeRow1" class="OtSeRow Hidden" hittest="false">
+                <Panel id="OtSeSrc1" class="OtSeSrc" hittest="false"><DOTAItemImage id="OtSeItem1" class="OtSeSrcItem Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtSeAbil1" class="OtSeSrcAbil Hidden" abilityname="" hittest="false" /><Image id="OtSeIcon1" class="OtSeSrcIcon Hidden" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel>
+                <Panel id="OtSeChip_1_0" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_1_0" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_1_0" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_1_1" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_1_1" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_1_1" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_1_2" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_1_2" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_1_2" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+            </Panel>
+            <Panel id="OtSeRow2" class="OtSeRow Hidden" hittest="false">
+                <Panel id="OtSeSrc2" class="OtSeSrc" hittest="false"><DOTAItemImage id="OtSeItem2" class="OtSeSrcItem Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtSeAbil2" class="OtSeSrcAbil Hidden" abilityname="" hittest="false" /><Image id="OtSeIcon2" class="OtSeSrcIcon Hidden" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel>
+                <Panel id="OtSeChip_2_0" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_2_0" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_2_0" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_2_1" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_2_1" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_2_1" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_2_2" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_2_2" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_2_2" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+            </Panel>
+            <Panel id="OtSeRow3" class="OtSeRow Hidden" hittest="false">
+                <Panel id="OtSeSrc3" class="OtSeSrc" hittest="false"><DOTAItemImage id="OtSeItem3" class="OtSeSrcItem Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtSeAbil3" class="OtSeSrcAbil Hidden" abilityname="" hittest="false" /><Image id="OtSeIcon3" class="OtSeSrcIcon Hidden" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel>
+                <Panel id="OtSeChip_3_0" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_3_0" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_3_0" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_3_1" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_3_1" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_3_1" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_3_2" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_3_2" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_3_2" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+            </Panel>
+            <Panel id="OtSeRow4" class="OtSeRow Hidden" hittest="false">
+                <Panel id="OtSeSrc4" class="OtSeSrc" hittest="false"><DOTAItemImage id="OtSeItem4" class="OtSeSrcItem Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtSeAbil4" class="OtSeSrcAbil Hidden" abilityname="" hittest="false" /><Image id="OtSeIcon4" class="OtSeSrcIcon Hidden" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel>
+                <Panel id="OtSeChip_4_0" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_4_0" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_4_0" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_4_1" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_4_1" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_4_1" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_4_2" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_4_2" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_4_2" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+            </Panel>
+            <Panel id="OtSeRow5" class="OtSeRow Hidden" hittest="false">
+                <Panel id="OtSeSrc5" class="OtSeSrc" hittest="false"><DOTAItemImage id="OtSeItem5" class="OtSeSrcItem Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtSeAbil5" class="OtSeSrcAbil Hidden" abilityname="" hittest="false" /><Image id="OtSeIcon5" class="OtSeSrcIcon Hidden" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel>
+                <Panel id="OtSeChip_5_0" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_5_0" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_5_0" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_5_1" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_5_1" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_5_1" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+                <Panel id="OtSeChip_5_2" class="OtSeChip Hidden" hittest="false"><Image id="OtSeChipIcon_5_2" class="OtSeChipIcon" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtSeChipVal_5_2" class="OtSeChipVal MonoNumbersFont" text="" hittest="false" /></Panel>
+            </Panel>
+        </Panel>
+
+        <!-- Right-side Commander stats & combat recap (#OtRightCol, y = 52..742 < 756) -->
+        <Panel id="OtRightCol" class="OtRightCol" hittest="false">
+            <Panel class="OtCommanderHead" hittest="false">
+                <Label id="OtCommanderSection" class="OtColCap" text="主帅战报" hittest="false" />
+            </Panel>
+
+            <Panel id="OtSelectedStats" class="OtSelectedStats Hidden" hittest="false" hittestchildren="false">
+                <Label id="OtSelectedHealth" class="OtSelectedStat MonoNumbersFont Hidden" hittest="false" />
+                <Label id="OtSelectedMana" class="OtSelectedStat MonoNumbersFont Hidden" hittest="false" />
+                <Label id="OtSelectedDefense" class="OtSelectedStat MonoNumbersFont Hidden" hittest="false" />
+                <Label id="OtSelectedAttributes" class="OtSelectedStat MonoNumbersFont Hidden" hittest="false" />
+            </Panel>
+
+            <!-- Commander damage, healing and sources -->
+            <Panel id="OtDpsMeter" class="OtDpsMeter Hidden" hittest="false">
+                <Panel class="OtDpsTabs" hittest="false">
+                    <Button id="OtDpsTabDealt" class="OtDpsTab Active"><Image class="OtDpsTabIcon OtTintDamage" src="s2r://panorama/images/hud/facets/icons/damage_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label text="输出" hittest="false" /></Button>
+                    <Button id="OtDpsTabTaken" class="OtDpsTab"><Image class="OtDpsTabIcon OtTintArmor" src="s2r://panorama/images/hud/facets/icons/armor_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label text="承伤" hittest="false" /></Button>
+                    <Button id="OtDpsTabHeal" class="OtDpsTab"><Image class="OtDpsTabIcon OtTintHealth" src="s2r://panorama/images/hud/facets/icons/healing_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label text="治疗" hittest="false" /></Button>
+                    <Label id="OtDpsRound" class="OtDpsRound MonoNumbersFont" text="" hittest="false" />
+                </Panel>
+                <Panel id="OtDpsLegendRow" class="OtDpsLegendRow" hittest="true">
+                    <Panel id="OtDpsKeyDealt" class="OtDpsKeyGroup" hittest="false">
+                        <Panel class="OtDpsKeyChip" hittest="false"><Image class="OtDpsKeyIcon" src="s2r://panorama/images/status_icons/damagetype_physical_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label class="OtDpsKeyLbl KeyPhys" text="物" hittest="false" /></Panel>
+                        <Panel class="OtDpsKeyChip" hittest="false"><Image class="OtDpsKeyIcon" src="s2r://panorama/images/status_icons/damagetype_magical_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label class="OtDpsKeyLbl KeyMag" text="魔" hittest="false" /></Panel>
+                        <Panel class="OtDpsKeyChip" hittest="false"><Image class="OtDpsKeyIcon" src="s2r://panorama/images/status_icons/damagetype_pure_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label class="OtDpsKeyLbl KeyPure" text="纯" hittest="false" /></Panel>
+                    </Panel>
+                    <Panel id="OtDpsKeyTaken" class="OtDpsKeyGroup Hidden" hittest="false">
+                        <Panel class="OtDpsKeyChip" hittest="false"><Panel class="OtDpsKeySwatch SwatchTakenDirect" hittest="false" /><Label class="OtDpsKeyLbl" text="直伤" hittest="false" /></Panel>
+                        <Panel class="OtDpsKeyChip" hittest="false"><Panel class="OtDpsKeySwatch SwatchTakenReflect" hittest="false" /><Label class="OtDpsKeyLbl" text="反伤" hittest="false" /></Panel>
+                    </Panel>
+                    <Panel id="OtDpsKeyHeal" class="OtDpsKeyGroup Hidden" hittest="false">
+                        <Panel class="OtDpsKeyChip" hittest="false"><Panel class="OtDpsKeySwatch SwatchHealActual" hittest="false" /><Label class="OtDpsKeyLbl" text="治疗" hittest="false" /></Panel>
+                        <Panel class="OtDpsKeyChip" hittest="false"><Panel class="OtDpsKeySwatch SwatchHealCut" hittest="false" /><Label class="OtDpsKeyLbl" text="减疗" hittest="false" /></Panel>
+                    </Panel>
+                </Panel>
+                <Panel id="OtDps0" class="OtDpsRow CmdTier Hidden" hittest="true"><DOTAHeroImage id="OtDps0Hero" class="OtDpsIcon Hidden" heroimagestyle="icon" hittest="false" /><DOTAAbilityImage id="OtDps0Abil" class="OtDpsIcon Hidden" abilityname="" hittest="false" /><Panel class="OtDpsMid" hittest="false"><Panel class="OtDpsTopLine" hittest="false"><Label id="OtDps0Name" class="OtDpsName" text="" hittest="false" /></Panel><Label id="OtDps0Val" class="OtDpsVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsBars" hittest="false"><Panel id="OtDps0B2" class="OtBar BarC" hittest="false" /><Panel id="OtDps0B1" class="OtBar BarB" hittest="false" /><Panel id="OtDps0B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                <Panel id="OtDpsScrollWrap" class="OtDpsScrollWrap" hittest="true">
+                    <Panel id="OtDpsSubWrap" class="OtDpsSubWrap Hidden" hittest="false">
+                        <Panel id="OtDpsSubHdr" class="OtDpsSubHdr" hittest="false">
+                            <Label id="OtDpsSubTitle" class="OtDpsSubTitle" text="" hittest="false" />
+                            <Label id="OtDpsSubMeta" class="OtDpsSubMeta MonoNumbersFont" text="" hittest="false" />
+                        </Panel>
+                        <Panel id="OtDpsSub0" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub0Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub0Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub0Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub0Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub0Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub0Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub0B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub0B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub0B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub1" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub1Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub1Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub1Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub1Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub1Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub1Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub1B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub1B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub1B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub2" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub2Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub2Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub2Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub2Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub2Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub2Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub2B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub2B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub2B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub3" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub3Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub3Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub3Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub3Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub3Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub3Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub3B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub3B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub3B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub4" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub4Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub4Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub4Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub4Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub4Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub4Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub4B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub4B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub4B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub5" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub5Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub5Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub5Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub5Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub5Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub5Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub5B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub5B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub5B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub6" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub6Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub6Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub6Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub6Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub6Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub6Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub6B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub6B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub6B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub7" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub7Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub7Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub7Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub7Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub7Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub7Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub7B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub7B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub7B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub8" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub8Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub8Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub8Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub8Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub8Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub8Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub8B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub8B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub8B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub9" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub9Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub9Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub9Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub9Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub9Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub9Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub9B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub9B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub9B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub10" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub10Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub10Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub10Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub10Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub10Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub10Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub10B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub10B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub10B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub11" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub11Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub11Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub11Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub11Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub11Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub11Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub11B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub11B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub11B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub12" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub12Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub12Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub12Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub12Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub12Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub12Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub12B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub12B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub12B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Panel id="OtDpsSub13" class="OtDpsSubRow Hidden" hittest="true"><Panel class="OtDpsSubIconBox" hittest="false"><DOTAItemImage id="OtDpsSub13Item" class="OtDpsSubIcon Hidden" itemname="" hittest="false" /><DOTAAbilityImage id="OtDpsSub13Abil" class="OtDpsSubIcon Hidden" abilityname="" hittest="false" /><Image id="OtDpsSub13Img" class="OtDpsSubIcon Hidden" src="" scaling="stretch-to-fit-preserve-aspect" hittest="false" /></Panel><Panel class="OtDpsSubMid" hittest="false"><Panel class="OtDpsSubTop" hittest="false"><Label id="OtDpsSub13Name" class="OtDpsSubName" text="" hittest="false" /><Label id="OtDpsSub13Hits" class="OtDpsSubHits MonoNumbersFont" text="" hittest="false" /></Panel><Label id="OtDpsSub13Val" class="OtDpsSubVal MonoNumbersFont" text="" hittest="false" /><Panel class="OtDpsSubBars" hittest="false"><Panel id="OtDpsSub13B2" class="OtBar BarC" hittest="false" /><Panel id="OtDpsSub13B1" class="OtBar BarB" hittest="false" /><Panel id="OtDpsSub13B0" class="OtBar BarA" hittest="false" /></Panel></Panel></Panel>
+                        <Label id="OtDpsSubEmpty" class="OtDpsSubEmpty Hidden" text="开始战斗后可查看伤害来源" hittest="false" />
+                    </Panel>
+                </Panel>
+            </Panel>
+        </Panel>
+
+        <!-- Static Left-Docked Body Forge Modal (#OtBodyForgeModal, y = 48..752 < 756, 0 $.CreatePanel!) -->
+        <Panel id="OtBodyForgeModal" class="OtBodyForgeModal Hidden" hittest="true" tabindex="auto">
+            <Panel class="OtBfHeader" hittest="false">
+                <Image class="OtBfWing CapWingL" src="file://{images}/custom_game/atelier_3a/poe_wing_left_gold.png" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                <Image id="OtBfAnvilIcon" class="OtBfAnvilIcon" src="s2r://panorama/images/hud/facets/icons/dawnbreaker_hammer_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                <Label id="OtBfTitle" class="OtBfTitle" text="锻体 [N]" hittest="false" />
+                <Label id="OtBfRealmBadge" class="OtBfRealmBadge" text="锻体进度" hittest="true" />
+                <Image class="OtBfWing CapWingR" src="file://{images}/custom_game/atelier_3a/poe_wing_right_gold.png" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                <Panel class="OtVaultTopSpacer" hittest="false" />
+                <Label id="OtBfMasteryBadge" class="OtBfRealmBadge" text="" hittest="true" />
+                <Button id="OtBfPref0" class="OtBfPref"><Label text="均衡" hittest="false" /></Button>
+                <Button id="OtBfPref1" class="OtBfPref"><Label text="强攻" hittest="false" /></Button>
+                <Button id="OtBfPref2" class="OtBfPref"><Label text="法术" hittest="false" /></Button>
+                <Button id="OtBfPref3" class="OtBfPref"><Label text="生存" hittest="false" /></Button>
+                <Button id="OtBfPref4" class="OtBfPref"><Label text="机动" hittest="false" /></Button>
+                <Button id="OtBfCloseBtn" class="OtMiniBtn SellMiniBtn OtBfCloseBtn">
+                    <Label text="×" hittest="false" />
+                </Button>
+            </Panel>
+
+            <!-- Furnace heat and Commander progression -->
+            <Panel id="OtBfHeatBar" class="OtBfHeatBar" hittest="true">
+                <Panel class="OtBfHeatTopRow" hittest="false">
+                    <Label id="OtBfHeatTierLbl" class="OtBfHeatTierLbl Heat1" text="锻体 1阶" hittest="false" />
+                    <Label id="OtBfHeatValLbl" class="OtBfHeatMetaLbl MonoNumbersFont" text="锻体进度" hittest="false" />
+                    <Panel class="OtVaultTopSpacer" hittest="false" />
+                </Panel>
+                <Panel class="OtBfHeatTrack" hittest="false">
+                    <Panel id="OtBfHeatFill" class="OtBfHeatFill" hittest="false" />
+                    <Panel id="OtBfHeatTick1" class="OtBfHeatTick" hittest="false" />
+                    <Panel id="OtBfHeatTick2" class="OtBfHeatTick" hittest="false" />
+                    <Panel id="OtBfHeatTick3" class="OtBfHeatTick" hittest="false" />
+                    <Panel id="OtBfHeatTick4" class="OtBfHeatTick" hittest="false" />
+                </Panel>
+                <Label id="OtBfHeatOddsLbl" class="OtBfHeatOddsLbl" html="true" text="" hittest="false" />
+            </Panel>
+
+            <!-- 5 Static Draft Choice Cards (2 Static Affix Rows per Card) + Empty Standby Hint -->
+            <Panel id="OtBfDraftWrap" class="OtBfDraftWrap" hittest="false">
+                <Panel id="OtBfChoicesRow" class="OtBfChoicesRow Hidden" hittest="false">
+                    <Button id="OtBfChoice0" class="OtBfChoiceCard RarityCommon">
+                        <Panel class="OtBfChoiceHead" hittest="false">
+                            <Label id="OtBfChoice0Title" class="OtBfChoiceTitle" text="" hittest="false" />
+                            <Label id="OtBfChoice0Rarity" class="OtBfChoiceRarity" text="" hittest="false" />
+                        </Panel>
+                        <Panel class="OtBfChoiceBody" hittest="false">
+                            <Label id="OtBfChoice0Row0" class="OtBfChoiceRow" html="true" text="" hittest="false" />
+                            <Label id="OtBfChoice0Row1" class="OtBfChoiceRow RowSecondary Hidden" html="true" text="" hittest="false" />
+                        </Panel>
+                        <Label id="OtBfChoice0Foot" class="OtBfChoiceFoot" text="" hittest="false" />
+                    </Button>
+
+                    <Button id="OtBfChoice1" class="OtBfChoiceCard RarityCommon">
+                        <Panel class="OtBfChoiceHead" hittest="false">
+                            <Label id="OtBfChoice1Title" class="OtBfChoiceTitle" text="" hittest="false" />
+                            <Label id="OtBfChoice1Rarity" class="OtBfChoiceRarity" text="" hittest="false" />
+                        </Panel>
+                        <Panel class="OtBfChoiceBody" hittest="false">
+                            <Label id="OtBfChoice1Row0" class="OtBfChoiceRow" html="true" text="" hittest="false" />
+                            <Label id="OtBfChoice1Row1" class="OtBfChoiceRow RowSecondary Hidden" html="true" text="" hittest="false" />
+                        </Panel>
+                        <Label id="OtBfChoice1Foot" class="OtBfChoiceFoot" text="" hittest="false" />
+                    </Button>
+
+                    <Button id="OtBfChoice2" class="OtBfChoiceCard RarityCommon">
+                        <Panel class="OtBfChoiceHead" hittest="false">
+                            <Label id="OtBfChoice2Title" class="OtBfChoiceTitle" text="" hittest="false" />
+                            <Label id="OtBfChoice2Rarity" class="OtBfChoiceRarity" text="" hittest="false" />
+                        </Panel>
+                        <Panel class="OtBfChoiceBody" hittest="false">
+                            <Label id="OtBfChoice2Row0" class="OtBfChoiceRow" html="true" text="" hittest="false" />
+                            <Label id="OtBfChoice2Row1" class="OtBfChoiceRow RowSecondary Hidden" html="true" text="" hittest="false" />
+                        </Panel>
+                        <Label id="OtBfChoice2Foot" class="OtBfChoiceFoot" text="" hittest="false" />
+                    </Button>
+
+                    <Button id="OtBfChoice3" class="OtBfChoiceCard RarityCommon">
+                        <Panel class="OtBfChoiceHead" hittest="false">
+                            <Label id="OtBfChoice3Title" class="OtBfChoiceTitle" text="" hittest="false" />
+                            <Label id="OtBfChoice3Rarity" class="OtBfChoiceRarity" text="" hittest="false" />
+                        </Panel>
+                        <Panel class="OtBfChoiceBody" hittest="false">
+                            <Label id="OtBfChoice3Row0" class="OtBfChoiceRow" html="true" text="" hittest="false" />
+                            <Label id="OtBfChoice3Row1" class="OtBfChoiceRow RowSecondary Hidden" html="true" text="" hittest="false" />
+                        </Panel>
+                        <Label id="OtBfChoice3Foot" class="OtBfChoiceFoot" text="" hittest="false" />
+                    </Button>
+
+                    <Button id="OtBfChoice4" class="OtBfChoiceCard RarityCommon">
+                        <Panel class="OtBfChoiceHead" hittest="false">
+                            <Label id="OtBfChoice4Title" class="OtBfChoiceTitle" text="" hittest="false" />
+                            <Label id="OtBfChoice4Rarity" class="OtBfChoiceRarity" text="" hittest="false" />
+                        </Panel>
+                        <Panel class="OtBfChoiceBody" hittest="false">
+                            <Label id="OtBfChoice4Row0" class="OtBfChoiceRow" html="true" text="" hittest="false" />
+                            <Label id="OtBfChoice4Row1" class="OtBfChoiceRow RowSecondary Hidden" html="true" text="" hittest="false" />
+                        </Panel>
+                        <Label id="OtBfChoice4Foot" class="OtBfChoiceFoot" text="" hittest="false" />
+                    </Button>
+                </Panel>
+
+                <Panel id="OtBfEmptyBox" class="OtBfEmptyBox" hittest="false">
+                    <Label id="OtBfEmptyLbl" class="OtBfEmptyHint" text="消耗锻体令选择强化。" hittest="false" />
+                </Panel>
+            </Panel>
+
+            <!-- Quench Token, Gold Reroll, Score Exchange & Bulk Forge Action Bar -->
+            <Panel id="OtBfActionBar" class="OtBfActionBar" hittest="false">
+                <Panel id="OtBfTokenPill" class="OtBfTokenPill" hittest="true">
+                    <DOTAItemImage class="OtBfTokenIcon" itemname="item_havoc_hammer" scaling="stretch-to-cover-preserve-aspect" hittest="false" />
+                    <Label id="OtBfTokenCountLbl" class="OtBfTokenPillLbl MonoNumbersFont" text="锻体令 ×0" hittest="false" />
+                </Panel>
+                <Button id="OtBfFreeRollBtn" class="OtSmallBtn ButtonBevel OtBfActionBtn OtBfFreeRollBtn Hidden">
+                    <Label id="OtBfFreeRollLbl" text="消耗锻体令强化" hittest="false" />
+                </Button>
+                <Button id="OtBfRerollGoldBtn" class="OtSmallBtn ButtonBevel OtBfActionBtn OtBfRerollGoldBtn Hidden">
+                    <Image class="OtBtnIcon14 OtTintAntiqueBrass" src="file://{images}/custom_game/atelier_3a/refresh.png" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                    <Label id="OtBfRerollGoldLbl" text="刷新属性" hittest="false" />
+                </Button>
+                <Button id="OtBfBuyScoreBtn" class="OtSmallBtn ButtonBevel OtBfActionBtn OtBfBuyScoreBtn">
+                    <Label id="OtBfBuyScoreLbl" text="兑换锻体令" hittest="false" />
+                </Button>
+                <Panel class="OtVaultTopSpacer" hittest="false" />
+                <Button id="OtBfBulkBtn" class="OtSmallBtn ButtonBevel OtBfBulkBtn">
+                    <Label id="OtBfBulkLbl" text="批量锻体" hittest="false" />
+                </Button>
+                <Button id="OtBfBulkCancelBtn" class="OtSmallBtn ButtonBevel OtBfBulkBtn OtBfBulkCancelBtn Hidden">
+                    <Label text="取消" hittest="false" />
+                </Button>
+            </Panel>
+
+            <!-- Compact 21-Cell (3x7) Main Commander Legend Stat Ledger -->
+            <Panel class="OtBfLedgerWrap" hittest="false">
+                <Panel class="OtBfLedgerHead" hittest="false">
+                    <Label id="OtBfLedgerHdr" class="OtBfSecCap" text="主帅锻体加成" hittest="false" />
+                    <Panel class="OtVaultTopSpacer" hittest="false" />
+                    <Panel id="OtBfLegendPill" class="OtLegendPill" hittest="true">
+                        <Image class="OtLegendPillIcon" src="s2r://panorama/images/status_icons/information_psd.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" />
+                        <Label class="OtLegendPillLbl" text="图例" hittest="false" />
+                    </Panel>
+                </Panel>
+
+                <Panel id="OtBfStatsGrid" class="OtBfStatsGrid" hittest="false">
+                    <Panel class="OtBfStatsCol" hittest="false">
+                        <Panel id="OtBfStat0" class="OtBfStatCell" hittest="true"><Image id="OtBfStat0Icon" class="OtStatImg16 OtTintCarnelian" src="s2r://panorama/images/hud/facets/icons/strength_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat0Name" class="OtBfStatName" text="力量" hittest="false" /><Label id="OtBfStat0Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat1" class="OtBfStatCell" hittest="true"><Image id="OtBfStat1Icon" class="OtStatImg16 OtTintNephrite" src="s2r://panorama/images/hud/facets/icons/agility_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat1Name" class="OtBfStatName" text="敏捷" hittest="false" /><Label id="OtBfStat1Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat2" class="OtBfStatCell" hittest="true"><Image id="OtBfStat2Icon" class="OtStatImg16 OtTintSapphire" src="s2r://panorama/images/hud/facets/icons/intelligence_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat2Name" class="OtBfStatName" text="智力" hittest="false" /><Label id="OtBfStat2Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat3" class="OtBfStatCell" hittest="true"><Image id="OtBfStat3Icon" class="OtStatImg16 OtTintCopper" src="s2r://panorama/images/hud/facets/icons/damage_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat3Name" class="OtBfStatName" text="攻击力" hittest="false" /><Label id="OtBfStat3Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat4" class="OtBfStatCell" hittest="true"><Image id="OtBfStat4Icon" class="OtStatImg16 OtTintAmberGold" src="s2r://panorama/images/hud/facets/icons/speed_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat4Name" class="OtBfStatName" text="攻击速度" hittest="false" /><Label id="OtBfStat4Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat5" class="OtBfStatCell" hittest="true"><Image id="OtBfStat5Icon" class="OtStatImg16 OtTintMoonSilver" src="s2r://panorama/images/hud/facets/icons/armor_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat5Name" class="OtBfStatName" text="护甲" hittest="false" /><Label id="OtBfStat5Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat6" class="OtBfStatCell OtBfStatCellLast" hittest="true"><Image id="OtBfStat6Icon" class="OtStatImg16 OtTintSeafoamJade" src="s2r://panorama/images/hud/facets/icons/spectre_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat6Name" class="OtBfStatName" text="闪避" hittest="false" /><Label id="OtBfStat6Val" class="OtBfStatVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                    </Panel>
+                    <Panel class="OtBfStatsCol OtBfStatsColMid" hittest="false">
+                        <Panel id="OtBfStat7" class="OtBfStatCell" hittest="true"><Image id="OtBfStat7Icon" class="OtStatImg16 OtTintNephrite" src="s2r://panorama/images/hud/facets/icons/full_heart_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat7Name" class="OtBfStatName" text="最大生命" hittest="false" /><Label id="OtBfStat7Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat8" class="OtBfStatCell" hittest="true"><Image id="OtBfStat8Icon" class="OtStatImg16 OtTintLapis" src="s2r://panorama/images/hud/facets/icons/mana_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat8Name" class="OtBfStatName" text="最大法力" hittest="false" /><Label id="OtBfStat8Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat9" class="OtBfStatCell" hittest="true"><Image id="OtBfStat9Icon" class="OtStatImg16 OtTintNephrite" src="s2r://panorama/images/hud/facets/icons/healing_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat9Name" class="OtBfStatName" text="生命恢复" hittest="false" /><Label id="OtBfStat9Val" class="OtBfStatVal MonoNumbersFont" text="+0/秒" hittest="false" /></Panel>
+                        <Panel id="OtBfStat10" class="OtBfStatCell" hittest="true"><Image id="OtBfStat10Icon" class="OtStatImg16 OtTintLapis" src="s2r://panorama/images/hud/facets/icons/rune_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat10Name" class="OtBfStatName" text="法力恢复" hittest="false" /><Label id="OtBfStat10Val" class="OtBfStatVal MonoNumbersFont" text="+0/秒" hittest="false" /></Panel>
+                        <Panel id="OtBfStat11" class="OtBfStatCell" hittest="true"><Image id="OtBfStat11Icon" class="OtStatImg16 OtTintCeladon" src="s2r://panorama/images/hud/facets/icons/movement_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat11Name" class="OtBfStatName" text="移动速度" hittest="false" /><Label id="OtBfStat11Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat12" class="OtBfStatCell" hittest="true"><Image id="OtBfStat12Icon" class="OtStatImg16 OtTintCeladon" src="s2r://panorama/images/hud/facets/icons/empower_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat12Name" class="OtBfStatName" text="增益时长" hittest="false" /><Label id="OtBfStat12Val" class="OtBfStatVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                        <Panel id="OtBfStat13" class="OtBfStatCell OtBfStatCellLast" hittest="true"><Image id="OtBfStat13Icon" class="OtStatImg16 OtTintAmethyst" src="s2r://panorama/images/hud/facets/icons/debuff_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat13Name" class="OtBfStatName" text="减益时长" hittest="false" /><Label id="OtBfStat13Val" class="OtBfStatVal MonoNumbersFont" text="+0%" hittest="false" /></Panel>
+                    </Panel>
+                    <Panel class="OtBfStatsCol OtBfStatsColRight" hittest="false">
+                        <Panel id="OtBfStat14" class="OtBfStatCell" hittest="true"><Image id="OtBfStat14Icon" class="OtStatImg16 OtTintNativeGold" src="s2r://panorama/images/hud/reborn/gold_small_psd.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat14Name" class="OtBfStatName" text="锻体金币" hittest="false" /><Label id="OtBfStat14Val" class="OtBfStatVal MonoNumbersFont" text="+0 金" hittest="false" /></Panel>
+                        <Panel id="OtBfStat15" class="OtBfStatCell" hittest="true"><Image id="OtBfStat15Icon" class="OtStatImg16 OtTintBurnishedGold" src="s2r://panorama/images/hud/facets/icons/xp_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat15Name" class="OtBfStatName" text="锻体经验" hittest="false" /><Label id="OtBfStat15Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat16" class="OtBfStatCell" hittest="true"><Image id="OtBfStat16Icon" class="OtStatImg16 OtTintCeladon" src="s2r://panorama/images/events/crownfall/tokens/bow_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat16Name" class="OtBfStatName" text="攻击距离" hittest="false" /><Label id="OtBfStat16Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat17" class="OtBfStatCell" hittest="true"><Image id="OtBfStat17Icon" class="OtStatImg16 OtTintCeladon" src="s2r://panorama/images/hud/facets/icons/range_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat17Name" class="OtBfStatName" text="施法距离" hittest="false" /><Label id="OtBfStat17Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat18" class="OtBfStatCell" hittest="true"><Image id="OtBfStat18Icon" class="OtStatImg16 OtTintSapphire" src="s2r://panorama/images/hud/facets/icons/area_of_effect_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat18Name" class="OtBfStatName" text="作用范围" hittest="false" /><Label id="OtBfStat18Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                        <Panel id="OtBfStat19" class="OtBfStatCell" hittest="true"><Image id="OtBfStat19Icon" class="OtStatImg16 OtTintAmberGold" src="s2r://panorama/images/hud/facets/icons/speed_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat19Name" class="OtBfStatName" text="攻击间隔" hittest="false" /><Label id="OtBfStat19Val" class="OtBfStatVal MonoNumbersFont" text="0 秒" hittest="false" /></Panel>
+                        <Panel id="OtBfStat20" class="OtBfStatCell OtBfStatCellLast" hittest="true"><Image id="OtBfStat20Icon" class="OtStatImg16 OtTintCeladon" src="s2r://panorama/images/hud/facets/icons/movement_png.vtex" scaling="stretch-to-fit-preserve-aspect" hittest="false" /><Label id="OtBfStat20Name" class="OtBfStatName" text="移速上限" hittest="false" /><Label id="OtBfStat20Val" class="OtBfStatVal MonoNumbersFont" text="+0" hittest="false" /></Panel>
+                    </Panel>
+                </Panel>
+
+                <!-- Forge limits -->
+                <Panel id="OtBfCapRefStrip" class="OtBfCapRefStrip" hittest="true">
+                    <Label id="OtBfCapRules" class="OtBfCapRefRulesLbl" text="" hittest="false" />
+                </Panel>
+            </Panel>
+
+            <Label id="OtBfFootHint" class="OtBfFootHint" text="选择 1 项强化 · N 或 Esc 关闭" hittest="false" />
+        </Panel>
+    </Panel>
+</root>

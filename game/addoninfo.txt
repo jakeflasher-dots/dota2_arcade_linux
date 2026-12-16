@@ -1,0 +1,16 @@
+"AddonInfo"
+{
+	"maps"				"outworld_tavern"
+	"IsPlayable"		"1"
+	"HeroGuidesSupported" "0"
+	"ForceDefaultGuide"	"0"
+	"CheckAFKPlayers"	"0"
+	"HeroSelectionTime"	"999999"
+	"Default_Keys"
+	{
+	}
+	"outworld_tavern"
+	{
+		"MaxPlayers"	"1"
+	}
+}

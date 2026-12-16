@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1800" height="2160" viewBox="0 0 1800 2160" role="img" aria-labelledby="title description">
+  <title id="title">Outworld Tavern terrain concepts</title>
+  <desc id="description">North-up plans for the east Tide Garden, west Broken Aqueduct and central Lantern Quay. Jade marks anchors, gold marks scenery and pale arrows mark views. Home shows three fixed plinths. Five-card drafts add two outer gates. A detail shows moon reliefs at the northeast gate. Coordinates are local to each stage.</desc>
+  <defs>
+    <linearGradient id="ink" x2="0" y2="1">
+      <stop stop-color="#132633"/><stop offset="1" stop-color="#0d1a26"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".8" y2="1">
+      <stop stop-color="#f8dfa1"/><stop offset="1" stop-color="#b28646"/>
+    </linearGradient>
+    <radialGradient id="calm">
+      <stop stop-color="#355467"/><stop offset="1" stop-color="#263d4d"/>
+    </radialGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#688799" stroke-opacity=".16"/>
+      <path d="M0 5V0H5" fill="none" stroke="#688799" stroke-opacity=".52" stroke-width="2"/>
+    </pattern>
+    <pattern id="stone" width="110" height="52" patternUnits="userSpaceOnUse">
+      <path d="M0 0H110M0 26H110M30 0V26M84 26V52" fill="none" stroke="#688799" stroke-opacity=".18" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="hatch" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V11" stroke="#bea8f6" stroke-width="3" opacity=".66"/>
+    </pattern>
+    <pattern id="deck" width="24" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-48)">
+      <path d="M0 0V28" stroke="#c79260" stroke-width="3" opacity=".48"/>
+      <path d="M5 0V28" stroke="#c79260" opacity=".15"/>
+    </pattern>
+    <marker id="view" orient="auto" markerWidth="12" markerHeight="12" refX="10" refY="6" markerUnits="userSpaceOnUse">
+      <path d="M0 0L12 6 0 12 3 6Z" fill="#fff6e3"/>
+    </marker>
+    <g id="camp">
+      <path d="M0 -10L10 0 0 10 -10 0Z" fill="#132c37" stroke="#77e4c9" stroke-width="2.6"/>
+    </g>
+    <g id="anchor">
+      <circle r="10" fill="#78e7cf" stroke="#0a1a24" stroke-width="4"/>
+    </g>
+    <g id="player">
+      <path d="M0 -17L15 10 0 5 -15 10Z" fill="#78e7cf" stroke="#0a1a24" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+    <g id="bank">
+      <path d="M-65 -207L-53 -218 -13 -224 -13 -207 -55 -199Z M13 -224L53 -218 65 -207 55 -199 13 -207Z" fill="#4a4b41" stroke="#d7b574" stroke-width="2"/>
+      <path d="M-53 -209L-25 -214M25 -214L53 -209" fill="none" stroke="#f1d498" stroke-width="3"/>
+    </g>
+    <g id="shoulder">
+      <path d="M-16 -5H16M-16 4H16" transform="rotate(-45)" fill="none" stroke="url(#brass)" stroke-width="5"/>
+      <use xlink:href="#anchor"/>
+    </g>
+    <g id="threshold">
+      <path d="M-58 57L-80 30V-30L-52 -62 -23 -78H23L52 -62 80 -30V30L58 57" fill="#16383e" stroke="#70cebb" stroke-width="3"/>
+      <path d="M-50 47L-66 26V-24L-43 -51 -18 -64H18L43 -51 66 -24V26L50 47" fill="#122631" stroke="#416671" stroke-width="3"/>
+      <path d="M-38 50H38M-28 60H28" stroke="#e1c085" stroke-width="4"/>
+      <path d="M0 19V-30" class="view"/>
+    </g>
+    <g id="pillar">
+      <path d="M-46 17L-34 -28 0 -43 34 -28 46 17 20 46H-20Z" fill="#10212a" stroke="#67b6ac" stroke-width="2"/>
+      <circle r="37" fill="#25464d" stroke="#77e4c9" stroke-width="3"/>
+      <circle r="28" fill="#ecdfc3"/>
+      <circle r="22" fill="none" stroke="#c4b799" stroke-width="1.5"/>
+    </g>
+    <g id="dummy">
+      <path d="M-24 34V-32H24V34" fill="#504735" stroke="#d5b579" stroke-width="2"/>
+      <path d="M-13 21H13M-13 27H13" stroke="#d5b579" stroke-width="2"/>
+      <use xlink:href="#camp"/>
+    </g>
+    <g id="moon">
+      <path d="M16 -29A34 34 0 1 0 16 29A34 34 0 0 1 16 -29Z" fill="#e1cd98"/>
+      <path d="M-4 -28L2 -15 -10 -5 -1 4 -11 17" fill="none" stroke="#655d53" stroke-width="2"/>
+    </g>
+    <clipPath id="westBounds"><rect x="41" y="152" width="750" height="497" rx="8"/></clipPath>
+    <style>
+      text { font-family: "DejaVu Sans", Arial, sans-serif; fill: #f2ebd8 }
+      .headline { font-size: 50px; font-weight: 700; letter-spacing: -1px }
+      .section { font-size: 36px; font-weight: 700; letter-spacing: -.7px }
+      .tag { font-size: 21px; font-weight: 700; letter-spacing: 3px; fill: #dfc18a }
+      .label { font-size: 24px; font-weight: 700 }
+      .note { font-size: 22px; fill: #b7cbd4 }
+      .small { font-size: 20px; fill: #adc3cc }
+      .jade { fill: #78e7cf }
+      .gold { fill: #ebcb8c }
+      .violet { fill: #d3bff5 }
+      .line { fill: none; stroke: #98afba; stroke-width: 1.8; stroke-linejoin: round }
+      .rule { stroke: #365160; stroke-width: 1.5 }
+      .view { fill: none; stroke: #fff6e3; stroke-width: 3; stroke-dasharray: 9 6; marker-end: url(#view) }
+      .bearing { fill: none; stroke: #47717a; stroke-width: 2; stroke-dasharray: 5 7 }
+      .frame { fill: url(#ink); stroke: #395263; stroke-width: 2 }
+      .contour { fill: none; stroke: #466c75; stroke-opacity: .5; stroke-width: 2 }
+      .backed { paint-order: stroke; stroke: #10232f; stroke-width: 7; stroke-linejoin: round }
+    </style>
+  </defs>
+
+  <rect width="1800" height="2160" fill="#09141f"/>
+  <text x="54" y="49" class="tag">OUTWORLD TAVERN   /   TERRAIN STUDY</text>
+  <text x="54" y="111" class="headline">Three stages, four terrain treatments</text>
+  <text x="1665" y="66" text-anchor="end" class="note">North up   ·   Local coordinates</text>
+  <text x="1665" y="103" text-anchor="end" class="small">Concept plans   /   Independent scales</text>
+  <path d="M1715 38V117M1695 89L1715 44 1735 89 1715 81Z" stroke="#78e7cf" stroke-width="2" fill="#234a4d"/>
+  <use xlink:href="#camp" x="67" y="160"/>
+  <text x="94" y="168" class="note">Map anchor</text>
+  <path d="M367 155H407M367 164H407" stroke="#dfbd79" stroke-width="4"/>
+  <text x="422" y="168" class="note">Scenery</text>
+  <rect x="728" y="146" width="37" height="26" rx="4" fill="#335467"/>
+  <text x="782" y="168" class="note">Quiet floor</text>
+  <rect x="1015" y="146" width="37" height="26" rx="4" fill="url(#hatch)" stroke="#baa7d8"/>
+  <text x="1071" y="168" class="note">Enemy approach</text>
+  <path d="M1371 159H1431" class="view"/>
+  <text x="1451" y="168" class="note">View or exit</text>
+
+  <!-- East. 0.111 px per unit. Center (416,480). -->
+  <g transform="translate(54 204)">
+    <rect width="832" height="914" rx="20" class="frame"/>
+    <text x="34" y="46" class="tag">01   /   EAST   +10,880</text>
+    <text x="34" y="95" class="section">Tide garden</text>
+    <text x="795" y="92" text-anchor="end" class="small">Central detail</text>
+    <path d="M34 120H798" class="rule"/>
+    <rect x="28" y="135" width="776" height="678" fill="url(#grid)"/>
+
+    <path d="M416 231V729M175 487H658M118 189L416 480 686 757M700 260L416 480 217 800" class="bearing"/>
+    <path d="M416 246L606 322 650 485 577 645 416 715 300 675 181 484 244 313Z" class="contour"/>
+    <circle cx="416" cy="480" r="161" fill="none" stroke="url(#hatch)" stroke-width="44"/>
+    <circle cx="416" cy="480" r="133" fill="url(#calm)"/>
+    <g transform="translate(416 480)">
+      <use xlink:href="#bank"/>
+      <use xlink:href="#bank" transform="rotate(52.2)"/>
+      <use xlink:href="#bank" transform="rotate(91.7)"/>
+      <use xlink:href="#bank" transform="rotate(135.7)"/>
+      <use xlink:href="#bank" transform="rotate(180)"/>
+      <use xlink:href="#bank" transform="rotate(211.9)"/>
+      <use xlink:href="#bank" transform="rotate(268.3)"/>
+      <use xlink:href="#bank" transform="rotate(314.3)"/>
+      <path d="M-6 -231V-201M6 -231V-201" stroke="#f5d399" stroke-width="4"/>
+    </g>
+    <use xlink:href="#camp" x="658" y="487"/>
+    <use xlink:href="#camp" x="700" y="260"/>
+    <use xlink:href="#camp" x="416" y="231"/>
+    <use xlink:href="#camp" x="118" y="189"/>
+    <use xlink:href="#camp" x="175" y="487"/>
+    <use xlink:href="#camp" x="217" y="800"/>
+    <use xlink:href="#camp" x="416" y="729"/>
+    <use xlink:href="#camp" x="686" y="757"/>
+
+    <path d="M307 467Q416 532 525 467V500Q416 576 307 500Z" fill="#534d6d" stroke="#c8b3ea" stroke-width="2"/>
+    <path d="M307 467Q416 532 525 467V500Q416 576 307 500Z" fill="url(#hatch)"/>
+    <use xlink:href="#player" transform="translate(416 416) rotate(180)"/>
+    <path class="view" d="M416 438V484"/>
+    <path d="M416 552L429 565 416 578 403 565Z" fill="#b9a2df" stroke="#f3defe" stroke-width="2"/>
+
+    <path d="M418 221V195H522" class="line"/>
+    <text x="538" y="185" class="label jade">Eight hubs</text>
+    <text x="538" y="213" class="small">Camp bearings</text>
+
+    <path d="M399 416H317L220 345H35" class="line"/>
+    <text x="35" y="300" class="label jade">Commander</text>
+    <text x="35" y="328" class="small">(0, +576)</text>
+
+    <path d="M519 382L626 326H796" class="line"/>
+    <text x="795" y="360" text-anchor="end" class="label">Quiet floor</text>
+    <text x="795" y="388" text-anchor="end" class="small">Fade to 1,240</text>
+
+    <path d="M507 498L617 561H796" class="line"/>
+    <text x="796" y="594" text-anchor="end" class="label violet">Wave front</text>
+    <text x="796" y="623" text-anchor="end" class="small">140° facing south</text>
+
+    <path d="M398 565H333L196 628H35" class="line"/>
+    <text x="35" y="663" class="label violet">Mirage</text>
+    <text x="35" y="692" class="small">768 from center</text>
+
+    <path d="M516 610L564 693H795" class="line"/>
+    <text x="795" y="681" text-anchor="end" class="label violet backed">Gauntlet</text>
+    <text x="568" y="724" class="small">1,250–1,650</text>
+    <path d="M34 820H798" class="rule"/>
+    <text x="34" y="858" class="note">Broken slate banks face the eight approaches.</text>
+    <text x="34" y="891" class="note">The three encounters use this floor at different times.</text>
+  </g>
+
+  <!-- West. 750 px across 10,624 units, centered on the shifted crop. -->
+  <g transform="translate(914 204)">
+    <rect width="832" height="914" rx="20" class="frame"/>
+    <text x="34" y="46" class="tag">03   /   WEST   −10,880</text>
+    <text x="34" y="95" class="section">Broken aqueduct</text>
+    <text x="795" y="92" class="small" text-anchor="end">10,624 × 7,040</text>
+    <path d="M34 120H798" class="rule"/>
+    <g clip-path="url(#westBounds)">
+      <rect x="41" y="152" width="750" height="497" fill="#132a35"/>
+      <rect x="41" y="152" width="750" height="497" fill="url(#grid)"/>
+      <path d="M17 379Q129 394 182 328T334 231L341 117H26Z M499 686L496 548Q555 463 611 463T817 433V693Z" fill="#1e3c42"/>
+      <path d="M18 367Q142 368 175 311T322 213L327 115M23 347Q132 351 158 295T295 191L298 114M520 668L518 552Q570 482 633 481T814 450M541 688L543 563Q586 506 659 498T819 468" class="contour"/>
+      <path d="M160 112C161 247 354 242 416 400S617 562 666 700" stroke="#13222c" stroke-width="94" fill="none"/>
+      <path d="M160 112C161 247 354 242 416 400S617 562 666 700" stroke="#234151" stroke-width="77" fill="none"/>
+      <path d="M135 108C136 273 337 260 394 411S595 578 644 705M182 104C183 223 373 229 438 391S638 545 688 696" class="contour"/>
+      <path d="M203 567L278 511 338 456 415 400 484 314 528 280 625 212" stroke="#0e202d" stroke-width="91" fill="none" stroke-linejoin="round"/>
+      <path d="M203 567L278 511 338 456 415 400 484 314 528 280 625 212" stroke="#304b5e" stroke-width="82" fill="none" stroke-linejoin="round"/>
+      <path d="M245 534L278 511 338 456M484 314L528 280 590 238" stroke="url(#stone)" stroke-width="80" fill="none" stroke-linejoin="round"/>
+      <path d="M271 465L309 432M306 507L344 477M471 288L520 252M511 334L552 302" stroke="#bd9b63" stroke-width="3.5" stroke-dasharray="16 7" fill="none"/>
+    </g>
+    <rect x="41" y="152" width="750" height="497" fill="none" stroke="#48606b" rx="8"/>
+    <use xlink:href="#camp" x="136" y="387"/>
+    <use xlink:href="#camp" x="665" y="387"/>
+    <use xlink:href="#camp" x="221" y="530"/>
+    <use xlink:href="#camp" x="249" y="544"/>
+    <use xlink:href="#camp" x="579" y="223"/>
+    <use xlink:href="#camp" x="607" y="251"/>
+    <use xlink:href="#shoulder" x="320" y="444"/>
+    <use xlink:href="#shoulder" x="355" y="478"/>
+    <use xlink:href="#shoulder" x="466" y="296"/>
+    <use xlink:href="#shoulder" x="501" y="331"/>
+    <use xlink:href="#player" transform="translate(292 484) rotate(53)"/>
+    <use xlink:href="#anchor" x="608" y="227"/>
+    <path d="M313 470L408 407 477 322 550 268" class="view"/>
+
+    <path d="M607 210V188H437" class="line"/>
+    <text x="422" y="197" class="label jade backed" text-anchor="end">Summit</text>
+    <text x="65" y="248" class="label gold backed">Four shoulders</text>
+    <text x="65" y="278" class="small backed">Dry stone stripes</text>
+    <path d="M65 293H216L310 432M216 293L449 296" class="line"/>
+    <path d="M554 244L577 264H763" class="line"/>
+    <text x="767" y="302" text-anchor="end" class="label jade backed">NE gate</text>
+    <path d="M426 411L532 452H765" class="line"/>
+    <text x="764" y="483" text-anchor="end" class="label backed">Open crossing</text>
+    <text x="764" y="511" text-anchor="end" class="small backed">No central span</text>
+    <path d="M278 477L198 435H65" class="line"/>
+    <text x="65" y="466" class="label jade backed">Entry</text>
+    <path d="M219 547L197 580H65" class="line"/>
+    <text x="65" y="614" class="label jade backed">SW gate</text>
+    <path d="M431 602H760" class="rule"/>
+    <text x="760" y="631" text-anchor="end" class="small">Road and river are schematic</text>
+
+    <rect x="41" y="678" width="750" height="210" rx="12" fill="#192334" stroke="#534d60"/>
+    <g transform="translate(151 787)">
+      <path d="M-90 61V-36L-62 -70H-30L-15 -54V52Z M90 61V-36L62 -70H30L15 -54V52Z" fill="#303541" stroke="#8c7c75" stroke-width="2"/>
+      <path d="M-87 39L-18 25M18 25L87 39" stroke="#847493" stroke-width="4"/>
+      <use xlink:href="#moon" transform="translate(-43 -15) scale(.8)"/>
+      <use xlink:href="#moon" transform="translate(43 -15) scale(-.8 .8)"/>
+      <use xlink:href="#anchor" y="5"/>
+    </g>
+    <text x="270" y="720" class="tag">04   /   WEST GATES</text>
+    <text x="270" y="764" class="section">Eclipse court</text>
+    <text x="270" y="807" class="note">The moon relief spans the two</text>
+    <text x="270" y="838" class="note">northeast statues. The floor</text>
+    <text x="270" y="869" class="note">under the boss stays plain.</text>
+  </g>
+
+  <!-- Home. 0.4 px per unit. Center (846,424). -->
+  <g transform="translate(54 1144)">
+    <rect width="1692" height="897" rx="20" class="frame"/>
+    <text x="34" y="46" class="tag">02   /   HOME   0, 0</text>
+    <text x="34" y="95" class="section">Lantern quay</text>
+    <text x="1654" y="89" text-anchor="end" class="note">3,488 × 1,680   ·   Floor Z 128</text>
+    <rect x="148" y="120" width="1396" height="672" rx="8" fill="#172f3a" stroke="#507181" stroke-width="2"/>
+    <rect x="148" y="120" width="1396" height="672" rx="8" fill="url(#grid)"/>
+    <path d="M160 134H1532V778H160Z" fill="none" stroke="#45616c" stroke-width="3"/>
+    <path d="M528 202L579 165H1113L1164 202V438L1110 576 1067 663H639L558 613 492 535Z" fill="url(#calm)"/>
+    <path d="M500 643L598 634 667 561 735 397 832 347 1041 303 1128 390 1072 657 631 667Z" fill="url(#stone)"/>
+    <path d="M184 547L315 491 460 481 545 558 495 673 349 697 184 691Z" fill="#473e35" stroke="#a98154" stroke-width="2"/>
+    <path d="M184 547L315 491 460 481 545 558 495 673 349 697 184 691Z" fill="url(#deck)"/>
+    <path d="M373 606L479 535M389 612L485 547" stroke="#d7b475" stroke-width="4"/>
+
+    <!-- Permanent portal and relic anchors, with brass and slate. -->
+    <path d="M651 288V331M846 288V384M1041 288V331" stroke="#8c805d" stroke-width="3" stroke-dasharray="13 8"/>
+    <use xlink:href="#threshold" x="651" y="224"/>
+    <use xlink:href="#threshold" x="846" y="224"/>
+    <use xlink:href="#threshold" x="1041" y="224"/>
+    <path d="M732 596L846 448 960 596Z" fill="none" stroke="#122430" stroke-width="37" stroke-linejoin="round"/>
+    <path d="M732 596L846 448 960 596Z" fill="none" stroke="#927850" stroke-width="3" stroke-linejoin="round"/>
+    <use xlink:href="#pillar" x="846" y="448"/>
+    <use xlink:href="#pillar" x="732" y="596"/>
+    <use xlink:href="#pillar" x="960" y="596"/>
+
+    <!-- West service counters and east practice posts. -->
+    <circle cx="323" cy="380" r="82" fill="#142833" stroke="#70cbb6" stroke-width="2.5" stroke-dasharray="8 5"/>
+    <path d="M263 383L276 345 307 325H340L369 345 382 383 358 361 322 353 285 362Z" fill="#e3cfa9"/>
+    <path d="M323 356L350 380 323 404 296 380Z" fill="#2a716c" stroke="#78e7cf" stroke-width="3"/>
+    <use xlink:href="#anchor" x="323" y="380"/>
+    <path d="M534 463L580 508 534 553 488 508Z" fill="#493f33" stroke="#74d2bd" stroke-width="2.5"/>
+    <path d="M534 478L557 510 534 536 511 510Z" fill="url(#brass)"/>
+    <use xlink:href="#anchor" x="534" y="508"/>
+    <path d="M313 611H383V653H313Z" fill="#182c32" stroke="#77e4c9" stroke-width="2.5"/>
+    <use xlink:href="#anchor" x="348" y="632"/>
+    <use xlink:href="#dummy" x="1254" y="530"/>
+    <use xlink:href="#dummy" x="1320" y="489"/>
+    <use xlink:href="#dummy" x="1320" y="570"/>
+
+    <use xlink:href="#player" transform="translate(626 612) rotate(52)"/>
+    <path d="M646 596L798 484M625 588L638 326" class="view"/>
+    <path d="M247 274H315L323 296" class="line"/>
+    <text x="205" y="219" class="label jade">Bazaar</text>
+    <text x="205" y="251" class="note">204-unit radius</text>
+    <path d="M491 389L534 421V453" class="line"/>
+    <text x="430" y="342" class="label jade">Forge</text>
+    <text x="430" y="372" class="small">Gold effigy</text>
+    <path d="M348 663V698L321 713" class="line"/>
+    <text x="196" y="748" class="label jade">Shop deck</text>
+    <path d="M609 624L552 684H446" class="line"/>
+    <text x="443" y="717" class="label jade">Arrival</text>
+    <text x="443" y="747" class="small">(−550, −470)</text>
+
+    <path d="M1128 230H1186" class="line"/>
+    <text x="1208" y="225" class="label jade">North thresholds</text>
+    <text x="1208" y="257" class="note">Three fixed plinths</text>
+    <text x="1208" y="288" class="small">Y +500 · Up to five gates</text>
+    <path d="M894 449H1020L1076 393H1436" class="line"/>
+    <text x="1092" y="354" class="label jade">Relic pillars</text>
+    <text x="1092" y="383" class="small">Active rear relic pillar</text>
+    <path d="M1320 614V648H1216" class="line"/>
+    <text x="1215" y="684" class="label jade">Training</text>
+    <text x="1215" y="716" class="note">Three dummies</text>
+    <path d="M732 650V735L800 796H892L960 735V650" class="line"/>
+    <text x="834" y="858" text-anchor="end" class="label jade">Front pillars</text>
+    <text x="866" y="858" class="note">Active front relic pillars (separate from physical slots 15-16)</text>
+  </g>
+
+  <path d="M54 2070H1746" class="rule"/>
+  <text x="54" y="2119" class="note">One host and two startup mounts. Decorative inlays preserve movement, vision and encounter positions.</text>
+  <text x="1746" y="2119" class="tag" text-anchor="end">PLAN   /   01</text>
+</svg>

@@ -1,0 +1,39 @@
+{"mod": "mod_ot_u_aura_ally_offense", "title_zh": "强攻", "desc_zh": "提高攻击力、攻速、移速或技强。"}
+{"mod": "mod_ot_u_aura_ally_defense", "title_zh": "防御", "desc_zh": "提高护甲、魔抗、生命恢复、闪避或普攻吸血。"}
+{"mod": "mod_ot_u_aura_enemy_blight_debuff", "title_zh": "削弱光环", "desc_zh": "降低护甲、攻速、移速或受治疗量。"}
+{"mod": "mod_ot_u_corrode_debuff", "title_zh": "腐蚀破甲", "desc_zh": "持续受魔法伤害，护甲与移速降低；阵亡时一半层数传给附近友军。"}
+{"mod": "mod_ot_u_generic_slow", "title_zh": "移动减速", "desc_zh": "移动速度降低。"}
+{"mod": "mod_ot_u_armor_shred", "title_zh": "破甲削弱", "desc_zh": "护甲或攻击力降低。"}
+{"mod": "mod_ot_u_break_debuff", "title_zh": "被动破坏", "desc_zh": "被动技能失效。"}
+{"mod": "mod_ot_u_taunt_debuff", "title_zh": "战吼嘲讽", "desc_zh": "被迫普攻施法者。"}
+{"mod": "mod_ot_u_tempest_spin", "title_zh": "旋风风暴", "desc_zh": "持续伤害周围敌人。"}
+{"mod": "mod_ot_u_bkb_empower", "title_zh": "减益免疫", "desc_zh": "免疫减益效果。"}
+{"mod": "mod_ot_u_volatile_shield", "title_zh": "爆裂护盾", "desc_zh": "吸收伤害，破裂或到期时伤害周围敌人。"}
+{"mod": "mod_ot_u_orchid_soulburn", "title_zh": "紫苑印记", "desc_zh": "结束时按期间所受伤害的比例再造成魔法伤害。"}
+{"mod": "mod_ot_u_chrono_freeze", "title_zh": "凝时冻结", "desc_zh": "无法行动。"}
+{"mod": "mod_ot_u_disseminate_debuff", "title_zh": "伤害分摊", "desc_zh": "受伤时向周围友军分摊部分伤害。"}
+{"mod": "mod_ot_u_sword_array_buff", "title_zh": "环绕剑阵", "desc_zh": "减免伤害，持续斩击周围敌人并施加易伤。"}
+{"mod": "mod_ot_u_wraith_soul_form", "title_zh": "冥魂狂战", "desc_zh": "生命不低于 1 点，普攻带分裂；命中足够次数或参与击杀可复活。"}
+{"mod": "mod_ot_u_wraith_soul_passive", "title_zh": "冥魂不灭", "desc_zh": "受致命伤害时化为冥魂继续作战。"}
+{"mod": "mod_ot_u_dragon_breath_passive", "title_zh": "巨龙吐息", "desc_zh": "普攻命中数次后喷吐龙息，灼烧地面。"}
+{"mod": "mod_ot_u_stone_slumber_buff", "title_zh": "石像鬼石化", "desc_zh": "石化期间恢复生命。"}
+{"mod": "mod_ot_u_primal_entangle_claws", "title_zh": "缠绕利爪", "desc_zh": "普攻有几率缠绕目标。"}
+{"mod": "mod_ot_u_flesh_golem_zombie_bite", "title_zh": "尸毒噬肉", "desc_zh": "汲取周围敌人生命并使其易伤。"}
+{"mod": "mod_ot_u_martial_ascension", "title_zh": "狂战强化", "desc_zh": "普攻触发连击、分裂或普攻吸血。"}
+{"mod": "mod_ot_u_martial_unleash_buff", "title_zh": "狂战强化", "desc_zh": "普攻触发连击、分裂或普攻吸血。"}
+{"mod": "mod_ot_u_ethereal_veil_buff", "title_zh": "幽灵披风", "desc_zh": "每次普攻齐射，并持续汲取附近敌人生命。"}
+{"mod": "mod_ot_u_primal_petrify_debuff", "title_zh": "碎甲石化", "desc_zh": "基础护甲降低。"}
+{"mod": "mod_ot_u_overclock_artillery", "title_zh": "超载火炮", "desc_zh": "持续轰击敌方后排并溅射周围敌人。"}
+{"mod": "mod_ot_u_tiny_tree_grab", "title_zh": "拔树巨棒", "desc_zh": "普攻对周围敌人造成溅射伤害。"}
+{"mod": "mod_ot_u_entangle_root_debuff", "title_zh": "荆棘缠绕", "desc_zh": "无法移动，持续受伤害。"}
+{"mod": "mod_ot_u_plague_sap_debuff", "title_zh": "尸毒枯萎", "desc_zh": "受到的伤害提高。"}
+{"mod": "mod_ot_u_creature_duel", "title_zh": "决斗", "desc_zh": "被迫与对手互相普攻，无法使用技能和物品。"}
+{"mod": "mod_ot_u_dream_coil_creature", "title_zh": "梦境缠绕", "desc_zh": "拉断牵引时受魔法伤害并眩晕。"}
+{"mod": "mod_ot_u_pounce_leash", "title_zh": "突袭束缚", "desc_zh": "无法离开束缚范围。"}
+{"mod": "mod_ot_u_enchant_slow", "title_zh": "魅惑减速", "desc_zh": "移速与攻速降低。"}
+{"mod": "mod_ot_u_air_elevation", "title_zh": "飞行单位", "desc_zh": "可飞越地形障碍。"}
+{"mod": "mod_ot_u_chrono_rewind_root", "title_zh": "时回定身", "desc_zh": "已被传回 %lookback_sec% 秒前位置，缠绕 %root_dur% 秒。", "tpl": "custom_olden_chrono_time_loop"}
+{"mod": "mod_ot_u_abyssal_swap_tether", "title_zh": "战术换位", "desc_zh": "已被锁定，即将与目标互换位置。"}
+{"mod": "mod_ot_u_fae_silence_debuff", "title_zh": "静默气泡", "desc_zh": "%bubble_radius% 码内无法施法，离开解除；累计 %max_sil_sec% 秒后免疫 %immune_dur% 秒。", "tpl": "custom_olden_fae_silence_bubble"}
+{"mod": "mod_ot_u_fae_silence_immune", "title_zh": "气泡免疫", "desc_zh": "%immune_dur% 秒内免疫静默气泡沉默。", "tpl": "custom_olden_fae_silence_bubble"}
+{"mod": "modifier_ot_olden_obsidian_disdain", "title_zh": "黑曜甲", "desc_zh": "距攻击者越近减伤越低：%near_dist% 码内 %near_dr_pct%%，至 %mid_dist% 码 %mid_dr_pct%%，更远 %far_dr_pct%%。", "tpl": "custom_olden_obsidian_disdain_shell"}

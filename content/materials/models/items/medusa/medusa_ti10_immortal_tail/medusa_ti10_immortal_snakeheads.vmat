@@ -1,0 +1,11 @@
+// The shared snakehead mesh loads its first material even for the Crimson skin.
+"Layer0"
+{
+    "shader" "hero.vfx"
+    "F_TRANSLUCENT" "1"
+    "F_ADDITIVE_BLEND" "1"
+    "TextureColor" "[0.13 0.58 0.47 0.76]"
+    "g_flSelfIllumBlendToFull" "0.68"
+    "g_flRimLightScale" "1.25"
+    "g_vRimLightColor" "[0.42 0.91 0.73 0.0]"
+}

@@ -1,0 +1,621 @@
+# Authoritative birth-innate overrides for playable Commanders (`npc_heroes_custom.txt`)
+# and generalized per-innate VFX themes (`src/vscripts/shared/innate_vfx_generated.ts`).
+#
+# Format:
+#   [assignments]
+#   <hero_npc> = "<innate_ability_name>"
+#
+#   [innate_vfx.<innate_ability_name>.default]
+#   [innate_vfx.<innate_ability_name>.hero.<hero_npc>]
+#
+# Constraints enforced by `scripts/tavern/kv_heroes.py` & `scripts/tavern/innate_vfx.py`:
+# - Every key in [assignments] must be a playable Commander `hero_npc` from `data/units/commanders.jsonl`.
+# - Every value must exist in the ability catalog (curated `ot_innate_*` in `kv_abilities.py`
+#   or a verified native ability such as `visage_lurker`).
+# - All 12 curated/olden `ot_innate_*` abilities are 100% O(1) 0 Hz event-driven with zero
+#   Forge-duplicate flat stats; their tuning values live in `data/balance/ability_units.toml`.
+# - All `[innate_vfx.*]` particle paths are strictly binary-validated against `pak01_dir.vpk`:
+#   0 null stubs, 0 missing children, 0 looping-in-one-shot leaks, 0 CP0 violations on `ambient`,
+#   0 unbound spatial CPs, 0 custom attachments, 0 `.vsnap` refs, 0 `has_model_lock`, 0 disk-override
+#   hijacks, 0 cross-hero borrowing, 0 cross-system/cross-innate duplicates, and strict node budgets.
+
+[assignments]
+# --- Retained non-native birth innate override (1) ---
+npc_dota_hero_puck = "visage_lurker"
+
+# --- I01: ot_innate_thaumaturgy_weave (交替施法) — 6 Commanders ---
+npc_dota_hero_rubick = "ot_innate_thaumaturgy_weave"
+npc_dota_hero_storm_spirit = "ot_innate_thaumaturgy_weave"
+npc_dota_hero_arc_warden = "ot_innate_thaumaturgy_weave"
+npc_dota_hero_dark_seer = "ot_innate_thaumaturgy_weave"
+npc_dota_hero_skywrath_mage = "ot_innate_thaumaturgy_weave"
+npc_dota_hero_leshrac = "ot_innate_thaumaturgy_weave"
+
+# --- I02: ot_innate_murmurwood_echo (连施刷新) — 3 Commanders ---
+npc_dota_hero_lion = "ot_innate_murmurwood_echo"
+npc_dota_hero_dark_willow = "ot_innate_murmurwood_echo"
+npc_dota_hero_winter_wyvern = "ot_innate_murmurwood_echo"
+
+# --- I03: ot_innate_soul_eater_rite (收魂追击) — 4 Commanders ---
+npc_dota_hero_necrolyte = "ot_innate_soul_eater_rite"
+npc_dota_hero_pudge = "ot_innate_soul_eater_rite"
+npc_dota_hero_undying = "ot_innate_soul_eater_rite"
+npc_dota_hero_muerta = "ot_innate_soul_eater_rite"
+
+# --- I04: ot_innate_overheat_detonation (过热爆裂) — 3 Commanders ---
+npc_dota_hero_shredder = "ot_innate_overheat_detonation"
+npc_dota_hero_razor = "ot_innate_overheat_detonation"
+npc_dota_hero_nyx_assassin = "ot_innate_overheat_detonation"
+
+# --- I05: ot_innate_battle_crescendo (连斩震击) — 7 Commanders ---
+npc_dota_hero_sven = "ot_innate_battle_crescendo"
+npc_dota_hero_juggernaut = "ot_innate_battle_crescendo"
+npc_dota_hero_ursa = "ot_innate_battle_crescendo"
+npc_dota_hero_life_stealer = "ot_innate_battle_crescendo"
+npc_dota_hero_marci = "ot_innate_battle_crescendo"
+npc_dota_hero_legion_commander = "ot_innate_battle_crescendo"
+npc_dota_hero_brewmaster = "ot_innate_battle_crescendo"
+
+# --- I06: ot_innate_iron_retaliation (承伤震击) — 6 Commanders ---
+npc_dota_hero_axe = "ot_innate_iron_retaliation"
+npc_dota_hero_centaur = "ot_innate_iron_retaliation"
+npc_dota_hero_mars = "ot_innate_iron_retaliation"
+npc_dota_hero_tidehunter = "ot_innate_iron_retaliation"
+npc_dota_hero_dragon_knight = "ot_innate_iron_retaliation"
+npc_dota_hero_primal_beast = "ot_innate_iron_retaliation"
+
+# --- I07: ot_innate_spellblade_surge (魔刃溅射) — 6 Commanders ---
+npc_dota_hero_void_spirit = "ot_innate_spellblade_surge"
+npc_dota_hero_kunkka = "ot_innate_spellblade_surge"
+npc_dota_hero_slardar = "ot_innate_spellblade_surge"
+npc_dota_hero_tiny = "ot_innate_spellblade_surge"
+npc_dota_hero_elder_titan = "ot_innate_spellblade_surge"
+npc_dota_hero_morphling = "ot_innate_spellblade_surge"
+
+# --- I08: ot_innate_ricochet_barrage (弹射齐射) — 6 Commanders ---
+npc_dota_hero_drow_ranger = "ot_innate_ricochet_barrage"
+npc_dota_hero_luna = "ot_innate_ricochet_barrage"
+npc_dota_hero_windrunner = "ot_innate_ricochet_barrage"
+npc_dota_hero_hoodwink = "ot_innate_ricochet_barrage"
+npc_dota_hero_templar_assassin = "ot_innate_ricochet_barrage"
+npc_dota_hero_weaver = "ot_innate_ricochet_barrage"
+
+# --- I09: ot_innate_pack_resonance (群攻破甲) — 6 Commanders ---
+npc_dota_hero_lycan = "ot_innate_pack_resonance"
+npc_dota_hero_beastmaster = "ot_innate_pack_resonance"
+npc_dota_hero_terrorblade = "ot_innate_pack_resonance"
+npc_dota_hero_naga_siren = "ot_innate_pack_resonance"
+npc_dota_hero_furion = "ot_innate_pack_resonance"
+npc_dota_hero_meepo = "ot_innate_pack_resonance"
+
+# --- I10: ot_innate_execution_mark (残血处决) — 4 Commanders ---
+npc_dota_hero_slark = "ot_innate_execution_mark"
+npc_dota_hero_faceless_void = "ot_innate_execution_mark"
+npc_dota_hero_pangolier = "ot_innate_execution_mark"
+npc_dota_hero_bounty_hunter = "ot_innate_execution_mark"
+
+# --- I11: ot_innate_vanguard_disruption (破阵内爆) — 3 Commanders ---
+npc_dota_hero_abyssal_underlord = "ot_innate_vanguard_disruption"
+npc_dota_hero_rattletrap = "ot_innate_vanguard_disruption"
+npc_dota_hero_magnataur = "ot_innate_vanguard_disruption"
+
+# --- I12: ot_innate_solar_pulse (圣光脉冲) — 4 Commanders ---
+npc_dota_hero_dawnbreaker = "ot_innate_solar_pulse"
+npc_dota_hero_wisp = "ot_innate_solar_pulse"
+npc_dota_hero_treant = "ot_innate_solar_pulse"
+npc_dota_hero_enchantress = "ot_innate_solar_pulse"
+
+
+# ===========================================================================
+# Generalized 2-tier (`default -> hero.<hero_npc>`) VFX themes
+# for all 12 curated & olden `ot_innate_*` abilities.
+#
+# Fields (all optional in overrides; "" or [] disables that layer):
+#   ambient                CP0-only LOOP particle for modifier `GetEffectName()`
+#   ground_loop            LOOP persistent world particle (e.g. I03 ground soul orb)
+#   ground_loop_cps        extra CPs bound to world pos on `ground_loop` (1..63)
+#   burst                  1SHOT particle on target/carrier (`ABSORIGIN_FOLLOW` CP0)
+#   burst_target_cps       extra CPs bound to target `attach_hitloc` (1..63)
+#   splash                 1SHOT world-origin AoE impact (`WORLDORIGIN` CP0 = pos)
+#   splash_pos_cps         extra CPs bound to `pos` on `splash` (1..63)
+#   splash_radius_cp       CP receiving `Vector(radius, radius, radius)` (0 disables)
+#   ally_burst             1SHOT secondary ally follow particle (e.g. I12 heal)
+#   ally_burst_target_cps  extra CPs bound to ally `attach_hitloc` (1..63)
+#   projectile             tracking projectile `EffectName` (or `"__hero_ranged__"`)
+#   sound                  combat sound event name
+#   soundfile              `.vsndevts` containing `sound` (precached lazily)
+#   texture                buff/debuff `GetTexture()` override ("" uses innate default)
+# ===========================================================================
+
+# ---------------------------------------------------------------------------
+# I01: `ot_innate_thaumaturgy_weave` (交替施法)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_thaumaturgy_weave.default]
+burst = "particles/econ/events/fall_2022/teleport/teleport_fall2022_end_rune_down.vpcf"
+burst_target_cps = [1]
+sound = "DOTA_Item.Arcane_Blink.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_octarine_core"
+
+[innate_vfx.ot_innate_thaumaturgy_weave.hero.npc_dota_hero_arc_warden]
+burst = "particles/econ/events/fall_2022/teleport/teleport_fall2022_end_rune_setup.vpcf"
+burst_target_cps = []
+sound = "Item.Phylactery.Target"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_kaya"
+
+[innate_vfx.ot_innate_thaumaturgy_weave.hero.npc_dota_hero_dark_seer]
+burst = "particles/econ/events/fall_2022/teleport/teleport_fall2022_end_rune_setup.vpcf"
+burst_target_cps = []
+sound = "Item.Phylactery.Target"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_kaya"
+
+[innate_vfx.ot_innate_thaumaturgy_weave.hero.npc_dota_hero_leshrac]
+burst = "particles/econ/events/fall_2022/teleport/teleport_fall2022_end_rune_setup.vpcf"
+burst_target_cps = []
+sound = "Item.Phylactery.Target"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_kaya"
+
+[innate_vfx.ot_innate_thaumaturgy_weave.hero.npc_dota_hero_skywrath_mage]
+burst = "particles/econ/events/fall_2022/level_up/hero_levelup_flash_hit_aegis_fall2022.vpcf"
+burst_target_cps = []
+sound = "Item.StarEmblem.Friendly"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_holy_locket"
+
+[innate_vfx.ot_innate_thaumaturgy_weave.hero.npc_dota_hero_storm_spirit]
+burst = "particles/econ/events/fall_2022/maelstrom/maelstrom_flash_fall2022.vpcf"
+burst_target_cps = []
+sound = "Item.Stormcrafter.Lightning"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_kaya"
+
+[innate_vfx.ot_innate_thaumaturgy_weave.hero.npc_dota_hero_rubick]
+burst = "particles/econ/items/rubick/rubick_arcana/rbck_arc_skywrath_mage_mystic_flare_beam.vpcf"
+burst_target_cps = []
+sound = "Hero_Rubick.FadeBolt.Cast"
+soundfile = "soundevents/game_sounds_heroes/game_sounds_rubick.vsndevts"
+texture = "rubick_arcane_supremacy"
+
+
+# ---------------------------------------------------------------------------
+# I02: `ot_innate_murmurwood_echo` (连施刷新)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_murmurwood_echo.default]
+burst = "particles/econ/events/fall_2022/forcestaff/forcestaff_bodyglow_fall2022.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/phase_boots/phase_boots_fall_2022_body_magic_v2.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.Refresher.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_refresher"
+
+[innate_vfx.ot_innate_murmurwood_echo.hero.npc_dota_hero_lion]
+burst = "particles/econ/events/fall_2022/shivas/shivas_guard_fall2022_active_i.vpcf"
+burst_target_cps = [1]
+splash = "particles/econ/events/new_bloom/firecracker_explode_fire.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.Dagon.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_dagon_5"
+
+[innate_vfx.ot_innate_murmurwood_echo.hero.npc_dota_hero_winter_wyvern]
+burst = "particles/econ/events/frostivus_2023/dashboard_treasure_ambient_small_fleks.vpcf"
+burst_target_cps = [3]
+splash = "particles/econ/events/frostivus/frostivus_snowman_cast.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.ShivasGuard.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_shivas_guard"
+
+
+# ---------------------------------------------------------------------------
+# I03: `ot_innate_soul_eater_rite` (收魂追击) — 1-node seasonal ground loops (DEC-2A)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_soul_eater_rite.default]
+ground_loop = "particles/econ/events/diretide_2020/emblem/fall20_emblem_v1_effect_ring_sparks.vpcf"
+ground_loop_cps = []
+burst = "particles/econ/events/fall_2022/attack/attack_modifier_fall2022_launch_flek.vpcf"
+burst_target_cps = []
+projectile = "particles/econ/events/spring_2021/attack_modifier_spring_2021_ribbon.vpcf"
+sound = "DOTA_Item.SpiritVessel.Target.Enemy"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+
+[innate_vfx.ot_innate_soul_eater_rite.hero.npc_dota_hero_pudge]
+ground_loop = "particles/econ/events/fall_2022/player/fall_2022_emblem_effect_player_ground_crack.vpcf"
+ground_loop_cps = []
+burst = "particles/econ/events/fall_2022/attack2/attack2_modifier_fall2022_launch_flash.vpcf"
+burst_target_cps = []
+projectile = "particles/econ/events/diretide_2020/attack_modifier/attack_modifier_fall20_point.vpcf"
+
+[innate_vfx.ot_innate_soul_eater_rite.hero.npc_dota_hero_muerta]
+ground_loop = "particles/econ/events/fall_2022/player/fall_2022_emblem_effect_player_ground_darken.vpcf"
+ground_loop_cps = []
+burst = "particles/econ/events/frostivus_2023/dashboard_treasure_ambient_fleks.vpcf"
+burst_target_cps = [3]
+projectile = "particles/econ/events/diretide_2020/attack_modifier/attack_modifier_v3_fall20.vpcf"
+
+
+# ---------------------------------------------------------------------------
+# I04: `ot_innate_overheat_detonation` (过热爆裂)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_overheat_detonation.default]
+burst = "particles/econ/events/fall_2022/level_up/fall_2022_hero_levelup_crystals.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/attack2/attack2_modifier_fall2022_launch_lava_splash.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.Overwhelming_Blink.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+
+[innate_vfx.ot_innate_overheat_detonation.hero.npc_dota_hero_razor]
+burst = "particles/econ/events/fall_2022/maelstrom/maelstrom_impact_sparks_fall2022.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/level_up/hero_levelup_ash_close_fall2022.vpcf"
+splash_pos_cps = []
+sound = "Item.Maelstrom.Chain_Lightning"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+
+[innate_vfx.ot_innate_overheat_detonation.hero.npc_dota_hero_nyx_assassin]
+burst = "particles/econ/events/fall_2021/blink_dagger_fall_2021_ground_end_swirl.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/phase_boots/phase_boots_fall_2022_v2_body_energy.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.EtherealBlade.Target"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+
+
+# ---------------------------------------------------------------------------
+# I05: `ot_innate_battle_crescendo` (连斩震击)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_battle_crescendo.default]
+burst = "particles/econ/events/fall_2022/blink/blink_dagger_flash_fall2022.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/blink/blink_dagger_flash_shockwave_fall2022.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.SkullBasher"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_bfury"
+
+[innate_vfx.ot_innate_battle_crescendo.hero.npc_dota_hero_brewmaster]
+burst = "particles/econ/events/fall_2022/cyclone/cyclone_initial_swirl_b_fall2022.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/spring_2021/cyclone_spring2021_initial.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.MKB.Minibash"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_echo_sabre"
+
+[innate_vfx.ot_innate_battle_crescendo.hero.npc_dota_hero_juggernaut]
+burst = "particles/econ/events/fall_2022/cyclone/cyclone_initial_swirl_b_fall2022.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/spring_2021/cyclone_spring2021_initial.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.MKB.Minibash"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_echo_sabre"
+
+[innate_vfx.ot_innate_battle_crescendo.hero.npc_dota_hero_ursa]
+burst = "particles/econ/events/fall_2022/attack2/attack2_modifier_fall2022_launch_sparks.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/phase_boots/phase_boots_fall_2022_lava.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.AbyssalBlade.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_basher"
+
+[innate_vfx.ot_innate_battle_crescendo.hero.npc_dota_hero_life_stealer]
+burst = "particles/econ/events/battlecup/battle_cup_fall_destroy_flash.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/battlecup/battle_cup_fall_destroy_ring.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.AbyssalBlade.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_abyssal_blade"
+
+
+# ---------------------------------------------------------------------------
+# I06: `ot_innate_iron_retaliation` (承伤震击)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_iron_retaliation.default]
+burst = "particles/econ/events/new_bloom/firecracker_explode_ground_burst.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/deny/deny_fall2022_burst_water.vpcf"
+splash_pos_cps = [9]
+sound = "Item.CrimsonGuard.Cast"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_blade_mail"
+
+[innate_vfx.ot_innate_iron_retaliation.hero.npc_dota_hero_primal_beast]
+burst = "particles/econ/events/fall_2022/deny/deny_fall2022_ground_model_burst.vpcf"
+burst_target_cps = [9]
+splash = "particles/econ/events/fall_2022/deny/deny_fall2022_ground_model_burst_2.vpcf"
+splash_pos_cps = [9]
+sound = "DOTA_Item.MeteorHammer.Impact"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_vanguard"
+
+[innate_vfx.ot_innate_iron_retaliation.hero.npc_dota_hero_dragon_knight]
+burst = "particles/econ/events/new_bloom/dragon_cast_embers.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/teleport/teleport_endcap_fall2022_lava_splash.vpcf"
+splash_pos_cps = []
+sound = "Item.CrimsonGuard.Cast"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_crimson_guard"
+
+[innate_vfx.ot_innate_iron_retaliation.hero.npc_dota_hero_mars]
+burst = "particles/econ/events/new_bloom/dragon_cast_embers.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/teleport/teleport_endcap_fall2022_lava_splash.vpcf"
+splash_pos_cps = []
+sound = "Item.CrimsonGuard.Cast"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_crimson_guard"
+
+[innate_vfx.ot_innate_iron_retaliation.hero.npc_dota_hero_tidehunter]
+burst = "particles/econ/events/ti7/blink_dagger_start_ti7_splash.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/ti7/blink_dagger_end_ti7_splash.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.ShivasGuard.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_shivas_guard"
+
+
+# ---------------------------------------------------------------------------
+# I07: `ot_innate_spellblade_surge` (魔刃溅射) — migrated from `[spellblade_surge_vfx.*]`
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_spellblade_surge.default]
+ambient = "particles/econ/events/fall_2022/radiance/radiance_owner_ash_close_fall2022.vpcf"
+burst = "particles/econ/events/frostivus/frostivus_fireworks_launch.vpcf"
+burst_target_cps = [3]
+splash = "particles/econ/events/fall_2022/level_up/hero_levelup_flash_hit_rings_fall2022.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+sound = "DOTA_Item.DiffusalBlade.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_witch_blade"
+
+[innate_vfx.ot_innate_spellblade_surge.hero.npc_dota_hero_void_spirit]
+ambient = "particles/econ/events/frostivus/frostivus_tree_ability.vpcf"
+burst = "particles/econ/events/fall_2022/level_up/hero_levelup_flash_hit_magic_fall2022.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/teleport/teleport_endcap_fall2022_pulse.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+sound = "Hero_VoidSpirit.AstralStep.MarkExplosionAOE"
+soundfile = "soundevents/game_sounds_heroes/game_sounds_void_spirit.vsndevts"
+texture = "void_spirit_astral_step"
+
+[innate_vfx.ot_innate_spellblade_surge.hero.npc_dota_hero_slardar]
+ambient = "particles/econ/events/fall_2022/forcestaff/forcestaff_bubbles_base_fall2022.vpcf"
+burst = "particles/units/heroes/hero_slardar/slardar_crush_entity_plume.vpcf"
+burst_target_cps = []
+splash = "particles/econ/items/slardar/slardar_takoyaki/slardar_crush_tako_ground.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 1
+sound = "Hero_Slardar.Slithereen_Crush"
+soundfile = "soundevents/game_sounds_heroes/game_sounds_slardar.vsndevts"
+texture = "slardar_slithereen_crush"
+
+[innate_vfx.ot_innate_spellblade_surge.hero.npc_dota_hero_kunkka]
+ambient = "particles/econ/events/fall_2022/cyclone/cyclone_ribbon_fall2022.vpcf"
+burst = "particles/units/heroes/hero_kunkka/kunkka_boat_splash_end.vpcf"
+burst_target_cps = [3]
+splash = "particles/econ/events/ti7/blink_dagger_ti7_puddle.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+sound = "Hero_Kunkka.TidalWave.Target"
+soundfile = "soundevents/game_sounds_heroes/game_sounds_kunkka.vsndevts"
+texture = "kunkka_tidebringer"
+
+[innate_vfx.ot_innate_spellblade_surge.hero.npc_dota_hero_morphling]
+ambient = "particles/econ/events/ti7/bottle_ti7_caustic.vpcf"
+burst = "particles/econ/items/morphling/morphling_crown_of_tears/morphling_crown_waveform_dmg_water.vpcf"
+burst_target_cps = [3]
+splash = "particles/econ/events/ti7/blink_dagger_start_ti7_lvl2_sparkles.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+sound = "Hero_Morphling.AdaptiveStrikeAgi.Cast"
+soundfile = "soundevents/game_sounds_heroes/game_sounds_morphling.vsndevts"
+texture = "morphling_waveform"
+
+[innate_vfx.ot_innate_spellblade_surge.hero.npc_dota_hero_tiny]
+ambient = "particles/econ/events/fall_2022/forcestaff/forcestaff_ground_crack_fall2022.vpcf"
+burst = "particles/units/heroes/hero_tiny/tiny_craggy_hit.vpcf"
+burst_target_cps = [1]
+splash = "particles/econ/events/fall_2021/force_staff_fall_2021_debris.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+sound = "Hero_Tiny.CraggyExterior.Stun"
+soundfile = "soundevents/game_sounds_heroes/game_sounds_tiny.vsndevts"
+texture = "tiny_grow"
+
+[innate_vfx.ot_innate_spellblade_surge.hero.npc_dota_hero_elder_titan]
+ambient = "particles/econ/events/diretide_2020/emblem/fall20_emblem_effect_rope.vpcf"
+burst = "particles/econ/items/elder_titan/elder_titan_ti7/elder_titan_echo_stomp_cast_arc_rope_ti7.vpcf"
+burst_target_cps = [6]
+splash = "particles/units/heroes/hero_elder_titan/elder_dust_hit.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+sound = "Hero_ElderTitan.EchoStomp.ti7_layer"
+soundfile = "soundevents/game_sounds_heroes/game_sounds_elder_titan.vsndevts"
+texture = "elder_titan_natural_order"
+
+
+# ---------------------------------------------------------------------------
+# I08: `ot_innate_ricochet_barrage` (弹射齐射)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_ricochet_barrage.default]
+projectile = "particles/econ/events/fall_2021/attack_modifier_fall_2021_ribbon.vpcf"
+sound = "DOTA_Item.Swift_Blink.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_hurricane_pike"
+
+[innate_vfx.ot_innate_ricochet_barrage.hero.npc_dota_hero_drow_ranger]
+projectile = "__hero_ranged__"
+
+[innate_vfx.ot_innate_ricochet_barrage.hero.npc_dota_hero_luna]
+projectile = "__hero_ranged__"
+
+[innate_vfx.ot_innate_ricochet_barrage.hero.npc_dota_hero_windrunner]
+projectile = "__hero_ranged__"
+
+[innate_vfx.ot_innate_ricochet_barrage.hero.npc_dota_hero_hoodwink]
+projectile = "__hero_ranged__"
+
+[innate_vfx.ot_innate_ricochet_barrage.hero.npc_dota_hero_templar_assassin]
+projectile = "__hero_ranged__"
+
+[innate_vfx.ot_innate_ricochet_barrage.hero.npc_dota_hero_weaver]
+projectile = "__hero_ranged__"
+
+
+# ---------------------------------------------------------------------------
+# I09: `ot_innate_pack_resonance` (群攻破甲)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_pack_resonance.default]
+burst = "particles/econ/events/diretide_2020/emblem/fall20_emblem_effect_candle.vpcf"
+burst_target_cps = [3]
+splash = "particles/econ/events/fall_2022/blink/blink_dagger_fall_2022_flash_shockwave.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.SilverEdge.Target"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_desolator"
+
+[innate_vfx.ot_innate_pack_resonance.hero.npc_dota_hero_furion]
+burst = "particles/econ/events/new_bloom/new_bloom_tree_cast_burst.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/spring_2021/blink_dagger_spring_2021_ground_end.vpcf"
+splash_pos_cps = []
+sound = "Item.Gleipnir.Cast"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_assault"
+
+[innate_vfx.ot_innate_pack_resonance.hero.npc_dota_hero_terrorblade]
+burst = "particles/econ/events/new_bloom/firecracker_explode_embers.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/diretide_2020/emblem/fall20_emblem_v1_effect_candle.vpcf"
+splash_pos_cps = [3]
+sound = "DOTA_Item.Bloodthorn.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_desolator"
+
+[innate_vfx.ot_innate_pack_resonance.hero.npc_dota_hero_naga_siren]
+burst = "particles/econ/events/fall_2022/cyclone/cyclone_bottom_cyl_mesh_fall2022.vpcf"
+burst_target_cps = [1]
+splash = "particles/econ/events/ti7/blink_dagger_end_ti7_glow_inner.vpcf"
+splash_pos_cps = []
+sound = "Item.Disperser.Cast"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_harpoon"
+
+[innate_vfx.ot_innate_pack_resonance.hero.npc_dota_hero_meepo]
+burst = "particles/econ/events/fall_2022/blink/blink_dagger_end_flash_fall2022.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2021/blink_dagger_fall_2021_ground_end.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.Nullifier.Target"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_desolator"
+
+
+# ---------------------------------------------------------------------------
+# I10: `ot_innate_execution_mark` (残血处决)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_execution_mark.default]
+ambient = "particles/econ/events/fall_2022/agh/agh_aura_fall2022_crystal.vpcf"
+burst = "particles/econ/events/fall_2022/blink/blink_dagger_end_flash_quick_fall2022.vpcf"
+burst_target_cps = []
+sound = "DOTA_Item.Bloodthorn.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_bloodthorn"
+
+[innate_vfx.ot_innate_execution_mark.hero.npc_dota_hero_faceless_void]
+ambient = "particles/econ/events/fall_2022/forcestaff/forcestaff_ground_darken_fall2022.vpcf"
+burst = "particles/econ/events/fall_2021/blink_dagger_fall_2021_end_glow_inner.vpcf"
+burst_target_cps = []
+sound = "DOTA_Item.Nullifier.Target"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_nullifier"
+
+[innate_vfx.ot_innate_execution_mark.hero.npc_dota_hero_bounty_hunter]
+ambient = "particles/econ/events/battlecup/battlecup_fall_ambient_glow.vpcf"
+burst = "particles/econ/events/fall_2022/blink/blink_dagger_fall_2022_flash_quick.vpcf"
+burst_target_cps = []
+sound = "DOTA_Item.SilverEdge.Target"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "bounty_hunter_track"
+
+
+# ---------------------------------------------------------------------------
+# I11: `ot_innate_vanguard_disruption` (破阵内爆)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_vanguard_disruption.default]
+burst = "particles/econ/events/fall_2021/blink_dagger_fall_2021_ground_end_shadow.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/teleport/teleport_endcap_fall2022_flash_core.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.MeteorHammer.Impact"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_veil_of_discord"
+
+[innate_vfx.ot_innate_vanguard_disruption.hero.npc_dota_hero_rattletrap]
+burst = "particles/econ/events/fall_2022/phase_boots/phase_boots_fall_2022_rope.vpcf"
+burst_target_cps = [3]
+splash = "particles/econ/events/fall_2022/phase_boots/phase_boots_fall_2022_rope_short.vpcf"
+splash_pos_cps = [3]
+sound = "Item.Stormcrafter.Lightning"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_mage_slayer"
+
+[innate_vfx.ot_innate_vanguard_disruption.hero.npc_dota_hero_magnataur]
+burst = "particles/econ/events/new_bloom/firecracker_explode_sparks.vpcf"
+burst_target_cps = []
+splash = "particles/econ/events/fall_2022/teleport/teleport_endcap_fall2022_splats.vpcf"
+splash_pos_cps = []
+sound = "DOTA_Item.Overwhelming_Blink.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+texture = "item_eternal_shroud"
+
+
+# ---------------------------------------------------------------------------
+# I12: `ot_innate_solar_pulse` (圣光脉冲)
+# ---------------------------------------------------------------------------
+[innate_vfx.ot_innate_solar_pulse.default]
+splash = "particles/econ/events/fall_2022/mekanism/mekanism_ground_dark_fall2022.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+ally_burst = "particles/econ/events/fall_2022/mekanism/mekanism_glow_fall2022.vpcf"
+ally_burst_target_cps = []
+sound = "DOTA_Item.Mekansm.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+
+[innate_vfx.ot_innate_solar_pulse.hero.npc_dota_hero_dawnbreaker]
+splash = "particles/units/heroes/hero_dawnbreaker/dawnbreaker_solar_guardian_damage.vpcf"
+splash_pos_cps = [1, 3]
+splash_radius_cp = 2
+ally_burst = "particles/econ/events/fall_2022/mekanism/mekanism_energy_fall2022.vpcf"
+ally_burst_target_cps = []
+sound = "Hero_Dawnbreaker.Solar_Guardian.Impact"
+soundfile = "soundevents/game_sounds_heroes/game_sounds_dawnbreaker.vsndevts"
+
+[innate_vfx.ot_innate_solar_pulse.hero.npc_dota_hero_enchantress]
+splash = "particles/econ/events/fall_2022/mekanism/mekanism_ring_fall2022.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+ally_burst = "particles/econ/events/new_bloom/new_bloom_tree_cast_sparkle.vpcf"
+ally_burst_target_cps = []
+sound = "Item.GuardianGreaves.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"
+
+[innate_vfx.ot_innate_solar_pulse.hero.npc_dota_hero_treant]
+splash = "particles/econ/events/fall_2022/mekanism/mekanism_ring_fall2022.vpcf"
+splash_pos_cps = []
+splash_radius_cp = 0
+ally_burst = "particles/econ/events/new_bloom/new_bloom_tree_cast_sparkle.vpcf"
+ally_burst_target_cps = []
+sound = "Item.GuardianGreaves.Activate"
+soundfile = "soundevents/game_sounds_items.vsndevts"

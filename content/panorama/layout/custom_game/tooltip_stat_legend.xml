@@ -1,0 +1,262 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/dotastyles.vcss_c" />
+        <include src="file://{resources}/styles/custom_game/ot_fontsizes_generated.css" />
+        <include src="file://{resources}/styles/custom_game/ot_tokens.css" />
+        <include src="file://{resources}/styles/custom_game/tooltip_stat_legend.css" />
+    </styles>
+
+    <Panel class="OtLegendTooltipRoot" hittest="false">
+        <Panel class="OtLegendTitleRow">
+            <Image class="OtLegendTitleIcon" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/status_icons/information_psd.vtex" />
+            <Label class="OtLegendTitleLbl" text="玩法与图例" />
+            <Label class="OtLegendTitleSub" text="锻体 [N] · 技能集市 [F7]" />
+        </Panel>
+
+        <!-- 2x2 Quick Guide Plaques (Elden Ring Left-Spine Xuan-Obsidian Architecture) -->
+        <Panel class="OtLegendGuideGrid">
+            <Panel class="OtLegendGuideRow">
+                <Panel class="OtLegendGuideCard CardTier">
+                    <Label class="OtLegendGuideHdr" text="首领遗物" />
+                    <Label class="OtLegendGuideDesc" text="可在技能集市底栏装配最多 3 件首领遗物，作为独立被动生效，不占用装备格。" />
+                </Panel>
+                <Panel class="OtLegendGuideCard CardCombat CardRight">
+                    <Label class="OtLegendGuideHdr" text="主帅属性" />
+                    <Label class="OtLegendGuideDesc" text="锻体提升属性与等级。投入属性分别转化为技强和器威，技能与物品伤害不重复乘算。" />
+                </Panel>
+            </Panel>
+            <Panel class="OtLegendGuideRow">
+                <Panel class="OtLegendGuideCard CardArmory">
+                    <Label class="OtLegendGuideHdr" text="主帅装备" />
+                    <Label class="OtLegendGuideDesc" text="商店购入装备直接入栏，背包装备全额生效，特备槽可放中立物品与远行鞋 II。" />
+                </Panel>
+                <Panel class="OtLegendGuideCard CardCombo CardRight">
+                    <Label class="OtLegendGuideHdr" text="主帅技能" />
+                    <Label class="OtLegendGuideDesc" text="战后可选技能或跳过，额外槽随主帅自动升级，先天技能固定无需加点。集市仅售当前技能改造。" />
+                </Panel>
+            </Panel>
+        </Panel>
+
+        <Panel class="OtLegendTierScaleRow">
+            <Label class="OtLegendTierScaleCap" text="酒馆阶位" />
+            <Panel class="OtLegendTierSwatches">
+                <Label class="OtLegendTierChip T1" text="1阶" />
+                <Label class="OtLegendTierChip T2" text="2阶" />
+                <Label class="OtLegendTierChip T3" text="3阶" />
+                <Label class="OtLegendTierChip T4" text="4阶" />
+                <Label class="OtLegendTierChip T5" text="5阶" />
+                <Label class="OtLegendTierChip T6" text="6阶" />
+            </Panel>
+        </Panel>
+
+        <Panel class="OtLegendCols">
+            <!-- Column 1: 主属性与通用 -->
+            <Panel class="OtLegendCol">
+                <Label class="OtLegendColHdr" text="主属性与通用" />
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCarnelian" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/strength_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="力 · 力量" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintNephrite" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/agility_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="敏 · 敏捷" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintSapphire" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/intelligence_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="智 · 智力" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAntiqueBrass" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/unique_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="全 · 全才 / 全属性" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAntiqueBrass" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/fist_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="近战英雄" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCeladon" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/multi_arrow_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="远程英雄" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAntiqueBrass" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/summons_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="召唤物" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCopper" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/dawnbreaker_hammer_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="锻体令" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintBurnishedGold" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/xp_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="主帅经验" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintSapphire" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/moon_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="夜视 · 夜间视野" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAmethyst" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/chrono_cube_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="暂存 · 延迟伤害 / 待扣" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintSapphire" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/illusion_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="镜像 · 幻影分身" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAntiqueBrass" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/creep_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="敌兵 · 兵种修正" />
+                </Panel>
+            </Panel>
+
+            <!-- Column 2: 进攻与施法 -->
+            <Panel class="OtLegendCol">
+                <Label class="OtLegendColHdr" text="进攻与施法" />
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCopper" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/damage_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="攻击力与伤害" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAmberGold" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/speed_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="攻速 · 攻击速度" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCeladon" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/events/crownfall/tokens/bow_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="攻击距离" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintSapphire" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/nuke_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="技强 · 技能增强" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAmberGold" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/execute_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="器威 · 物品威力" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCarnelian" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/phantom_ass_dagger_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="暴击率与暴击伤害" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCarnelian" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/armor_broken_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="破甲 · 降低护甲" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCopper" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/ricochet_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="分裂与弹射" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAmberGold" scaling="stretch-to-fit-preserve-aspect" src="file://{images}/custom_game/atelier_3a/cast_point.png" />
+                    <Label class="OtLegendItemLbl" text="施法前摇" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCeladon" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/range_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="施法距离" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintSapphire" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/area_of_effect_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="作用范围" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCeladon" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/empower_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="增益时长" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAmethyst" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/debuff_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="减益时长" />
+                </Panel>
+            </Panel>
+
+            <!-- Column 3: 防御与续航 -->
+            <Panel class="OtLegendCol OtLegendColLast">
+                <Label class="OtLegendColHdr" text="防御与续航" />
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintNephrite" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/full_heart_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="生命 · 最大生命" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintNephrite" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/healing_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="续航 · 恢复 / 吸血" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintMoonSilver" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/armor_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="护甲" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintSapphire" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/silencer_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="魔抗 · 魔法抗性" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAmethyst" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/broken_chain_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="状抗 · 状态抗性" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintSeafoamJade" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/spectre_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="闪避 · 闪避率" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAegisIce" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/barrier_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="护盾与减伤" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCeladon" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/movement_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="移速 · 移动速度" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAegisIce" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/cooldown_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="冷却 · 冷却缩减" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintLapis" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/mana_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="法力与消耗" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintLapis" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/rune_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="法力恢复" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAegisIce" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/slow_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="减速 · 移动减速" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintAmethyst" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/no_vision_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="落空 · 致盲失手" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCarnelian" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/healing_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="减疗 · 治疗削减 (-)" />
+                </Panel>
+                <Panel class="OtLegendItem">
+                    <Image class="OtStatImg16 OtTintCarnelian" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/skull_png.vtex" />
+                    <Label class="OtLegendItemLbl" text="易伤 · 伤害加深 / 威压" />
+                </Panel>
+            </Panel>
+        </Panel>
+
+        <Panel class="OtLegendFooterStrip">
+            <Label class="OtLegendFootCap" text="伤害类型" />
+            <Panel class="OtLegendFootChip">
+                <Image class="OtStatImg16 OtTintDmgPhys" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/status_icons/damagetype_physical_png.vtex" />
+                <Label class="OtLegendFootTxt OtLegendFootPhys" text="物理" />
+            </Panel>
+            <Label class="OtLegendFootDot" text="·" />
+            <Panel class="OtLegendFootChip">
+                <Image class="OtStatImg16 OtTintDmgMag" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/status_icons/damagetype_magical_png.vtex" />
+                <Label class="OtLegendFootTxt OtLegendFootMag" text="魔法" />
+            </Panel>
+            <Label class="OtLegendFootDot" text="·" />
+            <Panel class="OtLegendFootChip">
+                <Image class="OtStatImg16 OtTintDmgPure" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/status_icons/damagetype_pure_png.vtex" />
+                <Label class="OtLegendFootTxt OtLegendFootPure" text="纯粹" />
+            </Panel>
+            <Label class="OtLegendFootPipe" text="|" />
+            <Label class="OtLegendFootCap" text="资源" />
+            <Panel class="OtLegendFootChip">
+                <Image class="OtStatImg16 OtTintNativeGold" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/reborn/gold_small_psd.vtex" />
+                <Label class="OtLegendFootTxt OtLegendFootGold" text="金币" />
+            </Panel>
+            <Label class="OtLegendFootDot" text="·" />
+            <Panel class="OtLegendFootChip">
+                <Image class="OtStatImg16 OtTintSeafoamJade" scaling="stretch-to-fit-preserve-aspect" src="s2r://panorama/images/hud/facets/icons/chrono_cube_png.vtex" />
+                <Label class="OtLegendFootTxt OtLegendFootScore" text="积分" />
+            </Panel>
+        </Panel>
+    </Panel>
+</root>
