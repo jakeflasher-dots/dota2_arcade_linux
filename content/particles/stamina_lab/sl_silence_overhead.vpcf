@@ -1,0 +1,39 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+	_class = "CParticleSystemDefinition"
+	m_nBehaviorVersion = 12
+	m_nMaxParticles = 1
+	m_bShouldSort = false
+	m_flConstantRadius = 30.0
+	m_flConstantLifespan = 0.05
+	m_ConstantColor = [ 225, 85, 235, 245 ]
+	m_BoundingBoxMin = [ -128.0, -128.0, -128.0 ]
+	m_BoundingBoxMax = [ 128.0, 128.0, 128.0 ]
+	m_Emitters =
+	[
+		{
+			_class = "C_OP_InstantaneousEmitter"
+			m_nParticlesToEmit = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.0 }
+		},
+	]
+	m_Initializers =
+	[
+		{ _class = "C_INIT_CreateWithinSphereTransform" },
+	]
+	m_Operators =
+	[
+		{ _class = "C_OP_SetToCP" m_vecOffset = [ 0.0, 0.0, 38.0 ] m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_OFF" },
+		{ _class = "C_OP_Spin" m_nSpinRateDegrees = -75 },
+		{ _class = "C_OP_Decay" m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" },
+	]
+	m_Renderers =
+	[
+		{
+			_class = "C_OP_RenderSprites"
+			VisibilityInputs = { m_flCameraBias = 14.0 }
+			m_flOverbrightFactor = 2.2
+			m_vecTexturesInput = [ { m_hTexture = resource:"materials/stamina_lab/sl_tex_cc_ring.vtex" } ]
+			m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ADD"
+		},
+	]
+}

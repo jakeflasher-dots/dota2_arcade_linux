@@ -1,0 +1,860 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/dotastyles.vcss_c"/>
+        <include src="file://{resources}/styles/custom_game/sl_fontsizes_generated.css"/>
+        <include src="file://{resources}/styles/custom_game/hud_stamina_lab.css"/>
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/custom_game/hud_stamina_lab.js"/>
+    </scripts>
+    <Panel class="SlRoot SlWaiting" hittest="false">
+        <Panel class="SlSkyShade" hittest="false"/>
+        <Panel id="OtRoundPill" class="SlDuelBar" hittest="false">
+            <Panel id="SlCardCmd" class="SlFighter SlCommander" hittest="false" hittestchildren="false">
+                <Panel class="SlWash"/>
+                <Panel class="SlEdge"/>
+                <Panel class="SlVitals">
+                    <Panel class="SlFighterHeader">
+                        <Panel class="SlIdentity">
+                            <Panel class="SlPin"/>
+                            <Label id="SlCardCmdName" class="SlFighterName" hittest="false"/>
+                            <Label id="SlCardCmdForm" class="SlForm" hittest="false"/>
+                            <Label id="SlCardCmdDefTag" class="SlCalStats MonoNumbersFont Hidden" hittest="false"/>
+                        </Panel>
+                        <Label id="SlCardCmdHpText" class="SlHp MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlHealthTrack">
+                        <Panel id="SlCardCmdHpTrail" class="SlFill SlTrail"/>
+                        <Panel id="SlCardCmdHpFill" class="SlFill SlHealth"/>
+                    </Panel>
+                    <Panel id="SlCardCmdStamRow" class="SlPoise">
+                        <Panel class="SlPoiseMeta">
+                            <Panel class="SlMetaLeft">
+                                <Panel id="SlCardCmdRallyCue" class="SlRally Hidden">
+                                    <Panel class="SlRallyDot"/>
+                                </Panel>
+                                <Panel id="SlCardCmdExposedCue" class="SlBroken Hidden">
+                                    <Panel class="SlFracture"/>
+                                </Panel>
+                                <Label id="SlCardCmdStateLabel" class="SlState" hittest="false"/>
+                                <Label id="SlCardCmdCapacity" class="SlCapacity" hittest="false"/>
+                            </Panel>
+                            <Label id="SlCardCmdStamText" class="SlPoiseBalance MonoNumbersFont" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardCmdStamTrack" class="SlPoiseTrack">
+                            <Panel id="SlCardCmdStamTrail" class="SlFill SlTrail SlPoiseTrail"/>
+                            <Panel id="SlCardCmdStamFill" class="SlFill SlPoiseFill"/>
+                            <Panel id="SlCardCmdThreshold" class="SlThreshold"/>
+                        </Panel>
+                    </Panel>
+                    <Panel class="SlOdds">
+                        <Label id="SlCardCmdGuard" class="SlRate SlAmber" hittest="false"/>
+                        <Label id="SlCardCmdDeflect" class="SlRate SlPerfect SlJade" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlExposureBanner">
+                        <Label id="SlCardCmdVulnerability" class="SlVulnerability" hittest="false"/>
+                    </Panel>
+                    <Panel id="SlCardCmdStatusRow" class="SlStatuses">
+                        <Panel id="SlCardCmdMomPill" class="SlStatus SlMom Hidden">
+                            <Label id="SlCardCmdMomLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardCmdSlowPill" class="SlStatus SlSlow Hidden">
+                            <Label id="SlCardCmdSlowLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardCmdStunPill" class="SlStatus SlStun Hidden">
+                            <Label id="SlCardCmdStunLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardCmdSilencePill" class="SlStatus SlSilence Hidden">
+                            <Label id="SlCardCmdSilenceLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardCmdForcedPill" class="SlStatus SlForced Hidden">
+                            <Label id="SlCardCmdForcedLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                    </Panel>
+                </Panel>
+            </Panel>
+            <Panel class="SlCommand" hittest="false">
+                <Panel class="SlStageNav" hittest="false">
+                    <Button id="SlStageArena" class="SlStage" acceptsfocus="false" hittestchildren="false">
+                        <Label/><Panel class="SlStageMark"/>
+                    </Button>
+                    <Button id="SlStageFortress" class="SlStage SlStageMiddle" acceptsfocus="false" hittestchildren="false">
+                        <Label/><Panel class="SlStageMark"/>
+                    </Button>
+                    <Button id="SlStageLair" class="SlStage" acceptsfocus="false" hittestchildren="false">
+                        <Label/><Panel class="SlStageMark"/>
+                    </Button>
+                </Panel>
+                <Panel class="SlCommandHead SlArenaOnly" hittest="false" hittestchildren="false">
+                    <Panel class="SlCrest"/>
+                    <Label id="SlTitleLabel" class="SlTitle"/>
+                    <Panel class="SlEtch"/>
+                    <Label id="SlPresetBadgeLabel" class="SlPresetLabel"/>
+                    <Panel class="SlEtch"/>
+                    <Label id="SlPhaseLabel" class="SlPhaseLabel"/>
+                </Panel>
+                <Panel class="SlFieldHead SlFieldOnly SlLairOnly" hittest="false" hittestchildren="false">
+                    <Label id="SlFieldObjective" class="SlFieldObjective"/>
+                    <Panel class="SlEtch"/>
+                    <Label id="SlClockCaption" class="SlClockCaption"/>
+                    <Label id="SlFieldClock" class="SlFieldClock MonoNumbersFont"/>
+                    <Panel class="SlEtch"/>
+                    <Label id="SlFieldTally" class="SlFieldTally"/>
+                </Panel>
+                <Panel id="SlFortressHeader" class="SlFortressHead SlFortressOnly" hittest="false" hittestchildren="false">
+                    <Panel class="SlTwinHeartRow">
+                        <Panel id="SlOurHeartBox" class="SlHeartBox SlOurHeart">
+                            <Panel class="SlHeartMeta">
+                                <Label id="SlOurHeartTitle" class="SlHeartTitle"/>
+                                <Label id="SlOurHeartHp" class="SlHeartHp MonoNumbersFont"/>
+                            </Panel>
+                            <Panel class="SlHeartTrack">
+                                <Panel id="SlOurHeartFill" class="SlFill SlOurHeartFill"/>
+                            </Panel>
+                        </Panel>
+                        <Panel id="SlStreakBox" class="SlStreakBox">
+                            <Label id="SlStreakVal" class="SlStreakVal MonoNumbersFont"/>
+                            <Label id="SlStreakTier" class="SlStreakTier"/>
+                        </Panel>
+                        <Panel id="SlEnemyHeartBox" class="SlHeartBox SlEnemyHeart">
+                            <Panel class="SlHeartMeta">
+                                <Label id="SlEnemyHeartHp" class="SlHeartHp MonoNumbersFont"/>
+                                <Label id="SlEnemyHeartTitle" class="SlHeartTitle SlEnemyHeartTitle"/>
+                            </Panel>
+                            <Panel class="SlHeartTrack">
+                                <Panel id="SlEnemyHeartFill" class="SlFill SlEnemyHeartFill"/>
+                            </Panel>
+                        </Panel>
+                    </Panel>
+                    <Label id="SlFortressTally" class="SlFortressTally MonoNumbersFont"/>
+                </Panel>
+                <Panel id="SlTopBar" class="SlTopBar" hittest="false">
+                    <Button id="SlFortressDiffBtn" class="SlButton SlTopButton SlFortressQuick Hidden" acceptsfocus="false" hittestchildren="false">
+                        <Label hittest="false"/>
+                    </Button>
+                    <Button id="SlFortressPowerBtn" class="SlButton SlTopButton SlFortressQuick Hidden" acceptsfocus="false" hittestchildren="false">
+                        <Label hittest="false"/>
+                    </Button>
+                    <Button id="SlStartBtn" class="SlButton SlTopButton SlPrimary" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlStartBtnLabel" hittest="false"/>
+                    </Button>
+                    <Button id="SlReplayBtn" class="SlButton SlTopButton SlPrimary Hidden" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlReplayBtnLabel" hittest="false"/>
+                    </Button>
+                    <Button id="SlWalkBtn" class="SlButton SlTopButton SlArenaOnly" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlWalkBtnLabel" hittest="false"/>
+                    </Button>
+                    <Button id="SlResetBtn" class="SlButton SlTopButton Hidden" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlResetBtnLabel" hittest="false"/>
+                    </Button>
+                    <Button id="SlDrawerToggleBtn" class="SlButton SlTopButton" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlDrawerToggleLabel" hittest="false"/>
+                    </Button>
+                </Panel>
+                <Label id="SlFieldHint" class="SlFieldHint SlFieldOnly" hittest="false"/>
+                <Panel class="SlTotals SlArenaOnly" hittest="false" hittestchildren="false">
+                    <Label id="SlBreaksCmd" class="SlBreaks SlJade"/>
+                    <Panel class="SlEtch"/>
+                    <Label id="SlClashes" class="SlClashes"/>
+                    <Panel class="SlEtch"/>
+                    <Label id="SlBreaksEne" class="SlBreaks SlCinnabar"/>
+                </Panel>
+                <Panel class="SlGoldLine" hittest="false"/>
+            </Panel>
+            <Panel id="SlCardEne" class="SlFighter SlEnemy" hittest="false" hittestchildren="false">
+                <Panel class="SlWash"/>
+                <Panel class="SlEdge"/>
+                <Panel class="SlVitals">
+                    <Panel class="SlFighterHeader">
+                        <Panel class="SlIdentity">
+                            <Panel class="SlPin"/>
+                            <Label id="SlCardEneName" class="SlFighterName" hittest="false"/>
+                            <Label id="SlCardEneForm" class="SlForm" hittest="false"/>
+                            <Label id="SlCardEneDefTag" class="SlCalStats MonoNumbersFont Hidden" hittest="false"/>
+                        </Panel>
+                        <Label id="SlCardEneHpText" class="SlHp MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlHealthTrack">
+                        <Panel id="SlCardEneHpTrail" class="SlFill SlTrail"/>
+                        <Panel id="SlCardEneHpFill" class="SlFill SlHealth"/>
+                    </Panel>
+                    <Panel id="SlCardEneStamRow" class="SlPoise">
+                        <Panel class="SlPoiseMeta">
+                            <Panel class="SlMetaLeft">
+                                <Panel id="SlCardEneRallyCue" class="SlRally Hidden">
+                                    <Panel class="SlRallyDot"/>
+                                </Panel>
+                                <Panel id="SlCardEneExposedCue" class="SlBroken Hidden">
+                                    <Panel class="SlFracture"/>
+                                </Panel>
+                                <Label id="SlCardEneStateLabel" class="SlState" hittest="false"/>
+                                <Label id="SlCardEneCapacity" class="SlCapacity" hittest="false"/>
+                            </Panel>
+                            <Label id="SlCardEneStamText" class="SlPoiseBalance MonoNumbersFont" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardEneStamTrack" class="SlPoiseTrack">
+                            <Panel id="SlCardEneStamTrail" class="SlFill SlTrail SlPoiseTrail"/>
+                            <Panel id="SlCardEneStamFill" class="SlFill SlPoiseFill"/>
+                            <Panel id="SlCardEneThreshold" class="SlThreshold"/>
+                        </Panel>
+                    </Panel>
+                    <Panel class="SlOdds">
+                        <Label id="SlCardEneGuard" class="SlRate SlAmber" hittest="false"/>
+                        <Label id="SlCardEneDeflect" class="SlRate SlPerfect SlJade" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlExposureBanner">
+                        <Label id="SlCardEneVulnerability" class="SlVulnerability" hittest="false"/>
+                    </Panel>
+                    <Panel id="SlCardEneStatusRow" class="SlStatuses">
+                        <Panel id="SlCardEneMomPill" class="SlStatus SlMom Hidden">
+                            <Label id="SlCardEneMomLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardEneSlowPill" class="SlStatus SlSlow Hidden">
+                            <Label id="SlCardEneSlowLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardEneStunPill" class="SlStatus SlStun Hidden">
+                            <Label id="SlCardEneStunLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardEneSilencePill" class="SlStatus SlSilence Hidden">
+                            <Label id="SlCardEneSilenceLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                        <Panel id="SlCardEneForcedPill" class="SlStatus SlForced Hidden">
+                            <Label id="SlCardEneForcedLabel" class="SlStatusText" hittest="false"/>
+                        </Panel>
+                    </Panel>
+                </Panel>
+            </Panel>
+        </Panel>
+        <!-- Events never capture orders or occupy the duel itself. -->
+        <Panel id="SlCenterCallout" class="SlCallout Hidden" hittest="false" hittestchildren="false">
+            <Panel class="SlCalloutLeft"/>
+            <Label id="SlCenterCalloutLabel" class="SlCalloutText" hittest="false"/>
+            <Panel class="SlCalloutRight"/>
+        </Panel>
+        <Panel id="SlRejectionToast" class="SlRejectionToast Hidden" hittest="false" hittestchildren="false">
+            <Label id="SlRejectionLabel" class="SlRejectionText" hittest="false"/>
+        </Panel>
+        <Panel id="SlIntro" class="SlIntro Hidden" hittest="false" hittestchildren="false">
+            <Panel class="SlIntroWash"/>
+            <Panel class="SlIntroBody">
+                <Panel class="SlIntroTitleRow">
+                    <Panel class="SlIntroDivider"/>
+                    <Label id="SlIntroTitle" class="SlIntroTitle" hittest="false"/>
+                    <Panel class="SlIntroDivider"/>
+                </Panel>
+                <Label id="SlIntroLine" class="SlIntroLine" hittest="false"/>
+                <Label id="SlIntroHint" class="SlIntroHint" hittest="false"/>
+            </Panel>
+        </Panel>
+        <!-- Four static pages. Interactive area stays inside y=164..750 on a 1080 reference canvas. -->
+        <Panel id="SlDrawer" class="SlDrawer Hidden">
+            <Panel class="SlDrawerMast" hittest="false">
+                <Panel class="SlDrawerWash" hittest="false"/>
+                <Panel class="SlTabs" hittest="false">
+                    <Button id="SlTabMatchBtn" class="SlButton SlTab" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlTabMatchLabel" text="对战" hittest="false"/>
+                    </Button>
+                    <Button id="SlTabDefenseBtn" class="SlButton SlTab" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlTabDefenseLabel" text="防御" hittest="false"/>
+                    </Button>
+                    <Button id="SlTabDiagBtn" class="SlButton SlTab" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlTabDiagLabel" text="诊断" hittest="false"/>
+                    </Button>
+                    <Button id="SlTabReportBtn" class="SlButton SlTab" acceptsfocus="false" hittestchildren="false">
+                        <Label id="SlTabReportLabel" text="战报" hittest="false"/>
+                    </Button>
+                    <Button id="SlDrawerCloseBtn" class="SlButton SlCloseTab" acceptsfocus="false" hittestchildren="false">
+                        <Label text="收起" hittest="false"/>
+                    </Button>
+                </Panel>
+            </Panel>
+            <Panel id="SlSideStrip" class="SlSideStrip" hittest="false">
+                <Label id="SlSideHeading" class="SlMuted" hittest="false"/>
+                <Button id="SlSideCmdBtn" class="SlButton SlSideCmd" acceptsfocus="false" hittestchildren="false">
+                    <Label id="SlSideCmdLabel" hittest="false"/>
+                </Button>
+                <Button id="SlSideEneBtn" class="SlButton SlSideEne" acceptsfocus="false" hittestchildren="false">
+                    <Label id="SlSideEneLabel" hittest="false"/>
+                </Button>
+            </Panel>
+            <Panel class="SlBody" hittest="false">
+                <Panel id="SlPaneMatch" class="SlPage" hittest="false">
+                    <Panel class="SlSectionHead" hittest="false">
+                        <Label id="SlPresetTitle" class="SlHeading" hittest="false"/>
+                        <Label id="SlMatchResetTagPreset" class="SlScope SlResetTag" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlRow SlPresetRow" hittest="false">
+                        <Button id="SlPreset_duel" class="SlButton SlPreset" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlPresetName_duel" class="SlPresetName" hittest="false"/>
+                        </Button>
+                        <Button id="SlPreset_demo" class="SlButton SlPreset" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlPresetName_demo" class="SlPresetName" hittest="false"/>
+                        </Button>
+                        <Button id="SlPreset_full" class="SlButton SlPreset" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlPresetName_full" class="SlPresetName" hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlRow SlPresetRow" hittest="false">
+                        <Button id="SlPreset_clash" class="SlButton SlPreset" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlPresetName_clash" class="SlPresetName" hittest="false"/>
+                        </Button>
+                        <Button id="SlPreset_fast" class="SlButton SlPreset" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlPresetName_fast" class="SlPresetName" hittest="false"/>
+                        </Button>
+                        <Button id="SlPreset_calibration" class="SlButton SlPreset" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlPresetName_calibration" class="SlPresetName" hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Label id="SlPresetHint" class="SlNote SlPresetHint" hittest="false"/>
+                    <Panel class="SlCutLine" hittest="false"/>
+                    <Panel class="SlFormRow" hittest="false">
+                        <Label id="SlFormTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlFormMeleeBtn" class="SlButton SlFormBtn" acceptsfocus="false" hittestchildren="false">
+                            <Label text="近战" hittest="false"/>
+                        </Button>
+                        <Button id="SlFormRangedBtn" class="SlButton SlFormBtn" acceptsfocus="false" hittestchildren="false">
+                            <Label text="远程" hittest="false"/>
+                        </Button>
+                        <Label id="SlMatchResetTagForm" class="SlScope SlResetTag" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlCutLine" hittest="false"/>
+                    <Panel class="SlSectionHead" hittest="false">
+                        <Label id="SlCapHeading" class="SlHeading" hittest="false"/>
+                        <Label id="SlMatchResetTagCap" class="SlScope SlResetTag" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlStepperRow" hittest="false">
+                        <Label id="SlCapTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlCapM5" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlCapM1" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Label id="SlCapVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlCapP1" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlCapP5" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlRow SlSingle" hittest="false">
+                        <Button id="SlCmdPoolBtn" class="SlButton SlToggle" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlCmdPoolLabel" class="SlToggleTitle" hittest="false"/>
+                            <Label id="SlCmdPoolVal" class="SlToggleFlag" hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlCutLine" hittest="false"/>
+                    <Panel class="SlSectionHead" hittest="false">
+                        <Label class="SlHeading" text="攻击与生命" hittest="false"/>
+                        <Label class="SlScope SlAdjustable" text="交锋可调" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlStepperRow" hittest="false">
+                        <Label id="SlAsTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlAsM50" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlAsM10" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Label id="SlAsVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlAsP10" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlAsP50" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlRow SlQuickRow" hittest="false">
+                        <Button id="SlAsQ0" class="SlButton SlQuick" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlAsQ0Lbl" hittest="false"/>
+                        </Button>
+                        <Button id="SlAsQ1" class="SlButton SlQuick" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlAsQ1Lbl" hittest="false"/>
+                        </Button>
+                        <Button id="SlAsQ2" class="SlButton SlQuick" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlAsQ2Lbl" hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Label id="SlAsReadout" class="SlNote SlSpeedReadout" hittest="false"/>
+                    <Panel class="SlStepperRow" hittest="false">
+                        <Label id="SlDmgTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlDmgM50" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlDmgM10" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Label id="SlDmgVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlDmgP10" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlDmgP50" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlRow SlSingle" hittest="false">
+                        <Button id="SlInfHpBtn" class="SlButton SlToggle" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlInfHpLabel" class="SlToggleTitle" hittest="false"/>
+                            <Label id="SlInfHpVal" class="SlToggleFlag" hittest="false"/>
+                        </Button>
+                    </Panel>
+                </Panel>
+                <Panel id="SlPaneDefense" class="SlPage Hidden" hittest="false">
+                    <Panel class="SlSectionHead" hittest="false">
+                        <Label id="SlChanceSectionTitle" class="SlHeading" hittest="false"/>
+                        <Label id="SlChanceScope" class="SlScope SlAdjustable" text="交锋可调" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlStepperRow" hittest="false">
+                        <Label id="SlGuardTitle" class="SlFieldTitle SlAmber" hittest="false"/>
+                        <Button id="SlChGuardM5" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlChGuardM1" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Label id="SlChGuardVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlChGuardP1" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlChGuardP5" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlStepperRow" hittest="false">
+                        <Label id="SlDeflectTitle" class="SlFieldTitle SlJade" hittest="false"/>
+                        <Button id="SlChDeflectM5" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlChDeflectM1" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Label id="SlChDeflectVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlChDeflectP1" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlChDeflectP5" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlBudgetRow" hittest="false">
+                        <Label id="SlChanceBudgetLabel" class="SlNote" hittest="false"/>
+                        <Button id="SlResetBornBtn" class="SlButton SlBorn" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlGroup SlBroadcastOnly" hittest="false" hittestchildren="false">
+                        <Panel class="SlCutLine"/>
+                        <Panel class="SlSectionHead">
+                            <Label id="SlPassiveTitle" class="SlHeading"/>
+                        </Panel>
+                        <Label id="SlPassiveSummary" class="SlSummary"/>
+                        <Label id="SlGuardSummary" class="SlSummary SlAmber"/>
+                        <Label id="SlDeflectSummary" class="SlSummary SlJade"/>
+                    </Panel>
+                    <Panel class="SlGroup SlCalOnly" hittest="false">
+                        <Panel class="SlCutLine" hittest="false"/>
+                        <Panel class="SlSectionHead" hittest="false">
+                            <Label id="SlArmTitle" class="SlHeading" hittest="false"/>
+                            <Label id="SlArmScope" class="SlScope SlOnce" text="单次生效" hittest="false"/>
+                        </Panel>
+                        <Panel class="SlRow SlArmRow" hittest="false">
+                            <Button id="SlArmClearBtn" class="SlButton SlArm SlClear" acceptsfocus="false" hittestchildren="false">
+                                <Label hittest="false"/>
+                            </Button>
+                            <Button id="SlArmNormalBtn" class="SlButton SlArm SlNormal" acceptsfocus="false" hittestchildren="false">
+                                <Label hittest="false"/>
+                            </Button>
+                            <Button id="SlArmGuardBtn" class="SlButton SlArm SlGuard" acceptsfocus="false" hittestchildren="false">
+                                <Label hittest="false"/>
+                            </Button>
+                            <Button id="SlArmDeflectBtn" class="SlButton SlArm SlDeflect" acceptsfocus="false" hittestchildren="false">
+                                <Label hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Label id="SlArmHint" class="SlNote SlArmHint" hittest="false"/>
+                        <Panel class="SlRow SlSingle" hittest="false">
+                            <Button id="SlLockGuardBtn" class="SlButton SlToggle SlLockGuard" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlLockGuardLabel" class="SlToggleTitle" hittest="false"/>
+                                <Label id="SlLockGuardVal" class="SlToggleFlag" hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Panel class="SlCutLine" hittest="false"/>
+                        <Panel class="SlSectionHead" hittest="false">
+                            <Label id="SlCalStepTitle" class="SlHeading" hittest="false"/>
+                            <Label id="SlCalMode" class="SlScope SlDynamic" text="待命" hittest="false"/>
+                        </Panel>
+                        <Label id="SlCalStepHint" class="SlNote SlArmHint" hittest="false"/>
+                        <Panel class="SlRow" hittest="false">
+                            <Button id="SlSingleAttackBtn" class="SlButton SlAction SlSendAttack" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlSingleAttackLabel" hittest="false"/>
+                            </Button>
+                            <Button id="SlResumeAutoBtn" class="SlButton SlAction SlResume" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlResumeAutoLabel" hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Panel class="SlCutLine" hittest="false"/>
+                        <Panel class="SlSectionHead" hittest="false">
+                            <Label id="SlTacticHeading" class="SlHeading" hittest="false"/>
+                            <Label id="SlTacticState" class="SlScope SlDynamic" hittest="false"/>
+                        </Panel>
+                        <Panel class="SlRow SlTriplet" hittest="false">
+                            <Button id="SlTacInterruptBtn" class="SlButton SlProbe SlTacticStun" acceptsfocus="false" hittestchildren="false">
+                                <Label hittest="false"/>
+                            </Button>
+                            <Button id="SlTacSuppressBtn" class="SlButton SlProbe SlTacticMute" acceptsfocus="false" hittestchildren="false">
+                                <Label hittest="false"/>
+                            </Button>
+                            <Button id="SlTacSpellBtn" class="SlButton SlProbe SlTacticMagic" acceptsfocus="false" hittestchildren="false">
+                                <Label hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Label class="SlNote SlArmHint" text="三招由主帅施放，共享冷却。悬停查看效果。" hittest="false"/>
+                    </Panel>
+                </Panel>
+                <Panel id="SlPaneDiag" class="SlPage Hidden" hittest="false">
+                    <Panel class="SlSectionHead" hittest="false">
+                        <Label id="SlDiagActionsTitle" class="SlHeading" hittest="false"/>
+                        <Label id="SlDamageScope" class="SlScope SlCalOnly SlOnce" text="开战后可用" hittest="false"/>
+                    </Panel>
+                    <Label id="SlCalibrationInfo" class="SlSummary SlBroadcastOnly" hittest="false"/>
+                    <Panel class="SlGroup SlCalOnly" hittest="false">
+                        <Panel class="SlRow SlTriplet" hittest="false">
+                            <Button id="SlDiag_direct_magic" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlDiagLbl_direct_magic" hittest="false"/>
+                            </Button>
+                            <Button id="SlDiag_tagged_physical" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlDiagLbl_tagged_physical" hittest="false"/>
+                            </Button>
+                            <Button id="SlDiag_dot_sequence" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlDiagLbl_dot_sequence" hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Panel class="SlRow SlTriplet" hittest="false">
+                            <Button id="SlDiag_grant_universal" class="SlButton SlProbe SlGrant" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlDiagLbl_grant_universal" hittest="false"/>
+                            </Button>
+                            <Button id="SlDiag_grant_physical" class="SlButton SlProbe SlGrant" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlDiagLbl_grant_physical" hittest="false"/>
+                            </Button>
+                            <Button id="SlDiag_grant_magical" class="SlButton SlProbe SlGrant" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlDiagLbl_grant_magical" hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Panel class="SlRow" hittest="false">
+                            <Button id="SlDiag_steal_stamina" class="SlButton SlProbe SlGrant" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlDiagLbl_steal_stamina" hittest="false"/>
+                            </Button>
+                            <Button id="SlDiag_force_break" class="SlButton SlProbe SlDanger" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlDiagLbl_force_break" hittest="false"/>
+                            </Button>
+                        </Panel>
+                    </Panel>
+                    <Panel class="SlRow SlSingle" hittest="false">
+                        <Button id="SlDiagOnHitBtn" class="SlButton SlToggle" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlDiagOnHitLabel" class="SlToggleTitle" hittest="false"/>
+                            <Label id="SlDiagOnHitVal" class="SlToggleFlag" hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlGroup SlCalOnly" hittest="false">
+                        <Panel class="SlCutLine" hittest="false"/>
+                        <Panel class="SlSectionHead" hittest="false">
+                            <Label id="SlCalProbesTitle" class="SlHeading" hittest="false"/>
+                            <Label id="SlCalProbeScope" class="SlScope SlAdjustable" text="双抗备战可调" hittest="false"/>
+                        </Panel>
+                        <Panel class="SlRow SlQuad" hittest="false">
+                            <Button id="SlCal_rem_10" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_rem_10" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_exact_half" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_exact_half" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_drain_10" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_drain_10" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_drain_all" class="SlButton SlProbe SlDanger" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_drain_all" hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Panel class="SlRow SlTriplet" hittest="false">
+                            <Button id="SlCal_magic_100" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_magic_100" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_scale_1_5" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_scale_1_5" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_phys_supplement" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_phys_supplement" hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Panel class="SlRow SlQuad" hittest="false">
+                            <Button id="SlCal_mr_20" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_mr_20" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_mr_0" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_mr_0" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_armor_10" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_armor_10" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_armor_0" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_armor_0" hittest="false"/>
+                            </Button>
+                        </Panel>
+                        <Panel class="SlRow" hittest="false">
+                            <Button id="SlCal_cal_stun" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_cal_stun" hittest="false"/>
+                            </Button>
+                            <Button id="SlCal_cal_silence" class="SlButton SlProbe" acceptsfocus="false" hittestchildren="false">
+                                <Label id="SlCalLbl_cal_silence" hittest="false"/>
+                            </Button>
+                        </Panel>
+                    </Panel>
+                    <Panel class="SlCutLine" hittest="false"/>
+                    <Panel class="SlSectionHead" hittest="false">
+                        <Label id="SlOptionsTitle" class="SlHeading" hittest="false"/>
+                        <Label id="SlDiagResetTagSeed" class="SlScope SlResetTag" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlStepperRow" hittest="false">
+                        <Label id="SlSeedTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlSeedM100" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlSeedM1" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Label id="SlSeedVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlSeedP1" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlSeedP100" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlGroup SlBroadcastOnly" hittest="false" hittestchildren="false">
+                        <Label class="SlSummary SlSeedNote" text="种子决定防御判定的随机序列。重开沿用当前种子。"/>
+                        <Panel class="SlCutLine"/>
+                        <Panel class="SlSectionHead">
+                            <Label class="SlHeading" text="画面与声音"/>
+                            <Label class="SlScope SlAdjustable" text="随时可调"/>
+                        </Panel>
+                    </Panel>
+                    <Panel class="SlRow" hittest="false">
+                        <Button id="SlReducedFxBtn" class="SlButton SlToggle" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlReducedFxLabel" class="SlToggleTitle" hittest="false"/>
+                            <Label id="SlReducedFxVal" class="SlToggleFlag" hittest="false"/>
+                        </Button>
+                        <Button id="SlVoiceBtn" class="SlButton SlToggle" acceptsfocus="false" hittestchildren="false">
+                            <Label id="SlVoiceLabel" class="SlToggleTitle" hittest="false"/>
+                            <Label id="SlVoiceVal" class="SlToggleFlag" hittest="false"/>
+                        </Button>
+                    </Panel>
+                </Panel>
+                <Panel id="SlPaneReport" class="SlPage Hidden" hittest="false" hittestchildren="false">
+                    <Panel class="SlSectionHead" hittest="false">
+                        <Label id="SlImpactTitle" class="SlHeading" hittest="false"/>
+                    </Panel>
+                    <Label id="SlTraceImpactHead" class="SlTraceHead SlImpactHead" hittest="false"/>
+                    <Label id="SlTraceImpactDmg" class="SlTraceLine MonoNumbersFont" hittest="false"/>
+                    <Label id="SlTraceImpactSplit" class="SlTraceLine MonoNumbersFont" hittest="false"/>
+                    <Label id="SlTraceImpactHp" class="SlTraceLine MonoNumbersFont" hittest="false"/>
+                    <Label id="SlTraceImpactFlags" class="SlTraceLine" hittest="false"/>
+                    <Label id="SlTraceClashLine1" class="SlTraceHead SlClashHead MonoNumbersFont" hittest="false"/>
+                    <Label id="SlTraceClashLine2" class="SlTraceLine" hittest="false"/>
+                    <Panel class="SlCutLine"/>
+                    <Label id="SlTotalsGlobal" class="SlTraceHead SlTraceTotal MonoNumbersFont" hittest="false"/>
+                    <Panel class="SlReportRow SlReportHead">
+                        <Label id="SlTotalsTitle" class="SlReportName" hittest="false"/>
+                        <Label id="SlReportCmd" class="SlReportNumber SlJade" hittest="false"/>
+                        <Label id="SlReportEne" class="SlReportNumber SlCinnabar" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow SlToned">
+                        <Label class="SlReportName" text="生命实扣 / 应扣" hittest="false"/>
+                        <Label id="SlTotCmd0" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne0" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow">
+                        <Label class="SlReportName" text="架势吸收 / 额外" hittest="false"/>
+                        <Label id="SlTotCmd1" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne1" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow SlToned">
+                        <Label class="SlReportName" text="直接扣除 / 回势" hittest="false"/>
+                        <Label id="SlTotCmd2" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne2" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow">
+                        <Label class="SlReportName" text="护盾 / 夺取 / 被夺" hittest="false"/>
+                        <Label id="SlTotCmd3" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne3" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow SlToned">
+                        <Label class="SlReportName" text="普攻发起 / 命中" hittest="false"/>
+                        <Label id="SlTotCmd4" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne4" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow">
+                        <Label class="SlReportName" text="自然判定 / 指定" hittest="false"/>
+                        <Label id="SlTotCmd5" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne5" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow SlToned">
+                        <Label class="SlReportName" text="普通 / 格挡 / 弹反" hittest="false"/>
+                        <Label id="SlTotCmd6" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne6" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow SlReportBreaks">
+                        <Label id="SlBreakTitle" class="SlReportName" hittest="false"/>
+                        <Label id="SlTotCmd7" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne7" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow SlToned">
+                        <Label class="SlReportName" text="回势 / 全 / 弱 / 断" hittest="false"/>
+                        <Label id="SlTotCmd8" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne8" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlReportRow">
+                        <Label class="SlReportName" text="特效播放 / 跳过" hittest="false"/>
+                        <Label id="SlTotCmd9" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                        <Label id="SlTotEne9" class="SlReportNumber MonoNumbersFont" hittest="false"/>
+                    </Panel>
+                </Panel>
+                <Panel id="SlPaneFortress" class="SlPage SlFortressPage Hidden" hittest="false">
+                    <Panel class="SlFtDrawerHead" hittest="false">
+                        <Label id="SlFtDrawerTitle" class="SlHeading SlFtTitle" hittest="false"/>
+                        <Button id="SlFtResetDefaultsBtn" class="SlButton SlFtResetBtn" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlFtDrawerCloseBtn" class="SlButton SlCloseTab SlFtCloseBtn" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlSectionHead SlFtSectionHead" hittest="false">
+                        <Label id="SlFtSecLane" class="SlHeading" hittest="false"/>
+                        <Label id="SlFtPrepTag" class="SlScope SlResetTag" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlRow SlFtChoiceRow" hittest="false">
+                        <Label id="SlFtDiffTitle" class="SlFieldTitle SlFtLabel" hittest="false"/>
+                        <Button id="SlFtDiffBaseBtn" class="SlButton SlFtChoice" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlFtDiffMegaBtn" class="SlButton SlFtChoice" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlRow SlFtChoiceRow" hittest="false">
+                        <Label id="SlFtPowerTitle" class="SlFieldTitle SlFtLabel" hittest="false"/>
+                        <Button id="SlFtPowerEarlyBtn" class="SlButton SlFtChoice" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlFtPowerLateBtn" class="SlButton SlFtChoice" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlRow SlFtChoiceRow" hittest="false">
+                        <Label id="SlFtFormTitle" class="SlFieldTitle SlFtLabel" hittest="false"/>
+                        <Button id="SlFtFormMeleeBtn" class="SlButton SlFtChoice" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                        <Button id="SlFtFormRangedBtn" class="SlButton SlFtChoice" acceptsfocus="false" hittestchildren="false">
+                            <Label hittest="false"/>
+                        </Button>
+                    </Panel>
+                    <Panel class="SlCutLine" hittest="false"/>
+                    <Panel class="SlSectionHead SlFtSectionHead" hittest="false">
+                        <Label id="SlFtSecStreak" class="SlHeading" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlTripleRow" hittest="false">
+                        <Label id="SlFtThrTitle" class="SlFieldTitle SlFtTripleLabel" hittest="false"/>
+                        <Panel class="SlMiniStepper" hittest="false">
+                            <Button id="SlFtT1M" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="-" hittest="false"/></Button>
+                            <Label id="SlFtT1Val" class="SlMiniVal MonoNumbersFont" hittest="false"/>
+                            <Button id="SlFtT1P" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="+" hittest="false"/></Button>
+                        </Panel>
+                        <Panel class="SlMiniStepper" hittest="false">
+                            <Button id="SlFtT2M" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="-" hittest="false"/></Button>
+                            <Label id="SlFtT2Val" class="SlMiniVal MonoNumbersFont" hittest="false"/>
+                            <Button id="SlFtT2P" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="+" hittest="false"/></Button>
+                        </Panel>
+                        <Panel class="SlMiniStepper" hittest="false">
+                            <Button id="SlFtT3M" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="-" hittest="false"/></Button>
+                            <Label id="SlFtT3Val" class="SlMiniVal MonoNumbersFont" hittest="false"/>
+                            <Button id="SlFtT3P" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="+" hittest="false"/></Button>
+                        </Panel>
+                    </Panel>
+                    <Panel class="SlTripleRow" hittest="false">
+                        <Label id="SlFtDmgTitle" class="SlFieldTitle SlFtTripleLabel" hittest="false"/>
+                        <Panel class="SlMiniStepper" hittest="false">
+                            <Button id="SlFtD1M" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="-" hittest="false"/></Button>
+                            <Label id="SlFtD1Val" class="SlMiniVal MonoNumbersFont" hittest="false"/>
+                            <Button id="SlFtD1P" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="+" hittest="false"/></Button>
+                        </Panel>
+                        <Panel class="SlMiniStepper" hittest="false">
+                            <Button id="SlFtD2M" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="-" hittest="false"/></Button>
+                            <Label id="SlFtD2Val" class="SlMiniVal MonoNumbersFont" hittest="false"/>
+                            <Button id="SlFtD2P" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="+" hittest="false"/></Button>
+                        </Panel>
+                        <Panel class="SlMiniStepper" hittest="false">
+                            <Button id="SlFtD3M" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="-" hittest="false"/></Button>
+                            <Label id="SlFtD3Val" class="SlMiniVal MonoNumbersFont" hittest="false"/>
+                            <Button id="SlFtD3P" class="SlButton SlMiniStep" acceptsfocus="false" hittestchildren="false"><Label text="+" hittest="false"/></Button>
+                        </Panel>
+                    </Panel>
+                    <Panel class="SlCutLine" hittest="false"/>
+                    <Panel class="SlSectionHead SlFtSectionHead" hittest="false">
+                        <Label id="SlFtSecHeart" class="SlHeading" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlStepperRow SlFtStepperRow" hittest="false">
+                        <Label id="SlFtOurHpTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlFtOurHpFarM" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtOurHpNearM" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Label id="SlFtOurHpVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlFtOurHpNearP" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtOurHpFarP" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                    </Panel>
+                    <Panel class="SlStepperRow SlFtStepperRow" hittest="false">
+                        <Label id="SlFtEneHpTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlFtEneHpFarM" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtEneHpNearM" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Label id="SlFtEneHpVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlFtEneHpNearP" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtEneHpFarP" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                    </Panel>
+                    <Panel class="SlStepperRow SlFtStepperRow" hittest="false">
+                        <Label id="SlFtMissTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlFtMissFarM" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtMissNearM" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Label id="SlFtMissVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlFtMissNearP" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtMissFarP" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                    </Panel>
+                    <Panel class="SlCutLine" hittest="false"/>
+                    <Panel class="SlSectionHead SlFtSectionHead" hittest="false">
+                        <Label id="SlFtSecWave" class="SlHeading" hittest="false"/>
+                    </Panel>
+                    <Panel class="SlStepperRow SlFtStepperRow" hittest="false">
+                        <Label id="SlFtWaveSecTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlFtWaveSecFarM" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtWaveSecNearM" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Label id="SlFtWaveSecVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlFtWaveSecNearP" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtWaveSecFarP" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                    </Panel>
+                    <Panel class="SlStepperRow SlFtStepperRow" hittest="false">
+                        <Label id="SlFtCleanupTitle" class="SlFieldTitle" hittest="false"/>
+                        <Button id="SlFtCleanupFarM" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtCleanupNearM" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Label id="SlFtCleanupVal" class="SlStepValue MonoNumbersFont" hittest="false"/>
+                        <Button id="SlFtCleanupNearP" class="SlButton SlStep" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                        <Button id="SlFtCleanupFarP" class="SlButton SlStep SlStepFar" acceptsfocus="false" hittestchildren="false"><Label hittest="false"/></Button>
+                    </Panel>
+                    <Label id="SlFtSummary" class="SlSummary SlFtNote" hittest="false"/>
+                </Panel>
+            </Panel>
+            <Panel class="SlDrawerFoot" hittest="false" hittestchildren="false">
+                <Label id="SlDrawerPhase" class="SlDrawerPhase" hittest="false"/>
+                <Label id="SlDrawerNote" class="SlNote" hittest="false"/>
+            </Panel>
+        </Panel>
+    </Panel>
+</root>

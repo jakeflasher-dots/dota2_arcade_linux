@@ -1,0 +1,39 @@
+# X offsets in world units on the 128-unit terrain grid. Other triples are
+# stage-local [x, y, z]. The builders and the server use the same positions.
+# Movement clips follow the my_last_hit .gnv grid and the lair's cliff edge.
+# Each camera point is an initial view only.
+[fortress]
+offset = 8704
+width = 6016
+height = 4480
+commander = [-960, -480, 128]
+camera = [-320, 192, 0]
+clash = [-320, 192, 0]
+
+[fortress.radiant]
+heart = [-2560, -1792, 128]
+tower = [-1344, -960, 128]
+melee_spawn = [-1728, -1152, 128]
+ranged_spawn = [-1792, -1216, 128]
+
+[fortress.dire]
+heart = [2382, 1653, 128]
+tower = [1034, 1046, 128]
+melee_spawn = [1312, 928, 128]
+ranged_spawn = [1376, 960, 128]
+
+[lair]
+offset = -6912
+# Two highlands with a ford at X=0. Width and height describe the bounding box.
+# The mid river runs at Z=144. Both side ponds have a Z=216 bed and Z=232 water.
+# Camp rises sit at Z=384. The two ward cliffs rise to Z=512.
+width = 4096
+height = 3584
+commander = [-608, -64, 256]
+camera = [-380, 392, 256]
+defense_view = [-208, 0, 256]
+# Eight approaches in clockwise order. Keep the four original camp clearings.
+spawns = [
+    [-688, 1344, 384], [624, 1120, 384], [1248, 448, 256], [1584, -176, 256],
+    [384, -1024, 256], [-720, -1168, 384], [-1648, -960, 256], [-1744, 304, 256],
+]

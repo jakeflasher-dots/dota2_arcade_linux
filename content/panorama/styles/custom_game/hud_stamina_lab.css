@@ -1,0 +1,923 @@
+/* Two matched fighter panels above the arena. All decorative surfaces are click-through. */
+@define slIvory: #fff3da;
+@define slInk: #0b1319;
+@define slText: #e2ded1;
+@define slDim: #afbabf;
+@define slBrass: #dab475;
+@define slGold: #ffe0a6;
+@define slGreen: #9de5d1;
+@define slRed: #ff9a7e;
+@define slRule: #c9a3634a;
+@define slWash: url("file://{images}/custom_game/stamina_lab/dusk.png");
+
+@keyframes 'SlCatchLight' {
+    0% { brightness: 2.2; background-color: #f9d49649; }
+    38% { brightness: 1.48; background-color: #f9d49626; }
+    100% { brightness: 1; background-color: #f9d49600; }
+}
+@keyframes 'SlUnfold' {
+    0% { opacity: 0.0; transform: translateY(8px); }
+    100% { opacity: 1.0; transform: translateY(0px); }
+}
+.SlRoot {
+    width: 100%;
+    height: 100%;
+    color: slText;
+    font-family: defaultFont;
+}
+.SlRoot .Hidden, .SlWaiting .SlDuelBar, .SlWaiting .SlSkyShade { visibility: collapse; }
+.SlRoot .SlFieldOnly, .SlRoot.SlField .SlArenaOnly { visibility: collapse; }
+.SlRoot.SlField .SlFieldOnly { visibility: visible; }
+.SlRoot .SlFortressOnly, .SlRoot.SlFortress .SlLairOnly { visibility: collapse; }
+.SlRoot.SlFortress .SlFortressOnly { visibility: visible; }
+.SlRoot .SlCalOnly, .SlRoot.SlCalibration .SlBroadcastOnly { visibility: collapse; }
+.SlRoot.SlCalibration .SlCalOnly { visibility: visible; }
+.SlSkyShade {
+    width: 100%;
+    height: 181px;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#060b10ed), color-stop(0.5, #080f166f), to(#080f1600));
+}
+.SlButton {
+    vertical-align: center;
+    border: 1px solid #546069;
+    border-top: 1px solid #879295;
+    border-bottom: 1px solid #101820;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#344651), to(#14232b));
+    transition-property: brightness;
+    transition-duration: 0.1s;
+}
+.SlButton Label {
+    vertical-align: center;
+    horizontal-align: center;
+    font-size: fs_button;
+    color: slText;
+    text-overflow: shrink;
+    white-space: nowrap;
+}
+.SlButton.Active { background-color: #57412b; border: 1px solid slBrass; }
+.SlButton.Active Label { color: slGold; }
+.SlButton:hover { border-color: slGold; brightness: 1.23; }
+.SlButton:hover Label { color: slIvory; }
+.SlButton:active { brightness: 1.55; }
+.SlButton.Disabled { opacity: 0.46; saturation: 0.4; }
+.SlCatch { animation-name: SlCatchLight; animation-duration: 0.38s; animation-timing-function: ease-out; }
+
+.SlDuelBar {
+    horizontal-align: center;
+    width: 84%;
+    max-width: 1680px;
+    height: 160px;
+    flow-children: right;
+}
+.SlFighter {
+    width: fill-parent-flow(1);
+    height: 151px;
+    margin-top: 6px;
+}
+/* During combat, opening settings reveals the full fighter details. */
+.SlCompact .SlDuelBar { width: fit-children; }
+.SlCompact .SlSkyShade, .SlCompact .SlFighter { visibility: collapse; }
+.SlCompact .SlFighter { width: 0px; }
+.SlWash {
+    width: 100%;
+    height: 100%;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#0b171cfa), color-stop(0.71, #091019ef), to(#08101600));
+    background-image: slWash;
+    background-size: 100% 100%;
+}
+.SlEnemy .SlWash { transform: scaleX(-1); }
+.SlEdge {
+    width: 100%;
+    height: 2px;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#6ccfb300), color-stop(0.32, #92decb), to(#63a89645));
+}
+.SlEnemy .SlEdge {
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#db6a5545), color-stop(0.68, #fd957a), to(#db6a5500));
+}
+.SlVitals {
+    width: 92%;
+    horizontal-align: center;
+    margin-top: 5px;
+    flow-children: down;
+}
+.SlFighterHeader, .SlPoiseMeta, .SlOdds {
+    width: 100%;
+    height: 32px;
+}
+.SlIdentity, .SlMetaLeft {
+    width: 52%;
+    height: 100%;
+    flow-children: right;
+}
+.SlFighter Label {
+    vertical-align: center;
+    text-shadow: 0px 1px 3px 2 #000000db;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+.SlPin {
+    width: 7px;
+    height: 7px;
+    vertical-align: center;
+    margin: 0px 10px 0px 3px;
+    transform: rotateZ(45deg);
+    background-color: slGreen;
+}
+.SlEnemy .SlPin { background-color: slRed; }
+.SlFighterName {
+    font-family: titleFont;
+    color: slGreen;
+    font-size: fs_metric;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+.SlEnemy .SlFighterName { color: slRed; }
+.SlForm, .SlCalStats {
+    color: slDim;
+    font-size: fs_body;
+    margin-left: 9px;
+}
+.SlCalStats { color: slGold; }
+.SlHp, .SlPoiseBalance {
+    width: 48%;
+    horizontal-align: right;
+    text-align: right;
+    font-size: fs_value;
+    color: slIvory;
+}
+.SlHealthTrack, .SlPoiseTrack {
+    width: 100%;
+    height: 9px;
+    background-color: #211e20;
+    border: 1px solid #73675a;
+}
+.SlFill {
+    width: 100%;
+    height: 100%;
+    transform-origin: 0% 50%;
+}
+.SlEnemy .SlFill { transform-origin: 100% 50%; }
+.SlHealth {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#dbffed), color-stop(0.32, #84d9b8), to(#367568));
+}
+.SlEnemy .SlHealth {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#ffcfac), color-stop(0.32, #ed7a59), to(#943126));
+}
+.SlTrail {
+    background-color: #edac65;
+    transition-property: transform;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-out;
+}
+.SlReduced .SlTrail, .EXPOSED .SlPoiseTrail { visibility: collapse; }
+.SlPoise { width: 100%; flow-children: down; }
+.SlPoiseMeta { height: 28px; }
+.SlState { font-size: fs_value; font-weight: bold; color: slIvory; }
+.SlCapacity { font-size: fs_label; margin-left: 11px; color: slDim; }
+.SlPoiseBalance { color: slGold; font-weight: bold; }
+.SlPoiseTrack {
+    height: 14px;
+    border: 1px solid #bca173ae;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#121719), to(#3c3935));
+}
+.SlPoiseFill {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#fff4d6), color-stop(0.28, #eac685), color-stop(0.73, #c79551), to(#926431));
+}
+.SlPoiseTrail { background-color: #a45633; transition-duration: 0.18s; }
+.SlThreshold { width: 3px; height: 100%; margin-left: -1px; background-color: #221a13dc; border-right: 1px solid #ffebc1c9; }
+.UNENROLLED .SlState { color: slDim; }
+.RECOVERING .SlState, .RECOVERING .SlPoiseBalance { color: #ffe38f; }
+.RECOVERING .SlPoiseTrack { border-color: slGold; }
+.RECOVERING .SlPoiseFill { background-color: #ffe5a0; }
+.EXPOSED .SlPoiseTrack { background-color: #762f27; border-color: #c5654a; }
+.EXPOSED .SlState, .EXPOSED .SlPoiseBalance { color: slRed; }
+.SlRally, .SlBroken {
+    width: 14px;
+    height: 14px;
+    vertical-align: center;
+    margin-right: 7px;
+    border: 1px solid #ffdc7f;
+    border-radius: 50%;
+}
+.SlRallyDot { width: 8px; height: 8px; align: center center; border-radius: 50%; background-color: #f6c454; }
+.SlRally.Soft .SlRallyDot { background-color: #a67637; }
+.SlBroken { border-color: slRed; border-radius: 1px; }
+.SlFracture { horizontal-align: center; width: 2px; height: 100%; background-color: slRed; transform: rotateZ(34deg); }
+.SlOdds { height: 28px; }
+.SlRate { font-size: fs_body; font-weight: bold; padding: 1px 4px; }
+.SlPerfect { horizontal-align: right; }
+.EXPOSED .SlOdds, .SlExposureBanner { visibility: collapse; }
+.EXPOSED .SlExposureBanner {
+    visibility: visible;
+    width: 100%;
+    height: 28px;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#611d14dd), color-stop(0.5, #a03922ef), to(#611d14dd));
+}
+.SlVulnerability {
+    width: 100%;
+    text-align: center;
+    color: slIvory;
+    font-size: fs_value;
+    font-weight: bold;
+}
+.SlStatuses { flow-children: right; width: 100%; height: 25px; }
+.SlStatus {
+    vertical-align: center;
+    padding: 2px 6px;
+    background-color: #0b151bf0;
+    border-left: 2px solid slBrass;
+    margin-right: 4px;
+}
+.SlStatusText { font-size: fs_label; color: slGold; }
+.SlMom { border-left-color: slGreen; }
+.SlMom Label { color: slGreen; }
+.SlSlow, .SlStun, .SlSilence { background-color: #401813ef; border-left-color: slRed; }
+.SlSlow Label, .SlStun Label, .SlSilence Label { color: #ffaf92; }
+
+/* Keep stage navigation above the action row on every battlefield. */
+.SlCommand {
+    width: 370px;
+    margin: 6px 6px 0px 6px;
+    flow-children: down;
+    border-top: 2px solid slBrass;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#19252efc), to(#081017f5));
+    box-shadow: #03060970 0px 4px 14px 0px;
+}
+.SlStageNav {
+    width: 100%;
+    height: 34px;
+    flow-children: right;
+    background-color: #081017;
+    border-bottom: 1px solid slRule;
+}
+.SlStage {
+    width: fill-parent-flow(1);
+    height: 100%;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#202d36), to(#0b151d));
+    transition-property: brightness;
+    transition-duration: 0.1s;
+}
+.SlStageMiddle { border-left: 1px solid slRule; border-right: 1px solid slRule; }
+.SlStage Label {
+    horizontal-align: center;
+    font-weight: bold;
+    font-size: fs_tab;
+    letter-spacing: 2px;
+    color: slDim;
+}
+.SlStageMark {
+    vertical-align: bottom;
+    horizontal-align: center;
+    width: 76%;
+    height: 2px;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#c6a46700), color-stop(0.5, slGold), to(#c6a46700));
+    opacity: 0;
+}
+.SlStage.Active { background-color: gradient(linear, 0% 0%, 0% 100%, from(#624b31), to(#322719)); }
+.SlStage.Active .SlStageMark { opacity: 1; }
+.SlStage.Active Label { color: slGold; }
+.SlStage:hover { brightness: 1.32; }
+.SlStage:hover Label { color: slIvory; }
+.SlStage:active { brightness: 1.55; }
+.SlStage.Disabled { opacity: 0.55; }
+.SlCommandHead, .SlTopBar, .SlTotals, .SlFieldHead {
+    horizontal-align: center;
+    flow-children: right;
+    height: 41px;
+}
+.SlCommandHead { height: 35px; }
+.SlCrest {
+    width: 29px;
+    height: 29px;
+    background-image: url("file://{images}/custom_game/stamina_lab/crane.png");
+    background-size: 100% 100%;
+    vertical-align: center;
+    margin-right: 10px;
+}
+.SlCommand Label {
+    vertical-align: center;
+    text-align: center;
+    text-overflow: shrink;
+    white-space: nowrap;
+}
+.SlTitle {
+    font-family: titleFont;
+    font-size: fs_header;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: slIvory;
+}
+.SlPresetLabel, .SlPhaseLabel { font-size: fs_body; color: slBrass; }
+.SlPhaseLabel { color: slDim; }
+.SlLive .SlPhaseLabel { color: slGreen; }
+.SlEtch {
+    height: 4px;
+    width: 4px;
+    vertical-align: center;
+    background-color: slBrass;
+    transform: rotateZ(45deg);
+    margin: 0px 9px;
+}
+.SlTopButton {
+    width: 99px;
+    height: 36px;
+    margin: 0px 4px;
+}
+.SlTopButton Label { font-size: fs_value; letter-spacing: 2px; }
+.SlButton.SlPrimary {
+    width: 118px;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#c45738), to(#812b1f));
+    border: 1px solid #d99063;
+    border-top: 1px solid #ffc38c;
+}
+.SlButton.SlPrimary Label {
+    color: #fff2d6;
+    font-weight: bold;
+    font-size: fs_header;
+    text-shadow: 0px 1px 3px 2 #340c08;
+}
+.SlGoldLine {
+    height: 1px;
+    width: 100%;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#896b3b00), color-stop(0.48, #ffdb85ba), to(#896b3b00));
+}
+.SlTotals { height: 32px; }
+.SlBreaks { width: 108px; font-size: fs_body; }
+.SlClashes { width: 90px; font-size: fs_header; color: slGold; font-weight: bold; }
+
+/* The field strip ends at y=155. It leaves the entire order surface and stock HUD clear. */
+.SlField .SlCommand { width: 438px; }
+.SlFieldHead { height: 39px; }
+.SlFieldObjective, .SlFieldTally {
+    width: 121px;
+    color: slIvory;
+    font-weight: bold;
+    font-size: fs_value;
+}
+.SlFieldObjective.Victory { color: slGreen; }
+.SlFieldObjective.Defeat { color: slRed; }
+.SlFieldTally { color: slBrass; }
+.SlClockCaption { font-size: fs_caption; color: slDim; }
+.SlFieldClock {
+    width: 88px;
+    color: slGold;
+    font-size: fs_metric;
+    font-weight: bold;
+    text-shadow: 0px 1px 3px 2 #05090c;
+}
+.SlFieldHint {
+    width: 416px;
+    height: 30px;
+    padding-top: 3px;
+    horizontal-align: center;
+    color: slText;
+    font-size: fs_body;
+}
+.SlFieldHint.Alert { color: slRed; font-weight: bold; }
+.SlFieldHint.Victory { color: slGreen; font-weight: bold; }
+.SlFieldHint.Bonus { color: slGold; font-weight: bold; }
+
+/* Twin-Heart Tug-of-War header on Stage 2 · Fortress. */
+.SlFortress .SlCommand { width: 560px; }
+.SlFortress .SlFieldHint { width: 536px; height: 26px; padding-top: 2px; font-size: fs_label; }
+.SlFortressHead {
+    width: 100%;
+    height: 64px;
+    padding: 4px 10px 2px 10px;
+    flow-children: down;
+    border-bottom: 1px solid slRule;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#142a26c8), color-stop(0.5, #121c25e6), to(#2f1821c8));
+}
+.SlTwinHeartRow {
+    width: 100%;
+    height: 38px;
+    flow-children: right;
+}
+.SlHeartBox {
+    width: 194px;
+    height: 100%;
+    flow-children: down;
+}
+.SlHeartMeta {
+    width: 100%;
+    height: 22px;
+}
+.SlHeartTitle {
+    font-size: fs_caption;
+    font-weight: bold;
+    color: slGreen;
+    horizontal-align: left;
+}
+.SlEnemyHeartTitle {
+    color: slRed;
+    horizontal-align: right;
+}
+.SlHeartHp {
+    font-size: fs_label;
+    font-weight: bold;
+    color: slIvory;
+    horizontal-align: right;
+}
+.SlEnemyHeart .SlHeartHp { horizontal-align: left; }
+.SlHeartTrack {
+    width: 100%;
+    height: 9px;
+    margin-top: 3px;
+    background-color: #19181d;
+    border: 1px solid #73675a;
+}
+.SlOurHeartFill {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#e6fff2), color-stop(0.35, #7ddab8), to(#2d7061));
+}
+.SlEnemyHeartFill {
+    transform-origin: 100% 50%;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#ffcfb8), color-stop(0.35, #e66852), to(#8a2520));
+}
+.SlStreakBox {
+    width: 152px;
+    height: 100%;
+    flow-children: down;
+    padding: 0px 4px;
+}
+.SlStreakVal {
+    width: 100%;
+    height: 21px;
+    font-size: fs_value;
+    font-weight: bold;
+    color: slIvory;
+    text-align: center;
+}
+.SlStreakTier {
+    width: 100%;
+    height: 17px;
+    font-size: fs_caption;
+    color: slDim;
+    text-align: center;
+}
+.SlStreakBox.Tier1 .SlStreakVal, .SlStreakBox.Tier1 .SlStreakTier { color: #9ce6ff; }
+.SlStreakBox.Tier2 .SlStreakVal, .SlStreakBox.Tier2 .SlStreakTier { color: slGold; }
+.SlStreakBox.Tier3 .SlStreakVal, .SlStreakBox.Tier3 .SlStreakTier { color: #ff8f6b; }
+.SlStreakBox.Victory .SlStreakVal, .SlStreakBox.Victory .SlStreakTier { color: slGreen; }
+.SlStreakBox.Defeat .SlStreakVal, .SlStreakBox.Defeat .SlStreakTier { color: slRed; }
+.SlFortressTally {
+    width: 100%;
+    height: 18px;
+    margin-top: 1px;
+    font-size: fs_caption;
+    color: slBrass;
+    text-align: center;
+}
+.SlFortress .SlTopButton { width: 104px; height: 34px; margin: 0px 3px; }
+.SlFortress .SlTopButton Label { font-size: fs_caption; letter-spacing: 0px; }
+.SlFortress .SlPrimary { width: 112px; }
+.SlFortress .SlTopButton.SlFortressQuick { width: 112px; }
+.SlFortress .SlCallout { margin-top: 178px; }
+.SlFortress .SlRejectionToast { margin-top: 216px; }
+.SlField .SlPrimary { width: 166px; }
+.SlFortress.SlField .SlPrimary { width: 112px; }
+.SlCallout, .SlRejectionToast {
+    horizontal-align: center;
+    margin-top: 155px;
+    height: 36px;
+    padding: 0px 20px;
+    flow-children: right;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#080d1200), color-stop(0.23, #101922e8), color-stop(0.77, #101922e8), to(#080d1200));
+}
+.SlCalloutText, .SlRejectionText {
+    vertical-align: center;
+    font-size: fs_header;
+    letter-spacing: 2px;
+    font-weight: bold;
+    color: slIvory;
+    text-shadow: 0px 1px 4px 2 #000000;
+}
+.SignalGold .SlCalloutText { color: #ffdb89; }
+.SignalRed .SlCalloutText { color: #ff9a76; }
+.SlCalloutLeft, .SlCalloutRight {
+    width: 52px;
+    height: 1px;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#dab47500), to(#dab475dd));
+    margin: 0px 10px;
+    vertical-align: center;
+}
+.SlCalloutRight { transform: scaleX(-1); }
+.SlRejectionToast { margin-top: 195px; padding: 0px 44px; }
+.SlRejectionText { color: #ffab8b; font-size: fs_button; letter-spacing: 1px; }
+
+/* Leave the stock portrait, abilities and inventory clear below the placard. */
+.SlIntro {
+    margin-top: 626px;
+    width: 590px;
+    height: 139px;
+    horizontal-align: center;
+    border: 1px solid #caab75a8;
+    box-shadow: #03050798 0px 5px 16px 2px;
+    animation-name: SlUnfold;
+    animation-duration: 0.22s;
+    animation-timing-function: ease-out;
+}
+.SlReduced .SlIntro { animation-duration: 0s; }
+.SlIntroWash {
+    width: 100%;
+    height: 100%;
+    background-image: url("file://{images}/custom_game/stamina_lab/moon_gate.png");
+    background-size: 100% 100%;
+}
+.SlIntroBody {
+    width: 379px;
+    horizontal-align: center;
+    vertical-align: center;
+    flow-children: down;
+}
+.SlIntroTitleRow { horizontal-align: center; flow-children: right; height: 40px; }
+.SlIntroTitle {
+    font-size: fs_metric;
+    font-family: titleFont;
+    vertical-align: center;
+    color: slGold;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+.SlResult .SlIntroTitle { font-size: fs_banner; }
+.SlIntroDivider {
+    width: 65px;
+    height: 1px;
+    margin: 0px 14px;
+    vertical-align: center;
+    background-color: #a98651aa;
+}
+.SlIntroLine, .SlIntroHint {
+    width: 100%;
+    white-space: nowrap;
+    text-overflow: shrink;
+    font-size: fs_value;
+    color: slIvory;
+    text-align: center;
+    text-shadow: 0px 1px 2px 2 #000000cc;
+}
+.SlIntroHint { margin-top: 8px; font-size: fs_body; color: #d3bd96; }
+/* Side drawer. The 408 px content grid fits inside a 436 × 586 panel. */
+.SlDrawer {
+    width: 436px;
+    height: 586px;
+    margin-left: 18px;
+    margin-top: 164px;
+    padding: 0px 13px;
+    flow-children: down;
+    border: 1px solid #b7a48191;
+    border-top: 2px solid slBrass;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#19252efc), color-stop(0.35, #101a21fd), to(#0b1218fd));
+    box-shadow: #030609be 0px 5px 16px 3px;
+}
+.SlDrawer Label {
+    vertical-align: center;
+    font-size: fs_body;
+    color: slText;
+    white-space: nowrap;
+    text-overflow: shrink;
+}
+.SlDrawer .SlButton {
+    height: 30px;
+    vertical-align: center;
+    border: 1px solid #5560699e;
+    border-top: 1px solid #84929b91;
+    border-bottom: 1px solid #03090dbf;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#293943), color-stop(0.48, #202f38), color-stop(0.53, #1d2b34), to(#17232b));
+}
+.SlDrawer .SlButton Label {
+    horizontal-align: center;
+    color: slText;
+    font-size: fs_button;
+    text-shadow: 0px 1px 2px 2 #03070bc7;
+}
+.SlDrawer .SlButton.Active {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#5f4b30), to(#362e24));
+    border: 1px solid #c7a670cc;
+    border-top: 1px solid slGold;
+}
+.SlDrawer .SlButton.Active Label { color: slGold; font-weight: bold; }
+.SlDrawer .SlButton:hover {
+    border-color: slGold;
+    brightness: 1.26;
+}
+.SlDrawer .SlButton:hover Label { color: slIvory; }
+.SlDrawer .SlButton:active { brightness: 1.64; }
+.SlDrawer .SlButton.Disabled {
+    background-color: #121b22;
+    border: 1px solid #3b474f8f;
+    opacity: 0.62;
+    saturation: 0.45;
+    brightness: 1;
+}
+.SlDrawer .SlButton.Active.Disabled {
+    background-color: #302e28;
+    border-color: #ab956ac2;
+    opacity: 0.85;
+    saturation: 0.82;
+}
+
+/* Mode and target. The side controls disappear on the two-column report. */
+.SlDrawerMast {
+    width: 100%;
+    height: 48px;
+    border-bottom: 1px solid slRule;
+}
+.SlDrawerWash {
+    width: 100%;
+    height: 100%;
+    background-image: slWash;
+    background-size: 100% 100%;
+    opacity: 0.48;
+}
+.SlTabs { width: 100%; height: 100%; flow-children: right; }
+.SlDrawer .SlButton.SlTab {
+    width: 84px;
+    height: 100%;
+    border: 0px solid #00000000;
+    background-color: #00000000;
+}
+.SlDrawer .SlTab Label {
+    font-size: fs_tab;
+    color: slDim;
+    letter-spacing: 2px;
+}
+.SlDrawer .SlTab.Active {
+    border-bottom: 2px solid slBrass;
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#c6a36700), to(#c6a36736));
+}
+.SlDrawer .SlTab.Active Label { color: slGold; }
+.SlDrawer .SlTab:hover Label { color: slIvory; }
+.SlDrawer .SlCloseTab {
+    width: 60px;
+    height: 28px;
+    margin-left: 10px;
+    background-color: #10191ebd;
+    border: 1px solid #70808a78;
+}
+.SlDrawer .SlCloseTab Label { font-size: fs_caption; color: slDim; }
+.SlSideStrip {
+    width: 100%;
+    height: 48px;
+    flow-children: right;
+    border-bottom: 1px solid #8797a336;
+}
+.SlDrawer .SlMuted {
+    width: 90px;
+    padding-left: 4px;
+    font-size: fs_label;
+    color: slDim;
+}
+.SlDrawer .SlSideCmd, .SlDrawer .SlSideEne {
+    width: 155px;
+    height: 32px;
+    margin: 0px 2px;
+}
+.SlDrawer .SlSideCmd.Active {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#285247), to(#172f2e));
+    border-color: #76c3a9d1;
+}
+.SlDrawer .SlSideCmd.Active Label { color: slGreen; }
+.SlDrawer .SlSideEne.Active {
+    background-color: gradient(linear, 0% 0%, 0% 100%, from(#63382c), to(#391e1b));
+    border-color: #c97b65d1;
+}
+.SlDrawer .SlSideEne.Active Label { color: slRed; }
+
+.SlBody { width: 100%; height: 458px; padding-top: 4px; }
+.SlReport .SlBody { height: 506px; }
+.SlFortress .SlDrawerMast, .SlFortress .SlSideStrip { visibility: collapse; }
+.SlFortress .SlBody { height: 552px; padding-top: 2px; overflow: squish scroll; }
+.SlPage { width: 100%; height: 100%; flow-children: down; }
+.SlGroup { width: 100%; flow-children: down; }
+.SlSectionHead { width: 100%; height: 27px; }
+.SlDrawer .SlHeading {
+    width: 276px;
+    margin-left: 2px;
+    padding-left: 8px;
+    border-left: 2px solid slBrass;
+    font-size: fs_value;
+    font-weight: bold;
+    color: slGold;
+    letter-spacing: 1px;
+}
+.SlDrawer .SlScope {
+    width: 112px;
+    font-size: fs_caption;
+    text-align: center;
+    color: slDim;
+    background-color: #a0b6c20d;
+    padding: 1px 2px;
+}
+.SlSectionHead .SlScope { horizontal-align: right; margin-right: 2px; }
+.SlDrawer .SlScope.SlResetTag { color: slBrass; background-color: #b9925415; }
+.SlDrawer .SlScope.SlOnce { color: slIvory; }
+.SlDrawer .SlScope.SlAdjustable, .SlDrawer .SlScope.Available { color: slGreen; background-color: #609f8c17; }
+.SlDrawer .SlScope.Cooling { color: slRed; background-color: #ae4b391a; }
+.SlCutLine {
+    height: 1px;
+    width: 100%;
+    background-color: gradient(linear, 0% 0%, 100% 0%, from(#baa67924), color-stop(0.46, #baa67965), to(#baa67924));
+    margin: 3px 0px;
+}
+.SlDrawer .SlNote {
+    font-size: fs_label;
+    color: slDim;
+}
+.SlDrawer .SlPresetHint, .SlDrawer .SlSpeedReadout, .SlDrawer .SlArmHint {
+    width: 100%;
+    height: 24px;
+    padding: 2px 4px 0px 4px;
+}
+.SlDrawer .SlSpeedReadout { color: #b8cbd5; text-align: center; }
+.SlDrawer .SlArmHint.Armed { color: slGold; }
+.SlDrawer .SlSummary {
+    width: 100%;
+    margin-top: 7px;
+    padding: 6px 9px;
+    white-space: normal;
+    font-size: fs_body;
+    color: slText;
+    border-left: 2px solid #8698a56e;
+    background-color: #81a0b10d;
+}
+.SlDrawer .SlSummary.SlAmber { border-left-color: slBrass; color: slGold; background-color: #b9925412; }
+.SlDrawer .SlSummary.SlJade { border-left-color: slGreen; color: slGreen; background-color: #609f8c11; }
+.SlDrawer .SlSeedNote { margin-bottom: 5px; }
+.SlDrawer .SlSummary.SlBroadcastOnly { margin-bottom: 6px; }
+
+/* All dimensions include space for the label borders and sign characters. */
+.SlRow, .SlFormRow, .SlStepperRow, .SlBudgetRow, .SlReportRow {
+    width: 100%;
+    flow-children: right;
+    height: 34px;
+}
+.SlRow .SlButton {
+    width: 200px;
+    margin: 0px 2px;
+}
+.SlRow.SlSingle .SlButton { width: 404px; }
+.SlRow.SlTriplet .SlButton, .SlRow.SlPresetRow .SlButton { width: 132px; }
+.SlRow.SlQuad .SlButton, .SlRow.SlArmRow .SlButton { width: 98px; }
+.SlFormRow .SlButton { width: 110px; margin: 0px 2px; }
+.SlDrawer .SlFormRow .SlScope { width: 86px; margin-left: 2px; }
+.SlDrawer .SlPreset Label { font-weight: bold; letter-spacing: 2px; }
+.SlDrawer .SlPreset.Active { border-bottom: 2px solid slBrass; }
+.SlDrawer .SlFieldTitle {
+    width: 90px;
+    padding-left: 4px;
+    color: slText;
+    font-size: fs_body;
+}
+.SlDrawer .SlStep {
+    width: 47px;
+    margin: 0px 2px;
+}
+.SlDrawer .SlStep Label { font-size: fs_body; }
+.SlDrawer .SlStepFar { background-color: gradient(linear, 0% 0%, 0% 100%, from(#212e37), to(#131e27)); }
+.SlDrawer .SlStepFar Label { color: #c0cbd2; font-size: fs_label; }
+.SlDrawer .SlStepValue {
+    width: 114px;
+    padding: 3px 1px;
+    background-color: #070e15b3;
+    border-bottom: 1px solid #697a8748;
+    color: slIvory;
+    font-size: fs_value;
+    font-weight: bold;
+    text-align: center;
+}
+.SlDrawer .SlStepValue.ReadOnly { color: slDim; }
+.SlRow.SlQuickRow { width: 318px; margin-left: 90px; height: 29px; }
+.SlRow.SlQuickRow .SlButton { width: 102px; height: 25px; }
+.SlDrawer .SlQuick Label { font-size: fs_caption; }
+.SlDrawer .SlButton.SlToggle .SlToggleTitle {
+    width: 130px;
+    horizontal-align: left;
+    margin-left: 10px;
+}
+.SlDrawer .SlSingle .SlButton.SlToggle .SlToggleTitle { width: 328px; }
+.SlDrawer .SlButton.SlToggle .SlToggleFlag {
+    horizontal-align: right;
+    margin-right: 8px;
+    width: 40px;
+    padding: 1px 2px;
+    color: slDim;
+    background-color: #080e14a6;
+    font-size: fs_label;
+    text-align: center;
+}
+.SlDrawer .SlButton.SlToggle.Active .SlToggleFlag { color: slGreen; background-color: #0e2928e0; }
+.SlDrawer .SlButton.SlLockGuard.Active .SlToggleFlag { color: slGold; background-color: #2e2014ee; }
+.SlDrawer .SlBudgetRow { height: 38px; }
+.SlDrawer .SlBudgetRow .SlNote { width: 273px; padding-left: 4px; color: slIvory; }
+.SlDrawer .SlBorn { width: 132px; }
+.SlDrawer .SlBorn Label, .SlDrawer .SlProbe Label { font-size: fs_label; }
+.SlDrawer .SlArm.SlGuard Label, .SlAmber { color: slBrass; }
+.SlDrawer .SlArm.SlDeflect Label, .SlJade { color: slGreen; }
+.SlCinnabar { color: slRed; }
+.SlDrawer .SlFieldTitle.SlAmber { color: slBrass; }
+.SlDrawer .SlFieldTitle.SlJade { color: slGreen; }
+.SlDrawer .SlGrant Label, .SlDrawer .SlSendAttack Label { color: slGreen; }
+.SlDrawer .SlDanger Label, .SlDrawer .SlTacticStun Label { color: slRed; }
+.SlDrawer .SlTacticMute Label { color: slGold; }
+.SlDrawer .SlTacticMagic Label { color: #bbdbf3; }
+.SlDrawer .SlTacticMagic, .SlDrawer .SlTacticMute, .SlDrawer .SlTacticStun { border-top-color: slBrass; }
+
+/* Impact details remain stationary above the cumulative, side-by-side ledger. */
+.SlDrawer .SlTraceHead, .SlDrawer .SlTraceLine {
+    width: 100%;
+    padding: 1px 6px 0px 6px;
+    color: slText;
+    font-size: fs_label;
+    height: 21px;
+}
+.SlDrawer .SlTraceHead {
+    font-size: fs_body;
+    color: slGold;
+    height: 24px;
+    background-color: #c4985218;
+}
+.SlDrawer .SlTraceHead.Deflected { color: slGreen; background-color: #609f8c20; }
+.SlDrawer .SlTraceLine.Broken { color: slRed; }
+.SlDrawer .SlClashHead { color: #bfd4e4; background-color: #7e9fbd15; height: 25px; }
+.SlDrawer .SlClashHead.Matched { color: slGreen; }
+.SlDrawer .SlTraceTotal { height: 26px; font-size: fs_label; color: slIvory; background-color: #00000000; }
+.SlDrawer .SlReportRow { height: 25px; padding: 0px 3px; }
+.SlDrawer .SlReportHead {
+    height: 29px;
+    border-bottom: 1px solid slRule;
+    background-color: #b29d7d0f;
+}
+.SlToned { background-color: #92b6d309; }
+.SlDrawer .SlReportName, .SlDrawer .SlReportNumber {
+    width: 132px;
+    font-size: fs_caption;
+    color: slText;
+}
+.SlDrawer .SlReportName { padding-left: 3px; color: #b8bec0; }
+.SlDrawer .SlReportNumber { width: 135px; text-align: right; padding-right: 4px; }
+.SlDrawer .SlReportBreaks .SlReportNumber { color: slRed; }
+.SlDrawer .SlReportHead Label { font-size: fs_body; font-weight: bold; color: slGold; }
+.SlDrawer .SlReportHead .SlJade { color: slGreen; }
+.SlDrawer .SlReportHead .SlCinnabar { color: slRed; }
+.SlDrawerFoot {
+    width: 100%;
+    height: 29px;
+    flow-children: right;
+    border-top: 1px solid slRule;
+}
+.SlDrawer .SlDrawerPhase { width: 56px; padding-left: 4px; font-size: fs_label; color: slBrass; }
+.SlLive .SlDrawer .SlDrawerPhase { color: slGreen; }
+.SlDrawerFoot .SlNote { width: 348px; color: slDim; }
+
+/* Stage 2 · Fortress PREP drawer (declared after base drawer rules to guarantee cascade precedence). */
+.SlPage.SlFortressPage { height: fit-children; }
+.SlFtDrawerHead {
+    width: 100%;
+    height: 34px;
+    flow-children: right;
+    border-bottom: 1px solid slRule;
+    margin-bottom: 2px;
+}
+.SlDrawer .SlFtTitle { width: 256px; margin-left: 0px; }
+.SlDrawer .SlFtResetBtn { width: 82px; height: 26px; margin-left: 4px; }
+.SlDrawer .SlFtResetBtn Label { font-size: fs_caption; color: slBrass; }
+.SlDrawer .SlFtCloseBtn { width: 58px; height: 26px; margin-left: 6px; }
+.SlSectionHead.SlFtSectionHead { height: 23px; }
+.SlRow.SlFtChoiceRow { height: 31px; }
+.SlDrawer .SlFieldTitle.SlFtLabel { width: 66px; }
+.SlRow.SlFtChoiceRow .SlButton.SlFtChoice { width: 166px; height: 28px; margin: 0px 2px; }
+.SlRow.SlFtChoiceRow .SlButton.SlFtChoice Label { font-size: fs_caption; }
+.SlTripleRow {
+    width: 100%;
+    height: 32px;
+    flow-children: right;
+}
+.SlDrawer .SlFieldTitle.SlFtTripleLabel { width: 70px; }
+.SlMiniStepper {
+    width: 110px;
+    height: 30px;
+    margin: 0px 1px;
+    flow-children: right;
+    vertical-align: center;
+}
+.SlDrawer .SlMiniStep { width: 28px; height: 27px; margin: 0px; }
+.SlDrawer .SlMiniStep Label { font-size: fs_body; }
+.SlDrawer .SlMiniVal {
+    width: 52px;
+    height: 27px;
+    padding: 2px 1px;
+    background-color: #070e15b3;
+    border-bottom: 1px solid #697a8748;
+    color: slIvory;
+    font-size: fs_body;
+    font-weight: bold;
+    text-align: center;
+}
+.SlStepperRow.SlFtStepperRow { height: 31px; }
+.SlStepperRow.SlFtStepperRow .SlButton { height: 27px; }
+.SlDrawer .SlSummary.SlFtNote {
+    margin-top: 4px;
+    padding: 4px 8px;
+    font-size: fs_caption;
+    color: slDim;
+}

@@ -1,0 +1,44 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+    _class = "CParticleSystemDefinition"
+    m_nBehaviorVersion = 12
+    m_nMaxParticles = 2
+    m_bShouldSort = false
+    m_flConstantLifespan = 1.28
+    m_flConstantRadius = 41.0
+    m_ConstantColor = [ 174, 202, 217, 96 ]
+    m_BoundingBoxMin = [ -112.0, -112.0, -12.0 ]
+    m_BoundingBoxMax = [ 112.0, 112.0, 24.0 ]
+    m_Emitters =
+    [
+        { _class = "C_OP_ContinuousEmitter" m_flEmitRate = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.94 } },
+    ]
+    m_Initializers =
+    [
+        { _class = "C_INIT_CreateWithinSphereTransform" },
+        {
+            _class = "C_INIT_PositionOffset"
+            m_OffsetMin = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ -32.0, -47.0, 0.0 ] }
+            m_OffsetMax = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 32.0, 47.0, 0.0 ] }
+            m_bLocalCoords = false
+        },
+        { _class = "C_INIT_InitFloat" m_nOutputField = 3 m_InputValue = { m_nType = "PF_TYPE_RANDOM_UNIFORM" m_flRandomMin = 29.0 m_flRandomMax = 49.0 m_nRandomMode = "PF_RANDOM_MODE_CONSTANT" } },
+        { _class = "C_INIT_InitFloat" m_nOutputField = 4 m_InputValue = { m_nType = "PF_TYPE_RANDOM_UNIFORM" m_flRandomMin = -180.0 m_flRandomMax = 180.0 m_nRandomMode = "PF_RANDOM_MODE_CONSTANT" } },
+    ]
+    m_Operators =
+    [
+        { _class = "C_OP_InterpolateRadius" m_flStartScale = 0.16 m_flEndScale = 1.0 m_flBias = 0.66 },
+        { _class = "C_OP_FadeInSimple" m_flFadeInTime = 0.06 },
+        { _class = "C_OP_FadeOutSimple" m_flFadeOutTime = 0.9 },
+        { _class = "C_OP_Decay" },
+    ]
+    m_Renderers =
+    [
+        {
+            _class = "C_OP_RenderSprites"
+            m_nOrientationType = "PARTICLE_ORIENTATION_WORLD_Z_ALIGNED"
+            m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ADD"
+            m_vecTexturesInput = [ { m_hTexture = resource:"materials/particle/particle_ring_wavy2.vtex" } ]
+        },
+    ]
+}

@@ -1,0 +1,10 @@
+// The installed Radiant destruction model also names an absent alternate
+// hand material. Provide a small addon-local bronze finish for that slot.
+"Layer0"
+{
+    "shader"                 "global_lit_simple.vfx"
+    "F_SPECULAR"             "1"
+    "g_vColorTint"           "[0.72 0.53 0.40 0.0]"
+    "TextureColor"           "materials/stamina_lab/arena_brass_inlay_color.png"
+    "TextureReflectance"     "[0.32 0.32 0.32 0.0]"
+}

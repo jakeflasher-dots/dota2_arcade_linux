@@ -1,0 +1,300 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:generic:version{7412167c-06e9-4698-aff2-e63eb59037e7} -->
+{
+	SL.Read.1 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.66
+		pitch = 1.0
+		soundlevel = 82.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_read_01.vsnd"
+	}
+	SL.Read.2 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.66
+		pitch = 1.0
+		soundlevel = 82.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_read_02.vsnd"
+	}
+	SL.Step.1 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.55
+		pitch = 1.0
+		soundlevel = 80.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_step_01.vsnd"
+	}
+	SL.Step.2 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.55
+		pitch = 1.0
+		soundlevel = 80.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_step_02.vsnd"
+	}
+	SL.Windup.1 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.61
+		pitch = 1.0
+		soundlevel = 81.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_windup_01.vsnd"
+	}
+	SL.Windup.2 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.61
+		pitch = 1.0
+		soundlevel = 81.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_windup_02.vsnd"
+	}
+	SL.Windup.3 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.61
+		pitch = 1.0
+		soundlevel = 81.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_windup_03.vsnd"
+	}
+	SL.Windup.4 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.61
+		pitch = 1.0
+		soundlevel = 81.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_windup_04.vsnd"
+	}
+	SL.Hit.1 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.65
+		pitch = 1.0
+		soundlevel = 83.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_hit_01.vsnd"
+	}
+	SL.Hit.2 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.65
+		pitch = 1.0
+		soundlevel = 83.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_hit_02.vsnd"
+	}
+	SL.Hit.3 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.65
+		pitch = 1.0
+		soundlevel = 83.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_hit_03.vsnd"
+	}
+	SL.Hit.4 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.65
+		pitch = 1.0
+		soundlevel = 83.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_hit_04.vsnd"
+	}
+	SL.Guard.1 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.71
+		pitch = 1.0
+		soundlevel = 86.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_guard_01.vsnd"
+	}
+	SL.Guard.2 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.71
+		pitch = 1.0
+		soundlevel = 86.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_guard_02.vsnd"
+	}
+	SL.Guard.3 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.71
+		pitch = 1.0
+		soundlevel = 86.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_guard_03.vsnd"
+	}
+	SL.Deflect.1 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.76
+		pitch = 1.0
+		soundlevel = 88.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_deflect_01.vsnd"
+	}
+	SL.Deflect.2 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.76
+		pitch = 1.0
+		soundlevel = 88.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_deflect_02.vsnd"
+	}
+	SL.Deflect.3 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.76
+		pitch = 1.0
+		soundlevel = 88.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_deflect_03.vsnd"
+	}
+	SL.ClashTick.1 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.70
+		pitch = 1.0
+		soundlevel = 87.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_clash_tick_01.vsnd"
+	}
+	SL.ClashTick.2 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.70
+		pitch = 1.0
+		soundlevel = 87.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_clash_tick_02.vsnd"
+	}
+	SL.RallyStart =
+	{
+		type = "dota_src1_3d"
+		volume = 0.70
+		pitch = 1.0
+		soundlevel = 86.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_rally_start.vsnd"
+	}
+	SL.RallyCancel =
+	{
+		type = "dota_src1_3d"
+		volume = 0.69
+		pitch = 1.0
+		soundlevel = 86.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_rally_cancel.vsnd"
+	}
+	SL.RallySoft =
+	{
+		type = "dota_src1_3d"
+		volume = 0.65
+		pitch = 1.0
+		soundlevel = 84.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_rally_soft.vsnd"
+	}
+	SL.RallyResolve =
+	{
+		type = "dota_src1_3d"
+		volume = 0.71
+		pitch = 1.0
+		soundlevel = 87.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_rally_resolve.vsnd"
+	}
+	SL.Reform =
+	{
+		type = "dota_src1_3d"
+		volume = 0.69
+		pitch = 1.0
+		soundlevel = 86.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_reform.vsnd"
+	}
+	SL.Break =
+	{
+		type = "dota_src1_3d"
+		volume = 0.86
+		pitch = 1.0
+		soundlevel = 93.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_break.vsnd"
+	}
+	SL.Finale =
+	{
+		type = "dota_src1_3d"
+		volume = 0.87
+		pitch = 1.0
+		soundlevel = 94.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_finale.vsnd"
+	}
+	SL.Voice.Break.1 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.58
+		pitch = 1.0
+		soundlevel = 85.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_voice_break_01.vsnd"
+	}
+	SL.Voice.Break.2 =
+	{
+		type = "dota_src1_3d"
+		volume = 0.58
+		pitch = 1.0
+		soundlevel = 85.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_voice_break_02.vsnd"
+	}
+	SL.SpellHit =
+	{
+		type = "dota_src1_3d"
+		volume = 0.63
+		pitch = 1.0
+		soundlevel = 83.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_spell_hit.vsnd"
+	}
+	SL.Stun =
+	{
+		type = "dota_src1_3d"
+		volume = 0.68
+		pitch = 1.0
+		soundlevel = 87.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_stun.vsnd"
+	}
+	SL.Silence =
+	{
+		type = "dota_src1_3d"
+		volume = 0.66
+		pitch = 1.0
+		soundlevel = 84.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_silence.vsnd"
+	}
+	SL.Court =
+	{
+		type = "dota_src1_3d"
+		volume = 0.27
+		pitch = 1.0
+		soundlevel = 85.0
+		limiter_on = 1.0
+		vsnd_files = "sounds/stamina_lab/sl_court.vsnd"
+	}
+}

@@ -1,0 +1,249 @@
+# Stamina Lab · Combat Balance & Rules
+# Single source of truth for unit bodies, Stamina accounting, Recovery, Defense rolls,
+# Momentum, Clash, Pools, Tactical actions, Diagnostics and RNG.
+# Units, permitted ranges, and disable behaviors are documented inline and enforced
+# strictly by `scripts/build_lab.py`.
+
+[meta]
+# Schema version (int, must equal 1).
+schema_version = 1
+
+[units]
+# Base maximum HP for both sparring fighters (int, HP, range: [100, 1000000]).
+base_hp = 10000
+# Passive HP regeneration (float, HP/s, range: [0, 1000]; 0 disables).
+base_hp_regen = 0.0
+# Base mana pool (int, mana, range: [0, 100000]; 0 disables).
+base_mana = 0
+# Passive mana regeneration (float, mana/s, range: [0, 1000]; 0 disables).
+base_mana_regen = 0.0
+# Base physical armor (float, armor points, range: [-50, 100]; 0 disables).
+base_armor = 0.0
+# Base magical resistance (float, %, range: [0, 99]; 0 disables).
+base_magic_resistance_pct = 0.0
+# Movement speed for both sparring fighters (int, units/s, range: [100, 550]).
+move_speed = 320
+# Turn rate (float, rad/0.03s, range: [0.1, 2.0]).
+turn_rate = 0.9
+# Base attack time (float, seconds, range: [0.2, 5.0]).
+base_attack_time = 1.10
+# Base attack animation point before strike/launch (seconds at 100 attack speed, range: [0.05, 0.95]).
+attack_animation_point = 0.54
+# Auto-attack acquisition range when auto mode is active (int, units, range: [600, 4000]).
+attack_acquisition_range = 2200
+# Melee reach (int, units, range: [64, 400]).
+melee_attack_range = 144
+# Ranged reach (int, units, range: [250, 1400], must exceed melee_attack_range).
+ranged_attack_range = 600
+# Native ranged projectile speed (int, units/s, range: (move_speed, 5000]).
+ranged_projectile_speed = 1200
+# Vision radius for both daytime and nighttime (int, units, range: [1200, 6000]).
+vision_range = 2400
+# Collision hull enum name (string, valid Dota hull constant).
+hull_name = "DOTA_HULL_SIZE_HERO"
+# Ground selection ring radius (int, units, range: [32, 160]).
+ring_radius = 70
+# Overhead health bar vertical offset (int, units, range: [80, 400]).
+health_bar_offset = 205
+# Native HP and Stamina layout for both sides and both forms (integer preset ID).
+# -1 omits the override. 2 fort, 3 tower, 4 wide tower, 5 large unit, 6/7/9/10 hero variants.
+# See docs/native-overhead-bars.md for measured widths and the manual comparison.
+health_bar_style = 3
+# Model visual scale (float, multiplier, range: [0.5, 3.0]).
+model_scale = 1.23
+# Default attack damage for KV base and validation bounds (int, damage, range: [1, 10000]).
+default_attack_damage = 100
+# Minimum allowed user-edited attack damage (int, damage, range: [1, max_attack_damage]).
+min_attack_damage = 1
+# Maximum allowed user-edited attack damage (int, damage, range: [min_attack_damage, 10000]).
+max_attack_damage = 2000
+
+[units.commander]
+# Simplified Chinese display name (1..4 Han characters, no punctuation).
+display_name_zh = "青锋"
+# English display name (nonempty ASCII label).
+display_name_en = "Qingfeng"
+# Custom unit KV IDs for melee and ranged forms.
+melee_unit_id = "npc_sl_commander_melee"
+ranged_unit_id = "npc_sl_commander_ranged"
+# Stock Dota 2 models verified in pak01_dir.vpk (cool-accent sword+shield / caster silhouettes).
+melee_model = "models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee_mega.vmdl"
+ranged_model = "models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mega.vmdl"
+# Stock sound sets for movement and base attacks.
+melee_sound_set = "Creep_Good_Melee_Mega"
+ranged_sound_set = "Creep_Good_Range"
+# Native ranged attack projectile particle (verified in pak01_dir.vpk).
+ranged_projectile_model = "particles/base_attacks/ranged_goodguy.vpcf"
+
+[units.enemy]
+# Simplified Chinese display name (1..4 Han characters, no punctuation).
+display_name_zh = "赤卫"
+# English display name (nonempty ASCII label).
+display_name_en = "Chiwei"
+# Custom unit KV IDs for melee and ranged forms.
+melee_unit_id = "npc_sl_enemy_melee"
+ranged_unit_id = "npc_sl_enemy_ranged"
+# Stock Dota 2 models verified in pak01_dir.vpk (warm-accent armored melee / crimson caster silhouettes).
+melee_model = "models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee_mega.vmdl"
+ranged_model = "models/creeps/lane_creeps/creep_bad_ranged/lane_dire_ranged_mega.vmdl"
+# Stock sound sets for movement and base attacks.
+melee_sound_set = "Creep_Bad_Melee_Mega"
+ranged_sound_set = "Creep_Bad_Range"
+# Native ranged attack projectile particle (verified in pak01_dir.vpk).
+ranged_projectile_model = "particles/base_attacks/ranged_badguy.vpcf"
+
+[abilities]
+# Passive references in the stock ability bar. All four IDs must be unique.
+# Guard and Deflect report the combat engine's rules. They add no modifiers or rolls.
+guard = "sl_ability_guard"
+deflect = "sl_ability_deflect"
+# Dedicated lab inflictors for scoped scripted damage and control effects.
+scripted_damage = "sl_ability_scripted_damage"
+control = "sl_ability_control"
+
+[attack_speed]
+# Engine minimum attack speed floor passed to SetMinimumAttackSpeed (int, range: [20, min_total]).
+engine_min_attack_speed = 20
+# Requested TOTAL attack speed bounds (100 = 1.0x BAT). Engine max attack speed is explicitly set to max_total.
+# Range: min_total >= 20, max_total >= min_total, step > 0 dividing (max_total - min_total).
+min_total = 100
+max_total = 1100
+step = 10
+# Quick-select buttons in the HUD (each must lie in [min_total, max_total] and align to step).
+quick_choices = [220, 700, 1100]
+
+[stamina]
+# First bar capacity B as a percentage of snapshotted max HP (int, %, range: [capacity_pct_min, capacity_pct_max]).
+base_capacity_pct = 38
+# Minimum editable capacity percentage (int, %, range: [1, 100]).
+capacity_pct_min = 5
+# Maximum editable capacity percentage (int, %, range: [capacity_pct_min, 100]).
+capacity_pct_max = 80
+# Step size for capacity slider/buttons (int, %, range: [1, 20]).
+capacity_pct_step = 1
+# Share of post-mitigation surviving damage absorbed by Stamina (float, %, range: (0, 85]).
+absorb_share_pct = 65.0
+# Four strictly decreasing positive capacity factors starting at 1.0 (fraction of B -> bar capacities C_i).
+# The final factor is the capacity floor. All later refills use it until the duel resets.
+bar_capacity_factors = [1.0, 0.75, 0.50, 0.25]
+# Numerical boundary snap tolerance for zero / threshold / full / float32 engine quantization comparisons (float, points, range: (0, 0.001]).
+epsilon = 0.0001
+
+[recovery]
+# Opening threshold as a percentage of current bar capacity C (float, %, strictly in (0, 100)).
+# Strictly crossing below this threshold opens one Recovery attempt per bar.
+threshold_pct = 50.0
+# Recovery telegraph duration (float, seconds, range: (0, 30]).
+window_sec = 1.5
+# Clean expiry payout as a percentage of current bar capacity C (float, %, range: [0, 100]; 0 disables payout).
+gain_pct = 25.0
+# Multiplier applied to gain_pct when soft control overlaps the window (float, multiplier, range: [0, 1]; 0 cancels on soft).
+soft_interrupt_mult = 0.25
+# Base exposure before each refill, including at the capacity floor (seconds, (0, 60]).
+# The broken fighter's Momentum status resistance shortens it once at the moment of break.
+exposure_duration_sec = 4.5
+# Bonus damage on subsequent attacks and spells during exposure (%, 0..900, 0 disables).
+exposure_bonus_pct = 25.0
+# State classifications for hard (immediate cancel) vs soft (reduced payout) interrupts.
+hard_control_states = ["STUNNED", "HEXED", "NIGHTMARED"]
+soft_control_states = ["SILENCED", "ROOTED", "DISARMED", "MUTED"]
+
+[defense]
+# Maximum combined Guard + Perfect Deflect percentage (int, %, range: [0, 100]).
+commander_total_chance_cap_pct = 85
+enemy_total_chance_cap_pct = 45
+# Born defensive profile for Commander (int, %, each in [0, 100], sum <= commander_total_chance_cap_pct; 0 disables tier).
+commander_born_guard_pct = 0
+commander_born_deflect_pct = 0
+# Born defensive profile for Enemy (int, %, each in [0, 100], sum <= enemy_total_chance_cap_pct; 0 disables tier).
+enemy_born_guard_pct = 12
+enemy_born_deflect_pct = 6
+# Surviving swing damage percentage on Guard (float, %, range: [0, 100]; 45% -> -55% incoming modifier).
+guard_remaining_damage_pct = 45.0
+# Attacker Stamina chip on Guard as percentage of attacker's current C (float, %, range: [0, 100]; 0 disables chip).
+guard_chip_pct = 2.5
+# Per-(defender, attacker) Guard chip cooldown (float, seconds, range: [0, 30]; 0 disables cooldown).
+guard_chip_cooldown_sec = 0.25
+# Surviving damage on Perfect Deflect (float, %, range [0, 100], 0 negates the swing).
+deflect_remaining_damage_pct = 0.0
+# Perfect Deflect slows total attack and movement speed by this percentage ([0, 100), 0 disables both).
+# The minimum requested attack speed after the slow must remain at or above engine_min_attack_speed.
+deflect_slow_pct = 80.0
+# Duration before Momentum status resistance (seconds, [0, 30], 0 disables both slows). Repeated hits refresh.
+deflect_slow_duration_sec = 1.25
+# Attacker Stamina drain on Perfect Deflect as percentage of attacker's current C (float, %, range: [0, 100]; 0 disables drain).
+deflect_drain_pct = 12.0
+# Per-(defender, attacker) Deflect drain cooldown (float, seconds, range: [0, 30]; 0 disables cooldown).
+deflect_drain_cooldown_sec = 0.25
+
+[momentum]
+# Stack group duration, refreshed on each Guard (float, seconds, range: (0, 30]).
+duration_sec = 1.5
+# Maximum Momentum stacks (int, stacks, range: [0, 20]; 0 disables Momentum).
+max_stacks = 3
+# Status resistance granted per stack (float, percentage points, range: [0, 99], max_stacks * value < 100; 0 disables).
+status_resist_pct_per_stack = 6.0
+# Extra outgoing Stamina erosion per stack as % of blocked Stamina (float, %, range: [0, 100]; 0 disables).
+extra_stamina_erosion_pct_per_stack = 4.0
+
+[clash]
+# Maximum elapsed game time inclusive [0, window_sec] between alternating real defenses to trigger a visual Sword Clash (float, seconds, range: (0, 5]).
+window_sec = 0.30
+
+[pools]
+# Bounded per-side attack record capacity (int, records, minimum 64 and strictly above analytical max concurrent flights).
+max_live_records_per_side = 64
+# Bounded per-duel deferred action group FIFO capacity (int, groups, minimum 64).
+max_queued_action_groups = 64
+
+[tactical]
+# Shared cooldown for 打断 / 压制 / 术击 probes in Calibration (float, seconds, range: [0, 120]; 0 disables cooldown).
+shared_cooldown_sec = 0.0
+# 打断 hard control duration (float, seconds, range: (0, 15]).
+stun_duration_sec = 0.75
+# 压制 soft control duration (float, seconds, range: (0, 15]).
+silence_duration_sec = 1.0
+# 术击 direct magical hit damage (int, damage, range: [1, 10000]).
+spell_damage = 400
+
+[diagnostics]
+# Direct magical probe hit damage (int, damage, range: [1, 10000]).
+direct_magic_damage = 100
+# Tagged physical supplement probe damage (int, damage, range: [1, 10000]).
+tagged_physical_damage = 100
+# Finite periodic magical damage-over-time per-pulse amount (int, damage, range: [1, 10000]).
+dot_pulse_damage = 20
+# Number of finite periodic pulses including the immediate pulse at activation (int, pulses, range: [1, 20]).
+dot_pulse_count = 3
+# Interval between periodic pulses (float, seconds, range: [0.05, 10.0]).
+dot_pulse_interval_sec = 0.50
+# Separate on-hit magical supplement emitted once per connected ordinary swing when enabled (int, damage, range: [1, 10000]).
+on_hit_magic_damage = 40
+# Typed shield grant magnitude as % of receiver's current C (float, %, range: (0, 100]).
+shield_grant_pct = 10.0
+# Shield steal request magnitude as % of donor's current C (float, %, range: (0, 100]).
+shield_steal_pct = 10.0
+# Calibration scale probe base magical damage (int, damage, range: [1, 10000]).
+scale_probe_damage = 100
+# Calibration scale probe multiplier (float, multiplier, range: (0, 10]).
+scale_probe_multiplier = 1.5
+# Calibration magic resistance toggle value (float, %, range: (0, 99)).
+magic_res_probe_pct = 20.0
+# Calibration physical armor toggle value (float, armor points, range: (0, 100]).
+armor_probe_value = 10.0
+# Calibration balance preset: set fresh bar to this fixed remainder (int, points, range: [1, 1000]).
+balance_rem_points = 10
+# Calibration balance preset: set fresh bar to exactly this % of C (float, %, strictly in (0, 100)).
+balance_half_pct = 50.0
+# Calibration explicit small drain probe (int, points, range: [1, 10000]).
+drain_small_points = 10
+
+[rng]
+# Default 31-bit positive seed for reproducible duels (int, range: [min_seed, max_seed]).
+default_seed = 4101
+# Permitted seed bounds for 31-bit Park-Miller Lehmer PRNG.
+min_seed = 1
+max_seed = 2147483646
+# Independent domain salts deriving the two defenders' streams from the duel seed (distinct positive ints).
+commander_stream_salt = 104729
+enemy_stream_salt = 224737

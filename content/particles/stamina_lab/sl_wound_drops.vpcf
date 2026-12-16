@@ -1,0 +1,60 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+	_class = "CParticleSystemDefinition"
+	m_nBehaviorVersion = 12
+	m_nMaxParticles = 14
+	m_bShouldSort = false
+	m_flConstantRadius = 9.5
+	m_flConstantLifespan = 0.535
+	m_ConstantColor = [ 255, 231, 219, 251 ]
+	m_BoundingBoxMin = [ -265.0, -265.0, -85.0 ]
+	m_BoundingBoxMax = [ 265.0, 265.0, 168.0 ]
+	m_Emitters =
+	[
+		{ _class = "C_OP_InstantaneousEmitter" m_nParticlesToEmit = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 6.0 } },
+		{
+			_class = "C_OP_ContinuousEmitter"
+			m_flEmitRate = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 14.5 }
+			m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_OFF"
+		},
+	]
+	m_Initializers =
+	[
+		{ _class = "C_INIT_CreateWithinSphereTransform" },
+		{
+			_class = "C_INIT_PositionOffset"
+			m_OffsetMin = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ -19.0, -21.0, 81.0 ] }
+			m_OffsetMax = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 14.0, -8.0, 104.0 ] }
+			m_bLocalCoords = false
+		},
+		{
+			_class = "C_INIT_VelocityRandom"
+			m_nControlPointNumber = 0
+			m_LocalCoordinateSystemSpeedMin = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ -125.0, -148.0, -78.0 ] }
+			m_LocalCoordinateSystemSpeedMax = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 218.0, 148.0, 93.0 ] }
+		},
+		{ _class = "C_INIT_InitFloat" m_nOutputField = 1 m_InputValue = { m_nType = "PF_TYPE_RANDOM_UNIFORM" m_flRandomMin = 0.415 m_flRandomMax = 0.535 m_nRandomMode = "PF_RANDOM_MODE_CONSTANT" } },
+		{ _class = "C_INIT_InitFloat" m_nOutputField = 3 m_InputValue = { m_nType = "PF_TYPE_RANDOM_UNIFORM" m_flRandomMin = 4.3 m_flRandomMax = 9.5 m_nRandomMode = "PF_RANDOM_MODE_CONSTANT" } },
+		{ _class = "C_INIT_InitFloat" m_nOutputField = 4 m_InputValue = { m_nType = "PF_TYPE_RANDOM_UNIFORM" m_flRandomMin = -0.46 m_flRandomMax = 0.46 m_nRandomMode = "PF_RANDOM_MODE_CONSTANT" } },
+	]
+	m_Operators =
+	[
+		{
+			_class = "C_OP_BasicMovement"
+			m_Gravity = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 0.0, 0.0, -830.0 ] }
+			m_fDrag = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.035 }
+		},
+		{ _class = "C_OP_FadeOutSimple" m_flFadeOutTime = 0.17 },
+		{ _class = "C_OP_Decay" },
+		{ _class = "C_OP_EndCapTimedDecay" m_flDecayTime = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.055 } m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" },
+	]
+	m_Renderers =
+	[
+		{
+			_class = "C_OP_RenderSprites"
+			VisibilityInputs = { m_flCameraBias = 19.0 }
+			m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ALPHA"
+			m_vecTexturesInput = [ { m_hTexture = resource:"materials/stamina_lab/sl_tex_blood_drop.vtex" } ]
+		},
+	]
+}

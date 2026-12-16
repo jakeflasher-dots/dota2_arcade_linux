@@ -1,0 +1,118 @@
+# Stamina Lab · Arena Geometry, Anchors, Lighting & Materials
+# Single source of truth consumed by `scripts/arena.py` and `scripts/build_lab.py`.
+# Every world coordinate must remain strictly inside Source 2's ±16,384 CGridNav grid.
+
+[map]
+# Single compiled host map stem (must match `game/addoninfo.txt`).
+name = "stamina_lab"
+# Absolute Source 2 CGridNav grid extent limit (int, units, range: [2048, 16384]).
+grid_limit = 16384
+# Playable court ground elevation (int, units, range: [64, 512]).
+floor_z = 128
+# Base slab depth below floor_z (int, units, range: [16, 256]).
+slab_thickness = 64
+
+[court]
+# Walkable court width along X (int, units, range: [1024, 4096]; centered at x = 0 -> [-1024, +1024]).
+width = 2048
+# Walkable court height along Y (int, units, range: [1024, 4096]; centered at y = 0 -> [-768, +768]).
+height = 1536
+# Decorative stone curb width outside the playable court rim (int, units, range: [32, 256]).
+perimeter_curb_width = 96
+# Decorative stone curb height above floor_z (int, units, range: [2, 32]).
+perimeter_curb_rise = 6
+# Width of the wet gallery walk between the coping and pool (int, units, range: [64, 384]).
+perimeter_step_width = 160
+# Outer stone step drop below floor_z (int, units, range: [4, 64]).
+perimeter_step_drop = 16
+# Perimeter mapedgeclip wall thickness (int, units, range: [32, 256]).
+clip_wall_thickness = 64
+# Perimeter mapedgeclip wall height above floor_z (int, units, range: [256, 1024]).
+clip_wall_height = 512
+
+[anchors]
+# Named info_target entities placed inside the playable court.
+# Minimum pairwise separation validated across all court anchors (int, units, range: [64, 512]).
+min_anchor_separation = 128
+# Commander starting position (sl_west): [x, y, z] in world units.
+west = [-260, 0, 128]
+# Enemy starting position (sl_east): [x, y, z] in world units.
+east = [260, 0, 128]
+# Frame the north threshold above the duel while keeping the native camera distance.
+camera_mid = [0, 72, 128]
+
+[holding]
+# Clipped service floor under the north pond. Parked actors are hidden.
+# Width 512..2048, height 256..1024 world units. Keep all five centres at least
+# 48 units from its edge, 64 apart and at the same Z as the service floor.
+center = [0, 1344, 0]
+width = 512
+height = 256
+hold_hero = [0, 1344, 0]
+hold_cmd_m = [-192, 1280, 0]
+hold_cmd_r = [-96, 1344, 0]
+hold_ene_m = [96, 1344, 0]
+hold_ene_r = [192, 1280, 0]
+
+[ownership]
+# Stock Dota 2 hero forced for Player 0 ownership and parked inertly at sl_hold_hero.
+hero_npc = "npc_dota_hero_wisp"
+
+[camera]
+# Native Dota 2 default camera distance (-1 restores native 1200 default; never alter video settings).
+distance_override = -1
+# Opening move from the north gate to the fighters, seconds [0, 3]. Zero disables it.
+# Reduced effects skips this once-only move. It never delays a fight or locks input.
+opening_pan_sec = 1.15
+
+[lanterns]
+# Three pairs of stone lanterns on the raised curb. Each [x, y, z] starts at playing surface height.
+# Stay 44 units clear of the playable floor. Move the accents here to repaint the ground lighting as well.
+positions = [
+    [-1072, -242, 128],
+    [-1072,  340, 128],
+    [ -536,  816, 128],
+    [  536,  816, 128],
+    [ 1072,  340, 128],
+    [ 1072, -242, 128],
+]
+
+[lighting]
+# A slanting pearl key and steel-blue sky separate the wet paving from the cedar.
+# Both Dota lighting entities read these values. No additional light components.
+global_angles = [53.0, 318.0, 0.0]
+global_color = "228 220 213 255"
+global_lightscale = 3.65
+ambient_color_1 = "104 151 221 255"
+ambient_scale_1 = 1.94
+ambient_color_2 = "112 121 154 255"
+ambient_scale_2 = 0.68
+specular_color = "202 221 248 255"
+specular_power = 28.0
+# Distance haze in world units. The playable centre is within the clear radius.
+# Set mist_opacity to 0 to disable the distance fog. The local wisps are separate.
+mist_color = "99 133 176"
+mist_start = 1510
+mist_end = 3910
+mist_opacity = 0.42
+# Full arena vision with zero fog-of-war darkening (float, range: [0, 5]).
+fow_darkness = 0.0
+
+[materials]
+# Stock Dota 2 materials verified in pak01_dir.vpk.
+skybox = "materials/skybox/sky_dota_005.vmat"
+clip = "materials/tools/mapedgeclip.vmat"
+mountain = "materials/rock/cliff_rock_003.vmat"
+# Self-contained Stamina Lab arena materials emitted by `scripts/arena.py` (zero cross-addon dependency).
+floor = "materials/stamina_lab/arena_slate_floor.vmat"
+trim = "materials/stamina_lab/arena_court_trim.vmat"
+roof = "materials/stamina_lab/arena_glazed_tiles.vmat"
+craft = "materials/stamina_lab/arena_temple_craft.vmat"
+pond = "materials/stamina_lab/arena_pond.vmat"
+brass = "materials/stamina_lab/arena_brass_inlay.vmat"
+stone = "materials/stamina_lab/arena_stone_step.vmat"
+lantern = "materials/stamina_lab/arena_lantern.vmat"
+
+# The 4:3 court painting uses a single scale from the inlay to the outermost leaf.
+# Roof tiles and decorative panels share one texture. The pond uses world-space UVs.
+# The complete art prompts and source paths are in references/texture-masters/README.md.

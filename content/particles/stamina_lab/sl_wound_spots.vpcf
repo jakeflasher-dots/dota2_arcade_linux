@@ -1,0 +1,50 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+	_class = "CParticleSystemDefinition"
+	m_nBehaviorVersion = 12
+	m_nMaxParticles = 4
+	m_bShouldSort = false
+	m_flConstantRadius = 43.0
+	m_flConstantLifespan = 0.94
+	m_ConstantColor = [ 219, 178, 166, 230 ]
+	m_BoundingBoxMin = [ -390.0, -390.0, -18.0 ]
+	m_BoundingBoxMax = [ 390.0, 390.0, 65.0 ]
+	m_Emitters =
+	[
+		{
+			_class = "C_OP_ContinuousEmitter"
+			m_flStartTime = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.38 }
+			m_bForceEmitOnFirstUpdate = true
+			m_flEmitRate = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 3.8 }
+			m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_OFF"
+		},
+	]
+	m_Initializers =
+	[
+		{ _class = "C_INIT_CreateWithinSphereTransform" },
+		{
+			_class = "C_INIT_PositionOffset"
+			m_OffsetMin = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ -73.0, -71.0, 2.0 ] }
+			m_OffsetMax = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 73.0, 28.0, 2.0 ] }
+			m_bLocalCoords = false
+		},
+		{ _class = "C_INIT_InitFloat" m_nOutputField = 3 m_InputValue = { m_nType = "PF_TYPE_RANDOM_UNIFORM" m_flRandomMin = 19.0 m_flRandomMax = 43.0 m_nRandomMode = "PF_RANDOM_MODE_CONSTANT" } },
+		{ _class = "C_INIT_InitFloat" m_nOutputField = 4 m_InputValue = { m_nType = "PF_TYPE_RANDOM_UNIFORM" m_flRandomMin = -3.14 m_flRandomMax = 3.14 m_nRandomMode = "PF_RANDOM_MODE_CONSTANT" } },
+	]
+	m_Operators =
+	[
+		{ _class = "C_OP_ColorInterpolate" m_ColorFade = [ 144, 122, 132, 255 ] m_flFadeStartTime = 0.12 m_flFadeEndTime = 0.84 },
+		{ _class = "C_OP_FadeOutSimple" m_flFadeOutTime = 0.41 },
+		{ _class = "C_OP_Decay" },
+		{ _class = "C_OP_EndCapTimedDecay" m_flDecayTime = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.055 } m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" },
+	]
+	m_Renderers =
+	[
+		{
+			_class = "C_OP_RenderSprites"
+			m_nOrientationType = "PARTICLE_ORIENTATION_WORLD_Z_ALIGNED"
+			m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ALPHA"
+			m_vecTexturesInput = [ { m_hTexture = resource:"materials/stamina_lab/sl_tex_blood_spot.vtex" } ]
+		},
+	]
+}

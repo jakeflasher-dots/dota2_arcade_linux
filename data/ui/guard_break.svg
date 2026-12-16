@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="640" height="640" viewBox="0 0 640 640">
+  <!-- The seam follows the transparent gap between the two pieces. Each half
+       has a rigid pivot at its rim. The flash and falling chips move separately. -->
+  <defs>
+    <image id="shield" width="512" height="512" xlink:href="BADGE_URI"/>
+    <clipPath id="west"><path d="M0 0H270L268 77L231 124L274 176L225 250L270 307L232 369L248 404L234 452L238 488L238 512H0Z"/></clipPath>
+    <clipPath id="east"><path d="M512 0H270L268 77L231 124L274 176L225 250L270 307L232 369L248 404L234 452L238 488L238 512H512Z"/></clipPath>
+    <radialGradient id="heat">
+      <stop stop-color="#fffad7"/><stop offset=".14" stop-color="#ffcf70"/>
+      <stop offset=".32" stop-color="#ff6421" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#c21003" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x2="0" y2="1">
+      <stop stop-color="#fffde1"/><stop offset=".36" stop-color="#ffbd62"/>
+      <stop offset=".74" stop-color="#e74313"/><stop offset="1" stop-color="#680b08"/>
+    </linearGradient>
+    <path id="chip" fill="url(#edge)" d="M0 -21L9 -4L4 13L-7 19L-10 -2Z"/>
+    <path id="flare" fill="#fff3bc" d="M0 -50L6 -6L49 0L6 5L0 50L-6 6L-49 0L-6 -5Z"/>
+  </defs>
+  <g transform="translate(64 58)">
+    <g opacity="HEAT">
+      <ellipse cx="249" cy="248" rx="194" ry="260" fill="url(#heat)"/>
+      <path d="M277 22L211 133L259 184L184 259L253 316L209 388L237 478L231 394L288 309L231 252L295 179L239 124Z" fill="#ffe59a"/>
+      <path d="M116 230L242 251L354 267L247 255Z" fill="#fffcea"/>
+    </g>
+    <g transform="LEFT_POSE"><g clip-path="url(#west)"><use xlink:href="#shield"/></g></g>
+    <g transform="RIGHT_POSE"><g clip-path="url(#east)"><use xlink:href="#shield"/></g></g>
+    <!-- MOVING_HIGHLIGHTS -->
+  </g>
+</svg>

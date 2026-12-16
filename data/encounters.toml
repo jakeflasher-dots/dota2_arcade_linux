@@ -1,0 +1,190 @@
+# Outside the arena use a killable preset. Stage changes restore the arena
+# settings. No XP, invested attributes or item bonuses are involved.
+preset = "duel"
+
+[fortress]
+# Twin-Heart Last-Hit & 100%-HP Deny Streak encounter (Dark Carnival my_last_hit).
+streak_thresholds = [3, 5, 7]
+streak_tier_damage = [100, 200, 300]
+heart_unit_hp = 100
+full_clear_delay_sec = 0.4
+max_alive_per_side = 12
+spawn_haste_ms = 480
+radiant_spawn_haste_sec = 2.0
+dire_spawn_haste_sec = 1.0
+cleanup_ally_atk_mult = 2.5
+push_reaper_ally_mult = 3.0
+tower_damage = 90
+tower_range = 700
+tower_bat = 0.9
+projectile_speed = 2000
+spacing = 56
+
+[fortress.base]
+# Difficulty 1 — Base Creep (C): Hardcoded Crystal Base (3 Melee + 1 Ranged).
+our_heart_hp = 800
+enemy_heart_hp = 1500
+miss_penalty = 100
+flagbearer_miss_penalty = 200
+flagbearer_bonus_bolt = 100
+flagbearer_heal_our_heart = 100
+fallback_wave_sec = 22.0
+melee_count = 3
+flagbearer_count = 0
+ranged_count = 1
+melee_hp = 550
+melee_dmg_min = 19
+melee_dmg_max = 23
+melee_armor = 2
+flagbearer_magic_resist = 40
+ranged_hp = 300
+ranged_dmg_min = 21
+ranged_dmg_max = 26
+ranged_armor = 0
+ranged_pierce_mult = 1.5
+
+[fortress.mega]
+# Difficulty 2 — Mega Creep (C+): Hardcoded Crystal Mega (2 Melee + 1 Flagbearer + 1 Ranged).
+our_heart_hp = 600
+enemy_heart_hp = 2100
+miss_penalty = 100
+flagbearer_miss_penalty = 200
+flagbearer_bonus_bolt = 100
+flagbearer_heal_our_heart = 100
+fallback_wave_sec = 20.0
+melee_count = 2
+flagbearer_count = 1
+ranged_count = 1
+melee_hp = 700
+melee_dmg_min = 41
+melee_dmg_max = 49
+melee_armor = 3
+flagbearer_magic_resist = 40
+ranged_hp = 475
+ranged_dmg_min = 46
+ranged_dmg_max = 51
+ranged_armor = 1
+ranged_pierce_mult = 1.5
+
+[fortress.hero_presets]
+# Stamina Lab Commander power presets (Act 1 early laning vs Act 4 late wave-shred).
+early_hp = 700
+early_atk = 75
+late_hp = 2200
+late_atk = 350
+bat = 1.1
+attack_speed = 180
+move_speed = 325
+
+[lair]
+# Survival seconds [5..600]. Each row replaces
+# the previous pack and its spawn interval (seconds [0.5..30]) at 'at'.
+# Life multiplier [0.5..4] applies at birth. Damage and movement/attack
+# frequency multipliers [0.5..4] also advance once on surviving hostiles.
+# Each tier opens extra slots [1..48 total] for incoming waves.
+# Remove later rows for constant difficulty. Packs hold 1..8 units.
+duration = 60
+seed_salt = 458335
+waves = [
+    { at = 0,  limit = 12, interval = 4.0, life = 1.0, damage = 1.0, speed = 1.0, pack = ["wolf", "wolf", "troll", "wolf"] },
+    { at = 12, limit = 16, interval = 3.2, life = 1.1, damage = 1.15, speed = 1.1, pack = ["troll", "wolf", "bear", "wolf", "wolf"] },
+    { at = 25, limit = 20, interval = 2.8, life = 1.25, damage = 1.35, speed = 1.2, pack = ["wolf", "bear", "troll", "wolf", "centaur", "wolf"] },
+    { at = 39, limit = 24, interval = 2.3, life = 1.4, damage = 1.55, speed = 1.35, pack = ["bear", "troll", "centaur", "wolf", "wolf", "troll", "wolf"] },
+    { at = 51, limit = 28, interval = 1.8, life = 1.6, damage = 1.85, speed = 1.5, pack = ["centaur", "wolf", "troll", "bear", "wolf", "troll", "bear", "wolf"] },
+]
+
+# Shared faction templates. HP 1..100000, attack damage 1..5000 (0 for unarmed buildings),
+# attack interval 0.3..5 s, range 0..1600, movement 0..550 units/s (0 static),
+# hull 12..32 units (up to 112 for buildings), model scale 0.25..2.0. Attack point in seconds [0..1].
+# Ranged units use projectile_speed [250..3000] units/s. Styles use the
+# native HP frame, 0 creep, 3 tower, 4 large tower. No shield on creeps.
+[unit.heart]
+hp = 1500
+damage = 0
+range = 0
+speed = 0
+interval = 1.0
+point = 0.0
+hull = 106
+scale = 0.66
+style = 4
+
+[unit.tower]
+hp = 2200
+damage = 90
+range = 700
+speed = 0
+interval = 0.9
+point = 0.42
+projectile_speed = 750
+hull = 76
+scale = 0.86
+style = 3
+
+[unit.melee]
+hp = 550
+damage = 21
+range = 100
+speed = 325
+interval = 1.0
+point = 0.467
+hull = 18
+scale = 0.93
+style = 0
+
+[unit.ranged]
+hp = 300
+damage = 24
+range = 500
+speed = 325
+interval = 1.0
+point = 0.50
+projectile_speed = 900
+hull = 18
+scale = 0.88
+style = 0
+
+[unit.wolf]
+hp = 145
+damage = 26
+range = 96
+speed = 330
+interval = 1.28
+point = 0.28
+hull = 17
+scale = 0.95
+style = 0
+
+[unit.troll]
+hp = 180
+damage = 29
+range = 420
+speed = 275
+interval = 1.5
+point = 0.30
+projectile_speed = 900
+hull = 18
+scale = 0.90
+style = 0
+
+[unit.bear]
+hp = 310
+damage = 49
+range = 125
+speed = 275
+interval = 1.35
+point = 0.32
+hull = 23
+scale = 0.90
+style = 0
+
+[unit.centaur]
+hp = 385
+damage = 64
+range = 145
+speed = 240
+interval = 1.55
+point = 0.4
+hull = 25
+scale = 0.88
+style = 0

@@ -1,0 +1,36 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+	_class = "CParticleSystemDefinition"
+	m_nBehaviorVersion = 12
+	m_nMaxParticles = 1
+	m_bShouldSort = false
+	m_flConstantRadius = 28.0
+	m_flConstantLifespan = 0.37
+	m_ConstantColor = [ 235, 221, 193, 139 ]
+	m_BoundingBoxMin = [ -384.0, -384.0, -256.0 ]
+	m_BoundingBoxMax = [ 384.0, 384.0, 256.0 ]
+	m_Emitters =
+	[
+		{ _class = "C_OP_InstantaneousEmitter" m_nParticlesToEmit = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.0 } },
+	]
+	m_Initializers =
+	[
+		{ _class = "C_INIT_CreateWithinSphereTransform" },
+	]
+	m_Operators =
+	[
+		{ _class = "C_OP_InterpolateRadius" m_flStartScale = 0.31 m_flEndScale = 1.0 m_flBias = 0.5 },
+		{ _class = "C_OP_ColorInterpolate" m_ColorFade = [ 235, 221, 193, 139 ] m_flFadeStartTime = 0.1 },
+		{ _class = "C_OP_FadeOutSimple" m_flFadeOutTime = 0.24 },
+		{ _class = "C_OP_Decay" },
+	]
+	m_Renderers =
+	[
+		{
+			_class = "C_OP_RenderSprites"
+			m_flOverbrightFactor = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.83 }
+			m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ADD"
+			m_vecTexturesInput = [ { m_hTexture = resource:"materials/stamina_lab/sl_tex_core_star.vtex" } ]
+		},
+	]
+}

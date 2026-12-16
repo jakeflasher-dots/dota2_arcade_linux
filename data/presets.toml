@@ -1,0 +1,259 @@
+# Stamina Lab · Presets, Controls & Calibration Probes
+# Single source of truth for the six duel presets (§4.1), tactical actions,
+# diagnostic actions, calibration probes (§5.1), and UI control bounds.
+
+[defaults]
+# Opening preset selected on boot (must match one preset `id` below).
+opening_preset = "clash"
+# Initial selected side in the control panel ("commander" or "enemy").
+selected_side = "enemy"
+# Small and large step increments for chance adjustment buttons (int, %, range: [1, 25]).
+chance_step_small = 1
+chance_step_large = 5
+# HUD damage steps (whole damage, 1..max_attack_damage, larger >= smaller).
+attack_damage_step = 10
+attack_damage_step_large = 100
+# Seed steps (whole numbers, 1..max_seed, larger >= smaller).
+seed_step = 1
+seed_step_large = 100
+# Maximum vertical pixel coordinate allowed for interactive Panorama controls on 1920x1080 canvas (int, px, range: [400, 756]).
+hud_max_interactive_y = 756
+
+# ---------------------------------------------------------------------------
+# Duel presets (§4.1)
+# ---------------------------------------------------------------------------
+# Both fighters have independent Stamina pools and follow the same rules.
+# Guard and Perfect Deflect use absolute percentage shares of one roll.
+# Each share is an integer from 0 to 100. Their sum must respect the side's cap in combat.toml.
+# Set either share to zero to disable that outcome.
+[[presets]]
+id = "duel"
+name_key = "sl_preset_duel"
+subtitle_key = "sl_preset_duel_sub"
+commander_form = "melee"
+enemy_form = "melee"
+commander_attack_damage = 270
+enemy_attack_damage = 300
+commander_attack_speed = 200
+enemy_attack_speed = 190
+commander_guard_pct = 28
+commander_deflect_pct = 21
+enemy_guard_pct = 24
+enemy_deflect_pct = 20
+commander_pool_enabled = true
+enemy_pool_enabled = true
+infinite_hp = false
+calibration_hold = false
+stamina_base_pct = 38
+
+[[presets]]
+id = "demo"
+name_key = "sl_preset_demo"
+subtitle_key = "sl_preset_demo_sub"
+commander_form = "melee"
+enemy_form = "melee"
+commander_attack_damage = 200
+enemy_attack_damage = 120
+commander_attack_speed = 220
+enemy_attack_speed = 220
+commander_guard_pct = 30
+commander_deflect_pct = 11
+enemy_guard_pct = 12
+enemy_deflect_pct = 6
+commander_pool_enabled = false
+enemy_pool_enabled = true
+infinite_hp = false
+calibration_hold = false
+stamina_base_pct = 38
+
+[[presets]]
+id = "full"
+name_key = "sl_preset_full"
+subtitle_key = "sl_preset_full_sub"
+commander_form = "melee"
+enemy_form = "ranged"
+commander_attack_damage = 70
+# Leave enough time to see the smallest bar refill after the fourth break.
+enemy_attack_damage = 28
+commander_attack_speed = 220
+enemy_attack_speed = 220
+commander_guard_pct = 0
+commander_deflect_pct = 0
+enemy_guard_pct = 0
+enemy_deflect_pct = 0
+commander_pool_enabled = false
+enemy_pool_enabled = true
+infinite_hp = false
+calibration_hold = false
+stamina_base_pct = 38
+
+[[presets]]
+id = "clash"
+name_key = "sl_preset_clash"
+subtitle_key = "sl_preset_clash_sub"
+commander_form = "melee"
+enemy_form = "melee"
+commander_attack_damage = 100
+enemy_attack_damage = 100
+commander_attack_speed = 400
+enemy_attack_speed = 400
+commander_guard_pct = 30
+commander_deflect_pct = 55
+enemy_guard_pct = 20
+enemy_deflect_pct = 25
+commander_pool_enabled = true
+enemy_pool_enabled = true
+infinite_hp = false
+calibration_hold = false
+stamina_base_pct = 38
+
+[[presets]]
+id = "fast"
+name_key = "sl_preset_fast"
+subtitle_key = "sl_preset_fast_sub"
+commander_form = "ranged"
+enemy_form = "ranged"
+commander_attack_damage = 20
+enemy_attack_damage = 20
+commander_attack_speed = 1100
+enemy_attack_speed = 1100
+commander_guard_pct = 35
+commander_deflect_pct = 35
+enemy_guard_pct = 30
+enemy_deflect_pct = 15
+commander_pool_enabled = true
+enemy_pool_enabled = true
+infinite_hp = true
+calibration_hold = false
+stamina_base_pct = 38
+
+[[presets]]
+id = "calibration"
+name_key = "sl_preset_calibration"
+subtitle_key = "sl_preset_calibration_sub"
+commander_form = "melee"
+enemy_form = "melee"
+commander_attack_damage = 100
+enemy_attack_damage = 100
+commander_attack_speed = 100
+enemy_attack_speed = 100
+commander_guard_pct = 0
+commander_deflect_pct = 0
+enemy_guard_pct = 0
+enemy_deflect_pct = 0
+commander_pool_enabled = true
+enemy_pool_enabled = true
+infinite_hp = false
+calibration_hold = true
+stamina_base_pct = 38
+
+# ---------------------------------------------------------------------------
+# Calibration-only interventions (§5.1)
+# ---------------------------------------------------------------------------
+[[tactical_actions]]
+id = "interrupt"
+kind = "stun"
+label_key = "sl_tac_interrupt"
+desc_key = "sl_tac_interrupt_desc"
+
+[[tactical_actions]]
+id = "suppress"
+kind = "silence"
+label_key = "sl_tac_suppress"
+desc_key = "sl_tac_suppress_desc"
+
+[[tactical_actions]]
+id = "spell_strike"
+kind = "magic_damage"
+label_key = "sl_tac_spell_strike"
+desc_key = "sl_tac_spell_strike_desc"
+
+# ---------------------------------------------------------------------------
+# Diagnostic Actions (§4 & §5.1)
+# ---------------------------------------------------------------------------
+[[diagnostic_actions]]
+id = "direct_magic"
+label_key = "sl_diag_direct_magic"
+
+[[diagnostic_actions]]
+id = "tagged_physical"
+label_key = "sl_diag_tagged_physical"
+
+[[diagnostic_actions]]
+id = "dot_sequence"
+label_key = "sl_diag_dot_sequence"
+
+[[diagnostic_actions]]
+id = "grant_universal"
+label_key = "sl_diag_grant_universal"
+
+[[diagnostic_actions]]
+id = "grant_physical"
+label_key = "sl_diag_grant_physical"
+
+[[diagnostic_actions]]
+id = "grant_magical"
+label_key = "sl_diag_grant_magical"
+
+[[diagnostic_actions]]
+id = "steal_stamina"
+label_key = "sl_diag_steal_stamina"
+
+[[diagnostic_actions]]
+id = "force_break"
+label_key = "sl_diag_force_break"
+
+# ---------------------------------------------------------------------------
+# Calibration Page Probes (§5.1)
+# ---------------------------------------------------------------------------
+[[calibration_probes]]
+id = "rem_10"
+label_key = "sl_cal_rem_10"
+
+[[calibration_probes]]
+id = "exact_half"
+label_key = "sl_cal_exact_half"
+
+[[calibration_probes]]
+id = "drain_10"
+label_key = "sl_cal_drain_10"
+
+[[calibration_probes]]
+id = "drain_all"
+label_key = "sl_cal_drain_all"
+
+[[calibration_probes]]
+id = "magic_100"
+label_key = "sl_cal_magic_100"
+
+[[calibration_probes]]
+id = "scale_1_5"
+label_key = "sl_cal_scale_1_5"
+
+[[calibration_probes]]
+id = "mr_20"
+label_key = "sl_cal_mr_20"
+
+[[calibration_probes]]
+id = "mr_0"
+label_key = "sl_cal_mr_0"
+
+[[calibration_probes]]
+id = "armor_10"
+label_key = "sl_cal_armor_10"
+
+[[calibration_probes]]
+id = "armor_0"
+label_key = "sl_cal_armor_0"
+
+[[calibration_probes]]
+id = "phys_supplement"
+label_key = "sl_cal_phys_supplement"
+
+[[calibration_probes]]
+id = "cal_stun"
+label_key = "sl_cal_stun"
+
+[[calibration_probes]]
+id = "cal_silence"
+label_key = "sl_cal_silence"

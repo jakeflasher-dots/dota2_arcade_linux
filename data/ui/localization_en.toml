@@ -1,0 +1,45 @@
+# Stamina Lab · English Localization Tokens
+# Placeholders in `{braces}` are resolved by `scripts/build_lab.py` directly from
+# `data/combat.toml` and `data/presets.toml`.
+
+[game]
+addon_game_name = "Stamina Lab"
+
+[units]
+npc_sl_commander_melee = "{commander_name_en}"
+npc_sl_commander_ranged = "{commander_name_en}"
+npc_sl_enemy_melee = "{enemy_name_en}"
+npc_sl_enemy_ranged = "{enemy_name_en}"
+
+[abilities]
+DOTA_Tooltip_ability_sl_ability_guard = "Guard"
+DOTA_Tooltip_ability_sl_ability_guard_Description = "Passively reduce an incoming attack to {guard_remaining_pct}% damage and gain Momentum. Drain {guard_chip_pct}% of the attacker's current Stamina capacity once every {guard_chip_cd_sec}s."
+DOTA_Tooltip_ability_sl_ability_deflect = "Perfect Deflect"
+DOTA_Tooltip_ability_sl_ability_deflect_Description = "Negate an attack and slow the attacker's movement and attack speed by {deflect_slow_pct}% for {deflect_slow_sec}s before status resistance. Drain {deflect_drain_pct}% of their current Stamina capacity once every {deflect_drain_cd_sec}s."
+DOTA_Tooltip_ability_sl_ability_scripted_damage = "Spell Impact"
+DOTA_Tooltip_ability_sl_ability_scripted_damage_Description = "Spells and on-hit magic damage consume Stamina separately and bypass Guard and Perfect Deflect."
+DOTA_Tooltip_ability_sl_ability_control = "Recovery Disruption"
+DOTA_Tooltip_ability_sl_ability_control_Description = "In Calibration, a stun cancels Recovery. A silence reduces the amount restored to {recovery_soft_gain_pct}% of current capacity."
+
+[modifiers]
+DOTA_Tooltip_modifier_sl_stamina_display = "Stamina Bar"
+DOTA_Tooltip_modifier_sl_stamina_display_Description = "Stamina absorbs part of incoming damage. Each break exposes the fighter for a base {exposure_duration_sec}s before status resistance. Capacity decreases with each refill until it reaches {bar_floor_pct}% of the initial maximum, then stays there."
+DOTA_Tooltip_modifier_sl_momentum = "Momentum"
+DOTA_Tooltip_modifier_sl_momentum_Description = "Gained on Guard up to {momentum_max_stacks} stacks for {momentum_duration_sec}s. Each stack grants {momentum_status_resist_pct}% status resistance and {momentum_extra_erosion_pct}% extra Stamina erosion."
+DOTA_Tooltip_modifier_sl_deflect_slow = "Maimed"
+DOTA_Tooltip_modifier_sl_deflect_slow_Description = "Perfect Deflect reduces attack speed and movement speed by {deflect_slow_pct}% for {deflect_slow_sec}s before status resistance. Further deflections refresh the duration."
+DOTA_Tooltip_modifier_sl_stun = "Stunned"
+DOTA_Tooltip_modifier_sl_stun_Description = "Prevents actions and interrupts Recovery."
+DOTA_Tooltip_modifier_sl_silence = "Suppress Silence"
+DOTA_Tooltip_modifier_sl_silence_Description = "Soft control that reduces Recovery payout to {recovery_soft_gain_pct}% of current bar capacity."
+DOTA_Tooltip_modifier_sl_exposed = "Exposed"
+DOTA_Tooltip_modifier_sl_exposed_Description = "Status resistance at the moment of guard break shortens the base {exposure_duration_sec}s exposure. While exposed, the fighter cannot defend, restore Stamina or gain shields. Incoming attacks and spells deal {exposure_bonus_pct}% more damage."
+DOTA_Tooltip_modifier_sl_recovery = "Recovering"
+DOTA_Tooltip_modifier_sl_recovery_Description = "Once per bar, falling below {recovery_threshold_pct}% opens a {recovery_window_sec}s window to recover {recovery_gain_pct}% of capacity."
+DOTA_Tooltip_modifier_sl_calibration_defenses = "Calibration Defenses"
+DOTA_Tooltip_modifier_sl_calibration_defenses_Description = "Temporary native armor and magic resistance applied for calibration probes; cleared on reset."
+
+[ui]
+sl_rej_receiver_full = "Receiver Stamina is already full"
+sl_rej_cannot_attack = "Attacker cannot attack while disabled or dead"
+sl_rej_threshold_order = "Streak tiers must satisfy Tier 1 < Tier 2 < Tier 3"

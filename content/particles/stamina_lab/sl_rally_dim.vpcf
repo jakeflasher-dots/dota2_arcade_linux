@@ -1,0 +1,38 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+	_class = "CParticleSystemDefinition"
+	m_nBehaviorVersion = 12
+	m_nMaxParticles = 1
+	m_bShouldSort = false
+	m_flConstantRadius = 113.0
+	m_flConstantLifespan = 1.0
+	m_ConstantColor = [ 242, 147, 36, 185 ]
+	m_BoundingBoxMin = [ -188.0, -188.0, -112.0 ]
+	m_BoundingBoxMax = [ 188.0, 188.0, 112.0 ]
+	m_Emitters =
+	[
+		{ _class = "C_OP_InstantaneousEmitter" m_nParticlesToEmit = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.0 } },
+	]
+	m_Initializers =
+	[
+		{ _class = "C_INIT_CreateWithinSphereTransform" },
+	]
+	m_Operators =
+	[
+		{ _class = "C_OP_SetToCP" m_vecOffset = [ 0.0, 0.0, 13.0 ] m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_OFF" },
+		{ _class = "C_OP_Spin" m_nSpinRateDegrees = -22 },
+		{ _class = "C_OP_LerpEndCapScalar" m_nFieldOutput = 7 m_flOutput = 0.0 m_flLerpTime = 0.04 m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" },
+		{ _class = "C_OP_Decay" m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" },
+		{ _class = "C_OP_EndCapTimedDecay" m_flDecayTime = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.055 } m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" },
+	]
+	m_Renderers =
+	[
+		{
+			_class = "C_OP_RenderSprites"
+			m_nOrientationType = "PARTICLE_ORIENTATION_WORLD_Z_ALIGNED"
+			m_flOverbrightFactor = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.54 }
+			m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ADD"
+			m_vecTexturesInput = [ { m_hTexture = resource:"materials/stamina_lab/sl_tex_split_ring.vtex" } ]
+		},
+	]
+}

@@ -1,0 +1,44 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+	_class = "CParticleSystemDefinition"
+	m_nBehaviorVersion = 12
+	m_nMaxParticles = 1
+	m_bShouldSort = false
+	m_flConstantRadius = 114.0
+	m_flConstantLifespan = 0.3
+	m_ConstantColor = [ 215, 149, 89, 190 ]
+	m_BoundingBoxMin = [ -336.0, -336.0, -120.0 ]
+	m_BoundingBoxMax = [ 336.0, 336.0, 120.0 ]
+	m_Emitters =
+	[
+		{ _class = "C_OP_InstantaneousEmitter" m_nParticlesToEmit = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.0 } },
+	]
+	m_Initializers =
+	[
+		{ _class = "C_INIT_CreateWithinSphereTransform" },
+		{
+			_class = "C_INIT_PositionOffset"
+			m_OffsetMin = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 0.0, 0.0, 13.0 ] }
+			m_OffsetMax = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 0.0, 0.0, 13.0 ] }
+			m_bLocalCoords = false
+		},
+	]
+	m_Operators =
+	[
+		{ _class = "C_OP_InterpolateRadius" m_flStartScale = 0.416 m_flEndScale = 1.0 m_flBias = 0.75 },
+		{ _class = "C_OP_Spin" m_nSpinRateDegrees = 174 },
+		{ _class = "C_OP_ColorInterpolate" m_ColorFade = [ 215, 149, 89, 190 ] m_flFadeStartTime = 0.06 m_flFadeEndTime = 1.0 },
+		{ _class = "C_OP_FadeOutSimple" m_flFadeOutTime = 0.66 },
+		{ _class = "C_OP_Decay" },
+	]
+	m_Renderers =
+	[
+		{
+			_class = "C_OP_RenderSprites"
+			m_nOrientationType = "PARTICLE_ORIENTATION_WORLD_Z_ALIGNED"
+			m_flOverbrightFactor = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.78 }
+			m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ADD"
+			m_vecTexturesInput = [ { m_hTexture = resource:"materials/stamina_lab/sl_tex_split_ring.vtex" } ]
+		},
+	]
+}

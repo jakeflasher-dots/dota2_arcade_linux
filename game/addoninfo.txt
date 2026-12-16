@@ -1,0 +1,13 @@
+"AddonInfo"
+{
+	"maps"					"stamina_lab"
+	"IsPlayable"			"1"
+	"HeroGuidesSupported"	"0"
+	"ForceDefaultGuide"		"0"
+	"CheckAFKPlayers"		"0"
+	"HeroSelectionTime"		"1"
+	"stamina_lab"
+	{
+		"MaxPlayers"		"1"
+	}
+}

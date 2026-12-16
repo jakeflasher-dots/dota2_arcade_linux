@@ -1,0 +1,41 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+	_class = "CParticleSystemDefinition"
+	m_nBehaviorVersion = 12
+	m_nMaxParticles = 1
+	m_bShouldSort = false
+	m_flConstantRadius = 30.0
+	m_flConstantLifespan = 0.80
+	m_ConstantColor = [ 255, 255, 255, 255 ]
+	m_BoundingBoxMin = [ -180.0, -124.0, -64.0 ]
+	m_BoundingBoxMax = [ 180.0, 124.0, 540.0 ]
+	m_Emitters =
+	[
+		{ _class = "C_OP_MaintainEmitter" m_nParticlesToMaintain = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.0 } m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_OFF" },
+	]
+	m_Initializers =
+	[
+		{ _class = "C_INIT_CreateWithinSphereTransform" },
+	]
+	m_Operators =
+	[
+		{ _class = "C_OP_SetToCP" m_vecOffset = [ 0.0, 0.0, 72.0 ] m_bOffsetLocal = false m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_OFF" },
+		{ _class = "C_OP_InterpolateRadius" m_flStartTime = 0.0 m_flEndTime = 0.23 m_flStartScale = 1.0 m_flEndScale = 1.17 },
+		{ _class = "C_OP_InterpolateRadius" m_flStartTime = 0.23 m_flEndTime = 0.92 m_flStartScale = 1.17 m_flEndScale = 1.0 },
+		{ _class = "C_OP_Decay" },
+		{ _class = "C_OP_EndCapTimedDecay" m_flDecayTime = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.055 } m_nOpEndCapState = "PARTICLE_ENDCAP_ENDCAP_ON" },
+	]
+	m_Renderers =
+	[
+		{
+			_class = "C_OP_RenderSprites"
+			m_nOrientationType = "PARTICLE_ORIENTATION_SCREEN_ALIGNED"
+			m_bDisableZBuffering = true
+			m_nAnimationType = "ANIMATION_TYPE_FIT_LIFETIME"
+			m_flAnimationRate = 1.0
+			m_bBlendFramesSeq0 = true
+			m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ALPHA"
+			m_vecTexturesInput = [ { m_hTexture = resource:"materials/stamina_lab/sl_tex_cracked_glyph.vtex" } ]
+		},
+	]
+}

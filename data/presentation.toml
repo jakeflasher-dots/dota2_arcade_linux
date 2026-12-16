@@ -1,0 +1,143 @@
+# Stamina Lab · Visual & Audio Presentation Contract
+# Shared contract between `build_lab.py`, `media-artisan`, and runtime `presentation.ts`.
+# Every particle root and sound event listed here is strictly validated at build time.
+
+[soundevents]
+# Single compiled sound-event bank precached once in Addon Precache VM.
+file = "soundevents/stamina_lab.vsndevts"
+
+[rally_cosmetics]
+# Installed Mekansm graphs. The recipient ring follows the recovering unit.
+# The larger cast only plays when Stamina is restored. Reduced effects skips both.
+opening = "particles/econ/events/ti10/mekanism_recipient_ti10.vpcf"
+restore = "particles/econ/events/fall_2022/mekanism/mekanism_fall2022.vpcf"
+
+[particles]
+# All roots are precompiled. A wet hit, a slowed attacker and a broken guard have separate lifetimes.
+hit = "particles/stamina_lab/sl_hit.vpcf"
+windup = "particles/stamina_lab/sl_windup.vpcf"
+step = "particles/stamina_lab/sl_step.vpcf"
+read = "particles/stamina_lab/sl_read.vpcf"
+guard = "particles/stamina_lab/sl_guard.vpcf"
+guard_repeat = "particles/stamina_lab/sl_guard_repeat.vpcf"
+guard_reduced = "particles/stamina_lab/sl_guard_reduced.vpcf"
+deflect = "particles/stamina_lab/sl_deflect.vpcf"
+deflect_repeat = "particles/stamina_lab/sl_deflect_repeat.vpcf"
+deflect_reduced = "particles/stamina_lab/sl_deflect_reduced.vpcf"
+# One finite child of full Guard Break, precached for the first contact.
+cut = "particles/stamina_lab/sl_cut.vpcf"
+clash_snap = "particles/stamina_lab/sl_clash_snap.vpcf"
+clash_snap_reduced = "particles/stamina_lab/sl_clash_snap_reduced.vpcf"
+rally = "particles/stamina_lab/sl_rally.vpcf"
+rally_dim = "particles/stamina_lab/sl_rally_dim.vpcf"
+rally_reduced = "particles/stamina_lab/sl_rally_reduced.vpcf"
+rally_cancel = "particles/stamina_lab/sl_rally_cancel.vpcf"
+rally_soft = "particles/stamina_lab/sl_rally_soft.vpcf"
+rally_resolve = "particles/stamina_lab/sl_rally_resolve.vpcf"
+break = "particles/stamina_lab/sl_break.vpcf"
+break_reduced = "particles/stamina_lab/sl_break_reduced.vpcf"
+exposed_badge = "particles/stamina_lab/sl_exposed_badge.vpcf"
+victory = "particles/stamina_lab/sl_victory.vpcf"
+reform = "particles/stamina_lab/sl_reform.vpcf"
+spell_hit = "particles/stamina_lab/sl_spell_hit.vpcf"
+slow = "particles/stamina_lab/sl_slow.vpcf"
+wound = "particles/stamina_lab/sl_wound.vpcf"
+stun_overhead = "particles/stamina_lab/sl_stun_overhead.vpcf"
+silence_overhead = "particles/stamina_lab/sl_silence_overhead.vpcf"
+
+[particle_lifecycle]
+# Keys from [particles] whose graphs are sustained and terminated explicitly via DestroyParticle endcap.
+# Every other key in [particles] is a finite one-shot that MUST expire on its own (C_OP_Decay without endcap-only).
+sustained_keys = [
+    "rally",
+    "rally_dim",
+    "rally_reduced",
+    "exposed_badge",
+    "slow",
+    "wound",
+    "stun_overhead",
+    "silence_overhead",
+]
+
+[placement]
+# Contact origin vertical offset above unit origin (float, units, range: [20, 180]).
+chest_height_offset = 107.0
+# Offset from defender center toward attacker along normalized horizontal vector (float, units, range: [0, 120]).
+impact_forward_offset = 76.0
+# Clamp the contact offset to this fraction of the actor-to-midpoint distance [0.1, 1.5].
+max_offset_radius_ratio = 0.85
+# CP2 X-component skew sign for Clash visual alternation (+1 Commander defender, -1 Enemy defender).
+clash_skew_commander = 1.0
+clash_skew_enemy = -1.0
+
+[cp_layout]
+# Fixed VPCF inputs. CP2.x carries facing for impacts, a wound direction flag, clash skew or recovery seconds.
+origin_and_forward_cp = 0
+endpoint_cp = 1
+params_cp = 2
+
+[budgets]
+# Independent body / blade foley minimum intervals in seconds [0..3]. Zero disables limiting.
+windup_min_gap_sec = 0.235
+hit_min_gap_sec = 0.14
+# Offset between the native release and the start of the audible cut in seconds [0..0.4].
+swing_lead_sec = 0.145
+# Reaction animation minimum gap [0..3] in seconds. Zero disables gestures.
+gesture_min_gap_sec = 0.34
+# Minimum interval in seconds [0..1] for full-size Guard/Deflect accents across the duel.
+# Closely spaced repeats keep a short accent. 0 disables this filter. A higher tier can interrupt.
+wide_accent_gap_sec = 0.325
+# Minimum per-fighter visual gap between Guard primary cues (float, seconds, range: [0, 5]; 0 disables throttle).
+guard_min_gap_sec = 0.16
+# Minimum per-fighter visual gap between Perfect Deflect primary cues (float, seconds, range: [0, 5]; 0 disables).
+deflect_min_gap_sec = 0.18
+# Minimum gap between visible clashes in seconds [0, 2]. Zero disables the limit.
+# The 1.024 s effect at 0.16 s intervals keeps the old cap of seven overlapping sprites per pair.
+clash_visual_min_gap_sec = 0.16
+# Minimum pair audio gap for `SL.ClashTick.*` (float, seconds, range: [0, 2]; 0 disables).
+clash_audio_min_gap_sec = 0.12
+# Minimum per-fighter gap between voiced break reactions (float, seconds, range: [0, 10]; 0 disables).
+voice_min_gap_sec = 1.80
+# Coincident break precedence window suppressing overlapping minor transients (float, seconds, range: [0, 1]).
+break_suppress_window_sec = 0.06
+# Fade cleanup deadline for cosmetic tails after endcap (float, seconds, range: [0.05, 3.0]).
+cosmetic_tail_fade_sec = 0.35
+# Maximum sprites per Clash graph [1, 7]. Both variants render a single sheet.
+max_clash_sprites = 1
+
+[sounds]
+windup = ["SL.Windup.1", "SL.Windup.2", "SL.Windup.3", "SL.Windup.4"]
+hit = ["SL.Hit.1", "SL.Hit.2", "SL.Hit.3", "SL.Hit.4"]
+read = ["SL.Read.1", "SL.Read.2"]
+step = ["SL.Step.1", "SL.Step.2"]
+court = ["SL.Court"]
+# Named `SL.*` sound events registered in `content/soundevents/stamina_lab.vsndevts`.
+# Cycled round-robin independently of gameplay RNG streams.
+guard = ["SL.Guard.1", "SL.Guard.2", "SL.Guard.3"]
+deflect = ["SL.Deflect.1", "SL.Deflect.2", "SL.Deflect.3"]
+clash_tick = ["SL.ClashTick.1", "SL.ClashTick.2"]
+rally_start = ["SL.RallyStart"]
+rally_cancel = ["SL.RallyCancel"]
+rally_soft = ["SL.RallySoft"]
+rally_resolve = ["SL.RallyResolve"]
+break = ["SL.Break"]
+finale = ["SL.Finale"]
+reform = ["SL.Reform"]
+voice_break = ["SL.Voice.Break.1", "SL.Voice.Break.2"]
+spell_hit = ["SL.SpellHit"]
+stun = ["SL.Stun"]
+silence = ["SL.Silence"]
+
+[audio_priority]
+# Relative priority tiers (higher wins when breaking ties on the same frame; int, range: [1, 1000]).
+break = 100
+finale = 100
+rally_outcome = 80
+clash_tick = 70
+deflect = 40
+guard = 20
+
+[defaults]
+# Initial visual & voice presentation toggles.
+reduced_effects = false
+voice_enabled = true

@@ -1,0 +1,51 @@
+<!-- kv3 encoding:text:version{e21c7f3c-8a33-41c5-9977-a76d3a32aa0d} format:vpcf66:version{dd571be4-586e-4f41-8b2d-5bbc969e1c53} -->
+{
+	_class = "CParticleSystemDefinition"
+	m_nBehaviorVersion = 12
+	m_nMaxParticles = 1
+	m_bShouldSort = false
+	m_flConstantRadius = 56.0
+	m_flConstantLifespan = 0.225
+	m_ConstantColor = [ 255, 231, 220, 218 ]
+	m_BoundingBoxMin = [ -165.0, -165.0, -155.0 ]
+	m_BoundingBoxMax = [ 165.0, 165.0, 140.0 ]
+	m_Emitters =
+	[
+		{ _class = "C_OP_InstantaneousEmitter" m_nParticlesToEmit = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 1.0 } },
+	]
+	m_Initializers =
+	[
+		{ _class = "C_INIT_CreateWithinSphereTransform" },
+		{ _class = "C_INIT_InitFloat" m_nOutputField = 4 m_InputValue = { m_nType = "PF_TYPE_RANDOM_UNIFORM" m_flRandomMin = -0.96 m_flRandomMax = 1.45 m_nRandomMode = "PF_RANDOM_MODE_CONSTANT" } },
+		{
+			_class = "C_INIT_VelocityRandom"
+			m_nControlPointNumber = 0
+			m_LocalCoordinateSystemSpeedMin = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ -107.0, -41.0, 24.0 ] }
+			m_LocalCoordinateSystemSpeedMax = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ -51.0, 41.0, 64.0 ] }
+		},
+	]
+	m_Operators =
+	[
+		{
+			_class = "C_OP_BasicMovement"
+			m_Gravity = { m_nType = "PVEC_TYPE_LITERAL" m_vLiteralValue = [ 0.0, 0.0, -525.0 ] }
+			m_fDrag = { m_nType = "PF_TYPE_LITERAL" m_flLiteralValue = 0.045 }
+		},
+		{ _class = "C_OP_InterpolateRadius" m_flStartScale = 0.42 m_flEndScale = 1.12 m_flBias = 0.76 },
+		{ _class = "C_OP_FadeOutSimple" m_flFadeOutTime = 0.56 },
+		{ _class = "C_OP_Decay" },
+	]
+	m_Renderers =
+	[
+		{
+			_class = "C_OP_RenderSprites"
+			VisibilityInputs = { m_flCameraBias = 23.0 }
+			m_nOutputBlendMode = "PARTICLE_OUTPUT_BLEND_MODE_ALPHA"
+			m_vecTexturesInput = [ { m_hTexture = resource:"materials/stamina_lab/sl_tex_blood_spray.vtex" } ]
+		},
+	]
+	m_Children =
+	[
+		{ m_ChildRef = resource:"particles/stamina_lab/sl_hit_drops.vpcf" },
+	]
+}
