@@ -1,0 +1,12 @@
+"AddonInfo"
+{
+	"maps"					"model_viewer"
+	"IsPlayable"			"1"
+	"HeroGuidesSupported"	"0"
+	"CheckAFKPlayers"		"0"
+	"HeroSelectionTime"		"1"
+	"model_viewer"
+	{
+		"MaxPlayers"		"1"
+	}
+}

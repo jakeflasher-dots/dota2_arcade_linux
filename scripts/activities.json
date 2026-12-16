@@ -1,0 +1,910 @@
+{
+"models/creeps/darkreef/blob/darkreef_blob_02_small.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "@stump_run",
+"plainIdle": true
+},
+"models/creeps/darkreef/gaoler/darkreef_gaoler.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "flesh_golem_idle",
+"plainIdle": true
+},
+"models/creeps/darkreef/meranth_guard/meranth_guard.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_loadout",
+"plainIdle": true
+},
+"models/creeps/darkreef/prisoner_crab/darkreef_prisoner_crab.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "broodmother_run_anim",
+"plainIdle": true
+},
+"models/creeps/ice_biome/diregull/diregull.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "defeat",
+"plainIdle": true
+},
+"models/creeps/ice_biome/frostbitten/n_creep_frostbitten_shaman01.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "witchdoctor_idle_portrait",
+"plainIdle": true
+},
+"models/creeps/ice_biome/frostbitten/n_creep_frostbitten_swollen01.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/ice_biome/giant/ice_giant01.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "witchdoctor_idle_portrait",
+"plainIdle": true
+},
+"models/creeps/ice_biome/ogreseal/ogreseal.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "ogreseal_idle",
+"plainIdle": true
+},
+"models/creeps/ice_biome/ogreseal/ogreseal_rednose.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "ogreseal_idle",
+"plainIdle": true
+},
+"models/creeps/ice_biome/ogreseal/ogreseal_undead.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "ogreseal_idle",
+"plainIdle": true
+},
+"models/creeps/ice_biome/storegga/storegga.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "tiny_04_run",
+"plainIdle": true
+},
+"models/creeps/ice_biome/undeadtusk/undead_tuskskeleton01.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "loadout",
+"plainIdle": true
+},
+"models/creeps/ice_biome/undeadtusk/undead_tuskskeleton02.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "loadout",
+"plainIdle": true
+},
+"models/creeps/ice_biome/undeadtusk/undead_tuskskeleton_armor01.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "loadout",
+"plainIdle": true
+},
+"models/creeps/item_creeps/i_creep_necro_archer/necro_archer.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "archer_idle",
+"plainIdle": true
+},
+"models/creeps/item_creeps/i_creep_necro_warrior/necro_warrior.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/knoll_1/knoll_1.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "loadout_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "wings_idle_only",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "wings_idle_only",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_ranged.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_wings",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_dire/creep_2021_dire_siege.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "creep_bad_siege_run",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_ranged.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_2021_radiant/creep_2021_radiant_siege.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "creep_good_siege_run",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_cavern.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_sleeping",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_cavern_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_sleeping",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bad_melee/creep_bad_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_sleeping",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bad_ranged/creep_bad_ranged_cavern.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bad_ranged/creep_bad_ranged_cavern_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bad_ranged/lane_dire_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "stun",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "stun",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_ranged.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "stun",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_dire/creep_bird_dire_siege.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "creep_bad_siege_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "stun",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_ranged.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "stun",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "stun",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_bird_radiant/creep_bird_radiant_siege.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "creep_good_siege_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_sleeping",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_sleeping",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_ranged.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_dire/creep_dc_dire_siege.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "creep_bad_siege_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_ranged.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dc_radiant/creep_dc_radiant_siege.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "creep_good_siege_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dire_hulk/creep_dire_ancient_hulk.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "warlock_demon_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dire_hulk/creep_dire_diretide_ancient_hulk.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "warlock_demon_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_dire_hulk/creep_dire_winter_ancient_hulk.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "warlock_demon_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_hulk/creep_radiant_ancient_hulk.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "warlock_demon_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_hulk/creep_radiant_diretide_ancient_hulk.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "warlock_demon_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_hulk/creep_radiant_winter_ancient_hulk.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "warlock_demon_idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mushroom.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_melee/radiant_melee_mushroom_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mushroom.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/creep_radiant_ranged/radiant_ranged_mushroom_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_ranged.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/ti9_chameleon_radiant/ti9_chameleon_radiant_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_sleeping",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_melee_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_sleeping",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_ranged.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/lane_creeps/ti9_crocodilian_dire/ti9_crocodilian_dire_ranged_mega.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_ancient_frog/n_creep_ancient_frog.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "froglet_flail",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_ancient_frog/n_creep_ancient_frog_mage.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "ancient_frog_mage_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_black_dragon/n_creep_black_dragon.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_black_drake/n_creep_black_drake.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_centaur_lrg/n_creep_centaur_lrg.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_centaur_med/n_creep_centaur_med.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "runN",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_eimermole/n_creep_eimermole.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "portrait",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_eimermole/n_creep_eimermole_lamp.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "portrait",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_forest_trolls/n_creep_forest_troll_berserker.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_forest_troll_berserker_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_forest_trolls/n_creep_forest_troll_high_priest.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "run",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_froglet/n_creep_froglet.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "froglet_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_froglet/n_creep_froglet_mage.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "froglet_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_furbolg/n_creep_crystal_furbolg.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_furbolg_disrupter_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_furbolg/n_creep_furbolg_disrupter.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_furbolg_disrupter_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_gargoyle/n_creep_gargoyle.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_gargoyle_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_ghost_a/n_creep_ghost_a.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "ghost_a_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_ghost_b/n_creep_ghost_b.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_gnoll/n_creep_gnoll.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_gnoll_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_golem_a/neutral_creep_golem_a.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_golem_b/n_creep_golem_b.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_harpy_a/n_creep_harpy_a.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_harpy_b/n_creep_harpy_b.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_kobold/kobold_a/n_creep_kobold_a.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_kobold/kobold_b/n_creep_kobold_b.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_kobold/kobold_c/n_creep_kobold_c.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "run",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_ogre_lrg/n_creep_ogre_lrg.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_ogre_med/n_creep_ogre_med.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_satyr_a/n_creep_satyr_a.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "satyr_a_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_satyr_b/n_creep_satyr_b.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "satyr_b_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_satyr_c/n_creep_satyr_c.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "satyr_c_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_satyr_spawn_a/n_creep_satyr_spawn_a.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_satyr_spawn_a/n_creep_satyr_spawn_b.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_tadpole/n_creep_tadpole_ranged_v2.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "tadpole_flail",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_tadpole/n_creep_tadpole_v2.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "tadpole_flail",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_tadpole_c/n_creep_tadpole_c.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "tadpole_c_stun",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_thunder_lizard/n_creep_thunder_lizard_big.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_thunder_lizard_big_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_thunder_lizard/n_creep_thunder_lizard_small.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_thunder_lizard_small_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_troll_dark_a/n_creep_troll_dark_a.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_troll_dark_b/n_creep_troll_dark_b.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_troll_skeleton/n_creep_skeleton_melee.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_vulture_a/n_creep_vulture_a.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_vulture_a_run",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_vulture_b/n_creep_vulture_b.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "n_creep_vulture_a_idle",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_worg_large/n_creep_worg_large.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "worg_run",
+"plainIdle": true
+},
+"models/creeps/neutral_creeps/n_creep_worg_small/n_creep_worg_small.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/nian/nian_creep.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "nian_roar_loop",
+"plainIdle": true
+},
+"models/creeps/pine_cone/pine_cone.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/creeps/roshan/roshan.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "roshan_run",
+"plainIdle": true
+},
+"models/creeps/roshan_aghanim/roshan_aghanim.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "roshan_run",
+"plainIdle": true
+},
+"models/creeps/roshan_cosmic/roshan_cosmic.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "roshan_run",
+"plainIdle": true
+},
+"models/creeps/roshan_halloween/roshan_greeviled.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "roshan_idle",
+"plainIdle": true
+},
+"models/creeps/roshan_halloween/roshan_halloween.vmdl": {
+"hasIdle": true,
+"idleMods": [
+"trickortreat"
+],
+"loop": "sr_roshan_idle_satisfied",
+"plainIdle": false
+},
+"models/creeps/roshan_monster/roshan_monster.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "roshan_run",
+"plainIdle": true
+},
+"models/events/dark_carnival/cannon/cannon.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "dc_cannon_idle",
+"plainIdle": true
+},
+"models/events/dark_carnival/cannon/dark_canival_cannon.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "dc_cannon_idle",
+"plainIdle": true
+},
+"models/heroes/aghanim/aghanim_model.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/heroes/aghanim_barbarian/aghanim_barbarian.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/heroes/aghanim_bathtime/aghanim_bathtime.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/heroes/aghanim_blacksmith/aghanim_blacksmith.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/heroes/aghanim_dude/aghanim_dude.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/heroes/aghanim_goat/aghanim_goat.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/heroes/aghanim_mad_maghs/aghanim_mad_maghs.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/heroes/aghanim_mecha/aghanim_mecha.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/heroes/siltbreaker/siltbreaker.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle",
+"plainIdle": true
+},
+"models/items/world/towers/carnival_tower_radiant/carnival_tower_radiant.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "dire_tower002_idle_showcase_copy",
+"plainIdle": true
+},
+"models/items/world/towers/dire_tower_2021/dire_tower_2021.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_default",
+"plainIdle": true
+},
+"models/items/world/towers/dire_tower_2022/dire_tower_2022.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_multi_aim",
+"plainIdle": true
+},
+"models/items/world/towers/radiant_tower_2021/radiant_tower_2021.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_default",
+"plainIdle": true
+},
+"models/items/world/towers/radiant_tower_2022/radiant_tower_2022.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_multi_aim",
+"plainIdle": true
+},
+"models/items/world/towers/ti10_dire_tower/ti10_dire_tower.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_neutral",
+"plainIdle": true
+},
+"models/items/world/towers/ti10_radiant_tower/ti10_radiant_tower.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "ti10_radiant_tower_idle",
+"plainIdle": true
+},
+"models/npc_minions/draft_siege_good.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "ACT_IDLE",
+"plainIdle": true
+},
+"models/props/traps/barking_dog/barking_dog.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "bark_idle",
+"plainIdle": true
+},
+"models/props/traps/hooded_fang/hooded_fang.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "fang_idle",
+"plainIdle": true
+},
+"models/props_gameplay/ti9_consumables_monkey.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "ti9_mnky_idle",
+"plainIdle": true
+},
+"models/props_structures/midas_throne/kobold_overboss.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "overboss_idle",
+"plainIdle": true
+},
+"models/props_structures/rock_golem/tower_dire_rock_golem.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_neutral",
+"plainIdle": true
+},
+"models/props_structures/rock_golem/tower_radiant_rock_golem.vmdl": {
+"hasIdle": true,
+"idleMods": [],
+"loop": "idle_neutral",
+"plainIdle": true
+}
+}

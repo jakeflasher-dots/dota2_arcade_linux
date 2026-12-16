@@ -1,0 +1,17 @@
+# Python & local caches
+__pycache__/
+*.py[cod]
+.ruff_cache/
+tmp/
+
+# Generated & compiled Source 2 outputs
+game/panorama/
+game/maps/
+game/models/
+game/materials/
+game/particles/
+game/tools_asset_info.bin
+game/tools_thumbnail_cache.sqlite3*
+game/**/readonly_tools_asset_info.bin
+game/**/*.vpk.lock
+*.vpk

@@ -1,0 +1,58 @@
+<root>
+    <styles>
+        <include src="s2r://panorama/styles/dotastyles.vcss_c" />
+        <include src="file://{resources}/styles/custom_game/model_viewer.css" />
+    </styles>
+    <scripts>
+        <include src="file://{resources}/scripts/custom_game/model_viewer_data.js" />
+        <include src="file://{resources}/scripts/custom_game/model_viewer.js" />
+    </scripts>
+    <Panel class="MvRoot" hittest="false">
+        <Panel id="MvLabels" class="MvLabels" hittest="false" hittestchildren="false" />
+        <Panel id="MvPanel" class="MvPanel">
+            <Label class="MvTitle" text="Model Viewer" />
+            <TextEntry id="MvSearch" class="MvSearch" placeholder="Search UID (#M_MV64), name or path" />
+            <DropDown id="MvCat" class="MvCat" oninputsubmit="MvOnCat()">
+                <Label text="All categories" id="mvcat_all" />
+            </DropDown>
+            <Panel class="MvRow">
+                <ToggleButton id="MvKeep" class="MvKeep" checked="checked" text="Keep previous" />
+                <Button class="MvBtn" onactivate="MvClear()">
+                    <Label text="Clear" />
+                </Button>
+            </Panel>
+            <Panel class="MvRow">
+                <Button class="MvBtn" onactivate="MvStep(-1)">
+                    <Label text="&lt; Prev" />
+                </Button>
+                <Button class="MvBtn" onactivate="MvStep(1)">
+                    <Label text="Next &gt;" />
+                </Button>
+                <Button class="MvBtn" onactivate="MvStep(0)">
+                    <Label text="Respawn" />
+                </Button>
+            </Panel>
+            <Panel class="MvRow">
+                <Button class="MvBtn" onactivate="MvDummy()">
+                    <Label text="Dummy here" />
+                </Button>
+                <Button class="MvBtn" onactivate="MvAttack()">
+                    <Label text="Attack dummy" />
+                </Button>
+            </Panel>
+            <Label id="MvCurName" class="MvCurName" text="Click a model to spawn it" />
+            <Label id="MvCurPath" class="MvCurPath" text="" />
+            <Label id="MvStatus" class="MvStatus" text="" />
+            <Panel class="MvRow">
+                <Button class="MvBtn" onactivate="MvPage(-1)">
+                    <Label text="&lt; Page" />
+                </Button>
+                <Label id="MvPageLabel" class="MvPageLabel" text="" />
+                <Button class="MvBtn" onactivate="MvPage(1)">
+                    <Label text="Page &gt;" />
+                </Button>
+            </Panel>
+            <Panel id="MvList" class="MvList" />
+        </Panel>
+    </Panel>
+</root>
