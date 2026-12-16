@@ -3075,7 +3075,7 @@ def build_custom_addon(
                 REPO_ROOT / "src" / "arcade_linux" / "vpk_loadout_lib.py",
                 REPO_ROOT / "src" / "arcade_linux" / "vpk_reader.py",
                 REPO_ROOT / "src" / "arcade_linux" / "steam_locator.py",
-                REPO_ROOT / "src" / "arcade_linux" / "demo_logger.py",
+                REPO_ROOT / "src" / "arcade_linux" / "skinchanger_capture.py",
                 addon_dir / "scripts" / "codegen_common.py",
                 addon_dir / "scripts" / "patch_unit_hitboxes.py",
                 *sorted(

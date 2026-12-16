@@ -1,35 +1,56 @@
 # dota2-arcade-linux
 
-The toolkit and each addon use [separate Git repositories](REPOSITORIES.md). Restore the addons under `addons/` before building them.
+Linux toolkit, launcher, build pipeline, shared Source 2 mapgen library, and Hero Demo / Courier `skinchanger` for developing and running local Dota 2 Arcade addons and subscribed Workshop maps on Linux (Proton DX11/DXVK or native Vulkan).
 
-This Linux toolkit builds and runs local Dota 2 Arcade addons and subscribed Workshop maps. It hosts the Slay-the-Spire adventure backbone [Lotus Ascent](addons/lotus_ascent/) and the trimmed modular gameplay testbed **Outworld Tavern · 幽冥酒馆：虚空试炼** ([addons/outworld_tavern/](addons/outworld_tavern/)). Outworld Tavern packages 108 Commanders (107 hero NPCs grouped by Dota's four primary attributes), a `4+2` skill bar (Q/W/E/D basics, R/F ultimates, fixed birth innate and two extra passive slots), 125 hero ability overhauls, 157 custom/classic items with Item Potency, 17 passive Boss Relics, 17 dedicated Act Boss kits/rigs, deduplicated `ED*`/`EC*` PvE creeps, 15 curated combat Edicts, Body Forge (`N`), Skill Bazaar (`F7`, 25 mutators), and smart small-grid micro AI inside a lean Prep + Single-Arena shell ready to port into Lotus Ascent.
+## Repository and branch organization
 
-[Project rules](AGENTS.md) · [Data authoring](addons/outworld_tavern/docs/data-authoring.md) · [Runtime guide](addons/outworld_tavern/docs/runtime.md)
+This project is managed on a **single GitHub remote** (`origin`) with independent orphan branches (see [REPOSITORIES.md](REPOSITORIES.md) and [AGENTS.md](AGENTS.md)):
 
-For the three-act mountain climb backbone, see [Lotus Ascent](addons/lotus_ascent/README.md) and the [route comparison](addons/lotus_ascent/docs/four-routes.md). Run `./arcade build lotus_ascent --vis`, then `./arcade play --addon lotus_ascent --map lotus_caravan --launch-mode direct --runtime proton --renderer dx11 --no-build`. Standalone climbs are `lotus_ascent`, `lotus_infernal`, `lotus_astral` and `lotus_abyss`.
+- **`main`** contains **only** the Linux Arcade launcher/toolkit (`src/arcade_linux/`, including `skinchanger` and shared `mapgen/` build helpers, `arcade`, Python/Node toolchain config, and shared docs).
+- **`addons/<name>`** is an independent, **source-only orphan branch** whose root maps directly to `addons/<name>/`. Each addon tracks only the source code and authored data inside its folder — never compiled VPKs, generated Lua/JS/KV/VXML outputs, or raw reference captures.
+
+| Branch | Mount path | Role | Docs |
+| --- | --- | --- | --- |
+| `main` | `.` (repo root) | Linux Arcade launcher, Workshop Tools bridge, incremental builder, `mapgen` libs & `skinchanger` | [REPOSITORIES.md](REPOSITORIES.md) · [AGENTS.md](AGENTS.md) |
+| `addons/lotus_ascent` | `addons/lotus_ascent/` | Four-act Slay-the-Spire Dota adventure campaign (**Lotus Ascent**) | [README](addons/lotus_ascent/README.md) |
+| `addons/stamina_lab` | `addons/stamina_lab/` | Three-stage combat & encounter prototype (**Arena / Twin-Heart Fortress / Lair**) | [README](addons/stamina_lab/README.md) |
+| `addons/model_viewer` | `addons/model_viewer/` | In-game Source 2 creature & cosmetic model/activity viewer | [README](addons/model_viewer/README.md) |
+| `addons/outworld_tavern` | `addons/outworld_tavern/` | Modular Prep + Single-Arena gameplay testbed (**Outworld Tavern · 幽冥酒馆：虚空试炼**) | [README](addons/outworld_tavern/README.md) · [AGENTS.md](addons/outworld_tavern/AGENTS.md) |
+
+Addon-specific gameplay design, data authoring, and rules live inside each `addons/<name>` branch (`README.md`, `AGENTS.md`, `docs/`), keeping `main` focused on the shared Linux toolkit and `skinchanger`.
 
 ## Performance first
 
-Performance is our top priority. When two designs deliver the same player experience, choose the faster one. Outworld Tavern [records invested attributes](addons/outworld_tavern/docs/static-stats.md) when the build changes so combat can reuse calculated Spell Amp and Item Potency without querying live stats four times a second.
-
-Review every new or changed mechanic against those records. For example, a temporary Strength buff can change combat stats while leaving invested Strength unchanged. If a design risks invalidating the records, needs periodic queries or leaves that distinction unclear, [bring the trade-off to the user](AGENTS.md#performance-first) with the expected cost and a recommended alternative. Wait for their decision before implementing the affected mechanic.
+Performance is our top priority across the launcher and every addon. When two designs deliver the same player experience, choose the faster, event-driven one and avoid periodic live stat/entity polling. When an addon maintains invested-attribute ledgers or combat snapshots (such as Outworld Tavern's [static stats](addons/outworld_tavern/docs/static-stats.md)), review every mechanic against those records and [bring trade-offs to the user](AGENTS.md#performance-first) before implementing polling or conflicting paths.
 
 ## Balance changes
 
-Put every balance choice in a local file under [data](addons/outworld_tavern/data/). This includes costs, probabilities, thresholds, effect amounts, limits, optional mechanic toggles (`[server.optionalMechanics]` in [combat_and_scaling.toml](addons/outworld_tavern/data/balance/combat_and_scaling.toml)) and exceptions. Give each value one source, explain its units and validate it during the build. Use the generated settings or the server's quote in game logic, tooltips and previews. A designer should be able to rebalance a mechanic by editing data and rebuilding, without changing code.
-
-The [round draft and Skill Bazaar](addons/outworld_tavern/docs/forge-and-bazaar.md#round-skill-draft) share [omg_and_bazaar.toml](addons/outworld_tavern/data/balance/omg_and_bazaar.toml). The [authoring guide](addons/outworld_tavern/docs/data-authoring.md#balancing-the-skill-draft) explains how to adjust one skill, a whole tier or a round's offers.
+Put every gameplay balance choice in local data files under the relevant addon's `data/` directory (costs, probabilities, thresholds, effect amounts, limits, optional mechanic toggles, and exceptions). Give each value one source, document its units, and validate it during the build so designers can rebalance by editing data and rebuilding without changing code.
 
 ## Setup and build
 
-Run commands from the repository root. The studio uses CachyOS and Hyprland. The launcher can use a system Python 3.11+ or the checkout's `.venv`. The [Python package](pyproject.toml) uses the standard library. Reading Source 2 resources also needs the system libraries `liblz4` and `libzstd`.
+Run commands from the repository root. The studio baseline is CachyOS and Hyprland. The launcher uses system Python 3.11+ or the checkout's `.venv`, with the [Python package](pyproject.toml) relying strictly on the standard library (`liblz4` and `libzstd` system libraries are required for Source 2 resource reading).
 
 | Task | Requirements |
 | --- | --- |
-| Compile the addon | Steam with Dota 2 installed, Proton and its matching Steam Linux Runtime, Windows Workshop Tools compilers, Node.js and pnpm |
-| Regenerate geometry | The [terrain guide](addons/outworld_tavern/docs/ARCADE_TERRAIN.md) describes the local source archives and map layout. |
+| Clone launcher + mount addons | Git 2.48+ (for relative worktrees), see [REPOSITORIES.md](REPOSITORIES.md) |
+| Compile an addon | Steam with Dota 2 installed, Proton and its matching Steam Linux Runtime, Windows Workshop Tools compilers, Node.js and pnpm |
+| Regenerate map geometry | Local unpacked map sources under untracked `research/unpacked/` (see each addon's terrain guide) |
 
-For a new development checkout, create the Python environment if needed, install the locked Node dependencies and provision the compiler tools. The tools updater can request Steam depots. Keep Steam running for the Workshop Tools DLC import.
+### 1. Clone `main` and mount addons on demand
+
+```bash
+git clone --single-branch -b main https://github.com/jakeflasher-dots/dota2_arcade_linux.git dota2-arcade-linux
+cd dota2-arcade-linux
+git config worktree.useRelativePaths true
+
+# Mount any addon branch into addons/<name>/ as a linked git worktree:
+git remote set-branches --add origin addons/lotus_ascent
+git fetch origin addons/lotus_ascent
+git worktree add --track -b addons/lotus_ascent addons/lotus_ascent origin/addons/lotus_ascent
+```
+
+### 2. Provision the local toolchain
 
 ```bash
 python3 -m venv .venv
@@ -37,79 +58,72 @@ pnpm install --frozen-lockfile
 ./arcade tools update --if-needed
 ```
 
-For routine code, data and UI changes, **compile only**.
+Keep Steam running for Workshop Tools DLC import when provisioning compilers for the first time.
+
+### 3. Build an addon
+
+For routine code, data, and UI changes, **compile only** (skips map compilation):
 
 ```bash
+./arcade build <addon_name> --skip-maps
+# Examples:
+./arcade build lotus_ascent --skip-maps
+./arcade build stamina_lab --skip-maps
 ./arcade build outworld_tavern --skip-maps
+./arcade build model_viewer --skip-maps
 ```
 
-`pnpm run build:tavern` runs the same command. The [builder](src/arcade_linux/workshop.py) regenerates changed catalogs, compiles VScript with TypeScriptToLua (LuaJIT), bundles the five Panorama entrypoints (`hud_catalogs`, `hud_commander_select`, `hud_tavern`, `hud_omg_forge`, `tooltip_ot_title_text`) with esbuild, compiles changed Source 2 resources and syncs the addon to Dota 2. Sync uses reflinks where supported and falls back to copying. The incremental command skips the map directories. Use `./arcade build outworld_tavern` to include maps, including when setting up a playable install for the first time.
+Use `./arcade build <addon_name>` (without `--skip-maps`) whenever map geometry changes or when setting up a playable install for the first time. The [builder](src/arcade_linux/workshop.py) runs addon codegen, compiles VScript with TypeScriptToLua (LuaJIT), bundles Panorama TypeScript with esbuild, compiles changed Source 2 resources via `resourcecompiler.exe`, and syncs the addon into Dota 2 using Btrfs reflinks where supported (falling back to copying).
 
-For catalog generation alone, run `.venv/bin/python addons/outworld_tavern/scripts/gen_tavern_kv.py`. It does not complete the build or sync.
-
-Keep the TypeScript version in [package.json](package.json) pinned to the exact TypeScriptToLua peer in [pnpm-lock.yaml](pnpm-lock.yaml). The locked pair is TypeScript 6.0.2 and TypeScriptToLua 1.37.3. The [pnpm peer exceptions](pnpm-workspace.yaml) apply only to the two ModDota declaration packages. Use targeted updates that preserve the compiler match. The [workflow](AGENTS.md#1-workflow) applies to toolchain changes too.
+Keep the TypeScript version in [package.json](package.json) pinned to the exact TypeScriptToLua peer in [pnpm-lock.yaml](pnpm-lock.yaml): **TypeScript 6.0.2** and **TypeScriptToLua 1.37.3**. The [pnpm peer exceptions](pnpm-workspace.yaml) apply only to the two ModDota declaration packages. The [workflow](AGENTS.md#1-workflow) applies to toolchain changes too.
 
 ## Map builds
 
-After a sanctuary geometry change, regenerate the host and include maps in the build.
+Shared DMX/VMAP, terrain inlay, texture, and HUD typography builders live in `src/arcade_linux/mapgen/` on `main`. Include maps in `./arcade build <addon_name>` whenever map builders or terrain geometry change:
 
-```bash
-.venv/bin/python addons/outworld_tavern/scripts/build_dota742_maps.py --host-only &&
-  ./arcade build outworld_tavern
-```
-
-For a full geometry rebuild, the scripts read local inputs under `research/unpacked/official_dota2_742_maps/` and `research/unpacked/2760533777_overthrow_3/`. Run the generators and compiler in sequence.
-
-```bash
-.venv/bin/python addons/outworld_tavern/scripts/build_dota742_maps.py &&
-  .venv/bin/python addons/outworld_tavern/scripts/build_overthrow_maps.py &&
-  ./arcade build outworld_tavern
-```
-
-At runtime, Outworld Tavern mounts Home Tavern Prep at `(0, 0, 128)` and the combat Arena (`ot_biome_11`) at `(+10880, 0)`. The map builders and shared DMX/stonework helpers remain on disk because `addons/lotus_ascent/` imports them at build time.
+- **Lotus Ascent:** `./arcade build lotus_ascent --vis`, then `./arcade play --addon lotus_ascent --map lotus_caravan --launch-mode direct --runtime proton --renderer dx11 --no-build`. Standalone climbs are `lotus_ascent`, `lotus_infernal`, `lotus_astral`, and `lotus_abyss`.
+- **Stamina Lab:** `./arcade build stamina_lab`, then `./arcade play --addon stamina_lab --map stamina_lab --runtime proton --renderer dx11 --no-build`. (Full rebuild of Stage 3 Lair highlands reads generated `ot_biome_9.vmap` / `biome_9` blends from `addons/outworld_tavern/content/`.)
+- **Outworld Tavern:** After sanctuary geometry changes, run `.venv/bin/python addons/outworld_tavern/scripts/build_dota742_maps.py --host-only && ./arcade build outworld_tavern`. For a full geometry rebuild from `research/unpacked/official_dota2_742_maps/` and `research/unpacked/2760533777_overthrow_3/`, run `build_dota742_maps.py`, `build_overthrow_maps.py`, and `./arcade build outworld_tavern` in sequence.
+- **Model Viewer:** Run `.venv/bin/python addons/model_viewer/scripts/patch_creep_models.py` once to generate `game/models/mv_patched/*.vmdl_c` from `pak01_dir.vpk`, then `./arcade build model_viewer`.
 
 ## Manual play and live testing
 
-**No scripted tests:** Scripted/mocked offline test suites (`tests/`, Node/LuaJIT/Python mock harnesses) are strictly forbidden. Structural and data invariants are enforced by the build-time validators (`./arcade build outworld_tavern --skip-maps`), and gameplay, rendering, and runtime behavior are verified strictly through live Dota 2 testing — either by the user directly or via explicitly user-authorized live testing in-game.
+**No scripted tests:** Scripted/mocked offline test suites (`tests/`, Node/LuaJIT/Python mock harnesses) are strictly forbidden. Structural and data invariants are enforced by the build-time validators (`./arcade build <addon> --skip-maps`), and gameplay, rendering, and runtime behavior are verified strictly through live Dota 2 testing — either by the user directly or via explicitly user-authorized live testing in-game.
 
-These commands launch the client. Agents run them only on explicit request. Keep builds, resource compiler runs and clients sequential. Leave Dota 2 video settings untouched.
-
-```bash
-./arcade play --addon outworld_tavern --runtime proton --renderer dx11
-```
-
-The command selects the studio's DXVK baseline explicitly. Without the runtime and renderer flags, the [launcher](src/arcade_linux/local_bridge.py) uses automatic selection. Use `--runtime native` with Vulkan for native Linux.
-
-| Control | Action |
-| --- | --- |
-| **#OtRoundPill** top bar (`小怪战` / `英雄战` / `首领战`) | Launch a Creep, Hero, or Act Boss arena fight from Home Tavern Prep, or toggle `自动战斗 / 手动控制` AI |
-| **技能战利品** after combat victory | Choose one of five native skills and a highlighted slot, or pass to bank a redraw |
-| **N** (**锻体属性**) | Exchange Score for Forge Tokens, spend tokens, choose a stat or effect and earn Commander XP |
-| **F4** | Buy equipment with gold (**金币**) across 11 active physical slots (`0–8, 15, 16`) and 5 permanent Blessings |
-| **F7** (**技能集市** + **首领遗物**) | Buy or replace a mutation (**技能改造**) for an equipped skill, and equip up to 3 passive [boss relics](addons/outworld_tavern/docs/boss-relics.md) |
-
-For subscribed maps, `./arcade list-workshop` lists installed IDs and maps. Use `./arcade play --workshop-id ID --map NAME` with an entry from the list. The local service handles AHB/1 requests and LKV/1 storage. The bridge can forward outbound HTTP requests. `--allow-origin` restricts destinations. See the [CLI](src/arcade_linux/cli.py) and [third-party notices](src/arcade_linux/THIRD_PARTY_NOTICES.md).
-
-## Hero Demo loadouts
-
-In auto and pair modes, `demo-logger` launches Hero Demo, saves customized loadouts to JSONL and applies them to the roster after a successful exit. Both `-o` and `-m` are required. **Capture replaces the output file by default.** Choose a fresh path or use `--append`. Applying a session can change tracked unit data and caches, then runs the incremental build unless you pass `--no-build`.
+These commands launch the client. Agents run them only on explicit request. Keep builds, resource compiler runs, and clients sequential. Leave Dota 2 video settings untouched.
 
 ```bash
-./arcade demo-logger -o save_data/session.jsonl -m auto
+# Play a local addon (explicit Proton DX11/DXVK baseline; use --runtime native for Linux Vulkan):
+./arcade play --addon <addon_name> --runtime proton --renderer dx11
+
+# List and play subscribed Steam Workshop maps through the local AHB/1 + LKV/1 bridge:
+./arcade list-workshop
+./arcade play --workshop-id <ID> --map <NAME>
 ```
 
-- **Auto** assigns each hero's loadouts in capture order to matching `CM*` records first, then eligible `ED*` or `EC*` records. It rejects a group with more outfits than targets.
-- **Pair** takes one target per row, either interactively or via `--uids`. Use a roster UID, a Commander alias such as `CMD_axe`, or `-` to skip. An explicitly assigned tank also outfits its assassin twin unless that twin has its own assignment.
-- **Apply only** reads an existing session without launching the client. For a four-row file, use `./arcade demo-logger -o save_data/session.jsonl -m pair --apply-only --uids CM100 EC047 EB001 -`. An interrupted capture skips automatic application.
+Without `--runtime` and `--renderer`, the [launcher](src/arcade_linux/local_bridge.py) uses automatic selection. The local bridge handles AHB/1 requests and LKV/1 storage (`--allow-origin` restricts outbound HTTP forwarding). See the [CLI](src/arcade_linux/cli.py) and [third-party notices](src/arcade_linux/THIRD_PARTY_NOTICES.md).
 
-See [unit scale, hulls and model fitting](addons/outworld_tavern/docs/runtime.md#unit-scale-and-collision) before editing a roster row by hand.
+## Skinchanger (`./arcade skinchanger`)
 
-## Reference guides
+In `auto` and `pair` modes, `skinchanger` launches Dota 2 Hero Demo (or Demo Courier with `--addon lotus_ascent -m courier`), saves customized loadouts to JSONL, and applies them to the selected addon's roster after a clean exit. Both `-o` and `-m` are required for `auto`/`pair`. **Capture replaces the output file by default** — choose a fresh path outside `addons/` (such as `save_data/session.jsonl`) or pass `--append`. Applying a session runs the incremental build unless `--no-build` is set.
 
-| Topic | Where to start |
+```bash
+./arcade skinchanger -o save_data/session.jsonl -m auto
+./arcade skinchanger --addon lotus_ascent -m courier
+./arcade skinchanger -o save_data/session.jsonl -m pair --apply-only --uids CM100 EB001 -
+./arcade skinchanger -m relic --help
+```
+
+- **Auto** assigns captured hero loadouts in capture order to matching roster targets and rejects groups with more outfits than targets.
+- **Pair** maps one target UID per row interactively or via `--uids` (`-` skips a row).
+- **Apply only** replays an existing session file without launching Dota 2. An interrupted capture skips automatic application.
+
+## Reference guides (mounted addons)
+
+| Addon | Where to start |
 | --- | --- |
-| Progression and skills | [Forge and Bazaar](addons/outworld_tavern/docs/forge-and-bazaar.md) · [Spell rules and mutations](addons/outworld_tavern/docs/ability-mutators-and-modifiers.md) |
-| Equipment | [Item design](addons/outworld_tavern/docs/item-design.md) · [Potency](addons/outworld_tavern/docs/item-potency.md) · [Boss relics](addons/outworld_tavern/docs/boss-relics.md) |
-| Combat stats | [Invested attributes](addons/outworld_tavern/docs/static-stats.md) · [Heroes](addons/outworld_tavern/docs/static-stats-heroes.md) · [Equipment](addons/outworld_tavern/docs/static-stats-items.md) · [Temporary effects](addons/outworld_tavern/docs/temporary-effects-and-polling.md) |
-| Models and cosmetics | [Wearable animation](addons/outworld_tavern/docs/WEARABLE_ANIMATIONS.md) · [Ambient effects](addons/outworld_tavern/docs/AMBIENT_COSMETICS.md) · [Spell visuals](addons/outworld_tavern/docs/ABILITY_COSMETICS.md) · [Cast effects](addons/outworld_tavern/docs/HERO_CAST_EFFECTS.md) |
-| HUD and rendering | [HUD implementation](addons/outworld_tavern/docs/HUD_RENDERING.md) · [Terrain guide](addons/outworld_tavern/docs/ARCADE_TERRAIN.md) |
+| **Toolkit & branches** | [Branch & worktree guide](REPOSITORIES.md) · [Project rules](AGENTS.md) · [CLI](src/arcade_linux/cli.py) |
+| **Lotus Ascent** | [README](addons/lotus_ascent/README.md) · [Four routes](addons/lotus_ascent/docs/four-routes.md) · [Encounters](addons/lotus_ascent/docs/encounters.md) · [Courier plan](addons/lotus_ascent/docs/courier-plan.md) |
+| **Stamina Lab** | [README](addons/stamina_lab/README.md) · [Stages & layout](addons/stamina_lab/docs/stages.md) · [Fortress models](addons/stamina_lab/docs/fortress-models.md) |
+| **Model Viewer** | [README](addons/model_viewer/README.md) |
+| **Outworld Tavern** | [README](addons/outworld_tavern/README.md) · [AGENTS.md](addons/outworld_tavern/AGENTS.md) · [Data authoring](addons/outworld_tavern/docs/data-authoring.md) · [Runtime](addons/outworld_tavern/docs/runtime.md) |

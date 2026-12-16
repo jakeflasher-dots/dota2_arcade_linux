@@ -6,10 +6,10 @@ from pathlib import Path
 import shlex
 import sys
 
-from .demo_logger import (
+from .skinchanger_capture import (
     AUTOMATON_CHOICES,
     export_all_automaton_personas,
-    serve_demo_logger_session,
+    serve_skinchanger_session,
 )
 from .local_bridge import (
     AddonLock,
@@ -329,7 +329,7 @@ def cmd_tools(args, extra: list[str]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
-    if argv[:1] == ["demo-logger"]:
+    if argv[:1] == ["skinchanger"]:
         # Keep relic-only switches out of the permissive hero launch parser,
         # including a mistaken mixed-mode invocation. Respect launch arguments
         # after the explicit "--" separator in existing auto and pair sessions.
@@ -467,7 +467,7 @@ def main(argv: list[str] | None = None) -> int:
     p_vc_tool.add_argument("--terminal", action="store_true", help="Open VConsole in a new terminal window")
 
     p_demo = sub.add_parser(
-        "demo-logger",
+        "skinchanger",
         help="Capture Demo Hero or Demo Courier appearances. Use -m relic --help for Tavern pedestal edits.",
         description="Capture spawned models and apply after Dota exits. For Lotus couriers click Demo Courier in the Armory.",
         epilog="Use --addon lotus_ascent with -m courier, -m pair -o session.jsonl --uids P '#H' E, "
@@ -544,7 +544,7 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_vmap(args)
     if args.cmd == "tools":
         return cmd_tools(args, extra)
-    if args.cmd == "demo-logger":
+    if args.cmd == "skinchanger":
         lotus = args.addon == "lotus_ascent"
         capture_source = "hero"
         # A misspelled or misplaced roster switch must never silently select
@@ -597,7 +597,7 @@ def main(argv: list[str] | None = None) -> int:
             if not args.automaton:
                 return apply_session(args.output)
 
-        resume_parts = ["./arcade", "demo-logger", "-o", str(args.output), "-m", args.mode, "--apply-only"]
+        resume_parts = ["./arcade", "skinchanger", "-o", str(args.output), "-m", args.mode, "--apply-only"]
         if lotus:
             resume_parts.extend(["--addon", args.addon])
         if args.units_dir:
@@ -609,7 +609,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.no_build:
             resume_parts.append("--no-build")
 
-        outcome = serve_demo_logger_session(
+        outcome = serve_skinchanger_session(
             game_dir=args.game_dir,
             output_path=args.output,
             mode=args.mode,
@@ -635,7 +635,7 @@ def main(argv: list[str] | None = None) -> int:
             or (not lotus and args.append and outcome.output_path.is_file() and outcome.output_path.stat().st_size > 0)
         )
         if not has_saved_rows:
-            print("[demo-logger] No loadouts to apply; skipping skinchanger.", flush=True)
+            print("[skinchanger] No loadouts to apply.", flush=True)
             return 0
         return apply_session(outcome.output_path)
     parser.print_help()

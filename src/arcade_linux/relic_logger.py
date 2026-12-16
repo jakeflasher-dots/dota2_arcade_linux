@@ -1,4 +1,4 @@
-"""Offline demo-logger mode. Change appearance records without touching unit or power data."""
+"""Offline skinchanger relic mode. Change appearance records without touching unit or power data."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import tempfile
 
-from .demo_logger import CACHE_DIR, REPO_ROOT, parse_kv1_localization_tokens, parse_kv1_nested
+from .skinchanger_capture import CACHE_DIR, REPO_ROOT, parse_kv1_localization_tokens, parse_kv1_nested
 from .local_bridge import AddonLock
 from .relic_appearances import courier_entries, courier_styles, courier_variant, resolve_appearances, resource_paths
 from .steam_locator import locate_native_game_dir
@@ -232,7 +232,7 @@ def _uid(value: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="./arcade demo-logger -m relic", allow_abbrev=False)
+    parser = argparse.ArgumentParser(prog="./arcade skinchanger -m relic", allow_abbrev=False)
     parser.add_argument("-m", "--mode", choices=["relic"], required=True)
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--list", action="store_true")

@@ -12,7 +12,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from .demo_logger import parse_kv1_localization_tokens, parse_kv1_nested
+from .skinchanger_capture import parse_kv1_localization_tokens, parse_kv1_nested
 from .relic_appearances import courier_variant
 from .steam_locator import locate_native_game_dir
 from .vpk_loadout_lib import (

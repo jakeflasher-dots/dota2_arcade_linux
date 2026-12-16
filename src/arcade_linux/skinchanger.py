@@ -10,7 +10,7 @@ import subprocess
 import sys
 from typing import Any
 
-from .demo_logger import _base_key, parse_kv1_nested
+from .skinchanger_capture import _base_key, parse_kv1_nested
 from .local_bridge import REPO_ROOT
 from .steam_locator import locate_native_game_dir
 from .vpk_loadout_lib import (
@@ -467,7 +467,7 @@ class SkinchangerWorkspace:
 
         self.commanders = load_jsonl(self.units_dir / "commanders.jsonl")
         self.bosses = load_jsonl(self.units_dir / "units_bosses.jsonl")
-        self.creeps = load_jsonl(self.units_dir / "units_creeps.jsonl")
+        self.creeps = load_jsonl(self.units_dir / "units_creeps.jsonl") if (self.units_dir / "units_creeps.jsonl").is_file() else []
         self.constructs = load_jsonl(self.units_dir / "units_constructs.jsonl") if (self.units_dir / "units_constructs.jsonl").is_file() else []
 
         # VPK derived caches live in `data/units/_vpk_cache/*.jsonl` (falling back to `data/units/` if unmigrated)
@@ -1281,7 +1281,6 @@ class SkinchangerWorkspace:
         serializers: dict[Path, Any] = {
             self.units_dir / "commanders.jsonl": lambda: serialize_jsonl(self.commanders),
             self.units_dir / "units_bosses.jsonl": lambda: serialize_jsonl(self.bosses),
-            self.units_dir / "units_creeps.jsonl": lambda: serialize_jsonl(self.creeps),
             self.units_dir / "units_constructs.jsonl": lambda: serialize_jsonl(self.constructs),
             self.meshgroups_path: lambda: serialize_jsonl(self.meshgroups),
             self.econ_itemdefs_path: lambda: serialize_jsonl(self.econ_itemdefs),
@@ -1289,6 +1288,9 @@ class SkinchangerWorkspace:
             self.wearable_act_mods_path: lambda: serialize_jsonl(self.wearable_act_mods_rows),
             self.vmdl_bboxes_path: lambda: serialize_jsonl(self.vmdl_bboxes_rows),
         }
+        creeps_path = self.units_dir / "units_creeps.jsonl"
+        if creeps_path.is_file() or self.creeps:
+            serializers[creeps_path] = lambda: serialize_jsonl(self.creeps)
         return {p: serializers[p]() for p in sorted(self.dirty_paths) if p in serializers}
 
 

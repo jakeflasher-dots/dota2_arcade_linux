@@ -1,4 +1,4 @@
-"""Native Dota 2 Hero Demo cosmetic loadout logger (`./arcade demo-logger`).
+"""Native Dota 2 Hero Demo cosmetic loadout logger (`./arcade skinchanger`).
 
 Uses Valve's official Game State Integration (`CGameIntegrationDataRenderer_Wearables_v1` in `libclient.so`)
 to capture live `(item_def, style_idx)` pairs from `PlayerID 0`'s spawned `C_EconWearable` entities in
@@ -42,8 +42,8 @@ from .vpk_reader import open_vpk
 
 CACHE_DIR = REPO_ROOT / ".cache"
 SCHEMA_CACHE_REV = 4
-GSI_CFG_FILENAME = "gamestate_integration_arcade_demo_logger.cfg"
-AUTOMATON_CFG_FILENAME = "arcade_demo_logger.cfg"
+GSI_CFG_FILENAME = "gamestate_integration_arcade_skinchanger.cfg"
+AUTOMATON_CFG_FILENAME = "arcade_skinchanger.cfg"
 DEFAULT_OUTPUT_JSONL = SAVE_DIR / "hero_demo_loadouts.jsonl"
 
 
@@ -307,7 +307,7 @@ class EconSchemaResolver:
         arc = open_vpk(pak_path)
 
         t0 = time.monotonic()
-        print("[demo-logger] Indexing Dota 2 cosmetic schema & ZH/EN localizations from pak01_dir.vpk...", flush=True)
+        print("[skinchanger] Indexing Dota 2 cosmetic schema & ZH/EN localizations from pak01_dir.vpk...", flush=True)
 
         def read_txt(vpk_rel: str) -> str:
             if vpk_rel not in arc:
@@ -593,7 +593,7 @@ class EconSchemaResolver:
             tmp_cache.unlink(missing_ok=True)
 
         dt = time.monotonic() - t0
-        print(f"[demo-logger] Indexed {len(heroes)} heroes and {len(items)} items in {dt:.2f}s (cached).", flush=True)
+        print(f"[skinchanger] Indexed {len(heroes)} heroes and {len(items)} items in {dt:.2f}s (cached).", flush=True)
         return resolver
 
     def resolve_slot_labels(self, hero: HeroMeta | None, slot: str) -> tuple[str, str, int]:
@@ -996,7 +996,7 @@ class HeroDemoLoadoutRecorder:
         )
         if rec is None:
             print(
-                f"[demo-logger] Skipped stock default spawn for {hero_npc} (customize at least 1 piece in Armory to record).",
+                f"[skinchanger] Skipped stock default spawn for {hero_npc} (customize at least 1 piece in Armory to record).",
                 flush=True,
             )
             return
@@ -1015,7 +1015,7 @@ class HeroDemoLoadoutRecorder:
                     idx = self._seen_hashes[l_hash]
                     self.records[idx]["captured_at"] = rec["captured_at"]
                     self._last_hash = l_hash
-                    print(f"[demo-logger] (Re-visited #{idx + 1}) {rec.get('summary_zh') or rec['summary_en']}", flush=True)
+                    print(f"[skinchanger] (Re-visited #{idx + 1}) {rec.get('summary_zh') or rec['summary_en']}", flush=True)
                     return
 
             self._last_hash = l_hash
@@ -1028,9 +1028,9 @@ class HeroDemoLoadoutRecorder:
             self._write_checkpoint_locked()
 
         if rec.get("kind") == "courier":
-            print(f"[demo-logger] Recorded courier #{seq_no} — {rec['summary_en']}", flush=True)
+            print(f"[skinchanger] Recorded courier #{seq_no} — {rec['summary_en']}", flush=True)
             return
-        print(f"\n[demo-logger] ★ Recorded Loadout #{seq_no}: {rec['summary_zh']}", flush=True)
+        print(f"\n[skinchanger] ★ Recorded Loadout #{seq_no}: {rec['summary_zh']}", flush=True)
         print(f"              EN: {rec['summary_en']}", flush=True)
         for ci in rec["custom_items"]:
             st_sfx = f" [款式: {ci['style_zh']} / {ci['style_en']}]" if (ci["style_zh"] or ci["style_en"]) else ""
@@ -1146,7 +1146,7 @@ def write_ephemeral_gsi_cfg(game_dir: Path, port: int, auth_token: str) -> Path:
 
 
 def write_ephemeral_automaton_cfg(game_dir: Path) -> Path:
-    """Write RAM-only console aliases (`bot_store`, `bot_axe`, `bot_lc`, ...) to `cfg/arcade_demo_logger.cfg`."""
+    """Write RAM-only console aliases (`bot_store`, `bot_axe`, `bot_lc`, ...) to `cfg/arcade_skinchanger.cfg`."""
     cfg_dir = game_dir / "dota" / "cfg"
     cfg_dir.mkdir(parents=True, exist_ok=True)
     cfg_path = cfg_dir / AUTOMATON_CFG_FILENAME
@@ -1159,7 +1159,7 @@ def write_ephemeral_automaton_cfg(game_dir: Path) -> Path:
             f'alias {spec.console_cmd} "panorama_dispatch_event DOTADemoHero(\'{spec.hero_npc}\',{spec.persona_def_id})"'
         )
     help_parts = " | ".join(f"{s.console_cmd}={s.title_zh}" for s in AUTOMATON_PERSONAS)
-    lines.append(f'alias bot_help "echo [demo-logger] bot_store=暗黑狂欢机关人商店 | {help_parts}"')
+    lines.append(f'alias bot_help "echo [skinchanger] bot_store=暗黑狂欢机关人商店 | {help_parts}"')
     cfg_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return cfg_path
 
@@ -1197,13 +1197,13 @@ def export_all_automaton_personas(
             recorder._last_hash = l_hash
             recorder.records.append(rec)
             print(
-                f"[demo-logger] ★ Prepared Automaton [{l_hash}]: {rec['summary_zh']} "
+                f"[skinchanger] ★ Prepared Automaton [{l_hash}]: {rec['summary_zh']} "
                 f"(rig={rec['homm_export']['rig_model']}, scale={rec['homm_export']['model_scale']}, "
                 f"wearables={len(rec['homm_export']['wearable_models'])})",
                 flush=True,
             )
     saved = recorder.flush_final_jsonl()
-    print(f"[demo-logger] Exported {len(recorder.records)} Automaton Persona loadout(s) -> {saved}", flush=True)
+    print(f"[skinchanger] Exported {len(recorder.records)} Automaton Persona loadout(s) -> {saved}", flush=True)
     return saved
 
 
@@ -1259,13 +1259,13 @@ class CourierCapture:
             model = line.partition(self.marker)[2].strip().decode(errors="replace").lower()
             if model in ("models/props_gameplay/donkey.vmdl", "models/props_gameplay/donkey_wings.vmdl"):
                 if not self.recorder.include_stock:
-                    print("[demo-logger] Skipped the default donkey (use --include-stock to capture it).", flush=True)
+                    print("[skinchanger] Skipped the default donkey (use --include-stock to capture it).", flush=True)
                     continue
                 choices = [{"summary_en": "Default Courier", "item_def": 595, "style": None}]
             else:
                 choices = [self._candidate(*pair) for pair in sorted(self.by_model.get(model, ()))]
             if not choices:
-                print(f"[demo-logger] No installed courier matches {model}. Skipping.", flush=True)
+                print(f"[skinchanger] No installed courier matches {model}. Skipping.", flush=True)
                 continue
             selection = choices[0] if len(choices) == 1 else {
                 "summary_en": " / ".join(c["summary_en"] for c in choices), "candidates": choices,
@@ -1278,7 +1278,7 @@ class CourierCapture:
             }, left_demo=True)
 
 
-def serve_demo_logger_session(
+def serve_skinchanger_session(
     *,
     game_dir: Path | None = None,
     output_path: Path | None = None,
@@ -1310,7 +1310,7 @@ def serve_demo_logger_session(
 
     if is_dota_running():
         raise RuntimeError(
-            "Dota 2 is already running. Quit it first so demo-logger can set up capture at client startup."
+            "Dota 2 is already running. Quit it first so skinchanger can set up capture at client startup."
         )
 
     resolver = EconSchemaResolver.load(resolved_game_dir)
@@ -1354,16 +1354,16 @@ def serve_demo_logger_session(
             srv_thread.start()
             cfg_paths.append(write_ephemeral_gsi_cfg(resolved_game_dir, bound_port, auth_token))
             auto_cfg_paths.append(write_ephemeral_automaton_cfg(resolved_game_dir))
-            print(f"[demo-logger] GSI listener ready on http://127.0.0.1:{bound_port} -> {cfg_paths[0].name} (mode={mode})", flush=True)
+            print(f"[skinchanger] GSI listener ready on http://127.0.0.1:{bound_port} -> {cfg_paths[0].name} (mode={mode})", flush=True)
         print(
-            f"[demo-logger] Session output target: {out_jsonl} ({'overwrite' if overwrite else 'append'})",
+            f"[skinchanger] Session output target: {out_jsonl} ({'overwrite' if overwrite else 'append'})",
             flush=True,
         )
         if courier:
-            print("[demo-logger] Armory → World → Couriers → Demo Courier. Wait for the courier to spawn, then exit Dota.", flush=True)
+            print("[skinchanger] Armory → World → Couriers → Demo Courier. Wait for the courier to spawn, then exit Dota.", flush=True)
         if heroes:
             print(
-                "[demo-logger] In the Armory, customize a hero and click Demo Hero.\n"
+                "[skinchanger] In the Armory, customize a hero and click Demo Hero.\n"
                 "              Automaton Personas in console: bot_store, bot_axe, bot_lc, bot_oracle, bot_morph, bot_bb.",
                 flush=True,
             )
@@ -1372,7 +1372,7 @@ def serve_demo_logger_session(
             merged_extra = ["-gamestateintegration", "+exec", AUTOMATON_CFG_FILENAME] if heroes else []
             if automaton_dispatch is not None:
                 ev_expr, ev_label = automaton_dispatch
-                print(f"[demo-logger] Auto-dispatching Automaton target on startup: {ev_label}", flush=True)
+                print(f"[skinchanger] Auto-dispatching Automaton target on startup: {ev_label}", flush=True)
                 merged_extra.extend(["+panorama_dispatch_event", ev_expr])
             merged_extra.extend(extra_args or [])
             cmd, env, launch_cwd, eff_game_dir, launch_desc = build_dota_launch_command(
@@ -1394,14 +1394,14 @@ def serve_demo_logger_session(
                 workspace = tempfile.TemporaryDirectory(prefix="courier-", dir=CACHE_DIR)
                 capture = CourierCapture(eff_game_dir, Path(workspace.name), cmd, recorder)
                 cmd = capture.cmd
-            print(f"[demo-logger] Launching Dota 2 [{launch_desc}] (language={language})...", flush=True)
+            print(f"[skinchanger] Launching Dota 2 [{launch_desc}] (language={language})...", flush=True)
             use_own_session = cmd[0] != "steam"
             child = subprocess.Popen(cmd, cwd=launch_cwd, env=env, start_new_session=use_own_session)
             if use_own_session:
                 child_pgid = child.pid
             tracked_via_proc = cmd[0] == "steam"
         else:
-            print("[demo-logger] Waiting for you to launch and quit Dota 2 from Steam...", flush=True)
+            print("[skinchanger] Waiting for you to launch and quit Dota 2 from Steam...", flush=True)
             tracked_via_proc = True
 
         saw_dota_pid = False
@@ -1451,7 +1451,7 @@ def serve_demo_logger_session(
     except KeyboardInterrupt:
         interrupted = True
         exit_code = 130
-        print("\n[demo-logger] Session interrupted (Ctrl+C / SIGTERM); flushing captured loadouts safely...", flush=True)
+        print("\n[skinchanger] Session interrupted (Ctrl+C / SIGTERM); flushing captured loadouts safely...", flush=True)
     finally:
         if installed_sigterm:
             signal.signal(signal.SIGTERM, prev_sigterm)
@@ -1494,19 +1494,19 @@ def serve_demo_logger_session(
         saved_path = recorder.flush_final_jsonl(allow_empty_overwrite=not interrupted and not courier)
         n_rec = len(recorder.records)
         if n_rec > 0:
-            print(f"\n[demo-logger] Wrote {n_rec} loadout(s) -> {saved_path}", flush=True)
+            print(f"\n[skinchanger] Wrote {n_rec} loadout(s) -> {saved_path}", flush=True)
         elif not heroes:
-            print("[demo-logger] No courier captured. Click Demo Courier and wait for it to spawn.", flush=True)
+            print("[skinchanger] No courier captured. Click Demo Courier and wait for it to spawn.", flush=True)
         else:
             print(
-                f"\n[demo-logger] No customized loadouts were tested during this session "
+                f"\n[skinchanger] No customized loadouts were tested during this session "
                 f"(HTTP posts={recorder.http_posts_seen}, GSI frames={recorder.gsi_packets_seen}, hero_demo frames={recorder.demo_packets_seen}).",
                 flush=True,
             )
         if exit_code != 0 and n_rec:
-            hint = resume_cli_hint or f"./arcade demo-logger -o {raw_output_arg} -m {mode} --apply-only"
+            hint = resume_cli_hint or f"./arcade skinchanger -o {raw_output_arg} -m {mode} --apply-only"
             print(
-                f"[demo-logger] Skipped auto-apply. To apply the saved loadouts, run\n  {hint}",
+                f"[skinchanger] Skipped auto-apply. To apply the saved loadouts, run\n  {hint}",
                 flush=True,
             )
 
