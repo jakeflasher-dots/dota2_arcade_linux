@@ -1,5 +1,7 @@
 # dota2-arcade-linux
 
+The toolkit and each addon use [separate Git repositories](REPOSITORIES.md). Restore the addons under `addons/` before building them.
+
 This Linux toolkit builds and runs local Dota 2 Arcade addons and subscribed Workshop maps. Its game, **Outworld Tavern · 幽冥酒馆：虚空试炼**, is a single-player campaign. Lead one of 108 Commanders (107 hero NPCs, grouped by Dota's four primary attributes) through 34 rounds across five acts with a `4+2` skill bar (Q/W/E/D basics, R/F ultimates, fixed birth innate and two extra passive slots), 17 dedicated Act Boss pairs and non-default Dire/Radiant lane, mega, siege, Diretide, Hulk, Nemestice Event & Dark Carnival PvE base/elite creeps drawn randomly from unified tier-appropriate pools with unique abilities (plus Warlock Golem/Familiar wildcards). Draft skills, equip boss relics and decide which enemy traits to face now or leave for the boss.
 
 [Project rules](AGENTS.md) · [Campaign guide](addons/outworld_tavern/docs/gameplay-overhaul.md) · [Data authoring](addons/outworld_tavern/docs/data-authoring.md) · [Runtime guide](addons/outworld_tavern/docs/runtime.md)
