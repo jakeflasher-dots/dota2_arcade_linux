@@ -24,3 +24,6 @@ save_data/
 
 # Each addon is an independent Git checkout. See REPOSITORIES.md.
 /addons/
+
+# Source 2 Viewer diagnostics
+/exceptions.txt

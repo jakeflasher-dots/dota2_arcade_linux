@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import nullcontext
 from pathlib import Path
 import shlex
 import sys
@@ -11,6 +12,8 @@ from .skinchanger_capture import (
     export_all_automaton_personas,
     serve_skinchanger_session,
 )
+from .lotus_build import SANDBOX, LotusBuild, resolve_host
+from .lotus_telemetry import arena_request
 from .local_bridge import (
     AddonLock,
     prepare_workshop_addon,
@@ -19,6 +22,7 @@ from .local_bridge import (
 from .skinchanger import apply_skinchanger_session
 from .steam_locator import (
     extract_addoninfo_maps,
+    is_dota_running,
     list_installed_protons,
     list_installed_workshop_items,
     locate_native_game_dir,
@@ -50,6 +54,7 @@ RECOMMENDED_PROTON_APPID = 1493710  # Proton Experimental
 def cmd_build(args) -> int:
     build_custom_addon(
         validate_addon_name(args.addon_name),
+        map_name=args.map,
         compile_maps=not args.skip_maps,
         skip_vscripts=args.skip_vscripts,
         skip_panorama=args.skip_panorama,
@@ -82,8 +87,27 @@ def cmd_play(args, extra: list[str]) -> int:
     game_dir = locate_native_game_dir(args.game_dir)
     unlock_all = (args.mode != "normal") and (not args.normal)
     addon_slug = validate_addon_name(args.addon or f"ws_{args.workshop_id}")
+    sweep = arena_request(args, ADDONS_ROOT / addon_slug)
+    if sweep is not None and args.map is None:
+        args.map = SANDBOX
+
+    lotus = None
+    if addon_slug == "lotus_ascent":
+        if args.workshop_id:
+            raise ValueError("Choose a separate addon name for Workshop content. lotus_ascent is a local addon.")
+        host = resolve_host(ADDONS_ROOT / addon_slug, args.map)
+        if host == SANDBOX and args.reset_progress:
+            raise ValueError("--reset-progress would erase campaign progress. Repick in lotus_sandbox to reset practice.")
+        tools = get_workshop_tools()
+        if game_dir.resolve() != (tools.dota_root / "game").resolve():
+            raise ValueError(f"Lotus staging uses {tools.dota_root / 'game'}, but --game-dir resolved to {game_dir}.")
+        if not args.bridge_only and is_dota_running():
+            raise RuntimeError("Dota 2 is already running. Quit Dota before staging Lotus, or use --bridge-only.")
+        args.map = host
 
     with AddonLock(game_dir / "dota_addons" / addon_slug):
+        if addon_slug == "lotus_ascent":
+            lotus = LotusBuild(ADDONS_ROOT / addon_slug, args.map, tools)
         if args.workshop_id:
             _, default_map, _ = prepare_workshop_addon(
                 args.workshop_id,
@@ -95,10 +119,14 @@ def cmd_play(args, extra: list[str]) -> int:
         else:
             if (ADDONS_ROOT / addon_slug / "game").is_dir():
                 if args.bridge_only or args.no_build:
-                    sync_repo_addon(addon_slug, skip_maps=args.skip_maps)
+                    if lotus:
+                        lotus.stage_ready(tools_dir=None, sync=not args.bridge_only or not is_dota_running())
+                    else:
+                        sync_repo_addon(addon_slug, skip_maps=args.skip_maps)
                 else:
                     build_custom_addon(
                         addon_slug,
+                        map_name=args.map if lotus else None,
                         compile_maps=not args.skip_maps,
                         skip_vscripts=args.skip_vscripts,
                         skip_panorama=args.skip_panorama,
@@ -123,9 +151,7 @@ def cmd_play(args, extra: list[str]) -> int:
             addon_slug,
             map_name,
             launch=not args.bridge_only,
-            launch_mode=args.launch_mode or (
-                "direct" if not args.workshop_id and addon_slug == "lotus_ascent" else "steam"
-            ),
+            launch_mode=args.launch_mode,
             runtime=args.runtime,
             proton_hint=args.proton,
             renderer=args.renderer,
@@ -140,6 +166,7 @@ def cmd_play(args, extra: list[str]) -> int:
             allow_loopback=True,
             offline_mock=args.offline_mock,
             probe=args.probe,
+            arena_sweep=sweep,
             extra_args=extra,
         )
 
@@ -272,23 +299,30 @@ def cmd_tools(args, extra: list[str]) -> int:
 
     if sub == "launch":
         addon_slug = validate_addon_name(args.addon) if args.addon else ""
-        if addon_slug and (ADDONS_ROOT / addon_slug / "game").is_dir():
-            sync_repo_addon(addon_slug, tools_dir=args.dir)
-        proc = launch_workshop_tools(
-            tools_dir=args.dir,
-            addon=addon_slug,
-            map_name=args.map or "",
-            cfg_launcher=args.cfg,
-            gpu=args.gpu,
-            renderer=args.renderer,
-            ui_scale=args.ui_scale,
-            vconsole=not args.no_vconsole,
-            vconsole_terminal=args.vconsole_terminal,
-            no_update=args.no_update,
-            terrain_skin=args.terrain,
-            extra_args=extra,
-        )
-        return proc.wait()
+        lock = AddonLock(addon_slug) if addon_slug == "lotus_ascent" else nullcontext()
+        with lock:
+            if addon_slug == "lotus_ascent" and args.map:
+                if is_dota_running():
+                    raise RuntimeError("Quit Dota before staging Lotus for Workshop Tools.")
+                tools = get_workshop_tools(args.dir)
+                LotusBuild(ADDONS_ROOT / addon_slug, args.map, tools).stage_ready(tools_dir=args.dir)
+            elif addon_slug and (ADDONS_ROOT / addon_slug / "game").is_dir():
+                sync_repo_addon(addon_slug, tools_dir=args.dir)
+            proc = launch_workshop_tools(
+                tools_dir=args.dir,
+                addon=addon_slug,
+                map_name=args.map or "",
+                cfg_launcher=args.cfg,
+                gpu=args.gpu,
+                renderer=args.renderer,
+                ui_scale=args.ui_scale,
+                vconsole=not args.no_vconsole,
+                vconsole_terminal=args.vconsole_terminal,
+                no_update=args.no_update,
+                terrain_skin=args.terrain,
+                extra_args=extra,
+            )
+            return proc.wait()
 
     if sub == "compile":
         ok, out = compile_resource(
@@ -357,6 +391,13 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--workshop-id", "-w", help="Subscribed Steam Workshop ID (e.g. 2483181385)")
     p_play.add_argument("--addon", "-a", help="Local addon folder name (default: ws_<id> for Workshop, or repo addon name)")
     p_play.add_argument("--map", "-m", help="Map name inside addon (auto-detected from addoninfo.txt if omitted)")
+    sweep = p_play.add_argument_group("Lotus Ascent live Sandbox Arena")
+    sweep.add_argument("--arena-sweep", action="store_true", help="Start a live Arena batch on lotus_sandbox")
+    sweep.add_argument("--arena-only", metavar="CM021,CM050", help="Restrict the batch to these Commander IDs")
+    sweep.add_argument("--arena-exclude", metavar="CM021,CM050", help="Remove these Commander IDs from the batch")
+    sweep.add_argument("--arena-seed", type=int, help="Positive starting Arena seed (up to 2147483646)")
+    sweep.add_argument("--arena-timeout", type=float, help="Positive combat timeout in game seconds per matchup")
+    sweep.add_argument("--arena-opponent", choices=("chiwei", "cosmic_king"), help="Run just this opponent (default both)")
     p_play.add_argument("--game-dir", type=Path, help="Explicit Dota 2 game/ directory")
     p_play.add_argument("--source", type=Path, help="Explicit Workshop .vpk path")
     p_play.add_argument("--port", type=int, default=27015)
@@ -365,7 +406,8 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument(
         "--launch-mode",
         choices=["steam", "direct", "proton"],
-        help="Launch via Steam, a direct container or explicit Proton. Defaults to direct for Lotus Ascent and Steam otherwise.",
+        default="direct",
+        help="Launch via a direct container (default), Steam, or explicit Proton.",
     )
     p_play.add_argument(
         "--runtime",
@@ -395,7 +437,8 @@ def main(argv: list[str] | None = None) -> int:
     p_play.add_argument("--no-build", action="store_true", help="Skip running `build_custom_addon` before launching custom addon (sync only)")
 
     p_build = sub.add_parser("build", help="Build and sync the addon, including maps unless --skip-maps is set")
-    p_build.add_argument("addon_name", nargs="?", default="outworld_tavern", help="Repo addon name under `addons/`")
+    p_build.add_argument("addon_name", nargs="?", default="lotus_ascent", help="Repo addon name under `addons/`")
+    p_build.add_argument("--map", "-m", help="Build one Lotus host with its shared battlefields. Omit for all maps.")
     p_build.add_argument("--skip-maps", action="store_true", help="Skip `.vmap` -> `.vpk` map compilation")
     p_build.add_argument("--skip-vscripts", action="store_true", help="Skip VScript TypeScriptToLua (`tstl`) compilation")
     p_build.add_argument("--skip-panorama", action="store_true", help="Reuse compiled Panorama scripts and resources when available")
@@ -474,8 +517,8 @@ def main(argv: list[str] | None = None) -> int:
                "or -m reset --uids C B.",
     )
     p_demo.add_argument(
-        "--addon", choices=["outworld_tavern", "lotus_ascent"], default="outworld_tavern",
-        help="Roster to update. Defaults to outworld_tavern. Lotus writes only its appearance overrides.",
+        "--addon", choices=["outworld_tavern", "lotus_ascent"], default="lotus_ascent",
+        help="Roster to update. Defaults to lotus_ascent. Lotus writes only its appearance overrides.",
     )
     p_demo.add_argument(
         "--output", "-o", type=Path,

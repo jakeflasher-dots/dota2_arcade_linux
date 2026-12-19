@@ -13,14 +13,13 @@ This project is managed on a **single GitHub remote** (`origin`) with independen
 | --- | --- | --- | --- |
 | `main` | `.` (repo root) | Linux Arcade launcher, Workshop Tools bridge, incremental builder, `mapgen` libs & `skinchanger` | [REPOSITORIES.md](REPOSITORIES.md) · [AGENTS.md](AGENTS.md) |
 | `addons/lotus_ascent` | `addons/lotus_ascent/` | Four-act mountain campaign and Arena, Fortress and Lair practice | [README](addons/lotus_ascent/README.md) |
-| `addons/model_viewer` | `addons/model_viewer/` | In-game Source 2 creature & cosmetic model/activity viewer | [README](addons/model_viewer/README.md) |
-| `addons/outworld_tavern` | `addons/outworld_tavern/` | Modular Prep + Single-Arena gameplay testbed (**Outworld Tavern · 幽冥酒馆：虚空试炼**) | [README](addons/outworld_tavern/README.md) · [AGENTS.md](addons/outworld_tavern/AGENTS.md) |
+| `addons/lotus_ascent` | `addons/lotus_ascent/model_viewer/` | In-game Source 2 creature & cosmetic model/activity viewer | [README](addons/lotus_ascent/model_viewer/README.md) |
 
 Addon-specific gameplay design, data authoring, and rules live inside each `addons/<name>` branch (`README.md`, `AGENTS.md`, `docs/`), keeping `main` focused on the shared Linux toolkit and `skinchanger`.
 
 ## Performance first
 
-Performance is our top priority across the launcher and every addon. When two designs deliver the same player experience, choose the faster, event-driven one and avoid periodic live stat/entity polling. When an addon maintains invested-attribute ledgers or combat snapshots (such as Outworld Tavern's [static stats](addons/outworld_tavern/docs/static-stats.md)), review every mechanic against those records and [bring trade-offs to the user](AGENTS.md#performance-first) before implementing polling or conflicting paths.
+Performance is our top priority across the launcher and every addon. When two designs deliver the same player experience, choose the faster, event-driven one and avoid periodic live stat/entity polling. When an addon maintains invested-attribute ledgers or combat snapshots, review every mechanic against those records and [bring trade-offs to the user](AGENTS.md#performance-first) before implementing polling or conflicting paths.
 
 ## Balance changes
 
@@ -47,6 +46,7 @@ git config worktree.useRelativePaths true
 git remote set-branches --add origin addons/lotus_ascent
 git fetch origin addons/lotus_ascent
 git worktree add --track -b addons/lotus_ascent addons/lotus_ascent origin/addons/lotus_ascent
+ln -s lotus_ascent/model_viewer addons/model_viewer
 ```
 
 ### 2. Provision the local toolchain
@@ -67,8 +67,6 @@ For routine code, data, and UI changes, **compile only** (skips map compilation)
 ./arcade build <addon_name> --skip-maps
 # Examples:
 ./arcade build lotus_ascent --skip-maps
-./arcade build outworld_tavern --skip-maps
-./arcade build model_viewer --skip-maps
 ```
 
 Use `./arcade build <addon_name>` (without `--skip-maps`) whenever map geometry changes or when setting up a playable install for the first time. The [builder](src/arcade_linux/workshop.py) runs addon codegen, compiles VScript with TypeScriptToLua (LuaJIT), bundles Panorama TypeScript with esbuild, compiles changed Source 2 resources via `resourcecompiler.exe`, and syncs the addon into Dota 2 using Btrfs reflinks where supported (falling back to copying).
@@ -79,11 +77,12 @@ Keep the TypeScript version in [package.json](package.json) pinned to the exact 
 
 Shared DMX/VMAP, terrain inlay, texture, and HUD typography builders live in `src/arcade_linux/mapgen/` on `main`. Include maps in `./arcade build <addon_name>` whenever map builders or terrain geometry change:
 
-- **Lotus Ascent:** `./arcade build lotus_ascent --vis`, then `./arcade play --addon lotus_ascent --map lotus_caravan --launch-mode direct --runtime proton --renderer dx11 --no-build`. Standalone climbs are `lotus_ascent`, `lotus_infernal`, `lotus_astral`, and `lotus_abyss`. All five maps load `lotus_training` on demand. See the [map inputs](addons/lotus_ascent/docs/stamina/README.md#build-inputs) before the first full build.
-- **Outworld Tavern:** After sanctuary geometry changes, run `.venv/bin/python addons/outworld_tavern/scripts/build_dota742_maps.py --host-only && ./arcade build outworld_tavern`. For a full geometry rebuild from `research/unpacked/official_dota2_742_maps/` and `research/unpacked/2760533777_overthrow_3/`, run `build_dota742_maps.py`, `build_overthrow_maps.py`, and `./arcade build outworld_tavern` in sequence.
-- **Model Viewer:** Run `.venv/bin/python addons/model_viewer/scripts/patch_creep_models.py` once to generate `game/models/mv_patched/*.vmdl_c` from `pak01_dir.vpk`, then `./arcade build model_viewer`.
+- For **Lotus Ascent**, see the [map inputs](addons/lotus_ascent/docs/stamina/README.md#build-inputs) before the first full build. Use `./arcade build lotus_ascent --vis` for both hosts, or add `--map lotus_sandbox` or `--map lotus_caravan` to build one host and its shared battlefields. Use `./arcade play --addon lotus_ascent --map lotus_sandbox --no-build` for practice. Omitting `--map` from play selects the four-act campaign. [Launch details](addons/lotus_ascent/docs/practice-map-audit.md#launcher).
+- Follow the [Model Viewer setup](addons/lotus_ascent/model_viewer/README.md#build-and-adjust) to prepare creature rigs and generate the viewer catalogs.
 
 ## Manual play and live testing
+
+`./arcade play` defaults to direct launch for all local addons and Workshop maps. Use `--launch-mode steam` to launch through Steam or `--launch-mode proton` to force a direct Proton launch.
 
 **No scripted tests:** Scripted/mocked offline test suites (`tests/`, Node/LuaJIT/Python mock harnesses) are strictly forbidden. Structural and data invariants are enforced by the build-time validators (`./arcade build <addon> --skip-maps`), and gameplay, rendering, and runtime behavior are verified strictly through live Dota 2 testing — either by the user directly or via explicitly user-authorized live testing in-game.
 
@@ -102,13 +101,12 @@ Without `--runtime` and `--renderer`, the [launcher](src/arcade_linux/local_brid
 
 ## Skinchanger (`./arcade skinchanger`)
 
-In `auto` and `pair` modes, `skinchanger` launches Dota 2 Hero Demo (or Demo Courier with `--addon lotus_ascent -m courier`), saves customized loadouts to JSONL, and applies them to the selected addon's roster after a clean exit. Both `-o` and `-m` are required for `auto`/`pair`. **Capture replaces the output file by default** — choose a fresh path outside `addons/` (such as `save_data/session.jsonl`) or pass `--append`. Applying a session runs the incremental build unless `--no-build` is set.
+Lotus Ascent is the default target for builds and appearance edits. In `auto` and `pair` modes, `skinchanger` launches Dota 2 Hero Demo (or Demo Courier with `--addon lotus_ascent -m courier`), saves customized loadouts to JSONL, and applies them to the selected addon's roster after a clean exit. Both `-o` and `-m` are required for `auto`/`pair`. **Capture replaces the output file by default** — choose a fresh path outside `addons/` (such as `save_data/session.jsonl`) or pass `--append`. Applying a session runs the incremental build unless `--no-build` is set.
 
 ```bash
 ./arcade skinchanger -o save_data/session.jsonl -m auto
 ./arcade skinchanger --addon lotus_ascent -m courier
-./arcade skinchanger -o save_data/session.jsonl -m pair --apply-only --uids CM100 EB001 -
-./arcade skinchanger -m relic --help
+./arcade skinchanger -o save_data/session.jsonl -m pair --apply-only --uids P H -
 ```
 
 - **Auto** assigns captured hero loadouts in capture order to matching roster targets and rejects groups with more outfits than targets.
@@ -121,5 +119,4 @@ In `auto` and `pair` modes, `skinchanger` launches Dota 2 Hero Demo (or Demo Cou
 | --- | --- |
 | **Toolkit & branches** | [Branch & worktree guide](REPOSITORIES.md) · [Project rules](AGENTS.md) · [CLI](src/arcade_linux/cli.py) |
 | **Lotus Ascent** | [README](addons/lotus_ascent/README.md) · [Four routes](addons/lotus_ascent/docs/four-routes.md) · [Encounters](addons/lotus_ascent/docs/encounters.md) · [Combat and practice](addons/lotus_ascent/docs/stamina/README.md) |
-| **Model Viewer** | [README](addons/model_viewer/README.md) |
-| **Outworld Tavern** | [README](addons/outworld_tavern/README.md) · [AGENTS.md](addons/outworld_tavern/AGENTS.md) · [Data authoring](addons/outworld_tavern/docs/data-authoring.md) · [Runtime](addons/outworld_tavern/docs/runtime.md) |
+| **Model Viewer** | [README](addons/lotus_ascent/model_viewer/README.md) |

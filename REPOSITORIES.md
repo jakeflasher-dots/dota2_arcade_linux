@@ -3,7 +3,7 @@
 This project uses a **single GitHub remote** (`origin`) with independent orphan branches:
 
 - **`main`** tracks only the Linux Arcade launcher/toolkit (`src/arcade_linux/`, including `skinchanger` and shared `mapgen/` helpers, `arcade`, workspace toolchain manifests, and shared docs). Root [`.gitignore`](.gitignore) ignores `/addons/`.
-- **`addons/<name>`** (for example, `addons/lotus_ascent`, `addons/model_viewer`, `addons/outworld_tavern`) is an independent **orphan branch** whose **branch root maps directly to `addons/<name>/`** (no nested `addons/<name>/` path prefix inside the branch). Each addon branch tracks **only the source code and authored data** inside that folder.
+- **`addons/<name>`** (for example, `addons/lotus_ascent`) is an independent **orphan branch** whose **branch root maps directly to `addons/<name>/`** (no nested `addons/<name>/` path prefix inside the branch). Each addon branch tracks **only the source code and authored data** inside that folder.
 
 Mount addon branches locally inside `addons/` as linked **`git worktree`** checkouts (sharing one `.git` object store) or as independent `--single-branch` clones. A `main` commit records no addon commit pointers.
 
@@ -37,14 +37,16 @@ Fetch only the addon branch you need and attach it at `addons/<name>/` as a link
 git remote set-branches --add origin addons/lotus_ascent
 git fetch origin addons/lotus_ascent
 git worktree add --track -b addons/lotus_ascent addons/lotus_ascent origin/addons/lotus_ascent
+ln -s lotus_ascent/model_viewer addons/model_viewer
 ```
 
-Repeat for any other addon (`addons/model_viewer`, `addons/outworld_tavern`). Using `worktree.useRelativePaths = true` writes relative links (`gitdir: ../../.git/worktrees/<name>`) so moving the workspace folder never breaks mounted addons.
+Model Viewer is part of Lotus. Commit it with `git -C addons/lotus_ascent add model_viewer` and the other Lotus sources. The symlink keeps the viewer separately launchable. Using `worktree.useRelativePaths = true` writes relative links (`gitdir: ../../.git/worktrees/<name>`) so moving the workspace folder never breaks mounted addons.
 
 If you prefer completely isolated `.git` state per addon (separate stash and GC, at the cost of no cross-addon object deduplication), you can instead run:
 
 ```bash
-git clone --single-branch -b addons/model_viewer https://github.com/jakeflasher-dots/dota2_arcade_linux.git addons/model_viewer
+git clone --single-branch -b addons/lotus_ascent https://github.com/jakeflasher-dots/dota2_arcade_linux.git addons/lotus_ascent
+ln -s lotus_ascent/model_viewer addons/model_viewer
 ```
 
 ### 3. Start a new addon branch
@@ -67,8 +69,6 @@ Run commands from the toolkit root with `-C` for each addon worktree:
 git worktree list
 git status --short --branch
 git -C addons/lotus_ascent status --short --branch
-git -C addons/model_viewer status --short --branch
-git -C addons/outworld_tavern status --short --branch
 ```
 
 Paths after `-C addons/<name>` are relative to that addon's root (for example, `git -C addons/lotus_ascent log --follow -- src/vscripts/commander.ts`).
@@ -90,4 +90,4 @@ Because every branch shares one GitHub repository and object store, **every `add
 
 ## Standalone addon builds
 
-Shared Source 2 DMX/VMAP, terrain inlay, texture, and HUD typography helpers live in `src/arcade_linux/mapgen/` on `main`, so addons do not import Python modules across sibling `addons/*` directories. Lotus Ascent uses the [training map inputs](addons/lotus_ascent/docs/stamina/README.md#build-inputs) for its practice stages. A new Lair mesh needs the editable Tavern biome 9 terrain. Incremental script and HUD builds reuse the existing maps.
+Shared Source 2 DMX/VMAP, terrain inlay, texture, and HUD typography helpers live in `src/arcade_linux/mapgen/` on `main`, so addons do not import Python modules across sibling `addons/*` directories. Lotus Ascent uses the [training map inputs](addons/lotus_ascent/docs/stamina/README.md#build-inputs) for its practice stages. Restore the local biome 9 inputs under `research/unpacked/lotus_ascent/lair/` before rebuilding the Lair. Incremental script and HUD builds reuse the existing maps.

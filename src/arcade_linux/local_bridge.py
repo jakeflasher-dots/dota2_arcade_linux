@@ -41,6 +41,7 @@ from .ahb_bridge import (
     keyvalues,
 )
 from .gpu import apply_gpu_env
+from .lotus_telemetry import LotusTelemetry
 from .steam_locator import (
     RUNTIME_NAMES,
     argv_has_dota_binary,
@@ -1058,6 +1059,7 @@ def drain_console_log(
     lkv_daemon: LKVStoreDaemon | None = None,
     dispatcher: Dispatcher | None = None,
     *,
+    telemetry: LotusTelemetry | None = None,
     flush_incomplete: bool = False,
     echo_lines: bool = False,
 ) -> int:
@@ -1068,6 +1070,8 @@ def drain_console_log(
         lines = reader.read()
         for line in lines:
             count += 1
+            if telemetry is not None and telemetry.accept(line):
+                continue
             if dispatcher is not None:
                 dispatcher.accept(line)
             if lkv_daemon is not None:
@@ -1085,6 +1089,8 @@ def drain_console_log(
         tail = reader.incomplete
         reader.incomplete = b""
         count += 1
+        if telemetry is not None:
+            telemetry.accept(tail)
         if dispatcher is not None:
             dispatcher.accept(tail)
         if lkv_daemon is not None:
@@ -1098,6 +1104,8 @@ def drain_console_log(
             print(tail.decode("utf-8", errors="replace").rstrip(), flush=True)
     if lkv_daemon is not None:
         lkv_daemon.expire_incomplete()
+    if telemetry is not None:
+        telemetry.expire_incomplete()
     if dispatcher is not None:
         dispatcher.drain()
     return count
@@ -1108,6 +1116,7 @@ def run_bridge_tail_loop(
     lkv_daemon: LKVStoreDaemon | None = None,
     dispatcher: Dispatcher | None = None,
     *,
+    telemetry: LotusTelemetry | None = None,
     should_stop: Callable[[], bool],
     poll_interval: float = 0.05,
     echo_lines: bool = True,
@@ -1115,7 +1124,8 @@ def run_bridge_tail_loop(
     """Tail `console.log` until `should_stop()` returns True, draining all unread lines before returning."""
     while True:
         exiting = should_stop()
-        drain_console_log(reader, lkv_daemon, dispatcher, flush_incomplete=exiting, echo_lines=echo_lines)
+        drain_console_log(reader, lkv_daemon, dispatcher, telemetry=telemetry,
+                          flush_incomplete=exiting, echo_lines=echo_lines)
         if exiting:
             return
         time.sleep(poll_interval)
@@ -1572,6 +1582,7 @@ def serve_arcade_session(
     allow_loopback: bool = True,
     offline_mock: bool = False,
     probe: bool = False,
+    arena_sweep: dict[str, str | int | float] | None = None,
     extra_args: list[str] | None = None,
 ) -> int:
     """Run the AHB/1 HTTP + LKV/1 Localhost Storage bridge and optionally launch Native Linux or Proton Dota 2."""
@@ -1588,6 +1599,7 @@ def serve_arcade_session(
     lkv_daemon: LKVStoreDaemon | None = None
     dispatcher: Dispatcher | None = None
     reader: LogReader | None = None
+    telemetry: LotusTelemetry | None = None
     child: subprocess.Popen | None = None
     child_pgid: int | None = None
     tracked_via_proc = False
@@ -1654,6 +1666,8 @@ def serve_arcade_session(
 
         console_log = effective_game_dir / "dota" / "console.log"
         reader = LogReader(console_log)
+        if addon_name == "lotus_ascent" and map_name == "lotus_sandbox":
+            telemetry = LotusTelemetry(effective_game_dir / "dota_addons" / addon_name, arena_sweep)
 
         if launch and launch_plan is not None:
             cmd, env, launch_cwd, _, launch_desc = launch_plan
@@ -1702,6 +1716,7 @@ def serve_arcade_session(
             reader,
             lkv_daemon,
             dispatcher,
+            telemetry=telemetry,
             should_stop=_should_stop,
             poll_interval=0.05,
             echo_lines=True,
@@ -1738,8 +1753,13 @@ def serve_arcade_session(
                     pass
         if launch:
             _terminate_verified_session_pids(addon_name, child_pgid=child_pgid, timeout_sec=4.0)
-        if reader is not None and (lkv_daemon is not None or dispatcher is not None):
-            drain_console_log(reader, lkv_daemon, dispatcher, flush_incomplete=True, echo_lines=True)
+        try:
+            if reader is not None and (lkv_daemon is not None or dispatcher is not None):
+                drain_console_log(reader, lkv_daemon, dispatcher, telemetry=telemetry,
+                                  flush_incomplete=True, echo_lines=True)
+        finally:
+            if telemetry is not None:
+                telemetry.close()
         if dispatcher is not None:
             dispatcher.close()
         if lkv_daemon is not None:

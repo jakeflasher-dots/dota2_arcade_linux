@@ -16,6 +16,7 @@ Manages `~/.local/share/dota2-workshop-tools` alongside either Proton (`win64/do
 from __future__ import annotations
 
 import bisect
+from contextlib import nullcontext
 import fcntl
 import json
 import os
@@ -33,6 +34,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from .gpu import apply_gpu_env, is_hyprland
+from .lotus_build import LotusBuild, project as lotus_project
 from .steam_locator import (
     DOTA_APPID,
     RECOMMENDED_PROTON_APPID,
@@ -1039,7 +1041,9 @@ def _prepare_rc_environment(
                     timeout=10,
                     check=False,
                 )
-            shutil.rmtree(prefix / "pfx", ignore_errors=True)
+            shutil.rmtree(prefix / "pfx")
+        # A stale version makes Proton attempt an upgrade on the missing prefix.
+        (prefix / "version").unlink(missing_ok=True)
 
         _, rt_ep = resolve_runtime_entry(tools.steam, script)
         setup_cmd = [str(script), "run", "cmd", "/c", "exit"]
@@ -2591,21 +2595,21 @@ def _validate_tavern_selected_effects_lock(
         )
 
 
-def validate_panorama_sources(pano_dir: Path) -> None:
+def validate_panorama_sources(pano_dir: Path, *, lotus: LotusBuild | None = None) -> None:
     """Validate all Panorama `.css` and `.xml` sources under `pano_dir`, raising `RuntimeError` on any violation."""
     if not pano_dir.is_dir():
         raise FileNotFoundError(f"Panorama directory missing: {pano_dir}")
     css_defines_by_rel: dict[str, dict[str, tuple[int, str]]] = {}
     css_texts_by_rel: dict[str, str] = {}
     for css_file in sorted(pano_dir.rglob("*.css")):
-        if css_file.name.startswith("."):
+        if css_file.name.startswith(".") or (lotus and not lotus.includes(css_file.relative_to(pano_dir.parents[1]))):
             continue
         rel = css_file.relative_to(pano_dir).as_posix()
         raw_css = css_file.read_text(encoding="utf-8")
         css_texts_by_rel[rel] = raw_css
         css_defines_by_rel[rel] = validate_panorama_css_text(raw_css, str(css_file))
     for xml_file in sorted(pano_dir.rglob("*.xml")):
-        if xml_file.name.startswith("."):
+        if xml_file.name.startswith(".") or (lotus and not lotus.includes(xml_file.relative_to(pano_dir.parents[1]))):
             continue
         rel = xml_file.relative_to(pano_dir).as_posix()
         raw_xml = xml_file.read_text(encoding="utf-8")
@@ -2624,7 +2628,8 @@ def validate_panorama_sources(pano_dir: Path) -> None:
             )
 
 
-def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool = False) -> list[Path]:
+def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool = False,
+                                   lotus: LotusBuild | None = None) -> list[Path]:
     """Return dirty Panorama source files under `src_pano` in dependency order (`.vtex` -> `.css` -> `.js` -> `.xml`)."""
     if not src_pano.is_dir():
         return []
@@ -2638,6 +2643,8 @@ def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool
         dp = Path(dirpath)
         for fname in filenames:
             sf = dp / fname
+            if lotus and not lotus.includes(Path("content/panorama") / sf.relative_to(src_pano)):
+                continue
             suf = sf.suffix.lower()
             if suf in ext_map:
                 if suf in (".css", ".xml"):
@@ -2663,6 +2670,9 @@ def _collect_dirty_panorama_files(src_pano: Path, out_pano: Path, *, clean: bool
         "ot_tokens.css",
         "ot_icon_precache.css",
         "sl_fontsizes_generated.css",
+        "fonts_generated.css",
+        "symbols_generated.css",
+        "relics_generated.css",
     )
     shared_css_dirty = any(
         df.suffix.lower() == ".css" and df.name.lower() in shared_css_names
@@ -2784,7 +2794,8 @@ def _load_vscripts_lua_allowlist(vscripts_tsconfig: Path) -> set[str]:
     return allowlist
 
 
-def _prune_orphan_vscripts_luas(vscripts_out_dir: Path, keep_lua_rels: set[str]) -> int:
+def _prune_orphan_vscripts_luas(vscripts_out_dir: Path, keep_lua_rels: set[str], *,
+                                  lotus: LotusBuild | None = None) -> int:
     """Remove stale `.lua` outputs under `vscripts_out_dir` not matched by active `.ts` sources or allowlist."""
     if not vscripts_out_dir.is_dir():
         return 0
@@ -2792,6 +2803,8 @@ def _prune_orphan_vscripts_luas(vscripts_out_dir: Path, keep_lua_rels: set[str])
     for lua_path in sorted(vscripts_out_dir.rglob("*.lua")):
         rel = lua_path.relative_to(vscripts_out_dir).as_posix()
         if rel in keep_lua_rels:
+            continue
+        if lotus and (not lotus.includes(lua_path.relative_to(lotus.addon)) or _is_preserved_vscript_orphan(Path(rel).parts)):
             continue
         lua_path.unlink(missing_ok=True)
         pruned += 1
@@ -2829,7 +2842,8 @@ def _texture_inputs(content: Path, texture: Path) -> list[Path]:
     return inputs
 
 
-def _compile_addon_media(content: Path, game: Path, *, clean: bool, tools_dir: Path | None) -> bool:
+def _compile_addon_media(content: Path, game: Path, *, clean: bool, tools_dir: Path | None,
+                         lotus: LotusBuild | None = None) -> bool:
     """Compile each addon's local media in dependency order before its maps."""
     def dirty(source: Path, deps: list[Path], output: Path | None = None) -> bool:
         target = output or game / (source.relative_to(content).as_posix() + "_c")
@@ -2846,8 +2860,12 @@ def _compile_addon_media(content: Path, game: Path, *, clean: bool, tools_dir: P
             raise RuntimeError(f"Batched {kind} resourcecompiler failed:\n{out}")
 
     materials = content / "materials"
-    surfaces = [vt for vt in sorted(materials.rglob("*.vtex")) if dirty(vt, _texture_inputs(content, vt))]
+    surfaces = [vt for vt in sorted(materials.rglob("*.vtex"))
+                if not lotus or lotus.includes(Path("content") / vt.relative_to(content))
+                if dirty(vt, _texture_inputs(content, vt))]
     for vm in sorted(materials.rglob("*.vmat")):
+        if lotus and not lotus.includes(Path("content") / vm.relative_to(content)):
+            continue
         names = _VMAT_TEXTURE.findall(vm.read_text(encoding="utf-8", errors="replace"))
         candidates = [content / name.replace("\\", "/") for name in names]
         candidates.extend(vm.with_suffix(ext) for ext in (".png", ".tga", ".psd", ".txt"))
@@ -2892,6 +2910,7 @@ def _compile_addon_media(content: Path, game: Path, *, clean: bool, tools_dir: P
 def build_custom_addon(
     addon_name: str,
     *,
+    map_name: str | None = None,
     compile_maps: bool = True,
     skip_vscripts: bool = False,
     skip_panorama: bool = False,
@@ -2907,31 +2926,38 @@ def build_custom_addon(
     addon_dir = ADDONS_ROOT / addon_name
     if not addon_dir.is_dir():
         raise FileNotFoundError(f"Addon not found: {addon_dir}")
+    if map_name is not None and addon_name != "lotus_ascent":
+        raise ValueError("Selected --map builds are supported by lotus_ascent only.")
 
     with AddonLock(addon_name):
         _ensure_worktree_node_modules()
         tools = get_workshop_tools(tools_dir)
         steam_dst_game = tools.dota_root / "game" / "dota_addons" / addon_name
         stamp = {} if clean else _load_build_stamp(addon_name)
+        lotus = LotusBuild(addon_dir, map_name, tools) if addon_name == "lotus_ascent" else None
+        if lotus:
+            lotus.begin()
 
-        if skip_vscripts and (
+        if not lotus and skip_vscripts and (
             not (addon_dir / "game" / "scripts" / "vscripts" / "addon_game_mode.lua").is_file()
             or not (addon_dir / "game" / "scripts" / "vscripts" / "lualib_bundle.lua").is_file()
         ):
             skip_vscripts = False
-        if skip_panorama:
-            hud = "lotus" if addon_name == "lotus_ascent" else "hud_tavern"
+        if not lotus and skip_panorama:
+            hud = "hud_tavern"
             pano_sentinel = addon_dir / "game/panorama/scripts/custom_game" / f"{hud}.vjs_c"
             if not pano_sentinel.is_file():
                 skip_panorama = False
 
-        if addon_name == "lotus_ascent":
-            # The VMAP, walk destinations and Panorama chart share a single authored graph.
+        if lotus:
+            # Generate common combat once, then the selected host(s).
             command = [_resolve_venv_python(), str(addon_dir / "scripts" / "build_route.py")]
+            if map_name:
+                command.extend(["--map", map_name])
             if not compile_maps:
                 command.append("--skip-maps")
             if subprocess.run(command, cwd=REPO_ROOT).returncode != 0:
-                raise RuntimeError("Lotus Ascent route generation failed.")
+                raise RuntimeError("Lotus Ascent generation failed.")
 
         tavern_kv_gen = addon_dir / "scripts" / "gen_tavern_kv.py"
         if tavern_kv_gen.is_file():
@@ -3039,63 +3065,92 @@ def build_custom_addon(
 
         vscripts_src = addon_dir / "src" / "vscripts"
         vscripts_tsconfig = vscripts_src / "tsconfig.json"
-        if not skip_vscripts and vscripts_tsconfig.is_file():
+        if (lotus or not skip_vscripts) and vscripts_tsconfig.is_file():
             vscripts_out_dir = addon_dir / "game" / "scripts" / "vscripts"
-            expected_luas = [
+            all_luas = [
                 vscripts_out_dir / f.relative_to(vscripts_src).with_suffix(".lua")
                 for f in sorted(vscripts_src.rglob("*.ts"))
                 if not f.name.endswith(".d.ts")
             ]
+            expected_luas = [p for p in all_luas if not lotus or lotus.includes(p.relative_to(addon_dir))]
+            script_inputs = lotus.inputs([vscripts_src]) if lotus else [vscripts_src]
             saved_luas = stamp.get("vscripts_outputs")
-            vscripts_digest = _stat_stamp(
-                [vscripts_src, addon_dir / "src" / "shared", REPO_ROOT / "package.json", REPO_ROOT / "pnpm-lock.yaml"]
-            )
-            vscripts_up_to_date = (
-                not clean
-                and steam_dst_game.is_dir()
-                and stamp.get("vscripts_stat") == vscripts_digest
-                and bool(saved_luas)
-                and all(p.is_file() for p in expected_luas)
-                and all((vscripts_out_dir / rel).is_file() for rel in saved_luas)
-            )
+            script_inputs.extend([addon_dir / "src/shared", REPO_ROOT / "package.json", REPO_ROOT / "pnpm-lock.yaml"])
+            if lotus:
+                script_inputs.append(Path(__file__))
+                expected_luas.append(vscripts_out_dir / "lualib_bundle.lua")
+                lua_stamps = lotus.compiler_stamps(script_inputs, expected_luas)
+                saved_luas = stamp.get("lotus_lua", {})
+                vscripts_up_to_date = (not clean and all(p.is_file() for p in expected_luas)
+                                        and all(saved_luas.get(k) == v for k, v in lua_stamps.items()))
+            else:
+                vscripts_digest = _stat_stamp(script_inputs)
+                vscripts_up_to_date = (
+                    not clean
+                    and steam_dst_game.is_dir()
+                    and stamp.get("vscripts_stat") == vscripts_digest
+                    and bool(saved_luas)
+                    and all(p.is_file() for p in expected_luas)
+                    and all((vscripts_out_dir / rel).is_file() for rel in saved_luas)
+                )
             keep_lua_rels = {
-                p.relative_to(vscripts_out_dir).as_posix() for p in expected_luas
+                p.relative_to(vscripts_out_dir).as_posix() for p in all_luas
             } | _load_vscripts_lua_allowlist(vscripts_tsconfig)
+            if skip_vscripts and not vscripts_up_to_date:
+                raise ValueError("Selected Lotus VScript inputs or products changed. Rebuild without --skip-vscripts.")
             if not vscripts_up_to_date:
                 print(f"[build:{addon_name}] Compiling VScript TypeScript -> LuaJIT (`tstl`)...", flush=True)
-                if subprocess.run([*_node_bin_cmd("tstl"), "--project", str(vscripts_tsconfig)], cwd=REPO_ROOT).returncode != 0:
-                    raise RuntimeError("VScript TypeScriptToLua compilation failed.")
-            pruned_luas = _prune_orphan_vscripts_luas(vscripts_out_dir, keep_lua_rels)
+                config = lotus_project(vscripts_tsconfig, lotus.hosts) if lotus else nullcontext(vscripts_tsconfig)
+                with config as project:
+                    if subprocess.run([*_node_bin_cmd("tstl"), "--project", str(project)], cwd=REPO_ROOT).returncode != 0:
+                        raise RuntimeError("VScript TypeScriptToLua compilation failed.")
+            pruned_luas = _prune_orphan_vscripts_luas(vscripts_out_dir, keep_lua_rels, lotus=lotus)
             if pruned_luas:
                 print(f"[build:{addon_name}] Pruned {pruned_luas} orphan VScript .lua file(s).", flush=True)
             if not vscripts_up_to_date or pruned_luas:
-                stamp["vscripts_stat"] = vscripts_digest
-                stamp["vscripts_outputs"] = sorted(
-                    p.relative_to(vscripts_out_dir).as_posix() for p in vscripts_out_dir.rglob("*.lua")
-                )
+                if lotus:
+                    stamp.setdefault("lotus_lua", {}).update(lotus.compiler_stamps(script_inputs, expected_luas))
+                else:
+                    stamp["vscripts_stat"] = vscripts_digest
+                    stamp["vscripts_outputs"] = sorted(
+                        p.relative_to(vscripts_out_dir).as_posix() for p in vscripts_out_dir.rglob("*.lua")
+                    )
                 _save_build_stamp(addon_name, stamp)
 
         pano_src = addon_dir / "src" / "panorama"
         pano_tsconfig = pano_src / "tsconfig.json"
-        if not skip_panorama and pano_tsconfig.is_file():
-            entry_ts_list = [p for p in sorted(pano_src.glob("*.ts")) if not p.name.endswith(".d.ts")]
+        if (lotus or not skip_panorama) and pano_tsconfig.is_file():
+            all_entries = [p for p in sorted(pano_src.glob("*.ts")) if not p.name.endswith(".d.ts")]
+            entry_ts_list = [p for p in all_entries if not lotus or lotus.includes(p.relative_to(addon_dir))]
+            if lotus:
+                missing = {"lotus", "commander_select", *lotus.hosts} - {p.stem for p in entry_ts_list}
+                if missing:
+                    raise ValueError(f"Missing Lotus Panorama entrypoints: {sorted(missing)}")
             out_js_dir = addon_dir / "content" / "panorama" / "scripts" / "custom_game"
             expected_js = [out_js_dir / f"{p.stem}.js" for p in entry_ts_list]
-            pano_digest = _stat_stamp([
-                Path(__file__),
+            pano_inputs = [
                 pano_src,
                 addon_dir / "src" / "shared",
                 addon_dir / "src" / "vscripts" / "shared",
                 addon_dir / "src" / "vscripts" / "data",
-                REPO_ROOT / "package.json",
-                REPO_ROOT / "pnpm-lock.yaml",
-            ])
-            pano_up_to_date = (
-                not clean
-                and steam_dst_game.is_dir()
-                and stamp.get("panorama_stat") == pano_digest
-                and all(p.is_file() for p in expected_js)
-            )
+            ]
+            pano_inputs = [Path(__file__), *(lotus.inputs(pano_inputs) if lotus else pano_inputs),
+                           REPO_ROOT / "package.json", REPO_ROOT / "pnpm-lock.yaml"]
+            if lotus:
+                pano_stamps = lotus.compiler_stamps(pano_inputs, expected_js)
+                saved_js = stamp.get("lotus_js", {})
+                pano_up_to_date = (not clean and all(p.is_file() for p in expected_js)
+                                   and all(saved_js.get(k) == v for k, v in pano_stamps.items()))
+            else:
+                pano_digest = _stat_stamp(pano_inputs)
+                pano_up_to_date = (
+                    not clean
+                    and steam_dst_game.is_dir()
+                    and stamp.get("panorama_stat") == pano_digest
+                    and all(p.is_file() for p in expected_js)
+                )
+            if skip_panorama and not pano_up_to_date:
+                raise ValueError("Selected Lotus HUD inputs or products changed. Rebuild without --skip-panorama.")
             if not pano_up_to_date:
                 print(f"[build:{addon_name}] Bundling Panorama TypeScript (`esbuild`)...", flush=True)
                 esbuild_cmd = _node_bin_cmd("esbuild")
@@ -3111,8 +3166,6 @@ def build_custom_addon(
                             eb_cmd.extend(["--minify-identifiers", "--line-limit=512"])
                         if subprocess.run(eb_cmd, cwd=REPO_ROOT).returncode != 0:
                             raise RuntimeError(f"esbuild failed on {entry_ts}")
-                        if addon_name == "lotus_ascent" and entry_ts.stem == "lotus" and tmp_js.stat().st_size >= 1_500_000:
-                            raise ValueError("Active Lotus HUD must stay below 1.5 MB")
                         if (
                             out_js.is_file()
                             and out_js.stat().st_size == tmp_js.stat().st_size
@@ -3123,14 +3176,22 @@ def build_custom_addon(
                             os.replace(tmp_js, out_js)
                     finally:
                         tmp_js.unlink(missing_ok=True)
-                stamp["panorama_stat"] = pano_digest
+                if lotus:
+                    stamp.setdefault("lotus_js", {}).update(lotus.compiler_stamps(pano_inputs, expected_js))
+                else:
+                    stamp["panorama_stat"] = pano_digest
                 _save_build_stamp(addon_name, stamp)
-            expected_js_names = {p.name for p in expected_js}
+            if lotus:
+                selector_size = (out_js_dir / "lotus.js").stat().st_size
+                for host in lotus.hosts:
+                    if selector_size + (out_js_dir / f"{host}.js").stat().st_size >= 1_500_000:
+                        raise ValueError(f"Active Lotus HUD for {host} must stay below 1.5 MB")
+            expected_js_names = {p.with_suffix(".js").name for p in all_entries}
             if out_js_dir.is_dir():
                 pruned_js = 0
                 out_vjs_dir = addon_dir / "game" / "panorama" / "scripts" / "custom_game"
                 for js_path in sorted(out_js_dir.glob("*.js")):
-                    if js_path.name in expected_js_names:
+                    if js_path.name in expected_js_names or (lotus and not lotus.includes(js_path.relative_to(addon_dir))):
                         continue
                     js_path.unlink(missing_ok=True)
                     (out_vjs_dir / f"{js_path.stem}.vjs_c").unlink(missing_ok=True)
@@ -3152,6 +3213,8 @@ def build_custom_addon(
                 if not game_custom_dir.is_dir():
                     continue
                 for compiled_path in sorted(game_custom_dir.rglob(f"*{compiled_ext}")):
+                    if lotus and not lotus.includes(compiled_path.relative_to(addon_dir)):
+                        continue
                     rel_src = compiled_path.relative_to(game_custom_dir).with_suffix(src_ext)
                     if not (content_custom_dir / rel_src).is_file():
                         compiled_path.unlink(missing_ok=True)
@@ -3161,11 +3224,13 @@ def build_custom_addon(
                     f"[build:{addon_name}] Pruned {pruned_pano_compiled} orphan compiled Panorama file(s).",
                     flush=True,
                 )
-            validate_panorama_sources(pano_content_root)
+            validate_panorama_sources(pano_content_root, lotus=lotus)
 
         maps_dir = addon_dir / "content" / "maps"
         if compile_maps and maps_dir.is_dir():
             for kv2_map in sorted(maps_dir.glob("*.kv2.vmap")):
+                if lotus:
+                    continue  # These VMAPs are generated directly in binary DMX.
                 bin_map = maps_dir / f"{kv2_map.name[:-len('.kv2.vmap')]}.vmap"
                 if _is_source_dirty(kv2_map, bin_map, clean=clean):
                     print(f"[build:{addon_name}] Packing {kv2_map.name} -> {bin_map.name} via dmxconvert...", flush=True)
@@ -3173,13 +3238,19 @@ def build_custom_addon(
                     if not ok:
                         raise RuntimeError(f"dmxconvert failed on {kv2_map}:\n{out}")
 
-        dst_game, _dst_content = sync_repo_addon(addon_name, tools_dir=tools_dir, clean=clean, skip_maps=not compile_maps)
+        # Lotus clean builds force selected compilers, preserving the other
+        # host and local saves. Even a script-only build stages both required VPKs.
+        dst_game, _dst_content = sync_repo_addon(addon_name, tools_dir=tools_dir,
+                                                clean=clean and not lotus, skip_maps=not compile_maps and not lotus)
         tools_content_addon = tools.root / "content" / "dota_addons" / addon_name
         tools_game_addon = tools.root / "game" / "dota_addons" / addon_name
         rc_compiled_any = False
 
-        if not skip_panorama:
-            dirty_pano = _collect_dirty_panorama_files(tools_content_addon / "panorama", tools_game_addon / "panorama", clean=clean)
+        if lotus or not skip_panorama:
+            dirty_pano = _collect_dirty_panorama_files(tools_content_addon / "panorama", tools_game_addon / "panorama",
+                                                       clean=clean, lotus=lotus)
+            if skip_panorama and dirty_pano:
+                raise ValueError(f"Lotus Panorama needs compilation: {dirty_pano[0]}. Rebuild without --skip-panorama.")
             if dirty_pano:
                 print(f"[build:{addon_name}] Compiling {len(dirty_pano)} Panorama asset(s) in 1 batch...", flush=True)
                 ok, out = compile_resources_batch(dirty_pano, tools_dir=tools_dir)
@@ -3187,7 +3258,7 @@ def build_custom_addon(
                     raise RuntimeError(f"Batched Panorama resourcecompiler failed:\n{out}")
                 rc_compiled_any = True
 
-        if _compile_addon_media(tools_content_addon, tools_game_addon, clean=clean, tools_dir=tools_dir):
+        if _compile_addon_media(tools_content_addon, tools_game_addon, clean=clean, tools_dir=tools_dir, lotus=lotus):
             rc_compiled_any = True
 
         src_models, out_models = tools_content_addon / "models", tools_game_addon / "models"
@@ -3217,17 +3288,20 @@ def build_custom_addon(
                 rc_compiled_any = True
 
         src_maps, out_maps = tools_content_addon / "maps", tools_game_addon / "maps"
-        if compile_maps and src_maps.is_dir():
+        if (lotus or compile_maps) and src_maps.is_dir():
             dirty_map_vtex = [
                 vt
                 for vt in sorted(src_maps.rglob("*.vtex"))
-                if _is_source_dirty(vt, out_maps / vt.relative_to(src_maps).with_suffix(".vtex_c"), clean=clean)
+                if not lotus or vt.relative_to(src_maps).parts[0] in lotus.maps
+                if _is_source_dirty(vt, out_maps / vt.relative_to(src_maps).with_suffix(".vtex_c"), clean=clean and compile_maps)
                 or any(
-                    _is_source_dirty(img, out_maps / vt.relative_to(src_maps).with_suffix(".vtex_c"), clean=clean)
+                    _is_source_dirty(img, out_maps / vt.relative_to(src_maps).with_suffix(".vtex_c"), clean=clean and compile_maps)
                     for img in (vt.with_suffix(".tga"), vt.with_suffix(".png"))
                     if img.is_file()
                 )
             ]
+            if dirty_map_vtex and not compile_maps:
+                raise ValueError(f"Missing or stale map texture for {dirty_map_vtex[0]}. Rebuild without --skip-maps.")
             if dirty_map_vtex:
                 ok, out = compile_resources_batch(dirty_map_vtex, tools_dir=tools_dir)
                 if not ok:
@@ -3235,9 +3309,21 @@ def build_custom_addon(
                 rc_compiled_any = True
 
             for vmap in sorted(src_maps.glob("*.vmap")):
-                if vmap.name.endswith(".kv2.vmap"):
+                if vmap.name.endswith(".kv2.vmap") or (lotus and vmap.stem not in lotus.maps):
                     continue
-                if clean or include_vis or full_lighting or _is_source_dirty(vmap, out_maps / f"{vmap.stem}.vpk", clean=clean):
+                output = out_maps / f"{vmap.stem}.vpk"
+                # A flow/opacity edit can leave the binary VMAP byte-identical.
+                # Compare the source images with the packaged map as well.
+                new_textures = lotus and (
+                    any(p.parent.name == vmap.stem for p in dirty_map_vtex)
+                    or any(_is_source_dirty(p, output) for p in (src_maps / vmap.stem).glob("*")
+                           if p.suffix in (".tga", ".vtex"))
+                )
+                if not compile_maps:
+                    if new_textures or _is_source_dirty(vmap, output):
+                        raise ValueError(f"Stale Lotus map {vmap.stem}. Rebuild without --skip-maps.")
+                    continue
+                if new_textures or clean or include_vis or full_lighting or _is_source_dirty(vmap, output, clean=clean):
                     print(f"[build:{addon_name}] Fast-compiling map {vmap.name}...", flush=True)
                     ok, out = compile_resource(
                         vmap, tools_dir=tools_dir, include_vis=include_vis, full_lighting=full_lighting, sync_addon=False
@@ -3256,4 +3342,8 @@ def build_custom_addon(
                 if not same_game:
                     _pull_compiled_game_outputs(tools_game_addon, dst_game)
             pulled = _pull_compiled_game_outputs(dst_game, addon_dir / "game")
+        if lotus:
+            lotus.finish(options={"compile_maps": compile_maps, "include_vis": include_vis,
+                                  "full_lighting": full_lighting, "skip_vscripts": skip_vscripts,
+                                  "skip_panorama": skip_panorama, "clean": clean})
         print(f"[build:{addon_name}] Build & Btrfs sync complete! (pulled {pulled} updated compiled artifact(s))", flush=True)

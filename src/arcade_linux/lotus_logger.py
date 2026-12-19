@@ -28,8 +28,8 @@ def _targets(raw: list[str], mode: str) -> list[str]:
             continue
         if uid == "P":
             uid = "CM021"
-        if uid not in {"C", "H", "B", "E", "L", "N"} and uid not in heroes:
-            raise ValueError(f"Unknown Lotus UID {token!r}. Choose a CM ID, C, L, N, H, B or E. Mirrors follow their CM.")
+        if uid not in {"C", "H", "E", "L", "N"} and uid not in heroes:
+            raise ValueError(f"Unknown Lotus UID {token!r}. Choose a CM ID, C, L, N, H or E. Each Act Boss has a fixed Persona.")
         if uid in ids:
             raise ValueError(f"Repeated Lotus UID #{uid}.")
         ids.append(uid)
@@ -149,7 +149,7 @@ def _session_edits(path: Path, mode: str, tokens: list[str] | None) -> dict[str,
     roster = _object((UNITS / "roster.json").read_bytes(), "roster.json")
     heroes = commander_heroes(ADDON)
     if mode == "auto":
-        # Never route a second copy into an unrelated creep or boss.
+        # Never route a second copy into an unrelated creep.
         ids = []
         for row in rows:
             if row is None:
@@ -169,7 +169,7 @@ def _session_edits(path: Path, mode: str, tokens: list[str] | None) -> dict[str,
                 summary = f"{row.hero_en} — {row.skin_name_en}" if row else f"Courier — {records[i-1]['summary_en']}"
                 print(f"{i}. {summary}")
             print("Enter CM IDs from the picker or one of these route templates")
-            print("  ".join(f"#{uid} {roster[uid]['name']}" for uid in ("C", "L", "N", "H", "B", "E")))
+            print("  ".join(f"#{uid} {roster[uid]['name']}" for uid in ("C", "L", "N", "H", "E")))
             answer = input("Enter one UID per row, '-' to skip or 'q' to cancel > ")
             if answer.strip().lower() in ("q", "quit", "exit"):
                 return {}

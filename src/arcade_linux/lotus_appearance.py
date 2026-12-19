@@ -216,8 +216,9 @@ def resolve_appearances(addon: Path, overrides: dict, game_dir: Path | None = No
         overrides["CM021"] = overrides.pop("P")
     heroes = commander_heroes(addon) if any(uid.startswith("CM") for uid in overrides) else {}
     seats = tomllib.loads((addon / "data/figures.toml").read_text(encoding="utf-8"))
-    extra = tomllib.loads((addon / "data/encounters/visits.toml").read_text(encoding="utf-8"))
-    seats.update((uid, {"live": spec}) for uid, spec in extra["figures"].items())
+    if {"C", "L"}.intersection(overrides):
+        extra = tomllib.loads((addon / "data/encounters/visits.toml").read_text(encoding="utf-8"))
+        seats.update((uid, {"live": spec}) for uid, spec in extra["figures"].items())
     wanted = set()
     for uid, entry in overrides.items():
         if (uid not in heroes and uid not in seats) or not isinstance(entry, dict):
